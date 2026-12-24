@@ -1,0 +1,15 @@
+--- a/Firmware/Board/v3/board.cpp
++++ b/Firmware/Board/v3/board.cpp
+@@ -276,9 +276,10 @@
+     // Configure the system clock
+     SystemClock_Config();
+ 
+-    // If the OTP is pristine, use the fake-otp in RAM instead
++    // Clone boards: also use the fake-otp when the OTP does not match this build.
++    // This removes the board voltage check, so compare vbus_voltage with a meter.
+     const uint8_t* otp_ptr = (const uint8_t*)FLASH_OTP_BASE;
+-    if (*otp_ptr == 0xff) {
++    if (*otp_ptr == 0xff || !check_board_version(otp_ptr)) {
+         otp_ptr = fake_otp;
+     }
+ 

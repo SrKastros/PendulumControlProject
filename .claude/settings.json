@@ -1,0 +1,6 @@
+{
+  "env": {
+    "DO_NOT_TRACK": "1",
+    "CAD_TELEMETRY": "0"
+  }
+}

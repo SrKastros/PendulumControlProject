@@ -1,0 +1,49 @@
+# Assumptions
+
+Nobody could look at the motor and the board while this version was made, so these values were
+chosen from sellers' pages, schematics and estimates. Check them on the real parts before you print
+or connect anything. The last column says what to change.
+
+## Before printing the parts
+
+| Assumed | How to check | If it differs |
+| --- | --- | --- |
+| The motor shaft ends bare and level with the mounting face | Look at the motor from below | Change `magnet_web`; without a visible shaft end the encoder needs another place |
+| Motor is 26 mm long and 50 mm wide | Caliper | `motor_length`, `motor_diameter` |
+| Holes 16 and 19 mm apart, M3, and 3.2 mm of screw is safe | Caliper; feel the depth with a toothpick | `motor_hole_spacing_*`, `motor_screw_l`. A long screw destroys the winding |
+| Shaft is 4 mm | Caliper | `motor_shaft_d` |
+| Propeller adapter: 14 mm flange, 3 mm thick, M6 stud 14 mm long | Caliper | `adapter_*` |
+
+These names are in `hardware/parameters.yaml`. Generate the files again after a change.
+
+## Before connecting the motor
+
+| Assumed | How to check | If it differs |
+| --- | --- | --- |
+| The message "360 kg" about the motor meant 360 KV | Label on the motor or box | `motor_kv`, `motor_kt`, and the torque constant in `setup_odrive.py` |
+| Board is a Makerbase ODrive 3.6 with two motor outputs | Label and logo | A one-motor ODrive-S has other connectors and does not fit this wiring |
+| Board is the 24 V version | Label; `setup_odrive.py` compares it with your multimeter | The 56 V version works with the same settings |
+| Firmware is 0.5.1 | `setup_odrive.py` prints it | `firmware` in `config/drive.json`; only 0.5.1 and 0.5.6 are supported |
+| Supply gives 24 V and at least 5 A | Its label | Keep the drive at 3 A |
+| Brake resistor is about 2 ohm | Multimeter | Pass the value to `setup_odrive.py` |
+| One AS5048A encoder, behind the motor | Count them | Fill in `arm_encoder` in `config/drive.json` |
+| Raspberry Pi 4 or 5 with an isolated CAN board as `can0` | Look | `can_interface` in `config/drive.json` |
+| Stop button on GPIO17 | Wiring | `gpio_line` in `config/drive.json`. On some Pi 5 systems the pins are on `/dev/gpiochip4` |
+
+## During the first runs
+
+| Assumed | How to check | If it differs |
+| --- | --- | --- |
+| 7 pole pairs | ODrive calibration fails otherwise | `motor_pole_pairs`, `setup_odrive.py` |
+| 0.145 ohm and 50 µH per phase | ODrive measures both | `motor_phase_r`, `motor_phase_l` |
+| 0.0230 N·m per ampere | Known weight on a lever | `motor_kt`, `setup_odrive.py` |
+| 5 A is safe without a propeller's airflow | Motor temperature after ten minutes | Lower `current_limit` and `torque_limit` |
+| Dry friction 0.008 N·m, viscous 0.00001 N·m·s | Let the arm swing freely and fit the log | `friction_coulomb`, `friction_viscous` |
+| Rotor inertia 2.5·10⁻⁵ kg·m² | Same log | `rotor_inertia`. It is 2% of the total |
+| Moving parts weigh 74 g | Kitchen scale | `washer_count`, or the printed parts are not solid |
+| No noticeable cogging | Turn the shaft by hand | Not modelled. The controllers may shake near upright |
+
+## How much this matters
+
+The network was trained with 20% more and less mass and friction. The MPC, PID and swing-up are
+tuned from the parameter file, so correct it first and tune later.

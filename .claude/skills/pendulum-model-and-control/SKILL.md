@@ -1,0 +1,90 @@
+---
+name: pendulum-model-and-control
+description: Derive, check or simulate a single, double or rotary pendulum model, and design or review its PID, LQR, MPC, swing-up or learned controller.
+---
+
+# Pendulum model and control
+
+In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The rig is a direct-drive single pendulum. The other layouts below are for new mechanisms.
+
+One model feeds everything: the C++ plant, the MuJoCo and Gazebo files and the controller design. A sign or unit mistake here reaches the motor, so every result below ends with a check that can fail.
+
+## 1. Fix the rig before the maths
+
+Write these down first, and ask if any is unknown. They change the equations.
+
+- **Layout:** motor at the pivot; rotary (Furuta) arm with a passive link; cart; or a double pendulum with the motor at the shoulder and a passive elbow.
+- **Actuated and measured joints:** list both. Count inputs against degrees of freedom.
+- **Parameters:** mass, distance to the centre of mass, inertia about the centre of mass, link length, viscous and Coulomb friction, reflected rotor inertia, torque limit, sample time.
+
+Conventions, used in every file:
+
+- SI units, radians. Zero is hanging straight down, positive is counter-clockwise, upright is pi.
+- Double pendulum angles are **absolute**, measured from down. The elbow encoder reads the relative angle `q2 - q1`; convert in one place only.
+- State order is `[q1, q2, w1, w2]`.
+
+## 2. Models
+
+Single link, with `J = I + m l^2 + J_rotor`:
+
+    J q'' = tau - b q' - tau_c sign(q') - m g l sin(q)
+
+Double pendulum, with real links rather than point masses. `L1` is the length of link 1, `l1` and `l2` are distances to the centres of mass, `I1` and `I2` are about the centres of mass:
+
+    M11 = I1 + m1 l1^2 + m2 L1^2
+    M22 = I2 + m2 l2^2
+    M12 = M21 = m2 L1 l2 cos(q1 - q2)
+    h1 =  m2 L1 l2 sin(q1 - q2) w2^2
+    h2 = -m2 L1 l2 sin(q1 - q2) w1^2
+    G1 = (m1 l1 + m2 L1) g sin(q1)
+    G2 = m2 g l2 sin(q2)
+    M q'' + h + G = Q
+
+With joint torques and viscous friction at the joints, the generalised forces for absolute angles are:
+
+    Q1 = tau1 - tau2 - b1 w1 + b2 (w2 - w1)
+    Q2 = tau2 - b2 (w2 - w1)
+
+Friction at the elbow depends on the **relative** speed and acts on both links. Using `-b2 w2` alone is a common mistake.
+
+For any other layout, derive with the Lagrangian in SymPy, print `M`, `h` and `G`, and keep the script in the repository.
+
+## 3. Linearise from the model, not by hand
+
+Compute `A` and `B` from the nonlinear function, with SymPy or central differences, at each equilibrium. For point masses about hanging:
+
+    q1'' = [-(m1 + m2) g q1 + m2 g q2] / (m1 L1)
+    q2'' = (m1 + m2) g (q1 - q2) / (m1 L2)
+
+The denominators hold `m1`, not `m1 + m2` or `m2`. The project's first Python version, still in the git history, got this wrong.
+
+## 4. Checks that must pass
+
+Add each as an automated test.
+
+1. **Energy:** no friction, no torque. Energy drift stays below a stated bound, and shrinks at the integrator's order when the step is halved.
+2. **Independent derivation:** acceleration from the C++ code agrees with SymPy at random states, to about 1e-9 relative.
+3. **Linearisation:** analytic `A`, `B` agree with central differences of the nonlinear code.
+4. **Small swings:** simulated frequency matches the linear one. For a single link it is `sqrt(m g l / J)`.
+5. **Dissipation:** with friction and no torque, energy never rises.
+6. **Units:** check every term of every equation by hand once, and write units in the parameter names or comments.
+7. **MuJoCo:** `qacc` from `mj_forward` agrees with the model at several states, including one with torque. Set joint `damping`, `armature` and `frictionloss` to the same parameters.
+
+## 5. Controller order
+
+Move to the next step only after the current one works in simulation with sampling, delay, encoder quantisation, noise, torque limits and 20% parameter error.
+
+1. **PID** about hanging, then upright. Filter the derivative, take it on the measurement, and add anti-windup. A PID on one angle does not stabilise an underactuated double pendulum.
+2. **LQR** about upright. Check controllability first. Discretise exactly, with a zero-order hold at the real sample time, and solve the **discrete** Riccati equation. Start from Bryson's rule: `Q_ii = 1 / x_max^2`, `R = 1 / u_max^2`. Confirm all closed-loop eigenvalues lie inside the unit circle.
+3. **Observer.** Encoders give angle, not speed. Use a Kalman filter or a filtered difference. At 14 bits and 1 kHz, one count of raw difference is 0.38 rad/s.
+4. **Swing-up** by energy shaping, then switch to LQR inside a measured region of attraction, with hysteresis. For a single link with `E = J w^2 / 2 - m g l cos(q)` and `E_up = m g l`, use `tau = clip(k (E_up - E) sign(w))` with a kick at rest.
+5. **MPC.** Use the discrete model, torque limits as hard constraints, soft angle limits, and the LQR cost matrix `P` as terminal cost. Measure worst-case solve time on the Pi, not on a laptop. Define what happens when the solver is late.
+6. **Learning.** Only after LQR sets a baseline. Randomise parameters and delay, keep the same torque clamp and safety supervisor outside the policy, and compare on the same starting states.
+
+## 6. Saturation decides feasibility
+
+The holding torque at horizontal is `m g l`. Compare it with the torque limit before tuning anything. If the limit is lower, a swing-up is required and the region LQR can recover from is small: report that region, measured by simulation over a grid.
+
+## 7. Report
+
+Give the parameters with their source (CAD, weighed, identified or assumed), `A`, `B`, gains, closed-loop eigenvalues, peak torque, region of attraction, and which checks ran. Never call a controller stable on hardware from simulation alone.

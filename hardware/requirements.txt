@@ -1,0 +1,6 @@
+cadquery==2.8.0
+mujoco==4.2.0
+numpy>=2.0
+pytest>=8
+PyYAML>=6
+trimesh>=5.0

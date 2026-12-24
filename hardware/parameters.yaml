@@ -1,0 +1,108 @@
+# Parameter sheet: direct-drive single pendulum.
+#
+# This is the only file to edit by hand. The CAD, STEP/STL, MuJoCo model,
+# Gazebo model and plant_parameters.json are all generated from it.
+#
+# confidence:  high   = published by the maker of the part, or a physical constant
+#              medium = published by a reseller or for a clone, a standard part
+#                       size, or a design choice that is not yet built
+#              low    = a guess; measure it on the real part before building
+# A design choice has source "design".
+
+mechanism:
+  type: direct_drive_single_pendulum
+  status: "confirmed: direct drive, ReadyToSky 5010 360KV"
+
+parameters:
+  # --- Environment -----------------------------------------------------------
+  gravity:              {value: 9.81,   unit: m/s^2, confidence: high,   source: standard value}
+
+  # --- Motor: ReadyToSky 5010, 360 KV (motor and KV given by the owner) ----------
+  motor_kv:             {value: 360,    unit: rpm/V, confidence: high,   source: given by the owner}
+  motor_kt:             {value: 0.02297, unit: N*m/A, confidence: medium, source: "8.27 / KV, the ODrive convention"}
+  motor_pole_pairs:     {value: 7,      unit: "1",   confidence: high,   source: "12N14P, listings of the 5010 360KV"}
+  motor_phase_r:        {value: 0.145,  unit: ohm,   confidence: low,    source: "scaled by 1/KV^2 from RCTimer 5010 260, 530 and 620 KV figures, halved for phase to neutral"}
+  motor_phase_l:        {value: 5.0e-5, unit: H,     confidence: low,    source: "guess; the ODrive measures it during calibration"}
+  motor_mass:           {value: 92,     unit: g,     confidence: medium, source: "RCTimer and robu.in 5010 360KV; other sellers say 80 or 112 g"}
+  motor_diameter:       {value: 50,     unit: mm,    confidence: high,   source: every listing agrees}
+  motor_length:         {value: 26,     unit: mm,    confidence: medium, source: "RCTimer and robu.in; the 10 mm in other listings is the stator"}
+  motor_shaft_d:        {value: 4,      unit: mm,    confidence: medium, source: "ReadyToSky resellers; one says 3 mm"}
+  motor_rear_shaft_l:   {value: 0,      unit: mm,    confidence: low,    source: "guess: shaft end level with the mounting face"}
+  motor_hole_spacing_min: {value: 16,   unit: mm,    confidence: high,   source: "every listing: threaded holes at 16 and 19 mm, one across, one the other way"}
+  motor_hole_spacing_max: {value: 19,   unit: mm,    confidence: high,   source: "every listing: threaded holes at 16 and 19 mm"}
+  rotor_inertia:        {value: 2.5e-5, unit: kg*m^2, confidence: low,   source: "estimate: about 50 g of bell and magnets at 22 mm radius"}
+
+  # --- Friction (identify from a free-swing test) ----------------------------
+  friction_viscous:     {value: 1.0e-5, unit: N*m*s/rad, confidence: low, source: "estimate from 0.5 A idle current at 10 V, one listing"}
+  friction_coulomb:     {value: 0.008,  unit: N*m,   confidence: low,    source: "estimate from the same idle current; cogging torque is not modelled"}
+
+  # --- Supply and working limits ---------------------------------------------
+  supply_voltage:       {value: 24,     unit: V,     confidence: high,   source: "confirmed: 24 V bench or mains supply; its current rating is not known"}
+  current_limit:        {value: 5,      unit: A,     confidence: medium, source: "design: about 5 W of winding heat, to keep a small motor on a plastic mount cool"}
+  torque_limit:         {value: 0.10,   unit: N*m,   confidence: medium, source: "agreed with the motor safety design: under 5 A times the torque constant"}
+  velocity_limit:       {value: 22,     unit: rad/s, confidence: medium, source: "agreed with the motor safety design"}
+
+  # --- Arm: aluminium tube, 10 x 1 mm ----------------------------------------
+  tube_od:              {value: 10,     unit: mm,    confidence: medium, source: standard tube}
+  tube_id:              {value: 8,      unit: mm,    confidence: medium, source: standard tube}
+  arm_length:           {value: 250,    unit: mm,    confidence: medium, source: "design: axis to tube end"}
+  tube_start:           {value: 12,     unit: mm,    confidence: medium, source: "design: axis to the inner end of the tube"}
+
+  # --- Weight: stack of plain M10 washers (DIN 125) --------------------------
+  washer_count:         {value: 3,      unit: "1",   confidence: medium, source: "design: keeps the gravity torque under 75% of the torque limit"}
+  washer_od:            {value: 20,     unit: mm,    confidence: medium, source: DIN 125 M10}
+  washer_id:            {value: 10.5,   unit: mm,    confidence: medium, source: DIN 125 M10}
+  washer_t:             {value: 2,      unit: mm,    confidence: medium, source: "DIN 125 M10; weigh the stack"}
+  collar_od:            {value: 18,     unit: mm,    confidence: medium, source: design}
+  collar_l:             {value: 10,     unit: mm,    confidence: medium, source: design}
+  collar_end_gap:       {value: 2,      unit: mm,    confidence: medium, source: "design: tube left showing past the lower collar"}
+
+  # --- Propeller adapter: supplied with the motor, bolted to the bell --------
+  adapter_flange_od:    {value: 14,     unit: mm,    confidence: low,    source: typical size; no listing gives it}
+  adapter_flange_t:     {value: 3,      unit: mm,    confidence: low,    source: typical size; no listing gives it}
+  adapter_stud_d:       {value: 6,      unit: mm,    confidence: low,    source: "typical M6 stud; some 5010 kits use M5"}
+  adapter_stud_l:       {value: 14,     unit: mm,    confidence: low,    source: typical size; no listing gives it}
+
+  # --- Arm carrier (printed), clamped by the adapter's nut -------------------
+  carrier_t:            {value: 18,     unit: mm,    confidence: medium, source: design}
+  carrier_width:        {value: 26,     unit: mm,    confidence: medium, source: design}
+  carrier_length:       {value: 50,     unit: mm,    confidence: medium, source: "design: axis to the carrier's outer end"}
+  carrier_web:          {value: 6,      unit: mm,    confidence: medium, source: "design: plastic under the adapter's nut"}
+  carrier_bolt_1:       {value: 20,     unit: mm,    confidence: medium, source: "design: M3 bolt through the tube"}
+  carrier_bolt_2:       {value: 42,     unit: mm,    confidence: medium, source: "design: M3 bolt through the tube"}
+
+  # --- Frame (printed) -------------------------------------------------------
+  bell_proud:           {value: 6,      unit: mm,    confidence: medium, source: "design: bell standing out of the frame, room for motor length error"}
+  motor_plate_t:        {value: 8,      unit: mm,    confidence: medium, source: design}
+  motor_screw_l:        {value: 8,      unit: mm,    confidence: medium, source: "design: M3 x 8, which goes 3.2 mm into the motor"}
+  screw_recess:         {value: 3.2,    unit: mm,    confidence: medium, source: "design: hides the M3 heads from the encoder board"}
+  motor_clearance:      {value: 4,      unit: mm,    confidence: medium, source: "design: radial gap around the spinning bell"}
+  frame_half_w:         {value: 34,     unit: mm,    confidence: medium, source: design}
+  axis_height:          {value: 40,     unit: mm,    confidence: medium, source: "design: shaft axis above the table"}
+  foot_half_w:          {value: 62,     unit: mm,    confidence: medium, source: "design: room for a clamp each side"}
+  foot_depth:           {value: 85,     unit: mm,    confidence: medium, source: design}
+  foot_t:               {value: 8,      unit: mm,    confidence: medium, source: design}
+
+  # --- AS5048A encoder -------------------------------------------------------
+  magnet_d:             {value: 6,      unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  magnet_t:             {value: 2.5,    unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  magnet_web:           {value: 6,      unit: mm,    confidence: medium, source: "design: holder length between the shaft end and the magnet; print it longer or shorter to fit"}
+  holder_nose_l:        {value: 1,      unit: mm,    confidence: medium, source: "design: shaft-sized nose, so the holder clears the motor base"}
+  encoder_air_gap:      {value: 1.5,    unit: mm,    confidence: medium, source: "design: inside the manual's 0.5 to 3 mm range"}
+  encoder_chip_h:       {value: 1.1,    unit: mm,    confidence: medium, source: typical TSSOP-14 height}
+  encoder_board_l:      {value: 28,     unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  encoder_board_w:      {value: 22,     unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  encoder_board_t:      {value: 1.6,    unit: mm,    confidence: medium, source: standard board thickness}
+  encoder_hole_inset:   {value: 2.5,    unit: mm,    confidence: low,    source: "guess; the holder has slots"}
+  holder_od:            {value: 8,      unit: mm,    confidence: medium, source: design}
+  encoder_plate_t:      {value: 8,      unit: mm,    confidence: medium, source: design}
+
+  # --- Print fits ------------------------------------------------------------
+  slide_clearance:      {value: 0.2,    unit: mm,    confidence: medium, source: "design: added to a diameter; test on your printer"}
+
+  # --- Densities -------------------------------------------------------------
+  density_petg:         {value: 1270,   unit: kg/m^3, confidence: medium, source: "typical PETG; moving parts must be printed solid"}
+  density_aluminium:    {value: 2700,   unit: kg/m^3, confidence: high,  source: handbook value}
+  density_steel:        {value: 7850,   unit: kg/m^3, confidence: high,  source: handbook value}
+  density_ndfeb:        {value: 7500,   unit: kg/m^3, confidence: high,  source: handbook value}
+  density_fr4:          {value: 1850,   unit: kg/m^3, confidence: medium, source: handbook value}
