@@ -1,6 +1,6 @@
 /**
  * @file double_pendulum.hpp
- * @brief Two rigid links with a motor on each joint.
+ * @brief Two rigid links: a motor turns the shoulder and the elbow swings freely.
  */
 #pragma once
 
@@ -9,19 +9,20 @@
 
 namespace pendulum {
 
-/// One link of the double pendulum and the joint at its upper end, in SI units.
+/// One link and the joint at its upper end, in SI units.
 struct LinkParameters {
     double mass;              ///< Moving mass [kg].
     double com_distance;      ///< Upper joint to centre of mass [m].
     double com_inertia;       ///< Inertia about the centre of mass, with the direct-drive
                               ///< rotor that turns with this link [kg m^2].
-    double viscous_friction;  ///< Friction of the upper joint [N m s/rad].
+    double viscous_friction;  ///< Viscous friction of the upper joint [N m s/rad].
+    double coulomb_friction;  ///< Dry friction of the upper joint [N m].
 };
 
 /// Physical parameters of the double pendulum, in SI units.
 struct DoublePendulumParameters {
-    LinkParameters upper;       ///< Link on the fixed pivot; carries the second motor's stator.
-    LinkParameters lower;       ///< Link on the end of the upper one.
+    LinkParameters upper;       ///< Link on the motor shaft; carries the elbow.
+    LinkParameters lower;       ///< Link on the elbow.
     double upper_length;        ///< Distance between the two joints [m].
     double gravity = kGravity;  ///< Gravity [m/s^2].
 
@@ -30,27 +31,35 @@ struct DoublePendulumParameters {
 };
 
 /**
- * @brief Double pendulum with a direct-drive motor on each joint.
+ * @brief Double pendulum with a direct-drive motor on the shoulder only, also called a Pendubot.
  *
  * State \f$[\theta_1, \theta_2, \omega_1, \omega_2]\f$. Both angles are absolute, zero hanging
- * down and counter-clockwise positive. Input: the torque of each motor. The second motor pushes
- * link 2 and reacts on link 1, and its friction depends on \f$\omega_2 - \omega_1\f$. To model a
- * pendulum with a single motor, hold the other torque at zero.
+ * down and counter-clockwise positive. Input: the motor torque. Friction of the elbow depends on
+ * \f$\omega_2 - \omega_1\f$ and acts on both links.
  *
  * docs/model.md has the derivation.
  */
 class DoublePendulum {
   public:
     static constexpr int kStates = 4;  ///< Number of states.
-    static constexpr int kInputs = 2;  ///< Number of motors.
+    static constexpr int kInputs = 1;  ///< Number of motors.
     using State = Vector<kStates>;     ///< Angles [rad], then rates [rad/s].
-    using Input = Vector<kInputs>;     ///< Joint torques [N m].
+    using Input = Vector<kInputs>;     ///< Motor torque [N m].
+
+    /// Speed over which the smoothed dry friction reverses [rad/s].
+    static constexpr double kFrictionSpeed = 0.05;
 
     /// @throws std::invalid_argument if the parameters are not physical.
     explicit DoublePendulum(const DoublePendulumParameters& parameters);
 
-    /// Time derivative of the state.
-    State derivative(const State& state, const Input& torque) const;
+    /**
+     * @brief Time derivative of the state.
+     * @param state  State.
+     * @param torque Motor torque [N m].
+     * @param push   Torque of an outside force on each link, about its upper joint [N m].
+     */
+    State derivative(const State& state, const Input& torque,
+                     const Vector<2>& push = Vector<2>::Zero()) const;
 
     /// Kinetic plus potential energy [J]; zero at rest hanging down.
     double energy(const State& state) const;
@@ -58,22 +67,33 @@ class DoublePendulum {
     /// Rate of energy change: motor power minus friction loss [W].
     double power(const State& state, const Input& torque) const;
 
-    /// Equilibrium at a pair of absolute angles, with the torques that hold it.
-    Equilibrium<kStates, kInputs> equilibriumAt(double upper_angle, double lower_angle) const;
+    /// Largest gravity torque of each angle [N m]. Their sum loads the motor when both are level.
+    const Vector<2>& gravityTorque() const { return gravity_; }
 
-    /// Analytic linearisation about an equilibrium.
-    LinearModel<kStates, kInputs> linearize(const Equilibrium<kStates, kInputs>& point) const;
+    /// Both links upright and at rest. It needs no torque.
+    static Equilibrium<kStates, kInputs> upright() {
+        return {State(kPi, kPi, 0.0, 0.0), Input::Zero()};
+    }
+
+    /**
+     * @brief Analytic linearisation about any state, at rest or moving.
+     *
+     * Dry friction is left out: its slope at rest would look like a very strong damper.
+     */
+    LinearModel<kStates, kInputs> linearize(const State& state, const Input& torque) const;
+
+    /// Physical parameters.
+    const DoublePendulumParameters& parameters() const { return parameters_; }
 
   private:
-    Matrix<2, 2> massMatrix(double upper_angle, double lower_angle) const;
+    Matrix<2, 2> massMatrix(double difference) const;
+    Vector<2> friction(const Vector<2>& rates) const;
 
     DoublePendulumParameters parameters_;
-    double inertia_upper_;    ///< Constant term of M(0,0), about the fixed pivot.
-    double inertia_lower_;    ///< Constant term of M(1,1), about the second joint.
-    double coupling_;         ///< Factor of cos(theta_1 - theta_2) in the mass matrix.
-    Vector<2> gravity_;       ///< Largest gravity torque of each angle.
-    Matrix<2, 2> damping_;    ///< Joint friction mapped to absolute rates.
-    Matrix<2, 2> input_map_;  ///< Joint torques mapped to absolute angles.
+    double inertia_upper_;  ///< Constant term of M(0,0), about the shoulder.
+    double inertia_lower_;  ///< Constant term of M(1,1), about the elbow.
+    double coupling_;       ///< Factor of cos(theta_1 - theta_2) in the mass matrix.
+    Vector<2> gravity_;     ///< Largest gravity torque of each angle.
 };
 
 }  // namespace pendulum

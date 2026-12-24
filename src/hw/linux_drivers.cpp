@@ -203,7 +203,7 @@ bool GpioEstop::closed() {
            (values.bits & 1U) == 0;
 }
 
-SpiArmEncoder::SpiArmEncoder(const std::string& device, const EncoderMounting& mounting)
+SpiElbowEncoder::SpiElbowEncoder(const std::string& device, const EncoderMounting& mounting)
     : mounting_(mounting), device_(::open(device.c_str(), O_RDWR | O_CLOEXEC)) {
     if (device_.get() < 0) {
         throwErrno("cannot open " + device);
@@ -218,7 +218,7 @@ SpiArmEncoder::SpiArmEncoder(const std::string& device, const EncoderMounting& m
     }
 }
 
-ArmSample SpiArmEncoder::read() {
+ElbowSample SpiElbowEncoder::read() {
     // Each reply comes with the next word: clear old errors, then angle, then diagnostics.
     constexpr std::array<std::uint16_t, 4> kCommands = {
         as5048a::readCommand(as5048a::kClearError), as5048a::readCommand(as5048a::kAngle),

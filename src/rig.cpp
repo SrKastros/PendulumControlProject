@@ -1,6 +1,5 @@
 #include "pendulum/rig.hpp"
 
-#include <cmath>
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
@@ -8,6 +7,20 @@
 #include "validation.hpp"
 
 namespace pendulum {
+namespace {
+
+LinkParameters readLink(const nlohmann::json& json) {
+    const auto number = [&json](const char* key) { return json.at(key).get<double>(); };
+    LinkParameters link{};
+    link.mass = number("mass");
+    link.com_distance = number("joint_to_com");
+    link.com_inertia = number("inertia_about_com");
+    link.viscous_friction = number("friction_viscous");
+    link.coulomb_friction = number("friction_coulomb");
+    return link;
+}
+
+}  // namespace
 
 Rig loadRig(const std::string& path) {
     std::ifstream file(path);
@@ -16,30 +29,28 @@ Rig loadRig(const std::string& path) {
     }
 
     Rig rig{};
-    double total_inertia = 0.0;
     try {
         const nlohmann::json json = nlohmann::json::parse(file);
         const auto number = [&json](const char* key) { return json.at(key).get<double>(); };
-        rig.pendulum.mass = number("moving_mass");
-        rig.pendulum.com_distance = number("pivot_to_com");
-        rig.pendulum.com_inertia = number("inertia_about_com");
-        rig.pendulum.rotor_inertia = number("rotor_inertia");
-        rig.pendulum.viscous_friction = number("friction_viscous");
-        rig.pendulum.coulomb_friction = number("friction_coulomb");
+        rig.pendulum.upper = readLink(json.at("upper"));
+        rig.pendulum.lower = readLink(json.at("lower"));
+        rig.pendulum.upper.com_inertia += number("rotor_inertia");
+        rig.pendulum.upper_length = number("upper_length");
         rig.pendulum.gravity = number("gravity");
+        rig.lower_length = number("lower_length");
         rig.torque_limits.max << number("torque_limit");
         rig.velocity_limit = number("velocity_limit");
-        total_inertia = number("total_inertia_about_pivot");
+        rig.shoulder_travel = number("shoulder_travel_deg") * kPi / 180.0;
     } catch (const nlohmann::json::exception& error) {
         throw std::runtime_error("rig file " + path + ": " + error.what());
     }
 
+    rig.pendulum.validate();
     rig.torque_limits.validate();
+    detail::requirePositive(rig.lower_length, "lower_length");
     detail::requirePositive(rig.velocity_limit, "velocity_limit");
-    const double inertia = SinglePendulum(rig.pendulum).inertia();
-    if (!(std::abs(inertia - total_inertia) <= 1e-6 * inertia)) {
-        throw std::runtime_error("rig file " + path +
-                                 ": total_inertia_about_pivot does not match its parts");
+    if (!(rig.shoulder_travel > kPi)) {
+        throw std::invalid_argument("shoulder_travel_deg must exceed 180 to reach upright");
     }
     return rig;
 }

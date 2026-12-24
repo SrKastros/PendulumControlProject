@@ -1,5 +1,5 @@
 /// @file sim_rig.hpp
-/// @brief Simulated arm, ODrive, CAN link and encoders with fault switches.
+/// @brief Simulated double pendulum, ODrive, CAN link and encoders with fault switches.
 ///
 /// The drive model copies the ODrive fw-v0.5.6 behaviours that matter for safety:
 /// the 8 kHz watchdog that any axis frame feeds, the filtered SPI error rate, commutation
@@ -11,25 +11,17 @@
 #include <deque>
 #include <random>
 
+#include "pendulum/double_pendulum.hpp"
 #include "pendulum/hw/feedback_poller.hpp"
 #include "pendulum/hw/interfaces.hpp"
-#include "pendulum/rig.hpp"
 
 namespace pendulum::hw::sim {
 
-/// ReadyToSky 5010 360 KV motor and a small arm. The defaults are fixed for the tests;
-/// plantFrom() reads a rig. None of these values has been measured.
-struct PlantConfig {
-    double inertia = 0.0014678;        ///< [kg m^2]
-    double gravity_torque = 0.07236;   ///< [N m] m*g*l
-    double damping = 0.00001;          ///< [N m s/rad]
-    double coulomb = 0.008;            ///< [N m]
+/// ReadyToSky 5010 360 KV motor. Neither value has been measured.
+struct MotorConfig {
     double torque_constant = 0.02297;  ///< [N m/A]
     int pole_pairs = 7;                ///< Magnet pole pairs.
 };
-
-/// Simulated plant with the values of a rig file.
-PlantConfig plantFrom(const Rig& rig);
 
 /// ODrive settings used by the model, in ODrive units.
 struct DriveConfig {
@@ -46,52 +38,53 @@ struct DriveConfig {
 
 /// Switches a test can flip at any time.
 struct Faults {
-    bool motor_encoder_open = false;    ///< Data line open: reads 0xFFFF through the pull-up.
-    bool motor_encoder_zero = false;    ///< Data line shorted to ground: reads a valid zero.
-    bool motor_encoder_frozen = false;  ///< Valid frames, angle no longer changes.
-    double motor_encoder_loss = 0.0;    ///< Chance that one sample is corrupted.
-    double motor_magnet_slip = 0.0;     ///< [rad]
-    double motor_magnet_drift = 0.0;    ///< [rad/s] slowly growing slip.
-    bool arm_encoder_open = false;      ///< Data line of the arm encoder open.
-    bool arm_encoder_frozen = false;    ///< Arm encoder angle no longer changes.
-    bool arm_magnet_weak = false;       ///< Arm encoder reports a weak magnet.
-    bool to_drive_cut = false;          ///< Frames from the Pi do not arrive.
-    bool from_drive_cut = false;        ///< Frames from the drive do not arrive.
-    bool heartbeat_cut = false;         ///< Only the heartbeat frames are missing.
-    bool stop_frames_lost = false;      ///< Only the emergency stop frames are lost.
-    double frame_loss = 0.0;            ///< Chance that one frame is lost.
-    bool foreign_polling = false;       ///< Another program polls the drive on the bus.
-    bool estop_pressed = false;         ///< Stop button pressed.
-    bool estop_aux_to_drive = true;     ///< Auxiliary contact wired to the drive.
-    bool supply_cut_by_estop = true;    ///< The button also cuts the motor supply.
-    double bus_voltage_offset = 0.0;    ///< [V]
-    double push = 0.0;                  ///< External torque on the arm, such as a hand [N m].
+    bool motor_encoder_open = false;     ///< Data line open: reads 0xFFFF through the pull-up.
+    bool motor_encoder_zero = false;     ///< Data line shorted to ground: reads a valid zero.
+    bool motor_encoder_frozen = false;   ///< Valid frames, angle no longer changes.
+    double motor_encoder_loss = 0.0;     ///< Chance that one sample is corrupted.
+    double motor_magnet_slip = 0.0;      ///< [rad]
+    double motor_magnet_drift = 0.0;     ///< [rad/s] slowly growing slip.
+    bool elbow_encoder_open = false;     ///< Data line of the elbow encoder open.
+    bool elbow_encoder_frozen = false;   ///< Elbow encoder angle no longer changes.
+    bool elbow_magnet_weak = false;      ///< Elbow encoder reports a weak magnet.
+    double elbow_magnet_slip = 0.0;      ///< [rad]
+    bool to_drive_cut = false;           ///< Frames from the Pi do not arrive.
+    bool from_drive_cut = false;         ///< Frames from the drive do not arrive.
+    bool heartbeat_cut = false;          ///< Only the heartbeat frames are missing.
+    bool stop_frames_lost = false;       ///< Only the emergency stop frames are lost.
+    double frame_loss = 0.0;             ///< Chance that one frame is lost.
+    bool foreign_polling = false;        ///< Another program polls the drive on the bus.
+    bool estop_pressed = false;          ///< Stop button pressed.
+    bool estop_aux_to_drive = true;      ///< Auxiliary contact wired to the drive.
+    bool supply_cut_by_estop = true;     ///< The button also cuts the motor supply.
+    double bus_voltage_offset = 0.0;     ///< [V]
+    Vector<2> push = Vector<2>::Zero();  ///< Outside torque on each link, such as a hand [N m].
 };
 
 /// @brief The complete simulated rig. Advance it with run().
-class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
+class SimRig final : public MotorDrive, public ElbowEncoder, public EstopContact {
   public:
-    /// @param plant       Motor and arm.
-    /// @param drive       Drive settings.
-    /// @param start_angle [rad] arm angle at the start, zero hanging down.
-    /// @param seed        Seed of the noise and of the random faults.
-    SimRig(const PlantConfig& plant, const DriveConfig& drive, double start_angle, unsigned seed);
+    /// @param pendulum Both links.
+    /// @param drive    Drive settings.
+    /// @param start    Angles and speeds of both links at the start.
+    /// @param seed     Seed of the noise and of the random faults.
+    SimRig(const DoublePendulum& pendulum, const DriveConfig& drive, const Vector<4>& start,
+           unsigned seed);
 
-    /// Advances plant, drive and bus by the given time in 125 us steps.
+    /// Advances pendulum, drive and bus by the given time in 125 us steps.
     void run(Micros duration);
 
     DriveFeedback feedback() override { return received_; }
     void send(DriveAction action, double torque) override;
-    /// Reads the simulated encoder on the arm.
-    ArmSample read() override;
+    /// Reads the simulated encoder of the elbow.
+    ElbowSample read() override;
     bool closed() override { return !faults.estop_pressed; }
 
     /// Restarts the drive processor, as a brown-out would.
     void rebootDrive();
 
     Micros now() const { return now_; }                   ///< Simulated time.
-    double angle() const { return angle_; }               ///< [rad] true arm angle, unwrapped.
-    double speed() const { return speed_; }               ///< [rad/s]
+    const Vector<4>& state() const { return state_; }     ///< True angles and speeds.
     bool armed() const { return armed_; }                 ///< True while the motor carries current.
     double motorTorque() const { return motor_torque_; }  ///< [N m] real shaft torque.
     std::uint32_t driveError() const { return axis_error_; }  ///< Axis error bits.
@@ -99,7 +92,7 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
 
     Faults faults;  ///< Faults to inject now.
 
-    bool held = false;        ///< Someone holds the arm and moves it at hand_speed.
+    bool held = false;        ///< Someone holds both links in line and turns them at hand_speed.
     double hand_speed = 0.0;  ///< [rad/s]
 
     static constexpr std::uint32_t kEncoderFailed = 0x100;  ///< Axis error: encoder.
@@ -129,7 +122,8 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
     void publish();
     bool chance(double probability);
 
-    PlantConfig plant_;
+    DoublePendulum pendulum_;
+    MotorConfig motor_;
     DriveConfig cfg_;
     std::mt19937 rng_;
     std::deque<Command> to_drive_;
@@ -138,8 +132,7 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
     DriveFeedback received_;
 
     Micros now_ = 0;
-    double angle_;
-    double speed_ = 0.0;
+    Vector<4> state_;
     double motor_torque_ = 0.0;
     double bus_ = 24.0;
 
@@ -153,8 +146,8 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
     double drive_speed_ = 0.0;  ///< [rad/s]
     double frozen_motor_ = 0.0;
     bool was_frozen_motor_ = false;
-    double frozen_arm_ = 0.0;
-    bool was_frozen_arm_ = false;
+    double frozen_elbow_ = 0.0;
+    bool was_frozen_elbow_ = false;
     bool endstop_ = false;
     double endstop_time_ = 0.0;
 };

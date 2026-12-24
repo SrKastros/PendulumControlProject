@@ -16,7 +16,7 @@
 namespace pendulum {
 
 /**
- * @brief Neural network policy for the single pendulum.
+ * @brief Neural network policy for balancing the double pendulum.
  *
  * Two hidden layers of tanh neurons and a tanh output, scaled to the torque limit. The output is
  * made odd in the state,
@@ -28,7 +28,7 @@ namespace pendulum {
  */
 class NeuralPolicy {
   public:
-    static constexpr int kInputs = 2;   ///< Angle error and rate.
+    static constexpr int kInputs = 4;   ///< Two angle errors and two rates.
     static constexpr int kHidden = 32;  ///< Neurons in each hidden layer.
 
     /// Weights of the network.
@@ -49,10 +49,10 @@ class NeuralPolicy {
 
     /**
      * @brief Computes the torque for a state error.
-     * @param error Angle error from upright, wrapped [rad], and rate [rad/s].
+     * @param error Angle errors from upright, wrapped [rad], and rates [rad/s].
      * @return Torque [N m], at most maxTorque() in size.
      */
-    Vector<1> operator()(const Vector<2>& error) const;
+    Vector<1> operator()(const Vector<4>& error) const;
 
     /// Torque at full output [N m].
     double maxTorque() const { return max_torque_; }
@@ -78,7 +78,7 @@ class NeuralPolicy {
 
 /// One training example: a state error and the torque an expert applies there.
 struct PolicyExample {
-    Vector<2> error;  ///< Angle error [rad] and rate [rad/s].
+    Vector<4> error;  ///< Angle errors [rad] and rates [rad/s].
     double torque;    ///< Expert torque [N m].
 };
 

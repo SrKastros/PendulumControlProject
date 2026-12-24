@@ -96,14 +96,14 @@ class GpioEstop final : public EstopContact {
     FileDescriptor line_;
 };
 
-/// AS5048A on the arm, on an SPI bus of the Raspberry Pi.
-class SpiArmEncoder final : public ArmEncoder {
+/// AS5048A of the elbow, on an SPI bus of the Raspberry Pi.
+class SpiElbowEncoder final : public ElbowEncoder {
   public:
     /// @throws std::system_error if the SPI device cannot be opened.
-    SpiArmEncoder(const std::string& device, const EncoderMounting& mounting);
+    SpiElbowEncoder(const std::string& device, const EncoderMounting& mounting);
 
     /// Reads the angle and the magnet state in one SPI message.
-    ArmSample read() override;
+    ElbowSample read() override;
 
   private:
     EncoderMounting mounting_;

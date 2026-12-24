@@ -16,12 +16,12 @@ class MotorDrive {
     virtual void send(DriveAction action, double torque) = 0;
 };
 
-/// @brief Encoder on the arm, read directly by the Raspberry Pi.
-class ArmEncoder {
+/// @brief Encoder of the elbow, read directly by the Raspberry Pi.
+class ElbowEncoder {
   public:
-    virtual ~ArmEncoder() = default;
-    /// Takes one reading; ArmSample::valid tells whether it can be used.
-    virtual ArmSample read() = 0;
+    virtual ~ElbowEncoder() = default;
+    /// Takes one reading; ElbowSample::valid tells whether it can be used.
+    virtual ElbowSample read() = 0;
 };
 
 /// @brief Auxiliary contact of the emergency stop button.

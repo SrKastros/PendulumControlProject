@@ -4,7 +4,6 @@
  */
 #pragma once
 
-#include <optional>
 #include <string>
 
 #include "pendulum/hw/linux_drivers.hpp"
@@ -13,22 +12,22 @@
 
 namespace pendulum::hw {
 
-/// Second encoder, on the arm.
-struct ArmEncoderConfig {
+/// Encoder of the elbow.
+struct ElbowEncoderConfig {
     std::string device;        ///< SPI device such as /dev/spidev0.0.
     EncoderMounting mounting;  ///< Zero and direction.
 };
 
 /// Everything in config/drive.json.
 struct RigConfig {
-    CanDriveConfig drive;                         ///< ODrive connection.
-    bool calibrated = false;                      ///< False while the motor zero is not measured.
-    std::string estop_chip;                       ///< GPIO chip of the stop button.
-    unsigned estop_line = 0;                      ///< GPIO line of the stop button.
-    std::optional<ArmEncoderConfig> arm_encoder;  ///< Empty with one encoder.
-    double balance_window = 0.0;                  ///< Allowed angle either side of upright [rad].
-    double bus_min = 0.0;                         ///< Lowest bus voltage [V].
-    double bus_max = 0.0;                         ///< Highest bus voltage [V].
+    CanDriveConfig drive;              ///< ODrive connection.
+    bool calibrated = false;           ///< False while an encoder zero is not measured.
+    std::string estop_chip;            ///< GPIO chip of the stop button.
+    unsigned estop_line = 0;           ///< GPIO line of the stop button.
+    ElbowEncoderConfig elbow_encoder;  ///< Encoder read by the Raspberry Pi.
+    double balance_window = 0.0;       ///< Allowed angle of both links from upright [rad].
+    double bus_min = 0.0;              ///< Lowest bus voltage [V].
+    double bus_max = 0.0;              ///< Highest bus voltage [V].
 };
 
 /**
@@ -39,8 +38,8 @@ RigConfig loadRigConfig(const std::string& path);
 
 /// Which angles the supervisor allows.
 enum class Window : std::uint8_t {
-    Balance,  ///< Near upright only: a hand lifts the arm before arming.
-    Full      ///< One full turn either way from hanging, for swinging up.
+    Balance,  ///< Near upright only: a hand lifts both links before arming.
+    Full      ///< All that the shoulder cables allow, for swinging up.
 };
 
 /// Limits of the supervisor, from the generated rig file and the drive file.
