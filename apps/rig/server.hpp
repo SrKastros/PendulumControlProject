@@ -15,9 +15,11 @@ namespace pendulum::rig {
 
 /// Fixed facts that the screen shows.
 struct ScreenInfo {
-    hw::SafetyConfig limits;  ///< Limits of the supervisor.
-    std::string ui_folder;    ///< Folder with index.html.
-    int port = 8080;          ///< TCP port on 127.0.0.1.
+    hw::SafetyConfig limits;    ///< Limits of the supervisor.
+    double upper_length = 0.0;  ///< Shoulder to elbow [m].
+    double lower_length = 0.0;  ///< Elbow to the end of the lower link [m].
+    std::string ui_folder;      ///< Folder with index.html.
+    int port = 8080;            ///< TCP port on 127.0.0.1.
 };
 
 /**

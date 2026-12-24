@@ -24,15 +24,16 @@ bool localHost(const httplib::Request& request) {
 
 json toJson(const std::vector<hw::CycleReport>& reports) {
     json message;
-    for (const char* key : {"t", "angle", "speed", "torque", "requested"}) {
+    for (const char* key : {"t", "upper", "lower", "upper_speed", "lower_speed", "torque"}) {
         message[key] = json::array();
     }
     for (const hw::CycleReport& r : reports) {
         message["t"].push_back(static_cast<double>(r.time) * 1e-6);
-        message["angle"].push_back(r.angle);
-        message["speed"].push_back(r.speed);
+        message["upper"].push_back(r.state[0]);
+        message["lower"].push_back(r.state[1]);
+        message["upper_speed"].push_back(r.state[2]);
+        message["lower_speed"].push_back(r.state[3]);
         message["torque"].push_back(r.torque);
-        message["requested"].push_back(r.requested);
     }
     const hw::CycleReport& last = reports.back();
     message["mode"] = hw::modeName(last.mode);
@@ -67,12 +68,11 @@ struct Server::Impl {
         return {{"real", backend.real()},
                 {"controllers", loop.names()},
                 {"torque_limit", info.limits.torque_limit},
-                {"speed_limit", info.limits.speed_limit},
-                {"angle_min", info.limits.angle_min},
-                {"angle_max", info.limits.angle_max},
-                {"bus_min", info.limits.bus_min},
-                {"bus_max", info.limits.bus_max},
-                {"two_encoders", info.limits.has_arm_encoder}};
+                {"shoulder_speed", info.limits.shoulder_speed},
+                {"shoulder_travel", info.limits.shoulder_travel},
+                {"balance_window", info.limits.balance_window},
+                {"upper_length", info.upper_length},
+                {"lower_length", info.lower_length}};
     }
 
     /// Adds a request that changes something.

@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <memory>
 #include <string>
@@ -26,7 +27,7 @@ struct NamedController {
 struct CycleReport {
     Micros time = 0;  ///< Start of the cycle.
     /// Estimated angles [rad] and speeds [rad/s] of both links, as the controllers see them.
-    Vector<4> state = Vector<4>::Zero();
+    std::array<double, 4> state{};
     double requested = 0.0;        ///< Torque the controller asked for [N m].
     double torque = 0.0;           ///< Torque the supervisor let through [N m].
     double bus_voltage = 0.0;      ///< Supply at the drive [V].

@@ -11,7 +11,6 @@ const CONTROLLERS = {
   pid: "PID",
   mpc: "Model predictive (MPC)",
   neural: "Neural network",
-  swingup: "Swing-up, then MPC",
 };
 
 const FAULTS = {
@@ -20,20 +19,19 @@ const FAULTS = {
   MotorAngleLost: "No motor angle arrives. Check the CAN cable and the drive settings.",
   DriveError: "The motor drive reports an error. Clear the fault once the cause is gone.",
   DriveNotArmed: "The motor drive switched itself off.",
-  ArmEncoderLost: "The encoder on the arm does not answer. Check its cable.",
-  Magnet: "The magnet on the arm is too weak, too close or missing.",
-  EncodersDisagree: "The two encoders disagree. A magnet or the coupling has slipped.",
-  AngleLimit: "The arm is outside its allowed range. Lift it upright by hand.",
-  SpeedLimit: "The arm turned too fast.",
+  ElbowEncoderLost: "The elbow encoder does not answer. Check its cable.",
+  Magnet: "The elbow magnet is too weak, too close or missing.",
+  ElbowSpeedLimit: "The lower link turned too fast.",
+  SpeedLimit: "The upper link turned too fast.",
   BusVoltage: "The supply voltage is out of range.",
   LoopOverrun: "The control loop was late. Close other programs on this computer.",
   BadCommand: "The controller returned an invalid torque.",
   ArmTimeout: "The motor drive did not start in time.",
-  EncoderFrozen: "The motor encoder is stuck on one value. Check the magnet and the cable.",
+  EncoderFrozen: "An encoder is stuck on one value. Check the magnet and the cable.",
   OperatorStop: "You pressed stop.",
   OperatorLost: "This screen was closed or hidden, so the motor stopped.",
-  RestCheckMissing: "Let the arm hang down, still, for one second. This checks the encoder zero. " +
-    "If it already hangs still, the zero has moved. Find out why before you go on.",
+  RestCheckMissing: "Let both links hang down, still, for one second. This checks the encoder " +
+    "zeros. If they already hang still, a zero has moved. Find out why before you go on.",
   ForeignSender: "Another program is sending commands to the drive. Close it.",
 };
 
@@ -43,7 +41,19 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 let info = null;
 let status = null;
 let lastMessage = -Infinity;
-const history = { t: [], angle: [], speed: [], torque: [] };
+const history = { t: [], upper: [], lower: [], upper_speed: [], lower_speed: [], torque: [] };
+
+/** What to do about links outside their allowed range. */
+function angleLimitText() {
+  const turned = Math.abs(history.upper.at(-1) ?? 0);
+  if (turned > info.shoulder_travel) {
+    const way = history.upper.at(-1) > 0 ? "clockwise" : "counter-clockwise";
+    return `The upper link has wound up its cable. Turn it back ${way} by hand until it hangs.`;
+  }
+  return info.balance_window > 0
+    ? "The links are outside the allowed range. Lift both upright by hand."
+    : "The upper link left its allowed range.";
+}
 
 /** Angle error from upright, in degrees between -180 and 180. */
 function fromUpright(angle) {
@@ -52,7 +62,7 @@ function fromUpright(angle) {
   return (error - turn * Math.round(error / turn)) * DEGREES;
 }
 
-/** Angles from upright for a line. An arm that sways around hanging stays on one side. */
+/** Angles from upright for a line. A link that sways around hanging stays on one side. */
 function angleLine(angles) {
   let previous = 0;
   return angles.map((angle) => {
@@ -113,17 +123,35 @@ function drawScale() {
       $("ticks").append(label);
     }
   }
-  if (info.angle_max - info.angle_min < 2 * Math.PI) {
-    $("window").setAttribute("d", `M0 0 L${arc(135, info.angle_min, info.angle_max)} Z`);
+  if (info.balance_window > 0) {
+    const [from, to] = [Math.PI - info.balance_window, Math.PI + info.balance_window];
+    $("window").setAttribute("d", `M0 0 L${arc(135, from, to)} Z`);
   }
 }
 
-function drawDial() {
-  const angle = history.angle.at(-1);
-  $("arm").setAttribute("transform", `rotate(${-angle * DEGREES})`);
+/** Elbow and tip of the drawn links at one sample. Their lengths are to scale. */
+function joints(upper, lower) {
+  const scale = 128 / (info.upper_length + info.lower_length);
+  const elbow = point(scale * info.upper_length, upper);
+  const reach = point(scale * info.lower_length, lower);
+  return { elbow, tip: [elbow[0] + reach[0], elbow[1] + reach[1]] };
+}
 
-  const recent = history.angle.slice(-25);
-  $("trail").setAttribute("d", `M${recent.map((a) => point(110, a).join(" ")).join(" L")}`);
+function placeLine(id, [x1, y1], [x2, y2]) {
+  for (const [name, value] of Object.entries({ x1, y1, x2, y2 })) $(id).setAttribute(name, value);
+}
+
+function drawDial() {
+  const angle = history.upper.at(-1);
+  const { elbow, tip } = joints(angle, history.lower.at(-1));
+  placeLine("upper", [0, 0], elbow);
+  placeLine("lower", elbow, tip);
+  $("elbow").setAttribute("cx", elbow[0]);
+  $("elbow").setAttribute("cy", elbow[1]);
+
+  const lower = history.lower.slice(-40);
+  const path = history.upper.slice(-40).map((a, i) => joints(a, lower[i]).tip.join(" "));
+  $("trail").setAttribute("d", `M${path.join(" L")}`);
 
   const torque = history.torque.at(-1) / info.torque_limit;
   const visible = Math.abs(torque) > 0.02;
@@ -140,10 +168,10 @@ function drawDial() {
 
 // ---------------------------------------------------------------- Charts
 
-/** One measure over the last seconds. Limits are dashed; the pointer reads off a value. */
+/** One or two lines over the last seconds. Limits are dashed; the pointer reads off the values. */
 class Chart {
-  constructor(id, key, color, range, limit, convert = (values) => values) {
-    Object.assign(this, { key, color, range, limit, convert, pointer: null });
+  constructor(id, lines, range, limit, convert = (values) => values) {
+    Object.assign(this, { lines, range, limit, convert, pointer: null });
     this.canvas = $(id);
     this.canvas.addEventListener("pointermove", (e) => (this.pointer = e.offsetX));
     this.canvas.addEventListener("pointerleave", () => (this.pointer = null));
@@ -151,7 +179,7 @@ class Chart {
 
   draw() {
     const { canvas } = this;
-    this.values = this.convert(history[this.key]);
+    const values = this.lines.map(({ key }) => this.convert(history[key]));
     const scale = window.devicePixelRatio || 1;
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
@@ -202,34 +230,41 @@ class Chart {
       g.fillText("limit", left + 4, y(this.limit) - 1);
     }
 
-    g.strokeStyle = css(this.color);
+    g.save();
+    g.beginPath();
+    g.rect(left, 0, right - left, height);
+    g.clip();
     g.lineWidth = 2;
     g.lineJoin = "round";
-    g.beginPath();
-    let previous = null;
-    history.t.forEach((t, i) => {
-      const value = this.values[i];
-      // Going past the edge of the scale is not a jump of the arm, so the line is broken there.
-      const jump = previous !== null && Math.abs(value - previous) > this.range;
-      if (previous === null || jump) g.moveTo(x(t), y(value));
-      else g.lineTo(x(t), y(value));
-      previous = value;
+    this.lines.forEach(({ color }, line) => {
+      g.strokeStyle = css(color);
+      g.beginPath();
+      let previous = null;
+      history.t.forEach((t, i) => {
+        const value = values[line][i];
+        // Going past the edge of the scale is not a jump of the link, so the line is broken there.
+        const jump = previous !== null && Math.abs(value - previous) > this.range;
+        if (previous === null || jump) g.moveTo(x(t), y(value));
+        else g.lineTo(x(t), y(value));
+        previous = value;
+      });
+      g.stroke();
     });
-    g.stroke();
+    g.restore();
 
     if (this.pointer !== null && history.t.length > 0) {
       const time = end - ((right - this.pointer) / (right - left)) * SECONDS_SHOWN;
       let nearest = history.t.findIndex((t) => t >= time);
       if (nearest < 0) nearest = history.t.length - 1;
       const at = x(history.t[nearest]);
-      const value = this.values[nearest];
+      const read = this.lines.map(({ name }, i) => `${name}${values[i][nearest].toFixed(2)}`);
       g.strokeStyle = css("--quiet");
       g.lineWidth = 1;
       g.beginPath();
       g.moveTo(at, top);
       g.lineTo(at, bottom);
       g.stroke();
-      const text = `${value.toFixed(2)}, ${(end - history.t[nearest]).toFixed(1)} s ago`;
+      const text = `${read.join(", ")}, ${(end - history.t[nearest]).toFixed(1)} s ago`;
       const wide = g.measureText(text).width + 12;
       const box = Math.min(Math.max(at + 6, left), right - wide);
       g.fillStyle = css("--ink");
@@ -263,15 +298,16 @@ function describe() {
     case "disarmed":
       if (status.faults.length > 0) return ["Not ready", "Before the motor can start:"];
       return ["Ready", info.real
-        ? "Clear the arm's full circle and keep the stop button within reach."
-        : "The motor is off and the arm swings freely."];
+        ? "Clear the full circle of both links and keep the stop button within reach."
+        : "The motor is off and both links swing freely."];
     case "arming":
       return ["Starting", "Waiting for the motor drive."];
     case "active": {
-      const upright = Math.abs(fromUpright(history.angle.at(-1))) < 3;
-      return upright
-        ? ["Balancing", "The controller holds the arm upright."]
-        : ["Moving", "The controller brings the arm upright."];
+      const farthest = Math.max(...["upper", "lower"].map((key) =>
+        Math.abs(fromUpright(history[key].at(-1)))));
+      return farthest < 10
+        ? ["Balancing", "The controller holds both links upright."]
+        : ["Swinging up", "After a fall it lets the links settle, then tries again."];
     }
     case "recovering":
       return ["Clearing", "Waiting for the motor drive."];
@@ -289,7 +325,8 @@ function showState() {
   $("status").dataset.mode = status ? status.mode : "offline";
   setText($("state"), title);
   setText($("advice"), advice);
-  const reasons = (status?.faults ?? []).map((name) => FAULTS[name] ?? name);
+  const reasons = (status?.faults ?? []).map((name) =>
+    name === "AngleLimit" ? angleLimitText() : FAULTS[name] ?? name);
   if ($("reasons").dataset.shown !== reasons.join()) {
     $("reasons").dataset.shown = reasons.join();
     $("reasons").replaceChildren(...reasons.map((text) => {
@@ -309,8 +346,8 @@ function showState() {
 }
 
 function showReadings() {
-  setText($("angle"), `${fromUpright(history.angle.at(-1)).toFixed(1)}°`);
-  setText($("speed"), `${history.speed.at(-1).toFixed(1)} rad/s`);
+  setText($("upper-angle"), `${fromUpright(history.upper.at(-1)).toFixed(1)}°`);
+  setText($("lower-angle"), `${fromUpright(history.lower.at(-1)).toFixed(1)}°`);
   setText($("torque"), `${history.torque.at(-1).toFixed(2)} N m`);
   setText($("bus"), `${status.bus.toFixed(1)} V`);
 }
@@ -373,10 +410,15 @@ async function start() {
   $("lab").hidden = info.real;
   for (const name of info.controllers) $("controller").add(new Option(CONTROLLERS[name] ?? name, name));
   drawScale();
+  const both = (suffix) => [
+    { key: `upper${suffix}`, color: "--upper", name: "upper " },
+    { key: `lower${suffix}`, color: "--lower", name: "lower " },
+  ];
   charts = [
-    new Chart("chart-angle", "angle", "--arm", ANGLE_SCALE, null, angleLine),
-    new Chart("chart-speed", "speed", "--arm", 1.25 * info.speed_limit, info.speed_limit),
-    new Chart("chart-torque", "torque", "--drive", 1.5 * info.torque_limit, info.torque_limit),
+    new Chart("chart-angle", both(""), ANGLE_SCALE, null, angleLine),
+    new Chart("chart-speed", both("_speed"), 2 * info.shoulder_speed, info.shoulder_speed),
+    new Chart("chart-torque", [{ key: "torque", color: "--ink", name: "" }],
+      1.5 * info.torque_limit, info.torque_limit),
   ];
 
   const stream = new EventSource("/api/stream");

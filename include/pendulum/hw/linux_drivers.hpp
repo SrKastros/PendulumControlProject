@@ -21,7 +21,7 @@ Micros monotonicMicros();
 
 /// How a magnetic encoder sits on its shaft.
 struct EncoderMounting {
-    int zero_count = 0;  ///< Raw count with the arm hanging down.
+    int zero_count = 0;  ///< Raw count with both links hanging down.
     int direction = 1;   ///< +1 if the count rises counter-clockwise, otherwise -1.
 };
 
@@ -105,9 +105,13 @@ class SpiElbowEncoder final : public ElbowEncoder {
     /// Reads the angle and the magnet state in one SPI message.
     ElbowSample read() override;
 
+    /// Raw count of the last reading; empty if it failed.
+    std::optional<int> count() const { return count_; }
+
   private:
     EncoderMounting mounting_;
     FileDescriptor device_;
+    std::optional<int> count_;
 };
 
 }  // namespace pendulum::hw

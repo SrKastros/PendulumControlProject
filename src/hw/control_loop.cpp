@@ -78,7 +78,8 @@ CycleReport ControlLoop::cycle(Micros now) {
     }
 
     report.time = now;
-    report.state = observer_.state();
+    const Vector<4>& state = observer_.state();
+    report.state = {state(0), state(1), state(2), state(3)};
     report.torque = out.torque;
     report.bus_voltage = in.drive.bus_voltage;
     report.mode = supervisor_.mode();

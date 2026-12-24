@@ -219,6 +219,7 @@ SpiElbowEncoder::SpiElbowEncoder(const std::string& device, const EncoderMountin
 }
 
 ElbowSample SpiElbowEncoder::read() {
+    count_.reset();
     // Each reply comes with the next word: clear old errors, then angle, then diagnostics.
     constexpr std::array<std::uint16_t, 4> kCommands = {
         as5048a::readCommand(as5048a::kClearError), as5048a::readCommand(as5048a::kAngle),
@@ -247,6 +248,7 @@ ElbowSample SpiElbowEncoder::read() {
     if (!angle || !diagnostics) {
         return {};
     }
+    count_ = *angle;
     return {true, as5048a::magnetGood(*diagnostics), countToAngle(*angle, mounting_)};
 }
 

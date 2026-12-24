@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pendulum</title>
+  <title>Double pendulum</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>Pendulum</h1>
+    <h1>Double pendulum</h1>
     <p id="rig" class="rig">Connecting</p>
     <label class="controller">Controller
       <select id="controller" disabled></select>
@@ -17,25 +17,24 @@
   </header>
 
   <main>
-    <section class="stage" aria-label="Arm">
+    <section class="stage" aria-label="Links">
       <svg id="dial" viewBox="-170 -170 340 340" role="img" aria-labelledby="dial-text">
-        <title id="dial-text">Arm position</title>
+        <title id="dial-text">Position of both links</title>
         <g id="ticks"></g>
         <path id="window" class="window"></path>
         <path id="trail" class="trail"></path>
+        <line id="lower" class="link lower"></line>
+        <line id="upper" class="link upper"></line>
+        <circle id="motor" class="motor" r="15"></circle>
+        <circle class="pin" r="4"></circle>
+        <circle id="elbow" class="elbow" r="4"></circle>
         <path id="torque-arc" class="torque-arc"></path>
         <path id="torque-head" class="torque-head"></path>
-        <g id="arm" class="arm">
-          <rect x="-4" y="-14" width="8" height="140" rx="2"></rect>
-          <rect class="weight" x="-16" y="100" width="32" height="20" rx="2"></rect>
-          <circle r="13"></circle>
-        </g>
-        <circle class="shaft" r="4"></circle>
       </svg>
       <dl class="readings">
-        <div><dt>Angle from upright</dt><dd id="angle">–</dd></div>
-        <div><dt>Speed</dt><dd id="speed">–</dd></div>
-        <div><dt>Torque</dt><dd id="torque">–</dd></div>
+        <div><dt class="key upper">Upper link</dt><dd id="upper-angle">–</dd></div>
+        <div><dt class="key lower">Lower link</dt><dd id="lower-angle">–</dd></div>
+        <div><dt>Motor torque</dt><dd id="torque">–</dd></div>
         <div><dt>Supply</dt><dd id="bus">–</dd></div>
       </dl>
     </section>
@@ -53,15 +52,16 @@
       <fieldset id="lab" hidden>
         <legend>Try it in the simulation</legend>
         <div class="tools">
-          <button type="button" data-act="push">Push the arm</button>
-          <button type="button" data-act="lift">Lift the arm by hand</button>
-          <button type="button" data-act="lower">Lower the arm by hand</button>
+          <button type="button" data-act="push">Push the lower link</button>
+          <button type="button" data-act="lift">Lift both links by hand</button>
+          <button type="button" data-act="lower">Lower them by hand</button>
         </div>
         <p>Break something and see how the motor stops:</p>
         <div class="tools">
           <button type="button" data-act="cut_can">Cut the CAN cable</button>
-          <button type="button" data-act="freeze_encoder">Freeze the encoder</button>
-          <button type="button" data-act="slip_encoder">Slip the magnet</button>
+          <button type="button" data-act="freeze_shoulder">Freeze the shoulder encoder</button>
+          <button type="button" data-act="unplug_elbow">Unplug the elbow encoder</button>
+          <button type="button" data-act="slip_elbow">Slip the elbow magnet</button>
           <button type="button" data-act="press_estop">Press the stop button</button>
           <button type="button" data-act="repair">Repair everything</button>
         </div>
@@ -70,8 +70,8 @@
 
     <section class="charts" aria-label="Last ten seconds">
       <figure><figcaption>Angle from upright, degrees</figcaption><canvas id="chart-angle"></canvas></figure>
-      <figure><figcaption>Speed, rad/s</figcaption><canvas id="chart-speed"></canvas></figure>
-      <figure><figcaption>Torque, N m</figcaption><canvas id="chart-torque"></canvas></figure>
+      <figure><figcaption>Speed, rad/s; limit of the upper link dashed</figcaption><canvas id="chart-speed"></canvas></figure>
+      <figure><figcaption>Motor torque, N m</figcaption><canvas id="chart-torque"></canvas></figure>
     </section>
   </main>
   <script src="app.js" type="module"></script>
