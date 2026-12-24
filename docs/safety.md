@@ -41,6 +41,7 @@ one that counts.
 | Shoulder speed | 22 rad/s | The planned swing-up reaches 14.4 rad/s |
 | Elbow speed | 60 rad/s | The planned swing-up reaches 35 rad/s |
 | Shoulder travel | 330° each way from hanging | The cable ends at 540°. The rest is for falls without power |
+| Average angle of the balanced lower link | 3° | Nothing drives the elbow, so the link is upright on average unless an encoder is wrong |
 | Angle window | Both links upright ±30° by default on the real rig | A failed balance ends early. Swing-up needs `--window full` |
 | Supply | 20 to 25.5 V | Inside the drive's own limits |
 | Cycle gap | 6 ms | Three missed cycles |
@@ -75,7 +76,7 @@ Simulated with firmware 0.5.1. The worst of eight runs counts. Reproduce the tab
 | Elbow encoder unplugged | Supervisor, three bad readings | 6 ms | S6 |
 | Elbow encoder frozen but answering | Supervisor, ten equal readings | 22 ms | S7 |
 | Elbow magnet too weak or missing | Supervisor | 6 ms | S8 |
-| **A magnet creeps slowly** | **Nothing until the links fall** | **After about 11° of error** | S9 |
+| A magnet at either joint creeps slowly while the links balance | Supervisor: the lower link is off vertical on average | 7° of slip at most | S9, S11 |
 | CAN cable unplugged | ODrive watchdog and supervisor | 20 ms | C1 |
 | Drive restarts | Drive forgets its state | At once | C5, C6 |
 | Heartbeat lost | Supervisor | 38 ms | C7 |
@@ -98,7 +99,7 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | Risk | What to do |
 | --- | --- |
 | Links that fall without power nearly use up the shoulder cable, and its plug is untested | Pull the plug apart with a luggage scale before the first run. After every fall, unwind the cable by hand |
-| A slowly creeping magnet is not seen, because each joint has only one encoder | Paint a line across each magnet holder and shaft, and look at it before each run |
+| A creeping magnet is only noticed while the links balance or hang, not during the swing-up of about 2.4 s | Paint a line across each magnet holder and shaft, and look at it before each run |
 | The propeller nut loosens, because the links reverse | Locking nut, threadlocker and a paint line across nut and link |
 | Another program on the CAN bus keeps the drive's watchdog fed after a crash (test P3) | Close `odrivetool`. The supervisor stops if it sees a foreign command, but not if it has crashed |
 | The ODrive cannot see a weak magnet at the shoulder | Check the magnet distance during assembly |

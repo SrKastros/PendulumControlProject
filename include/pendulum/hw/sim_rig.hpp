@@ -43,7 +43,6 @@ struct Faults {
     bool motor_encoder_frozen = false;   ///< Valid frames, angle no longer changes.
     double motor_encoder_loss = 0.0;     ///< Chance that one sample is corrupted.
     double motor_magnet_slip = 0.0;      ///< [rad]
-    double motor_magnet_drift = 0.0;     ///< [rad/s] slowly growing slip.
     bool elbow_encoder_open = false;     ///< Data line of the elbow encoder open.
     bool elbow_encoder_frozen = false;   ///< Elbow encoder angle no longer changes.
     bool elbow_magnet_weak = false;      ///< Elbow encoder reports a weak magnet.

@@ -21,6 +21,8 @@ const FAULTS = {
   DriveNotArmed: "The motor drive switched itself off.",
   ElbowEncoderLost: "The elbow encoder does not answer. Check its cable.",
   Magnet: "The elbow magnet is too weak, too close or missing.",
+  EncoderDrift: "The lower link reads off vertical while it balances, so an encoder magnet has " +
+    "probably moved. Check the paint lines and measure both zeros again.",
   ElbowSpeedLimit: "The lower link turned too fast.",
   SpeedLimit: "The upper link turned too fast.",
   BusVoltage: "The supply voltage is out of range.",

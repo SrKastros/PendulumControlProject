@@ -220,19 +220,26 @@ void sensor_faults() {
           [](Bench& b) { b.rig.faults.elbow_encoder_frozen = true; }, {30, kEncoderFrozen, 0});
     stops("S8", "Elbow magnet too weak", [](Bench& b) { b.rig.faults.elbow_magnet_weak = true; },
           {12, kMagnet, 0});
-    {
-        // Documents a hazard: each encoder is the only one on its joint, so nothing can see a
-        // slowly slipping magnet until the links fall.
-        Bench b;
-        bool ok = b.start();
-        b.rig.faults.motor_magnet_drift = 5.0 * kDeg;
-        for (int i = 0; i < 4000 && b.rig.armed(); ++i) b.cycle();
-        ok = ok && !b.rig.armed() && b.rig.faults.motor_magnet_slip > 1.0 * kDeg;
-        char text[96];
-        std::snprintf(text, sizeof text, "slip reached %.0f deg before a stop, Pi %s",
-                      b.rig.faults.motor_magnet_slip / kDeg,
-                      faultNames(b.supervisor.faults()).c_str());
-        report("S9", "Motor magnet creeps at 5 deg/s: hazard", ok, text);
+    for (const bool elbow : {false, true}) {
+        // Only the average of the lower link shows a magnet that creeps.
+        bool ok = true;
+        double worst = 0.0;
+        for (const double speed : {-5.0, -0.5, 0.5, 5.0}) {
+            Bench b;
+            ok = ok && b.start();
+            double& slip = elbow ? b.rig.faults.elbow_magnet_slip : b.rig.faults.motor_magnet_slip;
+            for (int i = 0; i < 5000 && b.rig.armed(); ++i) {
+                slip += speed * kDeg * 0.002;
+                b.cycle();
+            }
+            ok = ok && !b.rig.armed() && b.supervisor.faults() == kEncoderDrift;
+            worst = std::max(worst, std::abs(slip) / kDeg);
+        }
+        char text[64];
+        std::snprintf(text, sizeof text, "stopped after a slip of %.1f deg at most", worst);
+        report(elbow ? "S11" : "S9",
+               elbow ? "Elbow magnet creeps slowly" : "Motor magnet creeps slowly",
+               ok && worst < 8.0, text);
     }
 }
 

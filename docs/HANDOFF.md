@@ -35,6 +35,5 @@ tables of [assumptions.md](assumptions.md), then print the parts.
 
 - **The plug that protects the shoulder cable is untested.** Test it first, see
   [safety.md](safety.md).
-- A slowly creeping magnet is not detected.
 - Loop timing was never measured on a Raspberry Pi.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

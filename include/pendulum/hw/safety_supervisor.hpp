@@ -38,6 +38,9 @@ struct SafetyConfig {
     double rest_shoulder = 0.14;       ///< [rad] accepted shoulder angle at rest (8 degrees).
     double rest_lower = 0.052;         ///< [rad] accepted angle of the lower link (3 degrees).
     Micros rest_time = 1000000;        ///< How long both links must hang still before a run.
+    double lean_window = 0.52;         ///< [rad] both links this close to upright are balanced.
+    double lean_filter = 1.0;          ///< [s] time constant of the lower link's average angle.
+    double lean_limit = 0.052;         ///< [rad] largest average angle of the lower link.
 };
 
 /// Operating mode of the supervisor.
@@ -72,6 +75,10 @@ struct SupervisorOutput {
  * It counts the turns of the shoulder in every mode and never drops one, because its cable winds
  * up. The encoders cannot tell a full turn from none. So after a start, or after the drive was
  * silent, the operator has to look at the cable before the motor can be armed.
+ *
+ * It also notices a magnet that slips slowly. Nothing drives the elbow, so a balanced lower link is
+ * upright on average, whatever the controller does. If its average reading is not, an encoder is
+ * wrong.
  */
 class SafetySupervisor {
   public:
@@ -95,10 +102,12 @@ class SafetySupervisor {
     double elbow() const { return elbow_.angle; }             ///< [rad] with full turns.
     double shoulderSpeed() const { return shoulder_.speed; }  ///< [rad/s] filtered.
     double elbowSpeed() const { return elbow_.speed; }        ///< [rad/s] filtered.
+    double averageLean() const { return lean_; }  ///< [rad] lower link, while it is balanced.
 
   private:
     std::uint32_t check(const SupervisorInput& in);
     void updateAngles(const SupervisorInput& in);
+    void updateLean();
     SupervisorOutput trip(std::uint32_t faults);
 
     SafetyConfig cfg_;
@@ -127,6 +136,7 @@ class SafetySupervisor {
     bool turns_known_ = false;
     Micros cable_checked_ = -1;         ///< When the operator last confirmed the cable.
     std::optional<double> last_elbow_;  ///< Last valid reading, even if it was a jump.
+    double lean_ = 0.0;
     int bad_elbow_ = 0;
     int bad_magnet_ = 0;
     int estop_sent_ = 0;
