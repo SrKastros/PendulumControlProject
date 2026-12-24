@@ -33,6 +33,7 @@ These names are in `hardware/parameters.yaml`. Generate the files again after a 
 | Board is a Makerbase ODrive 3.6 with two motor outputs | Label and logo | A one-motor ODrive-S has other connectors and does not fit this wiring |
 | Board is the 24 V version | Label; `setup_odrive.py` compares it with your multimeter | The 56 V version works with the same settings |
 | Firmware is 0.5.1 | `setup_odrive.py` prints it | `firmware` in `config/drive.json`; only 0.5.1 and 0.5.6 are supported |
+| Mains voltage where the rig is used is not known: 120 V or 230 V | Measure it | Set the switch on the supply first, see [wiring.md](wiring.md) |
 | Supply is a Mean Well LRS-150-24 (24 V, 6.5 A) | Its label | Any 24 V supply of 5 A or more works, if its over-voltage trip lies above 25.7 V |
 | Brake resistor is 2 ohm and 50 W | Multimeter | Pass the value to `setup_odrive.py` |
 | Raspberry Pi 4 or 5 with an isolated CAN board as `can0` | Look | `can_interface` in `config/drive.json` |

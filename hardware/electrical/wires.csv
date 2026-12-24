@@ -1,6 +1,6 @@
 id,from,to,signal,wire,colour
-M1,INLET:L,PSU:L,230 V live,1.0 mm2 H05V-K,brown
-M2,INLET:N,PSU:N,230 V neutral,1.0 mm2 H05V-K,blue
+M1,INLET:L,PSU:L,mains live,1.0 mm2 H05V-K or 18 AWG,brown (black at 120 V)
+M2,INLET:N,PSU:N,mains neutral,1.0 mm2 H05V-K or 18 AWG,blue (white at 120 V)
 M3,INLET:PE,PSU:FG,earth,1.0 mm2 H05V-K,green-yellow
 M4,PSU:FG,PLATE:PE,earth,1.0 mm2 H05V-K,green-yellow
 P1,PSU:+V,W1,+24 V,1.5 mm2,red

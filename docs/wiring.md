@@ -68,28 +68,50 @@ Glue the sensor to the fixed base of the motor with heat-conducting epoxy. The m
 from 50 °C and the drive trips at 65 °C, before PETG softens. A broken sensor wire looks like a cold
 motor, so the setup script refuses any reading outside 5 to 45 °C. Run it before each session.
 
+## Mains voltage
+
+Both mains voltages work with the same supply, inlet and fuses. Only the switch, the lead and usually
+the wire colours differ. Ecuador has 120 V. Where the rig will be used is not confirmed.
+
+| | 120 V, for example Ecuador | 230 V, for example Spain |
+| --- | --- | --- |
+| Switch on the supply | **115** (85 to 132 V) | **230** (170 to 264 V) |
+| Fuses F3 and F4 | 5 x 20 mm, T 3.15 A, 250 V | The same |
+| Current at full load | 3 A | 1.7 A. The rig itself uses under a quarter of either |
+| Lead: C13 socket to | Type B plug, three pins (NEMA 5-15) | The local plug with earth, such as type F |
+| Live, neutral, earth | Usually black, white, green | Brown, blue, green-yellow |
+| Earth-fault protection | GFCI socket | 30 mA residual-current device |
+
+The voltage ranges and currents are from the [supply's
+datasheet](https://www.lucelight.it/media/alimentatori/st/AV00002415020_Datasheet%20.pdf). The rig needs
+a socket with a working earth. Do not use a two-pin plug or an adapter that drops the earth pin. Live
+and neutral may be swapped at a socket, so always unplug the lead before you open the box or change a
+fuse.
+
 ## Build it in this order
 
 Work with the mains lead unplugged and out of reach.
 
-1. **Mains.** Set the supply's voltage selector to **230 V** (115 V in a 115 V country). The wrong
-   position can destroy it. Put both 3.15 A fuses in the inlet. Fit wires M1 to M4 with insulated tabs and
-   lugs. Earth goes to the supply's case and to the aluminium plate. Cover the terminals.
-2. **Check the mains side.** Continuity from the plug's earth pin to the supply's case and the plate:
-   below 1 ohm. No continuity from live or neutral to earth, with the switch on.
-3. **24 V alone.** Connect only a multimeter, use a socket with a 30 mA residual-current device, and
-   switch on. Adjust to 24.0 V. Switch off and unplug.
-4. **24 V wires.** Fit P1 to P6, P11 to P14 and S1 to S3. Solder the 1N4007 across
+1. **Local voltage.** Measure the socket, or read the label of an appliance bought there. Set the
+   supply's 115/230 V switch from the table under "Mains voltage", with nothing plugged in. **At 115 on a
+   230 V socket the supply can be destroyed.** Write the setting on the housing beside the inlet.
+2. **Mains wires.** Put both fuses in the inlet. Fit wires M1 to M4 with insulated tabs and lugs. Earth
+   goes to the supply's case and to the aluminium plate. Cover the terminals.
+3. **Check the mains side.** Continuity from the plug's earth pin to the supply's case and the plate:
+   below 1 ohm. No continuity from live or neutral to earth, with the inlet's switch on.
+4. **24 V alone.** Look at the 115/230 V switch once more. Connect only a multimeter, use a socket with
+   earth-fault protection, and switch on. Adjust to 24.0 V. Switch off and unplug.
+5. **24 V wires.** Fit P1 to P6, P11 to P14 and S1 to S3. Solder the 1N4007 across
    the contactor's coil, with the stripe on the +24 V side. Check that the stop button makes the
    contactor click and that the end of R1 has 24 V only while it is released.
-5. **5 V.** Adjust the 5 V supply to 5.1 V before the Pi is connected. Then fit P15 to P18. Never plug a
+6. **5 V.** Adjust the 5 V supply to 5.1 V before the Pi is connected. Then fit P15 to P18. Never plug a
    USB-C supply into the Pi as well.
-6. **ODrive.** Fit P7 and P8 with the lead unplugged. Check the polarity of P7 and P8 twice: red on DC +, black on DC −. A swap can
+7. **ODrive.** Fit P7 and P8 with the lead unplugged. Check the polarity of P7 and P8 twice: red on DC +, black on DC −. A swap can
    destroy the board. Fit the brake resistor (P9, P10).
-7. **Signals.** Fit boards A and B, the CAN cable (C1 to C3) and the stop button's cable (S1 to S7).
+8. **Signals.** Fit boards A and B, the CAN cable (C1 to C3) and the stop button's cable (S1 to S7).
    Close the CAN board's 120 ohm jumper for channel 0 and set the ODrive's switch to "CAN 120R".
    With everything off, CAN high to low must read about 60 ohm.
-8. **Motor.** Connect it last, at stage 3 of the [bring-up](bring-up.md).
+9. **Motor.** Connect it last, at stage 3 of the [bring-up](bring-up.md).
 
 Pin 1 of J3 is 3.3 V. The pin numbers come from Makerbase's schematic; compare them with the print on
 your board, and measure pin 1 before you connect board B.

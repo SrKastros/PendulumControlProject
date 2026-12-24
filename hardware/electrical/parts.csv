@@ -1,5 +1,5 @@
 ref,item,type,quantity,link,from the source,not confirmed
-PSU,24 V supply,Mean Well LRS-150-24,1,https://uk.rs-online.com/web/p/switching-power-supplies/0424827,"24 V, 6.5 A, 159 x 97 x 30 mm; over-voltage trip 28.8 to 33.6 V; 115/230 V switch",Order of the terminals. Follow the labels
+PSU,24 V supply,Mean Well LRS-150-24,1,https://uk.rs-online.com/web/p/switching-power-supplies/0424827,"24 V, 6.5 A, 159 x 97 x 30 mm; over-voltage trip 28.8 to 33.6 V; input 85 to 132 V or 170 to 264 V, chosen by a switch",Order of the terminals. Follow the labels
 INLET,Mains inlet with 2-pole switch and two fuses,Schurter DD11.0121.1111,1,https://www.schurter.com/datasheet/DD11,"10 A, 250 V; 4.8 x 0.8 mm tabs",Panel cutout; probably 47.1 x 28.1 mm
 F3/F4,Mains fuse,"5 x 20 mm, T 3.15 A H, 250 V",2,https://www.schurter.com/datasheet/DD11,The inlet takes 5 x 20 mm fuses,Value chosen here for the supply's start-up current
 W1/W3,3-way lever connector,WAGO 221-413,2,https://uk.rs-online.com/web/p/standard-terminal-blocks/8837548,"3 wires, 32 A, 24 to 12 AWG (0.2 to 4 mm2)",
@@ -31,6 +31,6 @@ CABLE,Shielded cable for the stop button and the shoulder encoder,"Lapp UNITRONI
 CABLE,CAN cable,Piece of Cat 5e patch cable,0.5 m,,None,
 CABLE,Elbow encoder cable,"30 AWG silicone wire, six colours",1.5 m of each,,None,See the 3D model for the length
 CABLE,Motor-side wires,"1.5 mm2 (16 AWG) stranded, red, black, white",2 m of each,,None,
-CABLE,Other wires,"1.0, 0.5 and 0.14 mm2 stranded; 1.0 mm2 in brown, blue and green-yellow",2 m of each,,None,
-CABLE,Mains lead,IEC C13 lead with earth,1,,None,
+CABLE,Other wires,"1.0, 0.5 and 0.14 mm2 stranded; 1.0 mm2 (or 18 AWG) in the mains colours",2 m of each,,None,
+CABLE,Mains lead,IEC C13 lead with the local earthed plug: type B (NEMA 5-15) at 120 V or for example type F at 230 V,1,,None,Country of use
 END,Wire ends,"Ferrules, insulated 4.8 mm tabs, M3.5 fork lugs, 3.5 mm bullet sockets (3)",1 set,,None,

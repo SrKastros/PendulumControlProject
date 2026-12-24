@@ -13,7 +13,7 @@ its bare pins on the hub. Stage 4 tests it again on the rig.
 **Switch the supply off before you plug or unplug anything on the ODrive.**
 
 Follow the [wiring guide](wiring.md). It has the diagram, the parts, every wire and the order in which
-to connect them. Stop after its step 7: the motor stays disconnected until stage 3.
+to connect them. Stop after its step 8: the motor stays disconnected until stage 3.
 
 ## Stage 1: the ODrive on USB, motor not connected
 

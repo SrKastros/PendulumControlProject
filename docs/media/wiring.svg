@@ -7,7 +7,7 @@
 <rect x="230" y="110" width="130" height="120" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
 <text x="295.0" y="132" class="h">24 V supply</text>
 <text x="295.0" y="151" class="s">LRS-150-24</text>
-<text x="295.0" y="168" class="s">selector on 230 V</text>
+<text x="295.0" y="168" class="s">set to 115 or 230 V</text>
 <text x="295.0" y="185" class="s">+V    −V</text>
 <polyline points="160,150 230,150" fill="none" stroke="#8a4b14" stroke-width="2.6" stroke-linejoin="round"/>
 <text x="195" y="142" class="l" fill="#8a4b14" style="text-anchor:middle">L N</text>
