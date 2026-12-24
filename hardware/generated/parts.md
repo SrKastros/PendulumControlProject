@@ -4,8 +4,8 @@
 | frame | print | base | 210.51 |
 | encoder_plate | print | base | 38.80 |
 | board_ring | print | base | 0.53 |
-| cable_drum | print | base | 29.55 |
-| drum_lid | print | base | 7.25 |
+| cable_drum | print | base | 25.61 |
+| drum_lid | print | base | 8.03 |
 | motor_base | buy | base | 16.56 |
 | motor_windings | buy | base | 34.04 |
 | motor_bell | buy | rotor | 41.40 |
@@ -25,8 +25,8 @@
 | shoulder_chip | buy | base | 0.04 |
 | shoulder_magnet_holder | print | upper | 0.40 |
 | shoulder_magnet | buy | upper | 0.53 |
-| cable_spiral | buy | base | 6.48 |
-| elbow_cable_fixed | buy | base | 1.00 |
+| cable_spiral | buy | base | 12.94 |
+| elbow_cable_fixed | buy | base | 0.98 |
 | shoulder_cable | buy | base | 0.51 |
 | elbow_plug | buy | base | 1.10 |
 | shoulder_plug | buy | base | 1.10 |
@@ -41,7 +41,7 @@
 | saddle_screw_1 | buy | base | 1.11 |
 | adapter | buy | upper | 2.32 |
 | adapter_nut | buy | upper | 2.29 |
-| carrier | print | upper | 23.78 |
+| carrier | print | upper | 25.60 |
 | upper_tube | cut | upper | 7.07 |
 | elbow_housing | print | upper | 15.45 |
 | elbow_cover | print | upper | 2.24 |
@@ -55,7 +55,9 @@
 | bearing_1 | buy | upper | 1.48 |
 | elbow_board | buy | upper | 1.59 |
 | elbow_chip | buy | upper | 0.04 |
-| upper_cable | buy | upper | 1.95 |
+| breakaway_fixed_half | buy | upper | 0.11 |
+| breakaway_loose_half | buy | upper | 0.11 |
+| upper_cable | buy | upper | 2.10 |
 | cover_screw_0 | buy | upper | 0.15 |
 | cover_screw_1 | buy | upper | 0.15 |
 | cover_screw_2 | buy | upper | 0.15 |

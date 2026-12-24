@@ -130,10 +130,15 @@ def corner_screws(p):
     return [(sy * c, sz * c) for sy in (-1, 1) for sz in (-1, 1)]
 
 
+def spiral_radii(p):
+    """Inner and outer radius of the cable spiral at rest, at the ribbon's middle."""
+    return p.drum_inner_r + 0.7, p.drum_outer_r - 1.8
+
+
 def spiral_travel(p):
     """Turns each way that the cable spiral allows, keeping a quarter in hand."""
     r0, r1, t = p.drum_inner_r, p.drum_outer_r, p.ribbon_t
-    a, b = r0 + 1.4, r1 - 1.8  # radii of the spiral at rest
+    a, b = spiral_radii(p)
     area = math.pi * (a + b) * p.ribbon_turns * t / math.pi
     wound_in = (math.sqrt(r0**2 + area) - r0) / t
     wound_out = (r1 - math.sqrt(r1**2 - area)) / t
@@ -275,7 +280,7 @@ def drum(p, s):
 def drum_lid(p, s):
     w = p.frame_half_w
     body = box(s["lid_back"], s["drum_front"], -w, w, -w, w)
-    body = body.cut(cyl(s["lid_back"], s["drum_front"], 36))
+    body = body.cut(cyl(s["lid_back"], s["drum_front"], 2 * p.drum_inner_r + 2.8))
     for y, z in corner_screws(p):
         body = body.cut(cyl(s["lid_back"], s["drum_front"], M3_CLEAR, y, z))
     return body
@@ -318,9 +323,12 @@ def carrier(p, s):
     body = body.cut(cyl(s["carrier_back"], front, p.adapter_stud_d + 0.2))
     body = body.cut(cyl(s["carrier_back"] + p.carrier_web, front, 15))
     body = body.cut(tube_clamp(p, p.upper_x, UPPER_CLAMP_END, UPPER_CLAMP_TOP))
-    # Wire way: along the hub, then into the open end of the tube.
-    body = body.cut(cyl(s["arm_back"], p.upper_x, 4.6, 0, -13.5))
-    body = body.cut(zcyl(-18, -11.2, 5, x=p.upper_x))
+    # Pocket for the breakaway plug, then a wire way into the open end of the tube.
+    x = RIBBON_X + p.ribbon_w / 2
+    body = body.cut(box(x - 4, x + 4, -12, 7, -14, PLUG_TOP + 0.1))
+    body = body.cut(box(x - 1.5, x + 1.5, -7, -2.4, -10, -8.6))
+    body = body.cut(cyl(x - 3, p.upper_x, 4, -6, -9.8))
+    body = body.cut(box(p.upper_x - 2.4, p.upper_x + 2.4, -8, 2.4, -17.5, PLUG_TOP))
     for z in CARRIER_BOLTS:
         body = body.cut(clamp_bolt_cuts(p, p.upper_x, z))
     return body
@@ -429,10 +437,30 @@ RIBBON_X = 4.4  # back edge of the ribbon in the drum
 ENCODER_LANE, TOP = -14.0, 37.0  # where the cables run over the frame
 
 
+PLUG_TOP, PLUG_T = -9.3, 2.5  # upper face and thickness of the breakaway plug
+
+
+def breakaway(p, y0, y1):
+    """One half of the six-way 1.27 mm plug, lying along the ribbon's pull.
+
+    Both halves turn with the hub. If the spiral runs out, the ribbon pulls its half
+    out, so the wires do not tear.
+    """
+    x = RIBBON_X + p.ribbon_w / 2
+    return box(x - 3.8, x + 3.8, y0, y1, PLUG_TOP - PLUG_T, PLUG_TOP)
+
+
+def hub_wire_way(p):
+    """From the breakaway plug, along the hub, to the open end of the upper tube."""
+    x = RIBBON_X + p.ribbon_w / 2
+    return [(x, -2.8, -10.2), (x, -6, -9.8), (p.upper_x, -6, -9.8),
+            (p.upper_x, 0, -14)]
+
+
 def ribbon(p, s):
-    """Flat cable wound as a loose spiral, with its inner end at the bottom."""
-    a, b, turns = p.drum_inner_r + 1.4, p.drum_outer_r - 1.8, p.ribbon_turns
-    steps = 160
+    """Flat cable wound as a loose spiral. Its inner end meets the breakaway plug."""
+    (a, b), turns = spiral_radii(p), p.ribbon_turns
+    steps = 270
 
     def edge(offset):
         points = []
@@ -451,8 +479,7 @@ def ribbon(p, s):
 def upper_cable(p, s):
     """From the drum along the hub, inside the upper tube, to the elbow board."""
     e, back = -p.upper_length, (s["e_cover_inner"] + s["e_board_back"]) / 2 - 0.05
-    return cable([(s["drum_front"] - 3, 0, -13.5), (p.upper_x, 0, -13.5),
-                  (p.upper_x, 0, e + 11.3), (back, 0, e + 11.3), (back, 0, e + 7.5)], p.cable_d)
+    return cable([*hub_wire_way(p), (p.upper_x, 0, e + 11.3), (back, 0, e + 11.3), (back, 0, e + 7.5)], p.cable_d)
 
 
 def fixed_encoder_cable(p, s):
@@ -574,6 +601,8 @@ def build(p):
     add("elbow_board", board(p, s["e_board_front"], e), p.density_fr4, "upper", "buy", GREEN)
     add("elbow_chip", box(s["e_board_front"], s["e_chip_face"], -2.5, 2.5, e - 2.2, e + 2.2),
         p.density_fr4, "upper", "buy", BLACK)
+    add("breakaway_fixed_half", breakaway(p, -2.5, 2), petg, "upper", "buy", BLACK)
+    add("breakaway_loose_half", breakaway(p, 2, 6.5), petg, "upper", "buy", WHITE)
     add("upper_cable", upper_cable(p, s), p.density_cable, "upper", "buy", YELLOW)
     for i, (y, z) in enumerate(cover_screws(p)):
         x = s["e_cover_outer"]

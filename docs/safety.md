@@ -10,11 +10,13 @@ times below are simulated. Have a qualified person check the wiring and the guar
   circle of 400 mm radius and stay out of its plane.
 - **After a stop the links fall.** Stopping means no torque, not a brake. To end a normal run, use
   **Lower the links**. The motor then brings them down and stops.
-- **The shoulder cable can be torn.** It allows 360° each way and has no mechanical stop. The
-  software stops the motor at 330°, but it cannot stop links that are already falling. If the power
-  goes off while they stand upright, about half of the simulated falls turn the shoulder past 360°,
-  up to 510°. **Until the cable has a connector that pulls apart, or a slip ring, do not balance or
-  swing up on the real rig with the cable fixed at both ends.**
+- **The shoulder cable can wind up.** It has room for 540° each way. The software stops the motor at
+  330°, but it cannot stop links that are already falling. In simulated power cuts during swing-up
+  and balance, the shoulder turned up to 524°, so the reserve is small. A plug in the cable drum is
+  meant to pull apart before the wires tear, and the lost elbow signal then stops the motor.
+  **Do not run the links until the plug is fitted and has passed the tests in
+  [bring-up.md](bring-up.md).** After a fall that parts it, unwind the cable and refit the plug
+  before you confirm the cable.
 - **The motor without the links** could reach about 8600 rpm at 24 V. Only the drive limits prevent it.
 - **The motor gets hot.** At 5 A it turns about 5 W into heat next to a plastic mount that softens
   at 70 to 80 °C.
@@ -37,8 +39,8 @@ one that counts.
 | --- | --- | --- |
 | Torque | 0.10 N·m, at most 10 N·m/s | Under 5 A; about what holds the upper link level |
 | Shoulder speed | 22 rad/s | The planned swing-up reaches 14.4 rad/s |
-| Elbow speed | 60 rad/s | The planned swing-up reaches 30 rad/s |
-| Shoulder travel | 330° each way from hanging | 30° before the cable ends |
+| Elbow speed | 60 rad/s | The planned swing-up reaches 35 rad/s |
+| Shoulder travel | 330° each way from hanging | The cable ends at 540°. The rest is for falls without power |
 | Angle window | Both links upright ±30° by default on the real rig | A failed balance ends early. Swing-up needs `--window full` |
 | Supply | 20 to 25.5 V | Inside the drive's own limits |
 | Cycle gap | 6 ms | Three missed cycles |
@@ -95,7 +97,7 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 
 | Risk | What to do |
 | --- | --- |
-| Links that fall without power can tear the shoulder cable | See the top of this page |
+| Links that fall without power nearly use up the shoulder cable, and its plug is untested | Pull the plug apart with a luggage scale before the first run. After every fall, unwind the cable by hand |
 | A slowly creeping magnet is not seen, because each joint has only one encoder | Paint a line across each magnet holder and shaft, and look at it before each run |
 | The propeller nut loosens, because the links reverse | Locking nut, threadlocker and a paint line across nut and link |
 | Another program on the CAN bus keeps the drive's watchdog fed after a crash (test P3) | Close `odrivetool`. The supervisor stops if it sees a foreign command, but not if it has crashed |
@@ -114,5 +116,5 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | Memory, locks or files inside the control loop | None found by reading; a test covers memory in the controllers |
 | Data races | None reported by ThreadSanitizer while the operator screen ran a complete session |
 | Memory errors, undefined behaviour | None reported by AddressSanitizer and UBSan over all C++ tests |
-| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 2.3° of the C++ model |
+| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 2.8° of the C++ model |
 | Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |

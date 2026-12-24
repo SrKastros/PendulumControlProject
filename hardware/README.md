@@ -12,8 +12,8 @@ motor is modelled from the sizes that sellers publish.
 | | Upper link | Lower link |
 |---|---|---|
 | Length | 150 mm, shoulder to elbow | 200 mm, elbow to end |
-| Mass | 66.5 g | 33.4 g |
-| Centre of mass from its joint | 69.6 mm | 77.9 mm |
+| Mass | 68.7 g | 33.4 g |
+| Centre of mass from its joint | 67.3 mm | 77.9 mm |
 
 Holding the upper link level takes 0.095 N·m, under the 0.10 N·m torque limit. The
 guessed shoulder friction comes on top, so expect to swing the links up, not to lift
@@ -38,9 +38,11 @@ lists every part with its mass.
 
 1. Fit the motor. Push the jig into the motor plate from behind and use it to centre
    the shoulder's magnet holder while the epoxy sets. It may touch only the shaft.
-2. Fit the drum, wind the ribbon cable into it, and close the lid.
-3. Pull the inner end through the carrier and the upper tube, then clamp the carrier
-   on the propeller adapter.
+2. Fit the empty drum. Slide the lid over the carrier's hub, pull the elbow's wires
+   through the carrier and the upper tube, and join the plug in the hub's pocket.
+3. Wind the ribbon loosely round the hub, lower both into the drum, and lay the
+   ribbon's outer end in the slot. Clamp the carrier on the propeller adapter, then
+   screw the lid down.
 4. Press the bearings into the elbow housing, slide in the axle, and glue the magnet
    holder to its rear end. Solder the board, place it against its ledge and fit the
    cover.
@@ -53,17 +55,37 @@ lists every part with its mass.
 
 No cable crosses the elbow: its board sits on the upper link, and only a magnet turns
 with the lower one. The cable crosses the shoulder as a flat ribbon wound in a drum.
-That allows **360° each way from hanging**, with a quarter of the calculated travel
-in reserve. A capsule slip ring would allow endless turning, but typical ones rub
-with about 0.05 N·m, half of the motor's torque.
+The ribbon allows **540° each way from hanging**, with a quarter of the calculated
+travel in reserve. The motor itself may only wind it to 360°, and the software stops
+it before that. The rest is for a fall without power: when a balance fails near the
+top, the links can go over the far side before they swing back.
 
-**The drum has no stop.** The software must limit the shoulder, and it cannot count
-turns while it is off. Before each run, check that the ribbon is at rest.
+**A plug in the drum pulls apart** if the ribbon still runs out, which is meant to save
+the wires. It is a 6-way 1.27 mm pin strip and socket that only friction holds, on the
+moving hub and in line with the ribbon. The elbow's reading is then lost, and the
+software stops the motor. The loose half stays inside the drum.
+
+- Put the sockets on the ribbon, which carries 3.3 V from the Raspberry Pi, and the bare
+  pins on the hub.
+- Contacts can touch as the plug parts. Feed the 3.3 V through a small resettable fuse
+  at the Pi, about 100 mA, so that a short does not pull down its supply.
+- Fit a 10 kΩ pull-up from MISO to 3.3 V at the Pi. An unplugged encoder then reads all
+  ones, which the software rejects.
+- Glue one half into the hub's pocket. Glue the other to the ribbon, so that the pull
+  goes into the plug's body and not into the solder joints.
+- Before the first run, pull on the ribbon with a luggage scale. The plug should let go
+  between about 3 and 10 N, far below what the six wires carry. Leave pins out or
+  choose a looser strip until it does. This has not been tested.
+- After every fall, turn the links back to hanging and check that the ribbon is at
+  rest. The software cannot count turns while it is off.
+
+A capsule slip ring would allow endless turning, but typical ones rub with about
+0.05 N·m, half of the motor's torque.
 
 | Cable | Route | Connector |
 |---|---|---|
 | Motor, 3 wires | Out of the frame's top slot, under the saddle | 3.5 mm bullets |
-| Elbow encoder, 6 x 30 AWG silicone, 0.58 m in the drum and about 0.85 m in all | Board, upper tube, carrier, drum, over the frame, saddle | 6-way, 2.5 mm |
+| Elbow encoder, 6 x 30 AWG silicone, 1.16 m in the drum and about 1.4 m in all | Board, upper tube, carrier, drum, over the frame, saddle | 6-way, 2.5 mm |
 | Shoulder encoder, same wire | Out of the rear cover, held by a cable tie | 6-way, 2.5 mm |
 
 | Pin | Signal | Note |
@@ -80,8 +102,8 @@ turns while it is off. Before each run, check that the ribbon is at rest.
 - Both plugs look alike but are wired differently, so label them.
 - The software runs the elbow's cable at 500 kHz and checks the parity of every word.
 - Keep the encoder cables apart from the motor wires, and twist the motor wires.
-- Fix the ribbon with a drop of flexible glue where it leaves the drum and where it
-  enters the carrier, so the solder joints carry no pull.
+- Fix the ribbon with a drop of flexible glue where it leaves the drum, so the plug
+  outside carries no pull.
 
 ## Assumed values to check on the real parts
 

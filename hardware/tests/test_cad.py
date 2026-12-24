@@ -109,16 +109,20 @@ def test_no_cable_crosses_the_elbow(parts):
 
 
 def test_cable_allows_the_shoulder_travel(p, parts):
-    assert spiral_travel(p) * 360 >= p.shoulder_travel >= 250
+    assert spiral_travel(p) * 360 >= p.cable_travel >= 540
+    # A failed balance falls on past the powered limit before it swings back.
+    assert p.cable_travel >= p.shoulder_travel + 180
     named = {q.name: q for q in parts}
     # The drum is wide enough for the ribbon, and each cable meets the next one.
     s = stations(p)
     assert s["lid_back"] - 1.6 - p.ribbon_w >= 2
     spiral = named["cable_spiral"].solid.val()
-    for name in ("elbow_cable_fixed", "upper_cable"):
+    for name in ("elbow_cable_fixed", "breakaway_loose_half"):
         assert spiral.distance(named[name].solid.val()) <= 2.5
     for end, start in (("elbow_cable_fixed", "elbow_plug"), ("shoulder_cable", "shoulder_plug"),
                        ("upper_cable", "elbow_board"), ("shoulder_cable", "shoulder_board"),
+                       ("upper_cable", "breakaway_fixed_half"),
+                       ("breakaway_loose_half", "breakaway_fixed_half"),
                        *((f"motor_lead_{i}", f"motor_bullet_{i}") for i in range(3))):
         assert named[end].solid.val().distance(named[start].solid.val()) <= 0.8, end
 

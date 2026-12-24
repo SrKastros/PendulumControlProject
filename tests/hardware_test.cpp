@@ -43,6 +43,13 @@ TEST(As5048a, JudgesTheMagnet) {
     EXPECT_FALSE(as5048a::magnetGood(0x0980));  // Field too weak.
 }
 
+TEST(As5048a, NoticesADataLineStuckLow) {
+    // Zero is a valid word and a valid angle, so only the magnet check can catch it.
+    const auto reply = as5048a::decodeReply(0x0000);
+    ASSERT_EQ(reply, 0);
+    EXPECT_FALSE(as5048a::magnetGood(*reply));
+}
+
 TEST(Encoder, ConvertsCountsWithZeroAndDirection) {
     EXPECT_DOUBLE_EQ(countToAngle(1000, {1000, 1}), 0.0);
     EXPECT_DOUBLE_EQ(countToAngle(5096, {1000, 1}), kPi / 2.0);

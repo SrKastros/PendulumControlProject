@@ -49,6 +49,7 @@ def plant(p, parts):
         "lower_length": p.lower_length * 1e-3,
         "rotor_inertia": p.rotor_inertia,
         "shoulder_travel_deg": p.shoulder_travel,
+        "cable_travel_deg": p.cable_travel,
         "shoulder_gravity_torque": (upper["mass"] * upper["joint_to_com"]
                                     + lower["mass"] * l1) * g,
         "elbow_gravity_torque": lower["mass"] * lower["joint_to_com"] * g,

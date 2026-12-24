@@ -14,7 +14,7 @@ Ask the person beside the rig for a yes to each new motion. State the torque lim
 - The stop button cuts motor power and is within reach.
 - The full circle of both links, 400 mm radius, is guarded. Calibration runs without the links.
 - The shoulder cable is unwound. A person has to look: the encoders cannot tell a full turn from none.
-- The open point about the cable in `docs/safety.md` is settled before the links run.
+- The plug in the shoulder cable has been pulled apart once with a scale, at 3 to 10 N.
 - Power is off before anything on the ODrive is plugged or unplugged.
 
 ## Facts that are easy to get wrong
