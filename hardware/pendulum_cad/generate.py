@@ -11,6 +11,7 @@ from pathlib import Path
 import cadquery as cq
 import numpy as np
 
+from .enclosure import cable_table, drill_template
 from .massprops import group_props, part_props
 from .model import build, magnet_jig, stations
 from .params import HARDWARE, load_params, load_sheet
@@ -225,7 +226,7 @@ def sdf_world(p):
   <world name="pendulum_world">
     <gravity>0 0 {-p.gravity}</gravity>
     <!-- Gazebo integrates to first order, so it needs a shorter step than MuJoCo. -->
-    <physics name="quarter_ms" type="dart"><max_step_size>0.00025</max_step_size><real_time_factor>1</real_time_factor></physics>
+    <physics name="tenth_ms" type="dart"><max_step_size>0.0001</max_step_size><real_time_factor>1</real_time_factor></physics>
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
@@ -272,8 +273,10 @@ def write_all(out):
     for q in parts:
         if q.made == "print":
             cq.exporters.export(q.solid, str(out / "print" / f"{q.name}.stl"), tolerance=0.05)
-    jig = magnet_jig(p, stations(p))
-    cq.exporters.export(jig, str(out / "print" / "magnet_jig_tool.stl"), tolerance=0.05)
+    s = stations(p)
+    for name, tool in (("magnet_jig_tool", magnet_jig(p, s)),
+                       ("drill_template_tool", drill_template(p, s))):
+        cq.exporters.export(tool, str(out / "print" / f"{name}.stl"), tolerance=0.05)
     # Each mesh in its own joint's frame. The motor's bell turns with the upper link.
     for name, bodies, drop in (("base", ("base",), 0), ("upper", ("upper", "rotor"), 0),
                                ("lower", ("lower",), p.upper_length)):
@@ -285,6 +288,7 @@ def write_all(out):
     data["mechanism_status"] = load_sheet()["mechanism"]["status"]
     (out / "plant_parameters.json").write_text(json.dumps(data, indent=2) + "\n")
     (out / "parts.md").write_text(f"<!-- {NOTE} -->\n" + parts_table(parts))
+    (out / "cables.md").write_text(f"<!-- {NOTE} -->\n" + cable_table(p, parts))
     (out / "mujoco" / "pendulum.xml").write_text(mjcf(p, parts))
     (model / "model.sdf").write_text(sdf_model(p, parts))
     (model / "model.config").write_text(MODEL_CONFIG)

@@ -76,6 +76,8 @@ def nut(x_back, flats, thickness, bore, y, z):
 def cable(points, d, bend=4.0):
     """Round cable through the points, with a smooth bend at each corner."""
     v = [cq.Vector(*q) for q in points]
+    straight = [b for a, b, c in zip(v, v[1:], v[2:]) if (b - a).getAngle(c - b) < 1e-6]
+    v = [q for q in v if q not in straight]
     edges, start = [], v[0]
     for a, b, c in zip(v, v[1:], v[2:]):
         r = min(bend, 0.49 * (b - a).Length, 0.49 * (c - b).Length)
@@ -265,8 +267,8 @@ def drilled_board(p, front, z=0.0):
 
 
 def board_screws(p, front, z=0.0):
-    """M2 x 6 screws, which cut their thread in the plastic. Drawn with their core."""
-    return [cyl(front - 6, front, 1.6, y, zz).union(cyl(front, front + 1.3, 3.6, y, zz))
+    """M2 x 5 screws, which cut their thread in the plastic. Drawn with their core."""
+    return [cyl(front - 5, front, 1.6, y, zz).union(cyl(front, front + 1.3, 3.6, y, zz))
             for y, zz in board_holes(p, z)]
 
 
@@ -384,6 +386,8 @@ def elbow_housing(p, s):
     body = body.union(box(back, front, -13, 7, e + 14, e + 32))
     # Sensor cup behind the bearings.
     body = body.union(cyl(s["e_cover_inner"], back, CUP + 5, 0, e))
+    # Keeps a wall round the wire way, which runs past the cup.
+    body = body.union(cyl(s["e_cover_inner"], back + 0.5, 6.6, 0, e + 11.3))
     for y, z in cover_screws(p):
         body = body.union(cyl(s["e_cover_inner"], s["e_cover_inner"] + 7, 6, y, z))
     body = body.cut(cyl(s["e_cover_inner"], back - 1.5, CUP, 0, e))
@@ -461,7 +465,7 @@ def tip_station(p):
 
 
 def tip_weight(p):
-    """Steel one-piece clamp collar on the end of the tube."""
+    """Aluminium one-piece clamp collar on the end of the tube."""
     z, r = tip_station(p), p.collar_od / 2
     body = zcyl(z, z + p.collar_w, p.collar_od, x=p.lower_x)
     body = body.cut(zcyl(z, z + p.collar_w, p.tube_od, x=p.lower_x))
@@ -530,7 +534,8 @@ def upper_cable(p, s):
     """From the drum along the hub, inside the upper tube, to the elbow board."""
     e = -p.upper_length
     return cable([*hub_wire_way(p), (p.upper_x, 0, e + 11.3),
-                  (s["e_chip_face"] + 0.6, 0, e + 11.3)], p.cable_d)
+                  (s["e_chip_face"] + 0.6, 0, e + 11.3),
+                  (s["e_chip_face"] + 0.6, 0, e + 7.5)], p.cable_d)
 
 
 def fixed_encoder_cable(p, s):
@@ -634,6 +639,6 @@ def build(p):
         steel, "lower", "buy", STEEL)
     add("hub_nut", nut(p.lower_x - p.clamp_t / 2 + 0.6, 5.5, 2.4, 3, p.clamp_bolt_y, e - 18),
         steel, "lower", "buy", STEEL)
-    add("tip_collar", tip_weight(p), steel, "lower", "buy", STEEL, p.collar_mass)
+    add("tip_collar", tip_weight(p), aluminium, "lower", "buy", SILVER, p.collar_mass)
     add("tip_plug", tip_plug(p), petg, "lower", "print", ORANGE)
     return parts
