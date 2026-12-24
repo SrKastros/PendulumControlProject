@@ -23,7 +23,7 @@ const FAULTS = {
   ArmEncoderLost: "The encoder on the arm does not answer. Check its cable.",
   Magnet: "The magnet on the arm is too weak, too close or missing.",
   EncodersDisagree: "The two encoders disagree. A magnet or the coupling has slipped.",
-  AngleLimit: "The arm is outside its allowed range. Bring it back by hand.",
+  AngleLimit: "The arm is outside its allowed range. Lift it upright by hand.",
   SpeedLimit: "The arm turned too fast.",
   BusVoltage: "The supply voltage is out of range.",
   LoopOverrun: "The control loop was late. Close other programs on this computer.",
@@ -32,6 +32,8 @@ const FAULTS = {
   EncoderFrozen: "The motor encoder is stuck on one value. Check the magnet and the cable.",
   OperatorStop: "You pressed stop.",
   OperatorLost: "This screen was closed or hidden, so the motor stopped.",
+  RestCheckMissing: "Let the arm hang down, still, for one second. This checks the encoder zero. " +
+    "If it already hangs still, the zero has moved. Find out why before you go on.",
   ForeignSender: "Another program is sending commands to the drive. Close it.",
 };
 
@@ -259,7 +261,7 @@ function describe() {
   if (!status) return ["No connection", "The motor stops by itself when this program ends."];
   switch (status.mode) {
     case "disarmed":
-      if (status.faults.length > 0) return ["Not ready", "Fix this before the motor can start:"];
+      if (status.faults.length > 0) return ["Not ready", "Before the motor can start:"];
       return ["Ready", info.real
         ? "Clear the arm's full circle and keep the stop button within reach."
         : "The motor is off and the arm swings freely."];

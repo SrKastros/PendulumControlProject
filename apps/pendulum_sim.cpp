@@ -150,7 +150,6 @@ Result simulateOne(const std::string& name, const Rig& rig, const Arguments& arg
     ControllerOptions tuning;
     tuning.period = options.period;
     tuning.policy_file = arguments.policy;
-    tuning.swing_torque = std::min(tuning.swing_torque, rig.torque_limits.max(0));
     const auto controller = makeController(name, rig, tuning);
     TimedController timed(*controller);
     const auto samples =

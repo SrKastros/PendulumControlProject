@@ -15,9 +15,9 @@ namespace pendulum {
 
 /// Settings shared by every controller that makeController() builds.
 struct ControllerOptions {
-    double period = 0.002;       ///< Control period [s].
-    double swing_torque = 0.10;  ///< Largest torque of the swing-up before the catch [N m].
-    std::string policy_file;     ///< Weights of the neural network; only "neural" needs it.
+    double period = 0.002;     ///< Control period [s].
+    double swing_share = 0.4;  ///< Share of the torque limit used to swing up before the catch.
+    std::string policy_file;   ///< Weights of the neural network; only "neural" needs it.
 };
 
 /// Names that makeController() accepts: pid, mpc, neural and swingup.

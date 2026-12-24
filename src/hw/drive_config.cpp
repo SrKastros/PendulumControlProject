@@ -44,6 +44,10 @@ RigConfig loadRigConfig(const std::string& path) {
         require(node >= 0 && node < 64, "node_id must be between 0 and 63");
         config.drive.node = static_cast<std::uint32_t>(node);
 
+        const auto firmware = drive.at("firmware").get<std::string>();
+        require(firmware == "0.5.1" || firmware == "0.5.6", "firmware must be 0.5.1 or 0.5.6");
+        config.drive.firmware = firmware == "0.5.1" ? Firmware::V0_5_1 : Firmware::V0_5_6;
+
         const auto& encoder = json.at("motor_encoder");
         config.drive.mounting = readMounting(encoder);
         config.calibrated = !encoder.at("zero_count").is_null();
@@ -77,6 +81,8 @@ SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config, Window window
     SafetyConfig limits;
     limits.has_arm_encoder = config.arm_encoder.has_value();
     limits.torque_limit = rig.torque_limits.max(0);
+    // Zero to full torque takes 10 ms on every rig.
+    limits.torque_rate = 100.0 * limits.torque_limit;
     limits.speed_limit = rig.velocity_limit;
     limits.bus_min = config.bus_min;
     limits.bus_max = config.bus_max;

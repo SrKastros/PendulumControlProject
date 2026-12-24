@@ -4,24 +4,27 @@
 /// The drive model copies the ODrive fw-v0.5.6 behaviours that matter for safety:
 /// the 8 kHz watchdog that any axis frame feeds, the filtered SPI error rate, commutation
 /// from the last good encoder count, the kept torque input, the edge-triggered endstop
-/// input and the torque-mode speed limiter.
+/// input and the torque-mode speed limiter. Firmware::V0_5_1 copies how the older version
+/// differs: feedback only on request, a stricter SPI error limit and a level-triggered endstop.
 #pragma once
 
 #include <deque>
 #include <random>
 
+#include "pendulum/hw/feedback_poller.hpp"
 #include "pendulum/hw/interfaces.hpp"
 #include "pendulum/rig.hpp"
 
 namespace pendulum::hw::sim {
 
-/// Arm and motor values. The defaults are a fixed copy for the tests; plantFrom() reads a rig.
+/// ReadyToSky 5010 360 KV motor and a small arm. The defaults are
+/// fixed for the tests; plantFrom() reads a rig. None of these values has been measured.
 struct PlantConfig {
-    double inertia = 0.00599;        ///< [kg m^2]
-    double gravity_torque = 0.258;   ///< [N m] m*g*l
-    double damping = 0.0005;         ///< [N m s/rad]
-    double coulomb = 0.02;           ///< [N m]
-    double torque_constant = 0.031;  ///< [N m/A]
+    double inertia = 0.0014678;        ///< [kg m^2]
+    double gravity_torque = 0.07236;   ///< [N m] m*g*l
+    double damping = 0.00001;          ///< [N m s/rad]
+    double coulomb = 0.008;            ///< [N m]
+    double torque_constant = 0.02297;  ///< [N m/A]
     int pole_pairs = 7;
 };
 
@@ -30,11 +33,12 @@ PlantConfig plantFrom(const Rig& rig);
 
 /// ODrive settings used by the model, in ODrive units.
 struct DriveConfig {
+    Firmware firmware = Firmware::V0_5_6;
     double watchdog_timeout = 0.020;  ///< [s]
-    double current_limit = 10.0;      ///< [A]
+    double current_limit = 5.0;       ///< [A]
     double speed_limit = 4.0;         ///< [turn/s]
     double speed_tolerance = 1.2;
-    double speed_gain = 0.25;         ///< [N m/(turn/s)]
+    double speed_gain = 0.10;         ///< [N m/(turn/s)]
     double endstop_debounce = 0.005;  ///< [s]
     double overvoltage = 25.68;       ///< [V]
     double undervoltage = 18.0;       ///< [V]
@@ -51,11 +55,12 @@ struct Faults {
     bool arm_encoder_open = false;
     bool arm_encoder_frozen = false;
     bool arm_magnet_weak = false;
-    bool to_drive_cut = false;     ///< Frames from the Pi do not arrive.
-    bool from_drive_cut = false;   ///< Frames from the drive do not arrive.
-    bool heartbeat_cut = false;    ///< Only the heartbeat frames are missing.
-    double frame_loss = 0.0;       ///< Chance that one frame is lost.
-    bool foreign_polling = false;  ///< Another program polls the drive on the bus.
+    bool to_drive_cut = false;      ///< Frames from the Pi do not arrive.
+    bool from_drive_cut = false;    ///< Frames from the drive do not arrive.
+    bool heartbeat_cut = false;     ///< Only the heartbeat frames are missing.
+    bool stop_frames_lost = false;  ///< Only the emergency stop frames are lost.
+    double frame_loss = 0.0;        ///< Chance that one frame is lost.
+    bool foreign_polling = false;   ///< Another program polls the drive on the bus.
     bool estop_pressed = false;
     bool estop_aux_to_drive = true;  ///< Auxiliary contact wired to the drive.
     bool supply_cut_by_estop = true;
@@ -76,9 +81,6 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
     ArmSample read() override;
     bool closed() override { return !faults.estop_pressed; }
 
-    /// Puts the arm at an angle, at rest, as a hand would. Does nothing while the motor is armed.
-    void place(double angle);
-
     /// Restarts the drive processor, as a brown-out would.
     void rebootDrive();
 
@@ -92,6 +94,9 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
 
     Faults faults;
 
+    bool held = false;        ///< Someone holds the arm and moves it at hand_speed.
+    double hand_speed = 0.0;  ///< [rad/s]
+
     static constexpr std::uint32_t kEncoderFailed = 0x100;
     static constexpr std::uint32_t kControllerFailed = 0x200;
     static constexpr std::uint32_t kMotorFailed = 0x40;
@@ -100,11 +105,19 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
     static constexpr std::uint32_t kEstop = 0x4000;
 
   private:
+    enum class Frame : std::uint8_t { Action, AngleRequest, BusRequest };
     struct Command {
         Micros due;
+        Frame frame;
         DriveAction action;
         double torque;
     };
+    struct Reply {
+        Micros due;
+        Frame frame;
+        double value;
+    };
+    void receive(const Command& command);
     void tick();
     void driveTick();
     void publish();
@@ -114,6 +127,8 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
     DriveConfig cfg_;
     std::mt19937 rng_;
     std::deque<Command> to_drive_;
+    std::deque<Reply> from_drive_;
+    FeedbackPoller poller_;
     DriveFeedback received_;
 
     Micros now_ = 0;

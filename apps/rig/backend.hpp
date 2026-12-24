@@ -36,8 +36,8 @@ class Backend {
     virtual bool real() const = 0;
 };
 
-/// Simulated rig that starts at an angle from hanging down [rad].
-std::unique_ptr<Backend> makeSimulation(const Rig& rig, bool two_encoders, double start);
+/// Simulated rig with the firmware and encoders of the drive file. The arm hangs down at first.
+std::unique_ptr<Backend> makeSimulation(const Rig& rig, const hw::RigConfig& config);
 
 /// The real rig. @throws std::system_error if a device is missing.
 std::unique_ptr<Backend> makeHardware(const hw::RigConfig& config);

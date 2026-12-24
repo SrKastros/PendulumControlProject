@@ -23,7 +23,14 @@ constexpr double kDeg = kPi / 180.0;
 
 bool csv = false;
 bool two_encoders = false;  ///< Rig variant under test.
+bool v051 = false;          ///< Drive firmware under test: 0.5.1 instead of 0.5.6.
 int failures = 0;
+
+sim::DriveConfig driveConfig() {
+    sim::DriveConfig c;
+    c.firmware = v051 ? Firmware::V0_5_1 : Firmware::V0_5_6;
+    return c;
+}
 
 /// Rig, supervisor and a simple balancing controller that sways around upright.
 struct Bench {
@@ -34,8 +41,7 @@ struct Bench {
     bool reset_button = false;
     std::function<double(double)> override_torque;
 
-    explicit Bench(sim::DriveConfig drive = {}, unsigned seed = 1)
-        : rig({}, drive, kPi, seed), supervisor(limits()) {}
+    explicit Bench(unsigned seed = 1) : rig({}, driveConfig(), 0.0, seed), supervisor(limits()) {}
 
     static SafetyConfig limits() {
         SafetyConfig c;
@@ -50,8 +56,8 @@ struct Bench {
         const double w = 2.0 * kPi * 1.0;
         const double target = 10.0 * kDeg * std::sin(w * t);
         const double rate = 10.0 * kDeg * w * std::cos(w * t);
-        const double error = supervisor.angle() - kPi - target;
-        return -0.9 * error - 0.06 * (supervisor.speed() - rate);
+        const double error = wrapAngle(supervisor.angle() - kPi - target);
+        return -0.3 * error - 0.015 * (supervisor.speed() - rate);
     }
 
     void cycle() {
@@ -76,9 +82,20 @@ struct Bench {
         for (int i = 0; i < ms / 2; ++i) cycle();
     }
 
-    /// Starts the rig with the arm held upright by hand, then lets the controller run.
-    bool start() {
-        run_ms(20);
+    /// Lets the arm hang for the rest check, then lifts it upright by hand.
+    void lift(double direction = 1.0) {
+        run_ms(1100);
+        rig.held = true;
+        rig.hand_speed = direction * kPi;
+        run_ms(1000);
+        rig.hand_speed = 0.0;
+        run_ms(100);
+    }
+
+    /// Prepares the rig, arms it and lets the controller run.
+    bool start(double direction = 1.0) {
+        lift(direction);
+        rig.held = false;
         arm_button = true;
         for (int i = 0; i < 100 && supervisor.mode() != Mode::Active; ++i) cycle();
         arm_button = false;
@@ -102,13 +119,13 @@ struct Expect {
 
 /// Runs a fault that must stop the motor.
 void stops(const char* id, const char* what, const std::function<void(Bench&)>& inject,
-           const Expect& expect, sim::DriveConfig drive = {}) {
+           const Expect& expect) {
     double worst_ms = 0.0, worst_travel = 0.0;
     std::uint32_t first_pi = 0, first_drive = 0;
     bool ok = true;
     // Eight points of the sway, so the result does not depend on one lucky phase.
     for (int phase = 0; phase < 8; ++phase) {
-        Bench b(drive, 10u + static_cast<unsigned>(phase));
+        Bench b(10u + static_cast<unsigned>(phase));
         ok = ok && b.start();
         b.run_ms(phase * 124);
         ok = ok && b.rig.armed();
@@ -141,7 +158,7 @@ void rides(const char* id, const char* what, const std::function<void(Bench&)>& 
     bool ok = true;
     std::uint32_t pi = 0;
     for (unsigned seed = 0; seed < 8; ++seed) {
-        Bench b({}, 100u + seed);
+        Bench b(100u + seed);
         ok = ok && b.start();
         inject(b);
         b.run_ms(10000);
@@ -152,8 +169,9 @@ void rides(const char* id, const char* what, const std::function<void(Bench&)>& 
 }
 
 void sensor_faults() {
-    stops("S1", "Motor encoder unplugged", [](Bench& b) { b.rig.faults.motor_encoder_open = true; },
-          {30, kEncoderFrozen, 0});
+    stops(
+        "S1", "Motor encoder unplugged", [](Bench& b) { b.rig.faults.motor_encoder_open = true; },
+        v051 ? Expect{8, 0, SimRig::kEncoderFailed} : Expect{30, kEncoderFrozen, 0});
     stops("S2", "Motor encoder data shorted to ground",
           [](Bench& b) { b.rig.faults.motor_encoder_zero = true; },
           {20, 0, SimRig::kControllerFailed});
@@ -162,8 +180,24 @@ void sensor_faults() {
     stops("S4", "Motor magnet slips 10 deg",
           [](Bench& b) { b.rig.faults.motor_magnet_slip = 10.0 * kDeg; },
           {20, 0, SimRig::kControllerFailed});
-    rides("S5", "Motor encoder: 1% bad samples",
-          [](Bench& b) { b.rig.faults.motor_encoder_loss = 0.01; });
+    if (v051) {
+        rides("S5", "Motor encoder: 0.2% bad samples",
+              [](Bench& b) { b.rig.faults.motor_encoder_loss = 0.002; });
+        // The filtered error rate needs most of a second to cross 0.5%.
+        Bench b;
+        bool ok = b.start();
+        const Micros t0 = b.rig.now();
+        b.rig.faults.motor_encoder_loss = 0.01;
+        while (b.rig.armed() && b.rig.now() - t0 < 5000000) b.cycle();
+        ok = ok && !b.rig.armed() && (b.rig.driveError() & SimRig::kEncoderFailed);
+        char text[64];
+        std::snprintf(text, sizeof text, "off in %.0f ms",
+                      static_cast<double>(b.rig.now() - t0) * 1e-3);
+        report("S10", "Motor encoder: 1% bad samples", ok, text);
+    } else {
+        rides("S5", "Motor encoder: 1% bad samples",
+              [](Bench& b) { b.rig.faults.motor_encoder_loss = 0.01; });
+    }
     if (!two_encoders) {
         // Documents a hazard: nothing can see a slowly slipping magnet.
         Bench b;
@@ -220,6 +254,21 @@ void link_faults() {
         report("C8", "Drive error is latched by the Pi", ok,
                "Pi " + faultNames(b.supervisor.faults()));
     }
+    // Requests for data must not keep the watchdog fed while the Pi is trying to stop.
+    stops("C9", "Pi stops, but its stop frames are lost",
+          [](Bench& b) {
+              b.rig.faults.stop_frames_lost = true;
+              b.override_torque = [](double) { return std::nan(""); };
+          },
+          {28, kBadCommand, SimRig::kWatchdog});
+    {
+        Bench b;
+        bool ok = b.start();
+        b.override_torque = [](double) { return std::nan(""); };
+        b.run_ms(300);
+        ok = ok && !b.rig.armed() && b.rig.now() - b.rig.feedback().angle_time <= 4000;
+        report("C10", "Angle stays visible after a stop", ok, "motor off, angle still arriving");
+    }
 }
 
 void program_faults() {
@@ -269,9 +318,9 @@ void program_faults() {
             b.cycle();
             top = std::max(top, std::abs(b.rig.motorTorque()));
         }
-        ok = ok && top <= 0.3001;
+        ok = ok && top <= Bench::limits().torque_limit + 1e-4;
         char text[64];
-        std::snprintf(text, sizeof text, "highest torque %.3f N m, limit 0.300", top);
+        std::snprintf(text, sizeof text, "highest torque %.3f N m, limit 0.100", top);
         report("P6", "Torque stays within the limit", ok, text);
     }
 }
@@ -302,14 +351,14 @@ void power_and_estop() {
 void speed_limits() {
     // The arm swings freely past the window, so only the drive limits speed.
     sim::PlantConfig plant;
-    SimRig rig(plant, {}, 0.0, 5);
+    SimRig rig(plant, driveConfig(), 0.0, 5);
     rig.run(1000);
     rig.send(DriveAction::EnterClosedLoop, 0.0);
     const Micros t0 = rig.now();
     double top = 0.0;
     while (rig.now() - t0 < 3000000) {
         rig.run(2000);
-        rig.send(DriveAction::Torque, 0.30);
+        rig.send(DriveAction::Torque, 0.10);
         top = std::max(top, std::abs(rig.speed()) / (2.0 * kPi));
     }
     char text[96];
@@ -321,19 +370,19 @@ void speed_limits() {
     c.has_arm_encoder = two_encoders;
     c.angle_min = -1000.0;
     c.angle_max = 1000.0;
-    SimRig rig2(plant, {}, 0.0, 6);
+    SimRig rig2(plant, driveConfig(), 0.0, 6);
     SafetySupervisor s(c);
     bool was_active = false;
     double top2 = 0.0;
-    for (int i = 0; i < 1500; ++i) {
+    for (int i = 0; i < 2100; ++i) {
         SupervisorInput in;
         in.now = rig2.now();
         in.drive = rig2.feedback();
         in.arm = rig2.read();
         in.estop_closed = true;
-        in.arm_request = i > 20;
+        in.arm_request = i > 600;
         s.observe(in);
-        const SupervisorOutput out = s.decide(0.30);
+        const SupervisorOutput out = s.decide(0.10);
         rig2.send(out.action, out.torque);
         rig2.run(2000);
         was_active = was_active || s.mode() == Mode::Active;
@@ -365,19 +414,21 @@ void restart_rules() {
         b.arm_button = true;  // Held down across the reset.
         b.run_ms(100);
         ok = ok && b.supervisor.mode() == Mode::Fault && !b.rig.armed();
-        // The arm fell, so it is outside the window until someone lifts it again.
+        // The arm fell out of the window, so after the reset the held arm button must do nothing.
         b.reset_button = true;
         b.run_ms(300);
-        ok = ok && b.supervisor.mode() == Mode::Fault && !b.rig.armed();
+        ok = ok && b.supervisor.mode() == Mode::Disarmed && !b.rig.armed() &&
+             (b.supervisor.faults() & kAngleLimit);
         report("R2", "Releasing the button never restarts", ok,
-               "reset also refused outside the angle window");
+               "after a reset, arming stays blocked");
     }
     {
         // A torque left over in the drive must be zero before arming.
         Bench b;
-        b.rig.send(DriveAction::Torque, 0.25);
+        b.lift();
+        b.rig.send(DriveAction::Torque, 0.08);
         b.rig.run(1000);
-        bool ok = b.rig.keptTorqueInput() == 0.25;
+        bool ok = b.rig.keptTorqueInput() == 0.08;
         b.run_ms(20);
         b.arm_button = true;
         double at_arming = -1.0;
@@ -404,7 +455,7 @@ void restart_rules() {
     }
     {
         Bench b;
-        b.run_ms(20);
+        b.lift();
         b.rig.faults.to_drive_cut = true;
         b.arm_button = true;
         b.run_ms(400);
@@ -412,15 +463,66 @@ void restart_rules() {
         report("R5", "Drive does not answer the arm request", ok,
                "Pi " + faultNames(b.supervisor.faults()));
     }
+    {
+        // A program without the supervisor clears errors and arms with the button held down.
+        Bench b;
+        bool ok = b.start();
+        b.rig.faults.supply_cut_by_estop = false;
+        b.rig.faults.estop_pressed = true;
+        b.rig.run(10000);
+        ok = ok && !b.rig.armed();
+        b.rig.send(DriveAction::ClearErrors, 0.0);
+        b.rig.run(1000);
+        b.rig.send(DriveAction::EnterClosedLoop, 0.0);
+        b.rig.run(1000);
+        ok = ok && b.rig.armed() == !v051;
+        report("R6", "Drive input alone, button held, foreign re-arm", ok,
+               v051 ? "refused by the drive" : "drive arms: hazard reproduced");
+    }
+    {
+        Bench b;
+        report("R7", "Arm lifted from the other side", b.start(-1.0), "runs, no false angle limit");
+    }
+    {
+        // The nut or the glued magnet slipped between two runs.
+        Bench b;
+        b.rig.faults.motor_magnet_slip = 20.0 * kDeg;
+        b.run_ms(20);
+        b.rig.send(DriveAction::ClearErrors, 0.0);  // The jump itself is not under test.
+        const bool ok =
+            !b.start() && !b.rig.armed() && b.rig.driveError() == 0 &&
+            b.supervisor.faults() ==
+                static_cast<std::uint32_t>(two_encoders ? kEncodersDisagree : kRestCheckMissing);
+        report("R8", "Slip of 20 deg found before a run", ok,
+               "Pi " + faultNames(b.supervisor.faults()));
+    }
+    {
+        Bench b;
+        bool ok = b.start();
+        b.override_torque = [](double) { return std::nan(""); };
+        b.run_ms(8);
+        b.override_torque = nullptr;
+        b.rig.held = true;
+        b.rig.hand_speed = 0.0;
+        b.reset_button = true;
+        b.run_ms(200);
+        ok = ok && b.supervisor.mode() == Mode::Disarmed;
+        b.arm_button = true;
+        b.run_ms(100);
+        ok = ok && !b.rig.armed() && b.supervisor.faults() == kRestCheckMissing;
+        report("R9", "Every run needs a new rest check", ok, "arming refused");
+    }
 }
 
 }  // namespace
 
 int main(int argc, char** argv) {
     csv = argc > 1 && std::strcmp(argv[1], "--csv") == 0;
-    for (const bool two : {false, true}) {
-        two_encoders = two;
-        std::printf("# %s\n", two ? "Two encoders" : "One encoder");
+    for (const int variant : {0, 1, 2, 3}) {
+        v051 = variant >= 2;
+        two_encoders = variant % 2 == 1;
+        std::printf("# Firmware %s, %s\n", v051 ? "0.5.1" : "0.5.6",
+                    two_encoders ? "two encoders" : "one encoder");
         rides("N0", "Normal running, no fault", [](Bench&) {});
         sensor_faults();
         link_faults();

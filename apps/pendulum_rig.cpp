@@ -41,9 +41,8 @@ constexpr const char* kUsage =
     "  --window NAME      balance or full (default: full in sim, balance on odrive)\n"
     "  --port N           Port of the operator screen (default 8080)\n"
     "  --log FILE         Write every control cycle as CSV\n"
-    "  --start DEG        Simulated starting angle from hanging (default 0)\n"
     "  --headless S       Simulate S seconds without a screen, then print the result\n"
-    "  --monitor          Print the encoder count and drive state; never sends anything\n"
+    "  --monitor          Print the encoder count and drive state; sends no command\n"
     "  --drive FILE       Wiring and calibration (default config/drive.json)\n"
     "  --rig FILE         Rig parameters (default hardware/generated/plant_parameters.json)\n"
     "  --policy FILE      Neural network weights (default config/policy.json)\n"
@@ -57,7 +56,6 @@ struct Arguments {
     std::optional<hw::Window> window;
     int port = 8080;
     std::string log;
-    double start = 0.0;
     std::optional<double> headless;
     std::string drive = PENDULUM_DRIVE_FILE;
     std::string rig = PENDULUM_RIG_FILE;
@@ -120,8 +118,6 @@ Arguments parse(const std::vector<std::string>& words) {
             a.port = static_cast<int>(port);
         } else if (name == "--log") {
             a.log = value;
-        } else if (name == "--start") {
-            a.start = number(name, value) * kPi / 180.0;
         } else if (name == "--headless") {
             a.headless = number(name, value);
         } else if (name == "--drive") {
@@ -182,13 +178,19 @@ void runLoop(const std::stop_token& stop, hw::ControlLoop& loop, Backend& backen
     }
 }
 
-/// Runs the simulation as fast as possible and checks that the arm ends upright.
-int runHeadless(double seconds, hw::ControlLoop& loop, Backend& backend, Telemetry& telemetry) {
-    const auto cycles = static_cast<long>(seconds * 1e6 / static_cast<double>(kPeriod));
+/// Goes through a whole run as fast as possible: rest check, lift if the window needs it, arm.
+int runHeadless(double seconds, hw::Window window, hw::ControlLoop& loop, Backend& backend,
+                Telemetry& telemetry) {
+    constexpr long kLift = 600;  // Cycles; the rest check takes 500.
+    const long arm = window == hw::Window::Balance ? kLift + 600 : kLift;
+    const long cycles = arm + static_cast<long>(seconds * 1e6 / static_cast<double>(kPeriod));
     hw::CycleReport last;
     for (long i = 0; i < cycles; ++i) {
         loop.keepAlive();
-        if (i == 10) {
+        if (i == kLift && window == hw::Window::Balance) {
+            backend.act("lift");
+        }
+        if (i == arm) {
             loop.requestArm();
         }
         last = loop.cycle(backend.now());
@@ -212,6 +214,8 @@ int runMonitor(const hw::RigConfig& config) {
     std::cout << "Listening on "
               << config.drive.interface << ". Turn the arm by hand; press Ctrl+C to end.\n";
     while (!quit) {
+        drive.requestReports();
+        std::this_thread::sleep_for(std::chrono::milliseconds(100));
         const hw::DriveFeedback f = drive.feedback();
         std::cout << "\rcount ";
         if (const auto count = drive.count()) {
@@ -222,7 +226,6 @@ int runMonitor(const hw::RigConfig& config) {
         std::cout << "  angle " << f.motor_angle * 180.0 / kPi << " deg  bus " << f.bus_voltage
                   << " V  state " << static_cast<int>(f.state) << "  error 0x" << std::hex
                   << f.axis_error << std::dec << "        " << std::flush;
-        std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
     std::cout << "\n";
     return EXIT_SUCCESS;
@@ -259,8 +262,7 @@ int run(const Arguments& a) {
 
     const hw::Window window = a.window.value_or(a.real ? hw::Window::Balance : hw::Window::Full);
     const hw::SafetyConfig limits = hw::safetyLimits(rig, config, window);
-    const auto backend =
-        a.real ? makeHardware(config) : makeSimulation(rig, limits.has_arm_encoder, a.start);
+    const auto backend = a.real ? makeHardware(config) : makeSimulation(rig, config);
     hw::ControlLoop loop(backend->drive(), backend->armEncoder(), backend->estop(), limits,
                          makeControllers(a, rig, window));
     if (!loop.selectController(a.controller)) {
@@ -269,7 +271,7 @@ int run(const Arguments& a) {
     }
     Telemetry telemetry(a.log);
     if (a.headless) {
-        return runHeadless(*a.headless, loop, *backend, telemetry);
+        return runHeadless(*a.headless, window, loop, *backend, telemetry);
     }
 
     const Server server(loop, *backend, telemetry, {limits, PENDULUM_UI_DIR, a.port});

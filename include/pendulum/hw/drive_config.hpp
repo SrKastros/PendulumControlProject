@@ -38,7 +38,7 @@ struct RigConfig {
 RigConfig loadRigConfig(const std::string& path);
 
 /// Which angles the supervisor allows.
-enum class Window {
+enum class Window : std::uint8_t {
     Balance,  ///< Near upright only: a hand lifts the arm before arming.
     Full      ///< One full turn either way from hanging, for swinging up.
 };

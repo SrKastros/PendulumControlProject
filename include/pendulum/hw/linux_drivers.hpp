@@ -10,6 +10,7 @@
 
 #include "pendulum/hw/as5048a.hpp"
 #include "pendulum/hw/can_simple.hpp"
+#include "pendulum/hw/feedback_poller.hpp"
 #include "pendulum/hw/file_descriptor.hpp"
 #include "pendulum/hw/interfaces.hpp"
 
@@ -29,17 +30,18 @@ double countToAngle(int count, const EncoderMounting& mounting);
 
 /// Settings of the ODrive connection.
 struct CanDriveConfig {
-    std::string interface = "can0";  ///< Linux network interface.
-    std::uint32_t node = 0;          ///< CAN node of the axis.
-    EncoderMounting mounting;        ///< Encoder behind the motor.
+    std::string interface = "can0";        ///< Linux network interface.
+    std::uint32_t node = 0;                ///< CAN node of the axis.
+    Firmware firmware = Firmware::V0_5_1;  ///< Firmware of the drive.
+    EncoderMounting mounting;              ///< Encoder behind the motor.
 };
 
 /**
- * @brief ODrive 3.6 with firmware 0.5.6 on a CAN bus.
+ * @brief ODrive 3.6 with firmware 0.5.1 or 0.5.6 on a CAN bus.
  *
- * It only listens to the frames that the drive sends by itself and never asks for one, because any
- * request also feeds the drive's watchdog. A command to this node from anyone else sets
- * DriveFeedback::foreign_sender.
+ * Firmware 0.5.1 must be asked for the angle and the voltage. Every request also feeds the drive's
+ * watchdog, so requests follow the rules of FeedbackPoller. A command to this node from anyone else
+ * sets DriveFeedback::foreign_sender.
  */
 class CanDrive final : public MotorDrive {
   public:
@@ -48,6 +50,9 @@ class CanDrive final : public MotorDrive {
 
     DriveFeedback feedback() override;
     void send(DriveAction action, double torque) override;
+
+    /// Asks once for the angle and the voltage without any command, for the monitor.
+    void requestReports();
 
     /// Handles one received frame. Public so that tests need no CAN interface.
     static void apply(const can::Frame& frame, Micros now, const CanDriveConfig& config,
@@ -60,10 +65,12 @@ class CanDrive final : public MotorDrive {
     std::uint64_t sendFailures() const { return send_failures_; }
 
   private:
+    void command(DriveAction action, double torque);
     void transmit(const can::Frame& frame);
 
     CanDriveConfig config_;
     FileDescriptor socket_;
+    FeedbackPoller poller_;
     DriveFeedback feedback_;
     std::optional<int> count_;
     std::uint64_t send_failures_ = 0;

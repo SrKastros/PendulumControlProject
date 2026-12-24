@@ -36,7 +36,7 @@ struct ArmSample {
 };
 
 /// What the supervisor wants sent to the drive this cycle.
-enum class DriveAction {
+enum class DriveAction : std::uint8_t {
     Silent,           ///< Send nothing, so the drive watchdog runs out.
     Torque,           ///< Send the torque in SupervisorOutput::torque.
     EnterClosedLoop,  ///< Request closed loop, then send zero torque.
@@ -64,7 +64,8 @@ enum Fault : std::uint32_t {
     kEncoderFrozen = 1u << 14,
     kOperatorStop = 1u << 15,
     kOperatorLost = 1u << 16,
-    kForeignSender = 1u << 17
+    kForeignSender = 1u << 17,
+    kRestCheckMissing = 1u << 18  ///< Blocks arming only: let the arm hang still first.
 };
 
 /// @brief Lists the names of the set fault bits, separated by "+".

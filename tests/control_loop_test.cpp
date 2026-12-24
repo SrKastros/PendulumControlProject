@@ -22,7 +22,7 @@ class Probe final : public Controller<2, 1> {
         resets_.push_back(0);
     }
     Vector<1> compute(const Vector<2>& state) override {
-        return Vector<1>(-0.9 * wrapAngle(state(0) - kPi) - 0.06 * state(1));
+        return Vector<1>(-0.3 * wrapAngle(state(0) - kPi) - 0.015 * state(1));
     }
     void reset() override { ++resets_[index_]; }
 
@@ -55,19 +55,31 @@ class Loop : public testing::Test {
         return report;
     }
 
+    /// Lets the arm hang for the rest check, then lifts it upright by hand.
+    void lift() {
+        run(550);
+        rig_.held = true;
+        rig_.hand_speed = kPi;
+        run(500);
+        rig_.hand_speed = 0.0;
+        run(50);
+        rig_.held = false;
+    }
+
     CycleReport start() {
-        run(20);
+        lift();
         loop_->requestArm();
         return run(50);
     }
 
-    sim::SimRig rig_{{}, {}, kPi, 1};
+    sim::SimRig rig_{{}, {}, 0.0, 1};
     std::vector<int> resets_;
     std::unique_ptr<ControlLoop> loop_;
 };
 
 TEST_F(Loop, ArmsOnRequestAndResetsTheController) {
-    EXPECT_EQ(run(100).mode, Mode::Disarmed);
+    lift();
+    EXPECT_EQ(run(5).mode, Mode::Disarmed);
     loop_->requestArm();
     EXPECT_EQ(run(50).mode, Mode::Active);
     EXPECT_EQ(resets_, (std::vector<int>{1, 0}));
@@ -86,7 +98,7 @@ TEST_F(Loop, StopsOnRequestAndStaysStopped) {
 }
 
 TEST_F(Loop, StopWinsOverArmInTheSameCycle) {
-    run(20);
+    lift();
     loop_->requestArm();
     loop_->requestStop();
     EXPECT_EQ(run(1).mode, Mode::Fault);
@@ -101,7 +113,8 @@ TEST_F(Loop, StopsWhenTheOperatorScreenGoesSilent) {
 }
 
 TEST_F(Loop, NeverArmsWithoutAnOperatorScreen) {
-    run(20, false);
+    lift();
+    run(800, false);
     loop_->requestArm();
     EXPECT_EQ(run(50, false).mode, Mode::Disarmed);
 }
@@ -126,9 +139,8 @@ TEST_F(Loop, ResetClearsADriveThatFailedBeforeTheProgramStarted) {
     loop_->requestReset();
     const CycleReport after = run(50);
     EXPECT_EQ(after.mode, Mode::Disarmed);
-    EXPECT_EQ(after.faults, kNone);
-    loop_->requestArm();
-    EXPECT_EQ(run(50).mode, Mode::Active);
+    EXPECT_EQ(after.faults & kDriveError, 0U);
+    EXPECT_EQ(start().mode, Mode::Active);
 }
 
 TEST_F(Loop, ForeignSenderTrips) {

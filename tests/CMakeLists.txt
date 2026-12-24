@@ -41,7 +41,7 @@ if(TARGET pendulum_rig)
   foreach(controller IN ITEMS pid mpc neural swingup)
     add_test(NAME Rig.${controller} COMMAND pendulum_rig --headless 8 --controller ${controller})
   endforeach()
-  add_test(NAME Rig.balance_window COMMAND pendulum_rig --headless 8 --window balance --start 170)
+  add_test(NAME Rig.balance_window COMMAND pendulum_rig --headless 8 --window balance)
 endif()
 
 if(TARGET pendulum_mujoco)

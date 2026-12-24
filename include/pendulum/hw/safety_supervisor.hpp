@@ -4,11 +4,12 @@
 
 #include <cstdint>
 
+#include "pendulum/hw/rest_check.hpp"
 #include "pendulum/hw/types.hpp"
 
 namespace pendulum::hw {
 
-/// @brief Limits. The defaults are guesses for a small direct-drive arm on 24 V.
+/// @brief Limits. The defaults suit a ReadyToSky 5010 360 KV motor on 24 V (assumed values).
 struct SafetyConfig {
     /// True if the Pi reads a second encoder on the arm. False uses the motor encoder alone,
     /// and then a slipped magnet or coupling cannot be detected.
@@ -29,15 +30,17 @@ struct SafetyConfig {
     double angle_max = 0.0;            ///< [rad]
     double speed_limit = 22.0;         ///< [rad/s]
     double arming_speed = 1.0;         ///< [rad/s] highest speed at which arming is allowed.
-    double torque_limit = 0.30;        ///< [N m]
-    double torque_rate = 30.0;         ///< [N m/s]
+    double torque_limit = 0.10;        ///< [N m]
+    double torque_rate = 10.0;         ///< [N m/s]
     double bus_min = 20.0;             ///< [V]
     double bus_max = 25.5;             ///< [V]
     double speed_filter = 0.010;       ///< [s] time constant of the speed estimate.
+    double rest_tolerance = 0.14;      ///< [rad] accepted angle while hanging still (8 degrees).
+    Micros rest_time = 1000000;        ///< How long the arm must hang still before a run.
 };
 
 /// Operating mode of the supervisor.
-enum class Mode { Disarmed, Arming, Active, Fault, Recovering };
+enum class Mode : std::uint8_t { Disarmed, Arming, Active, Fault, Recovering };
 
 /// Everything the supervisor looks at in one cycle.
 struct SupervisorInput {
@@ -108,6 +111,7 @@ class SafetySupervisor {
         void add(double reading, Micros time);
     };
 
+    RestCheck rest_;
     FrozenCheck motor_frozen_;
     FrozenCheck arm_frozen_;
     Micros angle_time_ = -1;

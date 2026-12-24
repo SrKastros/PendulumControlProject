@@ -20,9 +20,10 @@ std::unique_ptr<Controller<2, 1>> makeMpc(const Rig& rig, double period, double 
     const SinglePendulum model(rig.pendulum);
     const auto upright = model.equilibriumAt(kPi);
     QuadraticCost<2, 1> cost;
-    // Heavier weights settle faster but turn the encoder noise into torque noise.
-    cost.q = Vector<2>(3.0, 0.02).asDiagonal();
-    cost.r << 1.0;
+    // Costs relative to full torque, so a new motor keeps the tuning: full torque costs as much as
+    // 10 degrees or 2 rad/s. Heavier weights would turn encoder noise into torque noise.
+    cost.q = Vector<2>(33.0, 0.22).asDiagonal();
+    cost.r << 1.0 / (rig.torque_limits.max(0) * rig.torque_limits.max(0));
     return std::make_unique<MpcController<2, 1, kHorizon>>(
         discretize(model.linearize(upright), period), cost, upright, rig.torque_limits,
         disturbance_gain);
@@ -46,7 +47,8 @@ std::unique_ptr<Controller<2, 1>> makeController(const std::string& name, const 
     }
     if (name == "swingup") {
         return std::make_unique<SwingUpController>(model, makeMpc(rig, options.period),
-                                                   options.swing_torque, rig.torque_limits);
+                                                   options.swing_share * rig.torque_limits.max(0),
+                                                   rig.torque_limits);
     }
     throw std::invalid_argument("unknown controller '" + name +
                                 "', expected pid, mpc, neural or swingup");

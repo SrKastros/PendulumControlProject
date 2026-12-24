@@ -125,6 +125,27 @@ DriveFeedback CanDrive::feedback() {
 }
 
 void CanDrive::send(DriveAction action, double torque) {
+    command(action, torque);
+    if (config_.firmware == Firmware::V0_5_6) {
+        return;  // This version sends its reports by itself.
+    }
+    const FeedbackRequests requests = poller_.next(action, monotonicMicros());
+    if (requests.angle) {
+        transmit(can::request(config_.node, can::Command::EncoderCount));
+    }
+    if (requests.bus) {
+        transmit(can::request(config_.node, can::Command::BusVoltage));
+    }
+}
+
+void CanDrive::requestReports() {
+    if (config_.firmware == Firmware::V0_5_1) {
+        transmit(can::request(config_.node, can::Command::EncoderCount));
+        transmit(can::request(config_.node, can::Command::BusVoltage));
+    }
+}
+
+void CanDrive::command(DriveAction action, double torque) {
     const std::uint32_t node = config_.node;
     switch (action) {
         case DriveAction::Silent:
@@ -149,7 +170,7 @@ void CanDrive::send(DriveAction action, double torque) {
 
 void CanDrive::transmit(const can::Frame& frame) {
     can_frame raw{};
-    raw.can_id = frame.id;
+    raw.can_id = frame.id | (frame.remote ? CAN_RTR_FLAG : 0U);
     raw.can_dlc = frame.size;
     std::copy_n(frame.data.begin(), frame.size, std::begin(raw.data));
     // A lost frame is not repeated: the next cycle sends a newer one, and if all are lost the

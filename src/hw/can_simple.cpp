@@ -58,19 +58,23 @@ std::optional<double> parseBusVoltage(const Frame& frame) {
 }
 
 Frame setAxisState(std::uint32_t node, AxisState state) {
-    Frame frame{frameId(node, Command::SetAxisState), 0, {}};
+    Frame frame{frameId(node, Command::SetAxisState), 0, {}, false};
     write32(frame, static_cast<std::uint32_t>(state));
     return frame;
 }
 
 Frame setInputTorque(std::uint32_t node, double torque) {
-    Frame frame{frameId(node, Command::SetInputTorque), 0, {}};
+    Frame frame{frameId(node, Command::SetInputTorque), 0, {}, false};
     write32(frame, std::bit_cast<std::uint32_t>(static_cast<float>(torque)));
     return frame;
 }
 
-Frame estop(std::uint32_t node) { return {frameId(node, Command::Estop), 0, {}}; }
+Frame estop(std::uint32_t node) { return {frameId(node, Command::Estop), 0, {}, false}; }
 
-Frame clearErrors(std::uint32_t node) { return {frameId(node, Command::ClearErrors), 0, {}}; }
+Frame request(std::uint32_t node, Command report) { return {frameId(node, report), 0, {}, true}; }
+
+Frame clearErrors(std::uint32_t node) {
+    return {frameId(node, Command::ClearErrors), 0, {}, false};
+}
 
 }  // namespace pendulum::hw::can

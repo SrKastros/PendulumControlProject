@@ -21,9 +21,10 @@ Rig weakRig(double torque) {
     return rig;
 }
 
-double finalError(const Rig& rig, const std::string& name, const Vector<2>& start) {
+double finalError(const Rig& rig, const std::string& name, const Vector<2>& start,
+                  double share = 0.4) {
     ControllerOptions options;
-    options.swing_torque = std::min(options.swing_torque, rig.torque_limits.max(0));
+    options.swing_share = share;
     const auto controller = makeController(name, rig, options);
     SimulationOptions<2, 1> simulation;
     simulation.duration = 10.0;
@@ -36,7 +37,7 @@ TEST(SwingUp, LiftsALinkThatTheMotorCannotLiftDirectly) {
     const Rig rig = weakRig(0.10);
     ASSERT_LT(0.10, SinglePendulum(rig.pendulum).gravityTorque());
     EXPECT_GT(finalError(rig, "mpc", {0.0, 0.0}), 1.0);
-    EXPECT_LT(finalError(rig, "swingup", {0.0, 0.0}), 0.01);
+    EXPECT_LT(finalError(rig, "swingup", {0.0, 0.0}, 1.0), 0.01);
 }
 
 TEST(SwingUp, WorksFromAnyStart) {
@@ -51,7 +52,8 @@ TEST(SwingUp, WorksFromAnyStart) {
 TEST(SwingUp, RejectsATorqueThatFrictionAbsorbs) {
     const Rig rig = loadRig(PENDULUM_RIG_FILE);
     const SinglePendulum model(rig.pendulum);
-    EXPECT_THROW(SwingUpController(model, makeMpc(rig, 0.002), 0.02, rig.torque_limits),
+    EXPECT_THROW(SwingUpController(model, makeMpc(rig, 0.002), rig.pendulum.coulomb_friction,
+                                   rig.torque_limits),
                  std::invalid_argument);
     EXPECT_THROW(SwingUpController(model, nullptr, 0.1, rig.torque_limits), std::invalid_argument);
 }

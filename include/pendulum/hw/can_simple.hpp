@@ -1,9 +1,9 @@
 /**
  * @file can_simple.hpp
- * @brief Messages of the ODrive 0.5.6 "CAN Simple" protocol, without any I/O.
+ * @brief Messages of the ODrive 0.5 "CAN Simple" protocol, without any I/O.
  *
  * Layouts follow docs/can-protocol.rst and Firmware/communication/can/can_simple.cpp at the tag
- * fw-v0.5.6. All fields are little-endian.
+ * fw-v0.5.6. Version 0.5.1 uses the same layouts. All fields are little-endian.
  */
 #pragma once
 
@@ -16,7 +16,7 @@
 namespace pendulum::hw::can {
 
 /// Command numbers, the lower five bits of the identifier.
-enum class Command : std::uint32_t {
+enum class Command : std::uint8_t {
     Heartbeat = 0x001,
     Estop = 0x002,
     SetAxisState = 0x007,
@@ -31,6 +31,7 @@ struct Frame {
     std::uint32_t id = 0;
     std::uint8_t size = 0;
     std::array<std::uint8_t, 8> data{};
+    bool remote = false;  ///< Request without data; the drive answers with the same identifier.
 };
 
 /// Identifier of a command for a node (0 to 63).
@@ -65,6 +66,9 @@ Frame setInputTorque(std::uint32_t node, double torque);
 
 /// Disarms an axis and latches an error in it.
 Frame estop(std::uint32_t node);
+
+/// Asks the drive for a report, on firmware that does not send it by itself.
+Frame request(std::uint32_t node, Command report);
 
 /// Clears the errors of the drive.
 Frame clearErrors(std::uint32_t node);

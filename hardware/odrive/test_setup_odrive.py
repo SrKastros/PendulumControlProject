@@ -1,0 +1,85 @@
+"""Tests for setup_odrive.py with a stand-in board. No hardware and no odrive package needed.
+
+    python3 -m unittest discover -s firmware
+"""
+import unittest
+
+import setup_odrive as s
+
+
+class Node:
+    """Object tree that rejects any attribute it was not built with."""
+
+    def __init__(self, paths):
+        children = {}
+        for path, value in paths.items():
+            head, _, rest = path.partition(".")
+            children.setdefault(head, {})[rest] = value
+        for head, inner in children.items():
+            object.__setattr__(self, head, inner[""] if "" in inner else Node(inner))
+
+    def __setattr__(self, name, value):
+        if name not in self.__dict__:
+            raise AttributeError(name)
+        object.__setattr__(self, name, value)
+
+
+def board(firmware=(0, 5, 1), variant=24, volts=24.0, minor=6):
+    paths = {path: 0 for path in s.settings(firmware, 2.0, "first", False)}
+    paths.update({
+        "fw_version_major": firmware[0], "fw_version_minor": firmware[1],
+        "fw_version_revision": firmware[2], "hw_version_major": 3, "hw_version_minor": minor,
+        "hw_version_variant": variant, "vbus_voltage": volts,
+        "axis0.current_state": 1, "axis1.current_state": 1, "can.config.baud_rate": 250000,
+        "can.set_baud_rate": None, "save_configuration": None, "reboot": None,
+    })
+    node = Node(paths)
+    calls = []
+    node.can.set_baud_rate = lambda rate: setattr(node.can.config, "baud_rate", rate)
+    node.save_configuration = lambda: calls.append("save")
+    node.reboot = lambda: calls.append("reboot")
+    return node, calls
+
+
+class SetupTest(unittest.TestCase):
+    def test_wrong_board_voltage_build_is_refused(self):
+        for reading in (24.0 * 19 / 11, 24.0 * 11 / 19):
+            with self.assertRaises(s.Refused):
+                s.identify(board(volts=reading)[0], 24.0)
+
+    def test_unknown_firmware_or_board_is_refused(self):
+        for odd in (board(firmware=(0, 5, 1), minor=4)[0], self.with_firmware((0, 5, 4))):
+            with self.assertRaises(s.Refused):
+                s.identify(odd, 24.0)
+
+    @staticmethod
+    def with_firmware(version):
+        node, _ = board()
+        node.fw_version_revision = version[2]
+        return node
+
+    def test_moving_axis_is_refused(self):
+        node, _ = board()
+        node.axis0.current_state = 8
+        with self.assertRaises(s.Refused):
+            s.identify(node, 24.0)
+
+    def test_write_then_check(self):
+        for firmware, expected in (((0, 5, 1), ["save", "reboot"]), ((0, 5, 6), ["save"])):
+            node, calls = board(firmware)
+            wanted = s.settings(firmware, 2.0, "first", False)
+            self.assertTrue(s.differences(node, wanted))
+            s.write(node, s.identify(node, 24.0), wanted)
+            self.assertEqual(calls, expected)
+            self.assertEqual(s.differences(node, wanted), [])
+
+    def test_nothing_starts_the_motor(self):
+        for firmware in ((0, 5, 1), (0, 5, 6)):
+            for path, value in s.settings(firmware, 2.0, "final", True).items():
+                self.assertNotIn("requested_state", path)
+                if "startup" in path:
+                    self.assertIs(value, False)
+
+
+if __name__ == "__main__":
+    unittest.main()
