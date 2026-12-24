@@ -5,11 +5,11 @@
     <joint name="fixed_to_world" type="fixed"><parent>world</parent><child>base</child></joint>
     <link name="base">
       <inertial>
-        <pose>-2.484399210e-02 -1.336000365e-05 -7.132448489e-03 0 0 0</pose>
-        <mass>4.209424082e-01</mass>
+        <pose>-2.458229392e-02 -1.094730465e-05 -7.070906802e-03 0 0 0</pose>
+        <mass>4.242339009e-01</mass>
         <inertia>
-          <ixx>5.093361527e-04</ixx><iyy>4.566383241e-04</iyy><izz>4.622573879e-04</izz>
-          <ixy>-4.727488364e-07</ixy><ixz>-5.187455037e-05</ixz><iyz>-4.827205925e-07</iyz>
+          <ixx>5.100567541e-04</ixx><iyy>4.608191645e-04</iyy><izz>4.661906129e-04</izz>
+          <ixy>-5.049618628e-07</ixy><ixz>-5.274458254e-05</ixz><iyz>-5.023602982e-07</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
@@ -20,11 +20,11 @@
     <!-- Visual only: no collisions, so the links can turn full circles. -->
     <link name="upper">
       <inertial>
-        <pose>2.282559186e-02 5.080124509e-04 -6.961897647e-02 0 0 0</pose>
-        <mass>6.649222972e-02</mass>
+        <pose>2.229188818e-02 5.172827956e-04 -6.734274554e-02 0 0 0</pose>
+        <mass>6.867924166e-02</mass>
         <inertia>
-          <ixx>2.947631265e-04</ixx><iyy>3.013367022e-04</iyy><izz>3.760069306e-05</izz>
-          <ixy>-2.636276056e-07</ixy><ixz>3.927443965e-06</ixz><iyz>-4.243911196e-06</iyz>
+          <ixx>3.058275195e-04</ixx><iyy>3.127489831e-04</iyy><izz>3.824140219e-05</izz>
+          <ixy>-2.858616895e-07</ixy><ixz>6.386518216e-06</ixz><iyz>-4.263279930e-06</iyz>
         </inertia>
       </inertial>
       <visual name="visual">

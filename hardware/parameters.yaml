@@ -43,7 +43,8 @@ parameters:
   current_limit:        {value: 5,      unit: A,     confidence: medium, source: "design: about 5 W of winding heat, to keep a small motor on a plastic mount cool"}
   torque_limit:         {value: 0.10,   unit: N*m,   confidence: medium, source: "agreed with the motor safety design: under 5 A times the torque constant"}
   velocity_limit:       {value: 22,     unit: rad/s, confidence: medium, source: "agreed with the motor safety design"}
-  shoulder_travel:      {value: 360,    unit: deg,   confidence: medium, source: "design: each way from hanging, set by the cable spiral; needs a software limit"}
+  shoulder_travel:      {value: 360,    unit: deg,   confidence: medium, source: "design: each way from hanging, for the powered motor; the software must stop before it"}
+  cable_travel:         {value: 540,    unit: deg,   confidence: medium, source: "design: each way from hanging, for a fall without power; past it, a plug in the drum pulls apart"}
 
   # --- Links: aluminium tube, 8 x 1 mm ---------------------------------------
   tube_od:              {value: 8,      unit: mm,    confidence: medium, source: standard tube}
@@ -90,9 +91,9 @@ parameters:
   cable_d:              {value: 2.4,    unit: mm,    confidence: medium, source: "bundle of six 0.8 mm wires"}
   ribbon_w:             {value: 4.8,    unit: mm,    confidence: medium, source: "the same six wires side by side"}
   ribbon_t:             {value: 0.9,    unit: mm,    confidence: medium, source: 30 AWG silicone wire}
-  ribbon_turns:         {value: 4.5,    unit: "1",   confidence: medium, source: "design: turns of the spiral at rest; a half turn puts the inner end at the bottom"}
-  drum_inner_r:         {value: 10.6,   unit: mm,    confidence: medium, source: "design: hub the spiral winds on to"}
-  drum_outer_r:         {value: 30.8,   unit: mm,    confidence: medium, source: "design: wall the spiral opens out to"}
+  ribbon_turns:         {value: 8.41,    unit: "1",   confidence: medium, source: "design: turns of the spiral at rest; the part turn puts the inner end at the breakaway plug"}
+  drum_inner_r:         {value: 12.8,   unit: mm,    confidence: medium, source: "design: hub the spiral winds on to"}
+  drum_outer_r:         {value: 32.2,   unit: mm,    confidence: medium, source: "design: wall the spiral opens out to"}
 
   # --- AS5048A encoders, one behind the motor and one on the elbow ------------
   magnet_d:             {value: 6,      unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
