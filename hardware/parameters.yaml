@@ -1,0 +1,103 @@
+# Parameter sheet: direct-drive single pendulum.
+#
+# This is the only file to edit by hand. The CAD, STEP/STL, MuJoCo model,
+# Gazebo model and plant_parameters.json are all generated from it.
+#
+# confidence:  high   = published by the maker of the part, or a physical constant
+#              medium = published by a reseller or for a clone, a standard part
+#                       size, or a design choice that is not yet built
+#              low    = a guess; measure it on the real part before building
+# A design choice has source "design".
+
+mechanism:
+  type: direct_drive_single_pendulum
+  status: "assumed until Andres confirms"
+
+parameters:
+  # --- Environment -----------------------------------------------------------
+  gravity:              {value: 9.81,   unit: m/s^2, confidence: high,   source: standard value}
+
+  # --- Motor: ODrive D5065 270KV (assumed) -----------------------------------
+  motor_kv:             {value: 270,    unit: rpm/V, confidence: high,   source: ODrive motor docs}
+  motor_kt:             {value: 0.031,  unit: N*m/A, confidence: high,   source: ODrive motor docs}
+  motor_pole_pairs:     {value: 7,      unit: "1",   confidence: high,   source: ODrive motor docs}
+  motor_phase_r:        {value: 0.039,  unit: ohm,   confidence: high,   source: "ODrive motor docs, phase to neutral"}
+  motor_phase_l:        {value: 1.6e-5, unit: H,     confidence: high,   source: "ODrive motor docs, phase to neutral"}
+  motor_mass:           {value: 420,    unit: g,     confidence: high,   source: "ODrive Motor Guide sheet; a forum measurement gives 411 g"}
+  motor_diameter:       {value: 50,     unit: mm,    confidence: medium, source: Flipsky 5065 clone listing}
+  motor_length:         {value: 65,     unit: mm,    confidence: medium, source: Flipsky 5065 clone listing}
+  motor_shaft_d:        {value: 8,      unit: mm,    confidence: high,   source: "ODrive shop page, 8 mm with a flat, both ends"}
+  motor_front_shaft_l:  {value: 20,     unit: mm,    confidence: low,    source: "Flipsky clone listing; ODrive drawing not found"}
+  motor_rear_shaft_l:   {value: 12,     unit: mm,    confidence: low,    source: "guess; ODrive lists a rear shaft but not its length"}
+  motor_bolt_circle:    {value: 28.3,   unit: mm,    confidence: low,    source: "forum report of 20 mm spacing, read as a square; the frame has slots"}
+  motor_bolt_circle_min: {value: 24,    unit: mm,    confidence: medium, source: "design: slot range"}
+  motor_bolt_circle_max: {value: 33,    unit: mm,    confidence: medium, source: "design: slot range"}
+  rotor_inertia:        {value: 1.0e-4, unit: kg*m^2, confidence: low,   source: "estimate: about 0.2 kg of can and magnets at 22 mm radius"}
+
+  # --- Friction (identify from a free-swing test) ----------------------------
+  friction_viscous:     {value: 5.0e-4, unit: N*m*s/rad, confidence: low, source: guess}
+  friction_coulomb:     {value: 0.02,   unit: N*m,   confidence: low,    source: "guess; cogging torque is not modelled"}
+
+  # --- Supply and working limits ---------------------------------------------
+  supply_voltage:       {value: 24,     unit: V,     confidence: low,    source: "assumed; must match the ODrive 3.6 version (24 V or 56 V)"}
+  current_limit:        {value: 20,     unit: A,     confidence: medium, source: "design: below the 45 A free-air rating"}
+  velocity_limit:       {value: 25,     unit: rad/s, confidence: medium, source: "design: above the free-fall speed, far below no-load speed"}
+
+  # --- Arm: aluminium tube, 10 x 1 mm ----------------------------------------
+  tube_od:              {value: 10,     unit: mm,    confidence: medium, source: standard tube}
+  tube_id:              {value: 8,      unit: mm,    confidence: medium, source: standard tube}
+  arm_length:           {value: 250,    unit: mm,    confidence: medium, source: "design: axis to tube end"}
+  arm_tail:             {value: 25,     unit: mm,    confidence: medium, source: "design: tube past the axis"}
+
+  # --- Weight: stack of M10 wide washers (DIN 9021) --------------------------
+  washer_count:         {value: 8,      unit: "1",   confidence: medium, source: design}
+  washer_od:            {value: 30,     unit: mm,    confidence: medium, source: DIN 9021 M10}
+  washer_id:            {value: 10.5,   unit: mm,    confidence: medium, source: DIN 9021 M10}
+  washer_t:             {value: 2.5,    unit: mm,    confidence: medium, source: "DIN 9021 M10; weigh the stack"}
+  collar_od:            {value: 18,     unit: mm,    confidence: medium, source: design}
+  collar_l:             {value: 10,     unit: mm,    confidence: medium, source: design}
+  collar_end_gap:       {value: 2,      unit: mm,    confidence: medium, source: "design: tube left showing past the lower collar"}
+
+  # --- Shaft coupling: bought 8 mm aluminium flange coupling -----------------
+  coupling_length:      {value: 12,     unit: mm,    confidence: low,    source: typical size; sellers differ}
+  coupling_flange_t:    {value: 3,      unit: mm,    confidence: low,    source: typical size; sellers differ}
+  coupling_flange_od:   {value: 31,     unit: mm,    confidence: low,    source: typical size; sellers differ}
+  coupling_boss_od:     {value: 16,     unit: mm,    confidence: low,    source: typical size; sellers differ}
+  coupling_bolt_circle: {value: 24,     unit: mm,    confidence: low,    source: typical size; sellers differ}
+
+  # --- Arm carrier (printed) -------------------------------------------------
+  carrier_t:            {value: 16,     unit: mm,    confidence: medium, source: design}
+  carrier_width:        {value: 36,     unit: mm,    confidence: medium, source: design}
+  carrier_half_l:       {value: 27,     unit: mm,    confidence: medium, source: design}
+  carrier_bolt_r:       {value: 21,     unit: mm,    confidence: medium, source: "design: M3 bolts through the tube, outside the coupling flange"}
+
+  # --- Frame (printed) -------------------------------------------------------
+  front_plate_t:        {value: 6,      unit: mm,    confidence: medium, source: design}
+  motor_clearance:      {value: 4,      unit: mm,    confidence: medium, source: "design: radial gap around the spinning can"}
+  frame_half_w:         {value: 34,     unit: mm,    confidence: medium, source: design}
+  axis_height:          {value: 40,     unit: mm,    confidence: medium, source: "design: shaft axis above the table"}
+  foot_half_w:          {value: 62,     unit: mm,    confidence: medium, source: "design: room for a clamp each side"}
+  foot_t:               {value: 8,      unit: mm,    confidence: medium, source: design}
+
+  # --- AS5048A encoder -------------------------------------------------------
+  magnet_d:             {value: 6,      unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  magnet_t:             {value: 2.5,    unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  magnet_web:           {value: 3,      unit: mm,    confidence: medium, source: "design: plastic between the steel shaft and the magnet"}
+  encoder_air_gap:      {value: 1.5,    unit: mm,    confidence: medium, source: "design: inside the manual's 0.5 to 3 mm range"}
+  encoder_chip_h:       {value: 1.1,    unit: mm,    confidence: medium, source: typical TSSOP-14 height}
+  encoder_board_l:      {value: 28,     unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  encoder_board_w:      {value: 22,     unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
+  encoder_board_t:      {value: 1.6,    unit: mm,    confidence: medium, source: standard board thickness}
+  encoder_hole_inset:   {value: 2.5,    unit: mm,    confidence: low,    source: "guess; the holder has slots"}
+  holder_od:            {value: 14,     unit: mm,    confidence: medium, source: design}
+  encoder_plate_t:      {value: 8,      unit: mm,    confidence: medium, source: design}
+
+  # --- Print fits ------------------------------------------------------------
+  slide_clearance:      {value: 0.2,    unit: mm,    confidence: medium, source: "design: added to a diameter; test on your printer"}
+
+  # --- Densities -------------------------------------------------------------
+  density_petg:         {value: 1270,   unit: kg/m^3, confidence: medium, source: "typical PETG; moving parts must be printed solid"}
+  density_aluminium:    {value: 2700,   unit: kg/m^3, confidence: high,  source: handbook value}
+  density_steel:        {value: 7850,   unit: kg/m^3, confidence: high,  source: handbook value}
+  density_ndfeb:        {value: 7500,   unit: kg/m^3, confidence: high,  source: handbook value}
+  density_fr4:          {value: 1850,   unit: kg/m^3, confidence: medium, source: handbook value}
