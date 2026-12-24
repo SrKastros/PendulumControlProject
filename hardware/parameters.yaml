@@ -17,16 +17,16 @@ parameters:
   # --- Environment -----------------------------------------------------------
   gravity:              {value: 9.81,   unit: m/s^2, confidence: high,   source: standard value}
 
-  # --- Motor: ReadyToSky 5010, 360 KV (motor and KV given by the owner) ----------
+  # --- Motor: 5010, 360 KV, as NEM TBL-5010KV360 on uavrc.com (link given by the owner) ----------
   motor_kv:             {value: 360,    unit: rpm/V, confidence: high,   source: given by the owner}
   motor_kt:             {value: 0.02297, unit: N*m/A, confidence: medium, source: "8.27 / KV, the ODrive convention"}
   motor_pole_pairs:     {value: 7,      unit: "1",   confidence: high,   source: "12N14P, listings of the 5010 360KV"}
   motor_phase_r:        {value: 0.145,  unit: ohm,   confidence: low,    source: "scaled by 1/KV^2 from RCTimer 5010 260, 530 and 620 KV figures, halved for phase to neutral"}
   motor_phase_l:        {value: 5.0e-5, unit: H,     confidence: low,    source: "guess; the ODrive measures it during calibration"}
-  motor_mass:           {value: 92,     unit: g,     confidence: medium, source: "RCTimer and robu.in 5010 360KV; other sellers say 80 or 112 g"}
+  motor_mass:           {value: 85,     unit: g,     confidence: medium, source: "uavrc.com, the listing the owner gave; other sellers say 80 to 112 g"}
   motor_diameter:       {value: 50,     unit: mm,    confidence: high,   source: every listing agrees}
   motor_length:         {value: 26,     unit: mm,    confidence: medium, source: "RCTimer and robu.in; the 10 mm in other listings is the stator"}
-  motor_shaft_d:        {value: 4,      unit: mm,    confidence: medium, source: "ReadyToSky resellers; one says 3 mm"}
+  motor_shaft_d:        {value: 4,      unit: mm,    confidence: medium, source: "uavrc.com, the listing the owner gave"}
   motor_rear_shaft_l:   {value: 0,      unit: mm,    confidence: low,    source: "guess: shaft end level with the mounting face"}
   motor_hole_spacing_min: {value: 16,   unit: mm,    confidence: high,   source: "every listing: threaded holes at 16 and 19 mm, one across, one the other way"}
   motor_hole_spacing_max: {value: 19,   unit: mm,    confidence: high,   source: "every listing: threaded holes at 16 and 19 mm"}
@@ -46,9 +46,9 @@ parameters:
   shoulder_travel:      {value: 360,    unit: deg,   confidence: medium, source: "design: each way from hanging, for the powered motor; the software must stop before it"}
   cable_travel:         {value: 540,    unit: deg,   confidence: medium, source: "design: each way from hanging, for a fall without power; past it, a plug in the drum pulls apart"}
 
-  # --- Links: aluminium tube, 8 x 1 mm ---------------------------------------
-  tube_od:              {value: 8,      unit: mm,    confidence: medium, source: standard tube}
-  tube_id:              {value: 6,      unit: mm,    confidence: medium, source: standard tube}
+  # --- Links: carbon fibre tube, 8 x 1 mm ------------------------------------
+  tube_od:              {value: 8,      unit: mm,    confidence: high,   source: "Easy Composites 8 mm woven-finish carbon tube, +/- 0.1 mm"}
+  tube_id:              {value: 6,      unit: mm,    confidence: high,   source: "same tube, +/- 0.2 mm"}
   upper_length:         {value: 150,    unit: mm,    confidence: medium, source: "design: shoulder axis to elbow axis"}
   lower_length:         {value: 200,    unit: mm,    confidence: medium, source: "design: elbow axis to the end of the tube"}
   upper_x:              {value: 30,     unit: mm,    confidence: medium, source: "design: upper tube in front of the frame face"}
@@ -56,11 +56,10 @@ parameters:
   clamp_t:              {value: 14,     unit: mm,    confidence: medium, source: "design: thickness of every tube clamp"}
   clamp_bolt_y:         {value: 8.6,    unit: mm,    confidence: medium, source: "design: clamp bolt beside the tube"}
 
-  # --- Tip weight: plain M8 washers (DIN 125) between two cross bolts ---------
-  washer_count:         {value: 2,      unit: "1",   confidence: medium, source: "design: sets the lower link's centre of mass"}
-  washer_od:            {value: 16,     unit: mm,    confidence: medium, source: DIN 125 M8}
-  washer_id:            {value: 8.4,    unit: mm,    confidence: medium, source: DIN 125 M8}
-  washer_t:             {value: 1.6,    unit: mm,    confidence: medium, source: DIN 125 M8}
+  # --- Tip weight: Ruland MCL-8-F steel clamp collar --------------------------
+  collar_od:            {value: 18,     unit: mm,    confidence: high,   source: Ruland data sheet}
+  collar_w:             {value: 9,      unit: mm,    confidence: high,   source: Ruland data sheet}
+  collar_mass:          {value: 13.6,   unit: g,     confidence: high,   source: "Ruland data sheet, 0.0300 lb"}
 
   # --- Elbow: two MR105 bearings on a 5 mm aluminium axle ---------------------
   axle_d:               {value: 5,      unit: mm,    confidence: high,   source: MR105 bore}
@@ -81,19 +80,16 @@ parameters:
   motor_screw_l:        {value: 8,      unit: mm,    confidence: medium, source: "design: M3 x 8, which goes 3.2 mm into the motor"}
   screw_recess:         {value: 3.2,    unit: mm,    confidence: medium, source: "design: hides the M3 heads from the encoder board"}
   motor_clearance:      {value: 4,      unit: mm,    confidence: medium, source: "design: radial gap around the spinning bell"}
-  frame_half_w:         {value: 34,     unit: mm,    confidence: medium, source: design}
-  axis_height:          {value: 40,     unit: mm,    confidence: medium, source: "design: shaft axis above the table"}
-  foot_half_w:          {value: 62,     unit: mm,    confidence: medium, source: "design: room for a clamp each side"}
-  foot_depth:           {value: 85,     unit: mm,    confidence: medium, source: design}
-  foot_t:               {value: 8,      unit: mm,    confidence: medium, source: design}
+  frame_half_w:         {value: 37,     unit: mm,    confidence: medium, source: design}
+  rear_box_l:           {value: 25,     unit: mm,    confidence: medium, source: "design: room to bend the cables behind the encoder"}
 
   # --- Cable: six 30 AWG silicone wires to the elbow encoder ------------------
   cable_d:              {value: 2.4,    unit: mm,    confidence: medium, source: "bundle of six 0.8 mm wires"}
   ribbon_w:             {value: 4.8,    unit: mm,    confidence: medium, source: "the same six wires side by side"}
   ribbon_t:             {value: 0.9,    unit: mm,    confidence: medium, source: 30 AWG silicone wire}
-  ribbon_turns:         {value: 8.41,    unit: "1",   confidence: medium, source: "design: turns of the spiral at rest; the part turn puts the inner end at the breakaway plug"}
+  ribbon_turns:         {value: 8.316,  unit: "1",   confidence: medium, source: "design: turns of the spiral at rest; the part turn puts the ends at the plug and at the tunnel"}
   drum_inner_r:         {value: 12.8,   unit: mm,    confidence: medium, source: "design: hub the spiral winds on to"}
-  drum_outer_r:         {value: 32.2,   unit: mm,    confidence: medium, source: "design: wall the spiral opens out to"}
+  drum_outer_r:         {value: 34,     unit: mm,    confidence: medium, source: "design: wall the spiral opens out to"}
 
   # --- AS5048A encoders, one behind the motor and one on the elbow ------------
   magnet_d:             {value: 6,      unit: mm,    confidence: high,   source: ams AS5048 adapter board manual}
@@ -102,17 +98,23 @@ parameters:
   holder_nose_l:        {value: 1,      unit: mm,    confidence: medium, source: "design: shaft-sized nose, so the holder clears the motor base"}
   encoder_air_gap:      {value: 1.5,    unit: mm,    confidence: medium, source: "design: inside the datasheet's 0.5 to 2.5 mm range"}
   encoder_chip_h:       {value: 1.1,    unit: mm,    confidence: medium, source: typical TSSOP-14 height}
-  board_d:              {value: 28,     unit: mm,    confidence: low,    source: "guess: round board with one flat edge; the owner says it is not square"}
-  board_flat:           {value: 8.8,    unit: mm,    confidence: low,    source: "guess: chip centre to the flat edge with the wire pads"}
+  board_w:              {value: 15,     unit: mm,    confidence: medium, source: "robotdoo.com board with the same pads, 15 x 17 mm; agrees with the owner's photo, scaled from its 2.2 mm holes"}
+  board_top:            {value: 8.35,   unit: mm,    confidence: low,    source: "scaled from the owner's photo: chip centre to the flat edge"}
+  board_bottom:         {value: 8.65,   unit: mm,    confidence: low,    source: "scaled from the owner's photo: chip centre to the round end"}
+  board_side_top:       {value: 5.5,    unit: mm,    confidence: low,    source: "scaled from the owner's photo: upper end of the straight sides"}
+  board_side_low:       {value: 4.9,    unit: mm,    confidence: low,    source: "scaled from the owner's photo: lower end of the straight sides"}
+  board_half_top:       {value: 4.6,    unit: mm,    confidence: low,    source: "scaled from the owner's photo: half of the flat edge"}
+  board_hole_d:         {value: 2.2,    unit: mm,    confidence: medium, source: robotdoo.com}
+  board_hole_spacing:   {value: 12.6,   unit: mm,    confidence: low,    source: "scaled from the owner's photo, about 12.8 mm; reduced to keep an edge"}
   board_t:              {value: 1.6,    unit: mm,    confidence: medium, source: standard board thickness}
   holder_od:            {value: 8,      unit: mm,    confidence: medium, source: design}
-  encoder_plate_t:      {value: 8,      unit: mm,    confidence: medium, source: design}
 
   # --- Print fits ------------------------------------------------------------
   slide_clearance:      {value: 0.2,    unit: mm,    confidence: medium, source: "design: added to a diameter; test on your printer"}
 
   # --- Densities -------------------------------------------------------------
   density_petg:         {value: 1270,   unit: kg/m^3, confidence: medium, source: "typical PETG; moving parts must be printed solid"}
+  density_carbon:       {value: 1496,   unit: kg/m^3, confidence: high,  source: "Easy Composites: 32.9 g per metre of 8 x 6 mm tube"}
   density_aluminium:    {value: 2700,   unit: kg/m^3, confidence: high,  source: handbook value}
   density_steel:        {value: 7850,   unit: kg/m^3, confidence: high,  source: handbook value}
   density_ndfeb:        {value: 7500,   unit: kg/m^3, confidence: high,  source: handbook value}

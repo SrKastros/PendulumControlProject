@@ -12,14 +12,14 @@
     <light pos="1 0.5 1.5" dir="-1 -0.5 -1"/>
     <!-- Visual only: contacts are off, so the links can turn full circles. -->
     <body name="base">
-      <inertial pos="-2.458229392e-02 -1.094730465e-05 -7.070906802e-03" mass="4.242339009e-01" fullinertia="5.100567541e-04 4.608191645e-04 4.661906129e-04 -5.049618628e-07 -5.274458254e-05 -5.023602982e-07"/>
+      <inertial pos="-1.732802565e-02 -7.858525595e-05 -3.031708765e-04" mass="3.471941289e-01" fullinertia="3.487904745e-04 2.776903825e-04 2.822998823e-04 -1.015029540e-07 -2.134685976e-07 1.175042902e-06"/>
       <geom mesh="base" rgba="0.75 0.78 0.8 1"/>
       <body name="upper">
-        <inertial pos="2.229188818e-02 5.172827956e-04 -6.734274554e-02" mass="6.867924166e-02" fullinertia="3.058275195e-04 3.127489831e-04 3.824140219e-05 -2.858616895e-07 6.386518216e-06 -4.263279930e-06"/>
+        <inertial pos="2.230854640e-02 5.672366946e-04 -6.307403416e-02" mass="6.263098010e-02" fullinertia="2.800073737e-04 2.869543172e-04 3.721978435e-05 -2.852698797e-07 8.251928282e-06 -4.111627170e-06"/>
         <joint name="shoulder" type="hinge" axis="1 0 0" damping="1e-05" frictionloss="0.008" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
         <geom mesh="upper" rgba="0.95 0.45 0.1 1"/>
         <body name="lower" pos="0 0 -0.15">
-          <inertial pos="4.731307559e-02 5.186344089e-04 -7.793102758e-02" mass="3.339262797e-02" fullinertia="2.005556586e-04 2.016265977e-04 2.457812480e-06 -6.197055287e-08 4.413214257e-06 -9.991639606e-07"/>
+          <inertial pos="4.737808000e-02 4.818652523e-04 -1.000950543e-01" mass="3.594066310e-02" fullinertia="2.777228707e-04 2.787083914e-04 2.834887745e-06 -6.084475710e-08 5.474009637e-06 -1.383013907e-06"/>
           <joint name="elbow" type="hinge" axis="1 0 0" damping="1e-05" frictionloss="0.0002" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
           <geom mesh="lower" rgba="0.3 0.55 0.8 1"/>
           <site name="tip" pos="0.049 0 -0.2" size="0.003"/>

@@ -5,11 +5,11 @@
     <joint name="fixed_to_world" type="fixed"><parent>world</parent><child>base</child></joint>
     <link name="base">
       <inertial>
-        <pose>-2.458229392e-02 -1.094730465e-05 -7.070906802e-03 0 0 0</pose>
-        <mass>4.242339009e-01</mass>
+        <pose>-1.732802565e-02 -7.858525595e-05 -3.031708765e-04 0 0 0</pose>
+        <mass>3.471941289e-01</mass>
         <inertia>
-          <ixx>5.100567541e-04</ixx><iyy>4.608191645e-04</iyy><izz>4.661906129e-04</izz>
-          <ixy>-5.049618628e-07</ixy><ixz>-5.274458254e-05</ixz><iyz>-5.023602982e-07</iyz>
+          <ixx>3.487904745e-04</ixx><iyy>2.776903825e-04</iyy><izz>2.822998823e-04</izz>
+          <ixy>-1.015029540e-07</ixy><ixz>-2.134685976e-07</ixz><iyz>1.175042902e-06</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
@@ -20,11 +20,11 @@
     <!-- Visual only: no collisions, so the links can turn full circles. -->
     <link name="upper">
       <inertial>
-        <pose>2.229188818e-02 5.172827956e-04 -6.734274554e-02 0 0 0</pose>
-        <mass>6.867924166e-02</mass>
+        <pose>2.230854640e-02 5.672366946e-04 -6.307403416e-02 0 0 0</pose>
+        <mass>6.263098010e-02</mass>
         <inertia>
-          <ixx>3.058275195e-04</ixx><iyy>3.127489831e-04</iyy><izz>3.824140219e-05</izz>
-          <ixy>-2.858616895e-07</ixy><ixz>6.386518216e-06</ixz><iyz>-4.263279930e-06</iyz>
+          <ixx>2.800073737e-04</ixx><iyy>2.869543172e-04</iyy><izz>3.721978435e-05</izz>
+          <ixy>-2.852698797e-07</ixy><ixz>8.251928282e-06</ixz><iyz>-4.111627170e-06</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
@@ -35,11 +35,11 @@
     <link name="lower">
       <pose>0 0 -0.15 0 0 0</pose>
       <inertial>
-        <pose>4.731307559e-02 5.186344089e-04 -7.793102758e-02 0 0 0</pose>
-        <mass>3.339262797e-02</mass>
+        <pose>4.737808000e-02 4.818652523e-04 -1.000950543e-01 0 0 0</pose>
+        <mass>3.594066310e-02</mass>
         <inertia>
-          <ixx>2.005556586e-04</ixx><iyy>2.016265977e-04</iyy><izz>2.457812480e-06</izz>
-          <ixy>-6.197055287e-08</ixy><ixz>4.413214257e-06</ixz><iyz>-9.991639606e-07</iyz>
+          <ixx>2.777228707e-04</ixx><iyy>2.787083914e-04</iyy><izz>2.834887745e-06</izz>
+          <ixy>-6.084475710e-08</ixy><ixz>5.474009637e-06</ixz><iyz>-1.383013907e-06</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
