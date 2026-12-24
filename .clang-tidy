@@ -3,4 +3,4 @@ Checks: >
   modernize-use-nullptr,modernize-use-override,readability-braces-around-statements,
   -bugprone-easily-swappable-parameters,-clang-analyzer-core.uninitialized*
 WarningsAsErrors: '*'
-HeaderFilterRegex: 'include/pendulum/.*'
+HeaderFilterRegex: '(include/pendulum|apps/rig)/.*'

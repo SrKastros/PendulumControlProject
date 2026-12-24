@@ -6,6 +6,7 @@
 
 #include <Eigen/Core>
 #include <cmath>
+#include <numbers>
 #include <stdexcept>
 
 namespace pendulum {
@@ -13,8 +14,8 @@ namespace pendulum {
 /// Standard gravity [m/s^2].
 inline constexpr double kGravity = 9.80665;
 
-/// Pi; C++17 has no standard constant.
-inline constexpr double kPi = 3.14159265358979323846;
+/// Pi.
+inline constexpr double kPi = std::numbers::pi;
 
 /// Fixed-size column vector.
 template <int N>

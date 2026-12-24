@@ -1,6 +1,6 @@
 /**
  * @file pendulum_sim.cpp
- * @brief Command-line simulation of the single pendulum under PID or MPC.
+ * @brief Command-line simulation of the single pendulum under any of its controllers.
  */
 #include <algorithm>
 #include <chrono>
@@ -8,6 +8,7 @@
 #include <cstdlib>
 #include <exception>
 #include <fstream>
+#include <iomanip>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -15,8 +16,7 @@
 #include <string>
 #include <vector>
 
-#include "pendulum/mpc.hpp"
-#include "pendulum/pid.hpp"
+#include "pendulum/controllers.hpp"
 #include "pendulum/rig.hpp"
 #include "pendulum/simulation.hpp"
 
@@ -27,13 +27,14 @@ using namespace pendulum;
 constexpr double kDegree = kPi / 180.0;
 constexpr const char* kUsage =
     "Usage: pendulum_sim [options]\n"
-    "  --controller pid|mpc  Controller to run (default mpc)\n"
-    "  --start DEG           Starting angle from upright (default 20)\n"
-    "  --duration S          Simulated time (default 5)\n"
-    "  --rig FILE            Rig parameters (default config/plant_parameters.json)\n"
-    "  --torque NM           Motor torque limit (default from the rig file)\n"
-    "  --csv FILE            Write time, angle, rate and torque\n"
-    "  --help                Show this text\n";
+    "  --controller NAME  pid, mpc, neural, swingup, or all to compare them (default mpc)\n"
+    "  --start DEG        Starting angle from upright (default 20; 180 hangs down)\n"
+    "  --duration S       Simulated time (default 5)\n"
+    "  --rig FILE         Rig parameters (default hardware/generated/plant_parameters.json)\n"
+    "  --policy FILE      Neural network weights (default config/policy.json)\n"
+    "  --torque NM        Motor torque limit (default from the rig file)\n"
+    "  --csv FILE         Write time, angle, rate and torque of a single controller\n"
+    "  --help             Show this text\n";
 
 struct Arguments {
     std::string controller = "mpc";
@@ -41,6 +42,7 @@ struct Arguments {
     double duration = 5.0;
     std::optional<double> torque;
     std::string rig = PENDULUM_RIG_FILE;
+    std::string policy = PENDULUM_POLICY_FILE;
     std::string csv;
     bool help = false;
 };
@@ -81,6 +83,8 @@ Arguments parse(const std::vector<std::string>& words) {
             result.torque = parseNumber(name, value);
         } else if (name == "--rig") {
             result.rig = value;
+        } else if (name == "--policy") {
+            result.policy = value;
         } else if (name == "--csv") {
             result.csv = value;
         } else {
@@ -88,25 +92,6 @@ Arguments parse(const std::vector<std::string>& words) {
         }
     }
     return result;
-}
-
-std::unique_ptr<Controller<2, 1>> makeController(const std::string& name,
-                                                 const SinglePendulum& model,
-                                                 const Equilibrium<2, 1>& target,
-                                                 const TorqueLimits<1>& limits, double period) {
-    const LinearModel<2, 1> linear = model.linearize(target);
-    if (name == "pid") {
-        return std::make_unique<PidController>(designPid(linear, {12.0, 0.9, 2.0}), target, limits,
-                                               period);
-    }
-    if (name == "mpc") {
-        QuadraticCost<2, 1> cost;
-        cost.q = Vector<2>(10.0, 0.1).asDiagonal();
-        cost.r << 1.0;
-        return std::make_unique<MpcController<2, 1, 50>>(discretize(linear, period), cost, target,
-                                                         limits);
-    }
-    throw std::invalid_argument("controller must be pid or mpc, got '" + name + "'");
 }
 
 /// Forwards to another controller and records its longest call.
@@ -133,60 +118,88 @@ class TimedController final : public Controller<2, 1> {
     double longest_ = 0.0;
 };
 
-int run(const Arguments& arguments) {
-    const Rig rig = loadRig(arguments.rig);
+/// What one simulated run achieved.
+struct Result {
+    bool upright = false;      ///< Within one degree at the end.
+    double settling = 0.0;     ///< Time after which the error stays within one degree [s].
+    double final_error = 0.0;  ///< Angle error at the end [deg].
+    double peak_torque = 0.0;  ///< Largest torque [N m].
+    double peak_speed = 0.0;   ///< Largest speed [rad/s].
+    double longest = 0.0;      ///< Longest controller call [us].
+};
+
+void writeCsv(const std::string& path, const std::vector<Sample<2, 1>>& samples) {
+    std::ofstream file(path);
+    file << "time_s,angle_rad,rate_rad_s,torque_nm\n";
+    for (const auto& sample : samples) {
+        file << sample.time << ',' << sample.state(0) << ',' << sample.state(1) << ','
+             << sample.torque(0) << '\n';
+    }
+    file.close();
+    if (!file) {
+        throw std::runtime_error("could not write " + path);
+    }
+}
+
+Result simulateOne(const std::string& name, const Rig& rig, const Arguments& arguments) {
     const SinglePendulum model(rig.pendulum);
-    const Equilibrium<2, 1> upright = model.equilibriumAt(kPi);
     SimulationOptions<2, 1> options;
     options.duration = arguments.duration;
     options.limits = rig.torque_limits;
-    if (arguments.torque) {
-        options.limits.max << *arguments.torque;
-    }
 
-    const auto controller =
-        makeController(arguments.controller, model, upright, options.limits, options.period);
+    ControllerOptions tuning;
+    tuning.period = options.period;
+    tuning.policy_file = arguments.policy;
+    tuning.swing_torque = std::min(tuning.swing_torque, rig.torque_limits.max(0));
+    const auto controller = makeController(name, rig, tuning);
     TimedController timed(*controller);
-    const auto samples = simulate(
-        model, timed, Vector<2>(upright.state(0) + arguments.start * kDegree, 0.0), options);
+    const auto samples =
+        simulate(model, timed, Vector<2>(kPi + arguments.start * kDegree, 0.0), options);
 
-    // Settled once the error stays within one degree until the end.
-    double settled = 0.0;
-    double peak_torque = 0.0;
-    double peak_speed = 0.0;
+    Result result;
     for (const auto& sample : samples) {
         if (std::abs(wrapAngle(sample.state(0) - kPi)) > kDegree) {
-            settled = sample.time + options.period;
+            result.settling = sample.time + options.period;
         }
-        peak_torque = std::max(peak_torque, std::abs(sample.torque(0)));
-        peak_speed = std::max(peak_speed, std::abs(sample.state(1)));
+        result.peak_torque = std::max(result.peak_torque, std::abs(sample.torque(0)));
+        result.peak_speed = std::max(result.peak_speed, std::abs(sample.state(1)));
     }
-    const bool stable = settled < samples.back().time;
-
-    std::cout << "Controller:    " << arguments.controller << "\n"
-              << "Upright held:  " << (stable ? "yes" : "no") << "\n";
-    if (stable) {
-        std::cout << "Settling time: " << settled << " s (to 1 degree)\n";
-    }
-    std::cout << "Final error:   " << wrapAngle(samples.back().state(0) - kPi) / kDegree << " deg\n"
-              << "Peak torque:   " << peak_torque << " N m\n"
-              << "Peak speed:    " << peak_speed << " rad/s (rig limit " << rig.velocity_limit
-              << ")\n"
-              << "Longest step:  " << timed.longest() << " us on this computer\n";
-
+    result.upright = result.settling < samples.back().time;
+    result.final_error = wrapAngle(samples.back().state(0) - kPi) / kDegree;
+    result.longest = timed.longest();
     if (!arguments.csv.empty()) {
-        std::ofstream file(arguments.csv);
-        file << "time_s,angle_rad,rate_rad_s,torque_nm\n";
-        for (const auto& sample : samples) {
-            file << sample.time << ',' << sample.state(0) << ',' << sample.state(1) << ','
-                 << sample.torque(0) << '\n';
-        }
-        file.close();
-        if (!file) {
-            throw std::runtime_error("could not write " + arguments.csv);
-        }
+        writeCsv(arguments.csv, samples);
     }
-    return stable ? EXIT_SUCCESS : EXIT_FAILURE;
+    return result;
+}
+
+int run(const Arguments& arguments) {
+    Rig rig = loadRig(arguments.rig);
+    if (arguments.torque) {
+        rig.torque_limits.max << *arguments.torque;
+    }
+    const bool all = arguments.controller == "all";
+    if (all && !arguments.csv.empty()) {
+        throw std::invalid_argument("--csv needs a single controller");
+    }
+
+    std::cout
+        << "Start " << arguments.start << " deg from upright, torque limit "
+        << rig.torque_limits.max(0) << " N m, speed limit " << rig.velocity_limit << " rad/s\n\n"
+        << "controller  upright  settling  final error  peak torque  peak speed  longest call\n"
+        << std::fixed;
+    bool every_run_upright = true;
+    for (const std::string& name :
+         all ? controllerNames() : std::vector<std::string>{arguments.controller}) {
+        const Result r = simulateOne(name, rig, arguments);
+        every_run_upright = every_run_upright && r.upright;
+        std::cout << std::left << std::setw(12) << name << std::setw(9)
+                  << (r.upright ? "yes" : "no") << std::right << std::setprecision(2)
+                  << std::setw(6) << r.settling << " s" << std::setw(9) << r.final_error << " deg"
+                  << std::setw(9) << r.peak_torque << " N m" << std::setw(6) << r.peak_speed
+                  << " rad/s" << std::setprecision(0) << std::setw(11) << r.longest << " us\n";
+    }
+    return every_run_upright ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 }  // namespace
