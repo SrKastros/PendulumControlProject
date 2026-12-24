@@ -10,9 +10,8 @@ from dataclasses import dataclass
 
 import cadquery as cq
 
-M3_CLEAR, M4_CLEAR = 3.4, 4.3
+M3_CLEAR = 3.4
 M3_INSERT = 4.2  # hole for a heat-set insert
-HOLDER_NUT = (5.5, 8.1)  # radial slot for the magnet holder's captive nuts
 COLLAR_FLAT = 7.5  # half distance between the collar's flats, where its bolt bears
 
 
@@ -37,11 +36,6 @@ def zcyl(z0, z1, d, x=0.0, y=0.0):
     return cq.Workplane("XY", origin=(x, y, z0)).circle(d / 2).extrude(z1 - z0)
 
 
-def ycyl(y0, y1, d, x=0.0, z=0.0):
-    """Cylinder of diameter d along Y, from y0 to y1."""
-    return zcyl(y0, y1, d).rotate((0, 0, 0), (1, 0, 0), -90).translate((x, 0, z))
-
-
 def box(x0, x1, y0, y1, z0, z1):
     return cq.Workplane("XY").box(
         x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
@@ -55,50 +49,50 @@ def hexagon(x0, x1, flats, y=0.0, z=0.0):
 def stations(p):
     """Positions along X that several parts share."""
     s = {}
-    s["motor_front"] = -p.front_plate_t
-    s["motor_rear"] = s["motor_front"] - p.motor_length
-    s["front_shaft_end"] = s["motor_front"] + p.motor_front_shaft_l
-    s["coupling_back"] = s["front_shaft_end"] - p.coupling_length
-    s["carrier_front"] = s["front_shaft_end"] + p.carrier_t
-    s["arm"] = s["front_shaft_end"] + p.carrier_t / 2
-    s["rear_shaft_end"] = s["motor_rear"] - p.motor_rear_shaft_l
-    s["magnet_face"] = s["rear_shaft_end"] - p.magnet_web - p.magnet_t
+    s["bell_front"] = p.bell_proud
+    s["motor_rear"] = s["bell_front"] - p.motor_length
+    s["frame_rear"] = s["motor_rear"] - p.motor_plate_t
+    s["carrier_back"] = s["bell_front"] + p.adapter_flange_t
+    s["carrier_front"] = s["carrier_back"] + p.carrier_t
+    s["arm"] = s["carrier_back"] + p.carrier_t / 2
+    s["shaft_end"] = s["motor_rear"] - p.motor_rear_shaft_l
+    s["magnet_face"] = s["shaft_end"] - p.magnet_web - p.magnet_t
     s["chip_face"] = s["magnet_face"] - p.encoder_air_gap
     s["board_front"] = s["chip_face"] - p.encoder_chip_h
     s["board_back"] = s["board_front"] - p.encoder_board_t
-    # The magnet ends just inside the encoder plate's pocket.
-    s["frame_rear"] = s["magnet_face"] + 0.5
     s["plate_rear"] = s["frame_rear"] - p.encoder_plate_t
     return s
 
 
+HUB_HOLE = 10.4  # through the motor plate, for the magnet holder
+
+
+def motor_slot(p, x0, x1, width, angle):
+    """Radial slot that takes a screw at either hole spacing."""
+    r0, r1 = p.motor_hole_spacing_min / 2, p.motor_hole_spacing_max / 2
+    return (cq.Workplane("YZ", origin=(x0, 0, 0)).center((r0 + r1) / 2, 0)
+            .slot2D(r1 - r0 + width, width).extrude(x1 - x0)
+            .rotate((0, 0, 0), (1, 0, 0), angle))
+
+
 def frame(p, s):
-    """One-piece guard and foot. It prints on its front face, without support."""
+    """One-piece motor plate, bell guard and foot. Prints on its front face."""
     w, rear = p.frame_half_w, s["frame_rear"]
-    bore = p.motor_diameter + 2 * p.motor_clearance
     body = box(rear, 0, -w, w, -p.axis_height, w)
-    foot = box(rear, 0, -p.foot_half_w, p.foot_half_w,
+    foot = box(-p.foot_depth, 0, -p.foot_half_w, p.foot_half_w,
                -p.axis_height, -p.axis_height + p.foot_t)
-    body = body.union(foot).cut(cyl(rear, s["motor_front"], bore))
-    body = body.cut(cyl(s["motor_front"], 0, 14))
-    # Radial slots take any four-hole motor pattern inside the slot range.
-    mean = (p.motor_bolt_circle_min + p.motor_bolt_circle_max) / 4
-    length = (p.motor_bolt_circle_max - p.motor_bolt_circle_min) / 2 + M4_CLEAR
-    for angle in (45, 135, 225, 315):
-        slot = (cq.Workplane("YZ", origin=(s["motor_front"], 0, 0))
-                .center(mean, 0).slot2D(length, M4_CLEAR).extrude(p.front_plate_t)
-                .rotate((0, 0, 0), (1, 0, 0), angle))
-        body = body.cut(slot)
-    # Way out for the motor leads, then narrow vents that keep fingers out.
-    body = body.cut(box(s["motor_front"] - 14, s["motor_front"], -9, 9, 0, w))
-    for i in range(4):
-        x = s["motor_front"] - 26 - 10 * i
-        body = body.cut(box(x - 4, x, -14, 14, 0, w))
-    # Sight slot over the magnet holder's alignment mark and the bare shaft.
-    body = body.cut(box(s["rear_shaft_end"] + 1, s["motor_rear"] + 0.5, -2.5, 2.5, 0, w))
+    body = body.union(foot)
+    body = body.cut(cyl(s["motor_rear"], 0, p.motor_diameter + 2 * p.motor_clearance))
+    body = body.cut(cyl(rear, 0, HUB_HOLE))
+    # All four slots take either spacing, so the motor fits in any quarter turn.
+    for angle in range(0, 360, 90):
+        body = body.cut(motor_slot(p, rear, s["motor_rear"], M3_CLEAR, angle))
+        body = body.cut(motor_slot(p, rear, rear + p.screw_recess, 6.2, angle))
+    # Way out for the motor leads.
+    body = body.cut(box(s["motor_rear"], s["motor_rear"] + 10, -9, 9, 0, w))
     for y, z in corner_screws(p):
         body = body.cut(cyl(rear, rear + 10, M3_INSERT, y, z))
-    for x in (-20, rear + 20):
+    for x in (-20, -p.foot_depth + 15):
         for y in (-(p.foot_half_w - 14), p.foot_half_w - 14):
             body = body.cut(zcyl(-p.axis_height, 0, 5.5, x, y))
     return body
@@ -136,53 +130,38 @@ def encoder_plate(p, s):
 
 
 def magnet_holder(p, s):
-    back, end = s["magnet_face"], s["motor_rear"] - 2
-    body = cyl(back, end, p.holder_od)
-    body = body.cut(cyl(s["rear_shaft_end"], end, p.motor_shaft_d + 0.05))
-    body = body.cut(cyl(back, back + p.magnet_t, p.magnet_d + 0.1))
-    # Two opposed bosses, each with a captive M3 nut, let set screws lock the
-    # holder to the shaft. The nuts slide in from the motor side.
-    x, shaft_end = holder_screw_x(p, s), s["rear_shaft_end"]
-    for side in (-1, 1):
-        def across(y0, y1):
-            return sorted((side * y0, side * y1))
-        boss = box(shaft_end, end, *across(p.holder_od / 2 - 1, 10.5), -5, 5)
-        body = body.union(boss)
-        body = body.cut(box(x - 3.3, end, *across(*HOLDER_NUT), -2.85, 2.85))
-        body = body.cut(ycyl(*across(3, 11), M3_CLEAR, x))
-    # Alignment mark: paint a line along this groove and on to the bare shaft.
-    return body.cut(box(back, end, -0.5, 0.5, p.holder_od / 2 - 0.6, p.holder_od))
+    """Post glued to the end of the motor shaft, with the magnet at its far end."""
+    back, end = s["magnet_face"], s["shaft_end"]
+    body = cyl(back, end - p.holder_nose_l, p.holder_od)
+    body = body.union(cyl(back, end, p.motor_shaft_d))
+    return body.cut(cyl(back, back + p.magnet_t, p.magnet_d + 0.1))
 
 
-def holder_screw_x(p, s):
-    return s["motor_rear"] - 7
+def magnet_jig(p, s):
+    """Tool, not part of the assembly: centres the holder while the glue sets."""
+    length = p.motor_plate_t + 4
+    body = cyl(0, length, HUB_HOLE - 0.15).union(cyl(p.motor_plate_t, length, 16))
+    return body.cut(cyl(0, length, p.holder_od + 0.15))
 
 
-def coupling(p, s):
-    back, end = s["coupling_back"], s["front_shaft_end"]
-    body = cyl(back, end, p.coupling_boss_od)
-    body = body.union(cyl(end - p.coupling_flange_t, end, p.coupling_flange_od))
-    body = body.cut(cyl(back, end, p.motor_shaft_d))
-    for y, z in coupling_bolts(p):
-        body = body.cut(cyl(back, end, 4.5, y, z))
-    return body
-
-
-def coupling_bolts(p):
-    c = p.coupling_bolt_circle / 2 * 0.70710678
-    return [(sy * c, sz * c) for sy in (-1, 1) for sz in (-1, 1)]
+def adapter(p, s):
+    """The motor's own propeller adapter, simplified."""
+    flange_end = s["carrier_back"]
+    return cyl(s["bell_front"], flange_end, p.adapter_flange_od).union(
+        cyl(flange_end, flange_end + p.adapter_stud_l, p.adapter_stud_d))
 
 
 def carrier(p, s):
-    x0, x1, half = s["front_shaft_end"], s["carrier_front"], p.carrier_half_l
-    body = (box(x0, x1, -p.carrier_width / 2, p.carrier_width / 2, -half, half)
-            .edges("|X").fillet(10))
-    body = body.cut(zcyl(-half, half, p.tube_od + p.slide_clearance, x=s["arm"]))
-    for y, z in coupling_bolts(p):
-        body = body.cut(cyl(x0, x1, M4_CLEAR, y, z))
-        body = body.cut(cyl(x1 - 3, x1, 8, y, z))
-    for z in (-p.carrier_bolt_r, p.carrier_bolt_r):
+    x0, x1, half = s["carrier_back"], s["carrier_front"], p.carrier_width / 2
+    body = (box(x0, x1, -half, half, -p.carrier_length, half)
+            .edges("|X").fillet(8))
+    body = body.cut(cyl(x0, x1, p.adapter_stud_d + 0.2))
+    body = body.cut(cyl(x0 + p.carrier_web, x1, 18))  # room for the nut and a socket
+    body = body.cut(zcyl(-p.carrier_length, -p.tube_start,
+                         p.tube_od + p.slide_clearance, x=s["arm"]))
+    for z in (-p.carrier_bolt_1, -p.carrier_bolt_2):
         body = body.cut(cyl(x0, x1, M3_CLEAR, 0, z))
+        body = body.cut(hexagon(x0, x0 + 3, 5.7, 0, z))
     return body
 
 
@@ -195,10 +174,10 @@ def weight_stations(p):
 
 
 def tube(p, s):
-    body = zcyl(-p.arm_length, p.arm_tail, p.tube_od, x=s["arm"])
-    body = body.cut(zcyl(-p.arm_length, p.arm_tail, p.tube_id, x=s["arm"]))
+    body = zcyl(-p.arm_length, -p.tube_start, p.tube_od, x=s["arm"])
+    body = body.cut(zcyl(-p.arm_length, -p.tube_start, p.tube_id, x=s["arm"]))
     z0, z1, z2, z3 = weight_stations(p)
-    for z in (-p.carrier_bolt_r, p.carrier_bolt_r, (z0 + z1) / 2, (z2 + z3) / 2):
+    for z in (-p.carrier_bolt_1, -p.carrier_bolt_2, (z0 + z1) / 2, (z2 + z3) / 2):
         body = body.cut(cyl(s["arm"] - 8, s["arm"] + 8, 3.2, 0, z))
     return body
 
@@ -235,14 +214,15 @@ def build(p):
     # Fixed parts
     add("frame", frame(p, s), petg, False, "print", grey)
     add("encoder_plate", encoder_plate(p, s), petg, False, "print", grey)
-    motor = cyl(s["motor_rear"], s["motor_front"], p.motor_diameter)
-    motor = motor.union(cyl(s["rear_shaft_end"], s["front_shaft_end"], p.motor_shaft_d))
-    add("motor", motor, steel, False, "buy", (0.15, 0.15, 0.17), p.motor_mass)
-    c = p.motor_bolt_circle / 2 * 0.70710678
-    for i, (y, z) in enumerate([(c, c), (-c, c), (c, -c), (-c, -c)]):
-        # Only the length outside the motor is drawn, so nothing overlaps.
-        add(f"motor_screw_{i}", cap_screw(0, p.front_plate_t, 4, 7, y, z),
-            steel, False, "buy", metal)
+    add("motor", cyl(s["motor_rear"], s["bell_front"], p.motor_diameter),
+        steel, False, "buy", (0.15, 0.15, 0.17), p.motor_mass)
+    # One pair of screws at each spacing. Only the length outside the motor is
+    # drawn, so nothing overlaps.
+    r0, r1 = p.motor_hole_spacing_min / 2, p.motor_hole_spacing_max / 2
+    head = s["frame_rear"] + p.screw_recess
+    for i, (y, z) in enumerate([(r0, 0), (-r0, 0), (0, r1), (0, -r1)]):
+        screw = cyl(head, s["motor_rear"], 3, y, z).union(cyl(head - 3, head, 5.5, y, z))
+        add(f"motor_screw_{i}", screw, steel, False, "buy", metal)
     l, w = p.encoder_board_l / 2, p.encoder_board_w / 2
     add("encoder_board", box(s["board_back"], s["board_front"], -l, l, -w, w),
         p.density_fr4, False, "buy", (0.1, 0.4, 0.2))
@@ -250,7 +230,10 @@ def build(p):
         p.density_fr4, False, "buy", (0.05, 0.05, 0.05))
 
     # Moving parts
-    add("coupling", coupling(p, s), p.density_aluminium, True, "buy", metal)
+    add("adapter", adapter(p, s), p.density_aluminium, True, "buy", metal)
+    nut_back = s["carrier_back"] + p.carrier_web
+    add("adapter_nut", nut(nut_back, 10, 5, p.adapter_stud_d, 0, 0),
+        steel, True, "buy", metal)
     add("carrier", carrier(p, s), petg, True, "print", orange)
     add("tube", tube(p, s), p.density_aluminium, True, "cut", (0.8, 0.82, 0.85))
     z0, z1, z2, _ = weight_stations(p)
@@ -259,16 +242,10 @@ def build(p):
     washers = zcyl(z1, z2, p.washer_od, x=s["arm"]).cut(
         zcyl(z1, z2, p.washer_id, x=s["arm"]))
     add("washers", washers, steel, True, "buy", metal)
-    for i, (y, z) in enumerate(coupling_bolts(p)):
-        x = s["carrier_front"] - 3
-        add(f"coupling_screw_{i}", cap_screw(x, 20, 4, 7, y, z), steel, True, "buy", metal)
-        add(f"coupling_nut_{i}",
-            nut(s["front_shaft_end"] - p.coupling_flange_t - 3.2, 7, 3.2, 4, y, z),
-            steel, True, "buy", metal)
-    for i, z in enumerate((-p.carrier_bolt_r, p.carrier_bolt_r)):
+    for i, z in enumerate((-p.carrier_bolt_1, -p.carrier_bolt_2)):
         add(f"carrier_screw_{i}", cap_screw(s["carrier_front"], 20, 3, 5.5, 0, z),
             steel, True, "buy", metal)
-        add(f"carrier_nut_{i}", nut(s["front_shaft_end"] - 2.4, 5.5, 2.4, 3, 0, z),
+        add(f"carrier_nut_{i}", nut(s["carrier_back"] + 0.6, 5.5, 2.4, 3, 0, z),
             steel, True, "buy", metal)
     for i, z in enumerate((z0 + p.collar_l / 2, z2 + p.collar_l / 2)):
         add(f"collar_screw_{i}", cap_screw(s["arm"] + COLLAR_FLAT, 20, 3, 5.5, 0, z),
@@ -276,15 +253,6 @@ def build(p):
         add(f"collar_nut_{i}", nut(s["arm"] - COLLAR_FLAT - 2.4, 5.5, 2.4, 3, 0, z),
             steel, True, "buy", metal)
     add("magnet_holder", magnet_holder(p, s), petg, True, "print", orange)
-    x, r = holder_screw_x(p, s), p.motor_shaft_d / 2
-    for i, side in enumerate((-1, 1)):
-        screw = ycyl(*sorted((side * r, side * (r + 6))), 3, x)
-        add(f"holder_screw_{i}", screw, steel, True, "buy", metal)
-        captive = (cq.Workplane("XY").polygon(6, 5.5 / 0.8660254).circle(1.5).extrude(2.4)
-                   .rotate((0, 0, 0), (1, 0, 0), -90)
-                   .translate((x, HOLDER_NUT[0] + 0.1 if side > 0
-                               else -HOLDER_NUT[0] - 2.5, 0)))
-        add(f"holder_nut_{i}", captive, steel, True, "buy", metal)
     add("magnet", cyl(s["magnet_face"], s["magnet_face"] + p.magnet_t, p.magnet_d),
         p.density_ndfeb, True, "buy", (0.8, 0.8, 0.85))
     return parts

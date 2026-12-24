@@ -102,7 +102,7 @@ def test_mujoco_inertia_matches_the_sheet(out, d):
 CASES = {
     "small free swing": (0.2, 0.0, False),
     "large free swing": (2.5, 0.0, False),
-    "motor torque": (0.0, 0.1, False),
+    "motor torque": (0.0, 0.03, False),
     "swing with friction": (2.0, 0.0, True),
 }
 

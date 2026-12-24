@@ -65,21 +65,34 @@ def test_encoder_magnet_and_board(p, parts):
 def test_fits(p):
     assert p.tube_id < p.tube_od < p.washer_id
     assert p.collar_od > p.washer_id + 4
-    assert p.motor_bolt_circle_min <= p.motor_bolt_circle <= p.motor_bolt_circle_max
     s = stations(p)
-    # Coupling must not rub on the frame, and must grip at least one diameter.
-    assert s["coupling_back"] >= 1.0
-    assert p.coupling_length >= p.motor_shaft_d
+    # Nothing on the arm side may rub on the frame face, and the stud must
+    # reach right through its nut.
+    assert s["carrier_back"] >= 5.0
+    assert p.adapter_stud_l >= p.carrier_web + 5
     # Upper collar stays outside the carrier.
-    assert weight_stations(p)[3] < -p.carrier_half_l
+    assert weight_stations(p)[3] < -p.carrier_length
 
 
-def test_motor_can_hold_the_arm(out):
+def test_motor_screws(p):
+    """Enough thread to hold, but not enough to reach the windings."""
+    depth = p.motor_screw_l - (p.motor_plate_t - p.screw_recess)
+    assert 2.5 <= depth <= 3.5
+    # The screw heads leave room for the turning magnet holder.
+    assert p.motor_hole_spacing_min / 2 - 2.75 - p.holder_od / 2 >= 1.0
+
+
+def test_every_controller_can_lift_the_arm(p, out):
     d = json.loads((out / "plant_parameters.json").read_text())
-    assert d["torque_limit"] > 1.1 * d["gravity_torque_max"]
+    assert d["gravity_torque_max"] <= 0.75 * d["torque_limit"]
     assert d["torque_limit"] <= d["torque_constant"] * d["current_limit"]
     free_fall = math.sqrt(4 * d["gravity_torque_max"] / d["total_inertia_about_pivot"])
     assert d["velocity_limit"] > 1.2 * free_fall
+
+
+def test_motor_stays_cool_enough(p):
+    """Winding heat, with current in ODrive units (phase amplitude)."""
+    assert 1.5 * p.motor_phase_r * p.current_limit**2 <= 6.0
 
 
 def test_printed_meshes_match_the_solids(parts, out):
@@ -118,9 +131,9 @@ def test_inertia_against_hand_formula(p, parts):
     assert m == pytest.approx(math.pi * (ro**2 - ri**2) * h * p.density_steel, rel=1e-6)
     assert i[0, 0] == pytest.approx(m * (3 * (ro**2 + ri**2) + h**2) / 12, rel=1e-6)
     m, c, _ = named["tube"]
-    ro, ri, h = p.tube_od / 2e3, p.tube_id / 2e3, (p.arm_length + p.arm_tail) / 1e3
+    ro, ri, h = p.tube_od / 2e3, p.tube_id / 2e3, (p.arm_length - p.tube_start) / 1e3
     assert m == pytest.approx(math.pi * (ro**2 - ri**2) * h * p.density_aluminium, rel=0.01)
-    assert c[2] == pytest.approx((p.arm_tail - p.arm_length) / 2e3, abs=1e-3)
+    assert c[2] == pytest.approx(-(p.tube_start + p.arm_length) / 2e3, abs=1e-3)
 
 
 def test_inertias_are_physical(parts):

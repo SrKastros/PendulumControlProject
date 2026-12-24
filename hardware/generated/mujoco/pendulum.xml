@@ -10,19 +10,19 @@
     <light pos="1 0.5 1.5" dir="-1 -0.5 -1"/>
     <!-- Visual only: contacts are off, so the arm can turn full circles. -->
     <body name="base">
-      <inertial pos="-4.220185310e-02 6.392473918e-19 -4.485305174e-03" mass="7.965501874e-01" fullinertia="6.832603746e-04 8.336687911e-04 8.634152580e-04 3.901979803e-20 -2.927036742e-06 -5.769126226e-21"/>
+      <inertial pos="-2.427356597e-02 -7.545767918e-19 -1.098483909e-02" mass="3.316646292e-01" fullinertia="3.832383668e-04 3.159954585e-04 3.585508689e-04 2.599114161e-21 -7.038450923e-05 7.136642503e-21"/>
       <geom type="mesh" mesh="base" rgba="0.75 0.78 0.8 1" contype="0" conaffinity="0"/>
       <body name="arm">
-        <inertial pos="1.857981055e-02 -2.439170306e-09 -1.387394692e-01" mass="1.897622743e-01" fullinertia="2.336753077e-03 2.383609229e-03 1.706125994e-04 1.489426196e-12 8.963843287e-05 1.037678990e-11"/>
+        <inertial pos="1.713681023e-02 -6.255067919e-09 -9.976090669e-02" mass="7.393480446e-02" fullinertia="7.319934976e-04 7.332816940e-04 3.136473631e-05 3.188022022e-13 6.124185054e-06 -1.627770672e-11"/>
         <!-- The solver settings make dry friction nearly rigid; the defaults let it creep. -->
-        <joint name="pivot" type="hinge" axis="1 0 0" damping="0.0005" frictionloss="0.02" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
+        <joint name="pivot" type="hinge" axis="1 0 0" damping="1e-05" frictionloss="0.008" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
         <geom type="mesh" mesh="arm" rgba="0.95 0.45 0.1 1" contype="0" conaffinity="0"/>
-        <site name="tip" pos="0.022 0 -0.25" size="0.003"/>
+        <site name="tip" pos="0.018000000000000002 0 -0.25" size="0.003"/>
       </body>
     </body>
   </worldbody>
   <actuator>
-    <motor name="motor" joint="pivot" ctrlrange="-0.3 0.3"/>
+    <motor name="motor" joint="pivot" ctrlrange="-0.1 0.1"/>
   </actuator>
   <sensor>
     <jointpos name="angle" joint="pivot"/>
