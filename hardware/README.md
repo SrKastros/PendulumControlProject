@@ -65,6 +65,12 @@ the wires. It is a 6-way 1.27 mm pin strip and socket that only friction holds, 
 moving hub and in line with the ribbon. The elbow's reading is then lost, and the
 software stops the motor. The loose half stays inside the drum.
 
+- Put the sockets on the ribbon, which carries 3.3 V from the Raspberry Pi, and the bare
+  pins on the hub.
+- Contacts can touch as the plug parts. Feed the 3.3 V through a small resettable fuse
+  at the Pi, about 100 mA, so that a short does not pull down its supply.
+- Fit a 10 kΩ pull-up from MISO to 3.3 V at the Pi. An unplugged encoder then reads all
+  ones, which the software rejects.
 - Glue one half into the hub's pocket. Glue the other to the ribbon, so that the pull
   goes into the plug's body and not into the solder joints.
 - Before the first run, pull on the ribbon with a luggage scale. The plug should let go
