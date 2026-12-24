@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- Generated from hardware/parameters.yaml. Do not edit by hand. -->
+<sdf version="1.10">
+  <model name="pendulum">
+    <joint name="fixed_to_world" type="fixed"><parent>world</parent><child>base</child></joint>
+    <link name="base">
+      <inertial>
+        <pose>-4.220185310e-02 6.392473918e-19 -4.485305174e-03 0 0 0</pose>
+        <mass>7.965501874e-01</mass>
+        <inertia>
+          <ixx>6.832603746e-04</ixx><iyy>8.336687911e-04</iyy><izz>8.634152580e-04</izz>
+          <ixy>3.901979803e-20</ixy><ixz>-2.927036742e-06</ixz><iyz>-5.769126226e-21</iyz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/base.stl</uri><scale>0.001 0.001 0.001</scale></mesh></geometry>
+        <material><ambient>0.75 0.78 0.8 1</ambient><diffuse>0.75 0.78 0.8 1</diffuse></material>
+      </visual>
+    </link>
+    <!-- Visual only: no collisions, so the arm can turn full circles. -->
+    <link name="arm">
+      <inertial>
+        <pose>1.857981055e-02 -2.439170306e-09 -1.387394692e-01 0 0 0</pose>
+        <mass>1.897622743e-01</mass>
+        <inertia>
+          <ixx>2.336753077e-03</ixx><iyy>2.383609229e-03</iyy><izz>1.706125994e-04</izz>
+          <ixy>1.489426196e-12</ixy><ixz>8.963843287e-05</ixz><iyz>1.037678990e-11</iyz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/arm.stl</uri><scale>0.001 0.001 0.001</scale></mesh></geometry>
+        <material><ambient>0.95 0.45 0.1 1</ambient><diffuse>0.95 0.45 0.1 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="pivot" type="revolute">
+      <parent>base</parent>
+      <child>arm</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <limit><effort>0.3</effort></limit>
+        <dynamics><damping>0.0005</damping><friction>0.02</friction></dynamics>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-apply-joint-force-system" name="gz::sim::systems::ApplyJointForce">
+      <joint_name>pivot</joint_name>
+    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <joint_name>pivot</joint_name>
+    </plugin>
+  </model>
+</sdf>
