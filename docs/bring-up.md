@@ -4,7 +4,7 @@ Finish each stage before the next, and stop at the first surprise. From stage 3 
 stands beside the rig with a hand near the stop button. Read [safety.md](safety.md) first, and
 correct every value that you can now measure in [assumptions.md](assumptions.md).
 
-Before the links run, pull the plug in the shoulder cable apart with a luggage scale. It should let
+Build the rig as [hardware/README.md](../hardware/README.md) shows. Before the links run, pull the plug in the shoulder cable apart with a luggage scale. It should let
 go between 3 and 10 N, as [safety.md](safety.md) explains. Its sockets belong on the ribbon side and
 its bare pins on the hub. Stage 4 tests it again on the rig.
 
@@ -123,19 +123,19 @@ Take the links off. Gravity spoils the calibration.
    ./build/pendulum_rig --backend odrive --log first-run.csv
    ```
 
-   Open the screen on the Pi, or from a laptop through `ssh -L 8080:localhost:8080 <pi>`.
+   Open the screen from a laptop through `ssh -L 8080:localhost:8080 <pi>`. Connect it with a cable
+   to the network socket on the box, because the closed steel box blocks Wi-Fi.
    "Clear fault" is expected once, because the drive's watchdog ran out before the program started.
-   Confirm the cable,
-   wait for **Ready**, lift both links upright by hand from the side, start the motor, and let go
+   Confirm the cable, wait for **Ready**, lift both links upright by hand from the side, start the motor, and let go
    gently. Catch the links by hand from outside their plane before you stop the motor.
 
 - [ ] Before the motor is started for the first time: with the motor off, pull the plug in the drum
   apart by hand. The screen must show "The elbow encoder does not answer".
 - [ ] Refit the plug. With the motor's supply off, turn the shoulder slowly by hand past the end of
   its cable. The plug must part before any wire is strained. Unwind the cable and refit the plug.
-
 - [ ] Trip each fault once on purpose: stop button, closed browser, program ended with `kill -9`,
-  links pushed out of the window, elbow encoder unplugged. For a CAN fault use `sudo ip link set can0 down`, not the cable.
+  links pushed out of the window, elbow encoder unplugged. For a CAN fault use
+  `sudo ip link set can0 down`, not the cable.
 - [ ] The log shows no gap between cycles above 3 ms.
 
 At this stage the motor gives at most 0.069 N·m, and less while moving. The controllers expect

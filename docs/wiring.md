@@ -6,7 +6,7 @@ All parts can be bought, and every wire has a number. Nothing here has been buil
 ![Wiring diagram: mains to 24 V supply, contactor, ODrive and motor, with the Pi on its own isolated supply](media/wiring.svg)
 
 - [`wires.csv`](../hardware/electrical/wires.csv) lists every wire: both ends, signal, size, colour.
-- [`parts.csv`](../hardware/electrical/parts.csv) lists every part with a link, what the source
+- [`parts.csv`](../hardware/parts.csv) lists every part of the rig with a link, what the source
   confirms, and what is still open.
 - `python3 -m unittest discover -s hardware/electrical` checks the list against the pin tables and
   the software settings.

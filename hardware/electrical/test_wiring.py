@@ -105,9 +105,8 @@ class WiringTest(unittest.TestCase):
         self.assertEqual(named, drawn - {"network"})  # The network cable is a finished patch cable.
 
     def test_blocks_in_the_wire_list_are_in_the_parts_list(self):
-        parts = {ref for part in rows("parts.csv") for ref in part["ref"].split("/")}
-        own = {"ODRIVE", "J3", "MOTOR", "ELBOW", "SHOULDER",  # Parts that the owner already has.
-               "PANEL", "DOOR"}  # Metal parts of the box, listed with the 3D model.
+        parts = {ref for part in rows("../parts.csv") for ref in part["ref"].split("/")}
+        own = {"J3", "PANEL", "DOOR"}  # The drive's connector and two metal parts of the box.
         for wire in self.wires:
             for end in (wire["from"], wire["to"]):
                 self.assertIn(end.split(":")[0], parts | own)

@@ -10,7 +10,7 @@ Nothing has been built or tested yet.
 
 | What | File |
 |---|---|
-| Everything to buy, with links, and which sizes are unconfirmed | [`parts.csv`](parts.csv) |
+| Every part of the rig, with links, and which sizes are unconfirmed | [`parts.csv`](parts.csv) |
 | Every size, with its source and confidence | [`parameters.yaml`](parameters.yaml) |
 | Length and ends of every cable | [`generated/cables.md`](generated/cables.md) |
 | Parts to print | `generated/print/` |
@@ -102,7 +102,7 @@ tools, not parts of the rig.
 
 Cut lengths are in [`generated/cables.md`](generated/cables.md). They include a tenth more
 for bends and 80 mm for stripping. The pins are in
-[`../docs/bring-up.md`](../docs/bring-up.md).
+[`../docs/wiring.md`](../docs/wiring.md).
 
 - **Entry points.** All motor and sensor cables enter through the one 32 mm hole behind the
   motor. Mains and network are on the rear wall, and the stop button is on the right side.
@@ -177,8 +177,8 @@ Have someone qualified check the rig before you use it.
 - The propeller nut and the set screw can work loose, because the links reverse direction.
   Use a locking nut and threadlocker, paint a line across each joint, and check the lines
   before each run.
-- Nothing detects a glued magnet that slips. Before each run, let the links hang still and
-  check that both encoders read zero.
+- A glued magnet can slip. The software checks both encoders while the links hang before a
+  run and while they balance, but not during the swing-up. Paint a line across each holder.
 - PETG softens at about 70 to 80 °C. Check the motor's temperature in the first runs.
 
 ## Generate and test

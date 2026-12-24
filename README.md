@@ -72,14 +72,21 @@ the table with `./build/pendulum_sim --controller all`, and its last column by a
 
 | Part | Used here |
 | --- | --- |
-| Motor | ReadyToSky 5010, 360 KV, upper link fixed straight to it |
+| Motor | 5010, 360 KV (NEM TBL-5010KV360 or ReadyToSky), upper link fixed straight to it |
 | Drive | ODrive 3.6 clone, assumed to be Makerbase, 24 V, firmware 0.5.1 |
-| Links | 150 mm and 200 mm, 63 g and 28 g, carbon tubes, with ball bearings at the elbow |
+| Links | Carbon tubes, 150 mm and 200 mm, 63 g and 28 g, with ball bearings at the elbow |
 | Encoders | One AS5048A magnetic encoder on each joint |
 | Computer | Raspberry Pi 4 or 5 with an isolated CAN board, 500 Hz loop |
-| Supply | 24 V, at least 5 A, with a brake resistor and a stop button that cuts the power |
+| Supply | Mean Well LRS-150-24, the type found in 3D printers, with a brake resistor and a stop button that cuts the power |
+| Housing | Steel box for all electronics, with the motor module on its front |
 
-The printable parts, STEP file and simulator models are in [hardware](hardware/README.md).
+<p align="center">
+  <img width="49%" alt="The rig: steel box on a baseboard, motor module at its front and two carbon links hanging" src="hardware/pictures/double-pendulum.png">
+  <img width="42%" alt="The open box from above: supply, drive, computer, contactor, resistors and every cable" src="hardware/pictures/electronics-box.png">
+</p>
+
+Every part has a link in the [parts list](hardware/parts.csv). The printable parts, STEP file and
+simulator models are in [hardware](hardware/README.md).
 
 ## Safety
 
@@ -100,7 +107,8 @@ have been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 | Follow the maths from the Lagrangian to the controllers | [docs/model.md](docs/model.md) |
 | Find your way in the code | [docs/architecture.md](docs/architecture.md) |
 | Know what can go wrong and what stops it | [docs/safety.md](docs/safety.md) |
-| Buy the electrical parts and wire them | [docs/wiring.md](docs/wiring.md) |
+| Buy the parts | [hardware/parts.csv](hardware/parts.csv) |
+| Wire the rig | [docs/wiring.md](docs/wiring.md) |
 | Start the real rig | [docs/bring-up.md](docs/bring-up.md) |
 | See which values are guesses | [docs/assumptions.md](docs/assumptions.md) |
 | Print and assemble the mechanism | [hardware/README.md](hardware/README.md) |

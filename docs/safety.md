@@ -6,8 +6,9 @@ times below are simulated. Have a qualified person check the wiring and the guar
 ## What can hurt
 
 - **The links** reach 350 mm, and the lower one can whip round much faster than the motor turns.
-  The elbow passes 4 mm in front of the table edge and can trap fingers. Keep a screen around a
-  circle of 400 mm radius and stay out of its plane.
+  The elbow can trap fingers against the table edge and the box. Keep a screen around a circle of
+  400 mm radius and stay out of its plane. The stop button is on the right side of the box, so reach
+  it from behind that plane, never across it.
 - **After a stop the links fall.** Stopping means no torque, not a brake. To end a normal run, use
   **Lower the links**. The motor then brings them down and stops.
 - **The shoulder cable can wind up.** It has room for 540° each way. The software stops the motor at

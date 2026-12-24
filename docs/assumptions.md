@@ -19,11 +19,13 @@ or connect anything. The last column says what to change.
 | The motor shaft ends bare and level with the mounting face | Look at the motor from below | Change `magnet_web`; without a visible shaft end the encoder needs another place |
 | Motor is 26 mm long and 50 mm wide | Caliper | `motor_length`, `motor_diameter` |
 | Holes 16 and 19 mm apart, M3, and 3.2 mm of screw is safe | Caliper; feel the depth with a toothpick | `motor_hole_spacing_*`, `motor_screw_l`. A long screw destroys the winding |
-| Encoder boards are round, 28 mm, with one flat edge | Compare with the drawing in the 3D model | See the table in `hardware/README.md` |
+| Encoder boards are 15 x 17 mm with holes 12.6 mm apart, scaled from the photo of one | Caliper | `board_*` |
+| ODrive board is about 140 x 50 mm | Ruler | `drive_*`. The tray has slots for other sizes |
 | Shaft is 4 mm | Caliper | `motor_shaft_d` |
 | Propeller adapter: 14 mm flange, 3 mm thick, M6 stud 14 mm long | Caliper | `adapter_*` |
 
-These names are in `hardware/parameters.yaml`. Generate the files again after a change.
+These names are in `hardware/parameters.yaml`. Generate the files again after a change. The last
+column of the [parts list](../hardware/parts.csv) names what is still open for every other part.
 
 ## Before connecting the motor
 
@@ -49,7 +51,7 @@ These names are in `hardware/parameters.yaml`. Generate the files again after a 
 | 5 A is safe without a propeller's airflow | Motor temperature after ten minutes | Lower `current_limit` and `torque_limit` |
 | Dry friction 0.008 N·m at the shoulder and 0.0002 N·m at the elbow, viscous 0.00001 N·m·s | Let the links swing freely and fit the log | `friction_coulomb`, `friction_viscous` |
 | Rotor inertia 2.5·10⁻⁵ kg·m² | Same log | `rotor_inertia`. It is 2% of the total |
-| The links weigh 63 g and 28 g | Kitchen scale | Sizes in `parameters.yaml`, or the printed parts are not solid |
+| The links weigh 63 g and 28 g | Kitchen scale. The tip collar alone is calculated as 5.2 g | Sizes in `parameters.yaml`, or the printed parts are not solid |
 | The plug in the shoulder cable lets go at 3 to 10 N | Pull it with a luggage scale | Leave pins out, or use a looser strip |
 | The shoulder cable needs no torque | Turn the upper link by hand | Not modelled |
 | No noticeable cogging | Turn the shaft by hand | Not modelled. The controllers may shake near upright |

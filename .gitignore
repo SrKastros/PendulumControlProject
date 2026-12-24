@@ -5,3 +5,4 @@ compile_commands.json
 .vscode/
 .idea/
 !hardware/electrical/*.csv
+!hardware/parts.csv
