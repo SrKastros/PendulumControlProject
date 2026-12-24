@@ -1,7 +1,7 @@
 <!-- Generated from hardware/parameters.yaml. Do not edit by hand. -->
 | Part | Made | Moves | Mass (g) |
 |---|---|---|---|
-| frame | print | no | 328.16 |
+| frame | print | no | 327.79 |
 | encoder_plate | print | no | 39.69 |
 | motor | buy | no | 420.00 |
 | motor_screw_0 | buy | no | 1.80 |
@@ -32,5 +32,9 @@
 | collar_nut_0 | buy | yes | 0.36 |
 | collar_screw_1 | buy | yes | 1.67 |
 | collar_nut_1 | buy | yes | 0.36 |
-| magnet_holder | print | yes | 2.27 |
+| magnet_holder | print | yes | 2.89 |
+| holder_screw_0 | buy | yes | 0.33 |
+| holder_nut_0 | buy | yes | 0.36 |
+| holder_screw_1 | buy | yes | 0.33 |
+| holder_nut_1 | buy | yes | 0.36 |
 | magnet | buy | yes | 0.53 |

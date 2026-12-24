@@ -40,8 +40,9 @@ parameters:
 
   # --- Supply and working limits ---------------------------------------------
   supply_voltage:       {value: 24,     unit: V,     confidence: low,    source: "assumed; must match the ODrive 3.6 version (24 V or 56 V)"}
-  current_limit:        {value: 20,     unit: A,     confidence: medium, source: "design: below the 45 A free-air rating"}
-  velocity_limit:       {value: 25,     unit: rad/s, confidence: medium, source: "design: above the free-fall speed, far below no-load speed"}
+  current_limit:        {value: 10,     unit: A,     confidence: medium, source: "motor safety design: enough to hold the arm level"}
+  torque_limit:         {value: 0.30,   unit: N*m,   confidence: medium, source: "motor safety design: clamp just below 10 A times the torque constant"}
+  velocity_limit:       {value: 22,     unit: rad/s, confidence: medium, source: "motor safety design; the ODrive itself trips at 30 rad/s"}
 
   # --- Arm: aluminium tube, 10 x 1 mm ----------------------------------------
   tube_od:              {value: 10,     unit: mm,    confidence: medium, source: standard tube}

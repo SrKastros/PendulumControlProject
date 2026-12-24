@@ -76,7 +76,8 @@ def test_fits(p):
 
 def test_motor_can_hold_the_arm(out):
     d = json.loads((out / "plant_parameters.json").read_text())
-    assert d["torque_limit"] > 2 * d["gravity_torque_max"]
+    assert d["torque_limit"] > 1.1 * d["gravity_torque_max"]
+    assert d["torque_limit"] <= d["torque_constant"] * d["current_limit"]
     free_fall = math.sqrt(4 * d["gravity_torque_max"] / d["total_inertia_about_pivot"])
     assert d["velocity_limit"] > 1.2 * free_fall
 

@@ -38,7 +38,7 @@ def plant(p, parts):
         "friction_viscous": p.friction_viscous,
         "friction_coulomb": p.friction_coulomb,
         "torque_constant": p.motor_kt,
-        "torque_limit": p.motor_kt * p.current_limit,
+        "torque_limit": p.torque_limit,
         "current_limit": p.current_limit,
         "velocity_limit": p.velocity_limit,
         "supply_voltage": p.supply_voltage,
@@ -81,7 +81,7 @@ def _vec(v):
 def mjcf(p, parts):
     mass, com, inertia = link_inertia(p, parts)
     fmass, fcom, finertia = group_props(parts, moving=False)
-    limit = p.motor_kt * p.current_limit
+    limit = p.torque_limit
     return f"""<!-- {NOTE} -->
 <mujoco model="pendulum">
   <compiler angle="radian" meshdir="meshes" autolimits="true"/>
@@ -135,7 +135,7 @@ def _sdf_visual(mesh, rgb):
 
 
 def sdf_model(p, parts):
-    limit = p.motor_kt * p.current_limit
+    limit = p.torque_limit
     return f"""<?xml version="1.0"?>
 <!-- {NOTE} -->
 <sdf version="1.10">

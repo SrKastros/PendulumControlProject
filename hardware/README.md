@@ -19,7 +19,8 @@ sits inside the frame, which covers the spinning can.
   because the masses assume it.
 - **Cut**: aluminium tube, 10 x 1 mm, 275 mm long, with four 3.2 mm cross holes.
 - **Buy**: motor, 8 mm flange coupling, 8 M10 wide washers (DIN 9021), a 6 x 2.5 mm
-  diametric magnet, AS5048A board, four M3 heat-set inserts, and M3 and M4 screws.
+  diametric magnet, AS5048A board, four M3 heat-set inserts, two M3 x 6 set
+  screws, and M3 and M4 screws and nuts.
 
 [`generated/parts.md`](generated/parts.md) lists every part with its mass.
 
@@ -71,11 +72,13 @@ GZ_SIM_RESOURCE_PATH=generated/gazebo/models gz sim generated/gazebo/world.sdf
 Nothing here has been built or tested on a motor. Have someone qualified check it
 before you use it.
 
-- The motor can reach about 6500 rpm at 24 V. At the 0.62 N·m limit the arm goes
-  from rest to the 25 rad/s limit within about half a second. Set the ODrive's current and
+- The motor can reach about 6500 rpm at 24 V. Set the ODrive's current and
   velocity limits and an emergency stop before fitting the arm.
 - The weight passes about 7 mm in front of the table edge, which can trap
   fingers. Put a screen around the arm's 250 mm circle, and stay out of its plane.
 - By hand estimate, the bolt bearing on the printed collar reaches the plastic's
-  strength at roughly 160 rad/s. The 25 rad/s limit is well below that, but a
+  strength at roughly 160 rad/s. The 22 rad/s limit is well below that, but a
   runaway motor is not.
+- Nothing detects a magnet that slips slowly. Lock the magnet holder with its two
+  M3 x 6 set screws and threadlocker, then paint a line along its groove and on to
+  the shaft. Check the line through the slot on top of the frame before each run.

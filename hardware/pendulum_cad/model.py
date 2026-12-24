@@ -12,6 +12,7 @@ import cadquery as cq
 
 M3_CLEAR, M4_CLEAR = 3.4, 4.3
 M3_INSERT = 4.2  # hole for a heat-set insert
+HOLDER_NUT = (5.5, 8.1)  # radial slot for the magnet holder's captive nuts
 COLLAR_FLAT = 7.5  # half distance between the collar's flats, where its bolt bears
 
 
@@ -34,6 +35,11 @@ def cyl(x0, x1, d, y=0.0, z=0.0):
 def zcyl(z0, z1, d, x=0.0, y=0.0):
     """Cylinder of diameter d along Z, from z0 to z1."""
     return cq.Workplane("XY", origin=(x, y, z0)).circle(d / 2).extrude(z1 - z0)
+
+
+def ycyl(y0, y1, d, x=0.0, z=0.0):
+    """Cylinder of diameter d along Y, from y0 to y1."""
+    return zcyl(y0, y1, d).rotate((0, 0, 0), (1, 0, 0), -90).translate((x, 0, z))
 
 
 def box(x0, x1, y0, y1, z0, z1):
@@ -88,6 +94,8 @@ def frame(p, s):
     for i in range(4):
         x = s["motor_front"] - 26 - 10 * i
         body = body.cut(box(x - 4, x, -14, 14, 0, w))
+    # Sight slot over the magnet holder's alignment mark and the bare shaft.
+    body = body.cut(box(s["rear_shaft_end"] + 1, s["motor_rear"] + 0.5, -2.5, 2.5, 0, w))
     for y, z in corner_screws(p):
         body = body.cut(cyl(rear, rear + 10, M3_INSERT, y, z))
     for x in (-20, rear + 20):
@@ -132,7 +140,22 @@ def magnet_holder(p, s):
     body = cyl(back, end, p.holder_od)
     body = body.cut(cyl(s["rear_shaft_end"], end, p.motor_shaft_d + 0.05))
     body = body.cut(cyl(back, back + p.magnet_t, p.magnet_d + 0.1))
-    return body.cut(zcyl(0, p.holder_od, 2.5, x=(end + s["rear_shaft_end"]) / 2))
+    # Two opposed bosses, each with a captive M3 nut, let set screws lock the
+    # holder to the shaft. The nuts slide in from the motor side.
+    x, shaft_end = holder_screw_x(p, s), s["rear_shaft_end"]
+    for side in (-1, 1):
+        def across(y0, y1):
+            return sorted((side * y0, side * y1))
+        boss = box(shaft_end, end, *across(p.holder_od / 2 - 1, 10.5), -5, 5)
+        body = body.union(boss)
+        body = body.cut(box(x - 3.3, end, *across(*HOLDER_NUT), -2.85, 2.85))
+        body = body.cut(ycyl(*across(3, 11), M3_CLEAR, x))
+    # Alignment mark: paint a line along this groove and on to the bare shaft.
+    return body.cut(box(back, end, -0.5, 0.5, p.holder_od / 2 - 0.6, p.holder_od))
+
+
+def holder_screw_x(p, s):
+    return s["motor_rear"] - 7
 
 
 def coupling(p, s):
@@ -253,6 +276,15 @@ def build(p):
         add(f"collar_nut_{i}", nut(s["arm"] - COLLAR_FLAT - 2.4, 5.5, 2.4, 3, 0, z),
             steel, True, "buy", metal)
     add("magnet_holder", magnet_holder(p, s), petg, True, "print", orange)
+    x, r = holder_screw_x(p, s), p.motor_shaft_d / 2
+    for i, side in enumerate((-1, 1)):
+        screw = ycyl(*sorted((side * r, side * (r + 6))), 3, x)
+        add(f"holder_screw_{i}", screw, steel, True, "buy", metal)
+        captive = (cq.Workplane("XY").polygon(6, 5.5 / 0.8660254).circle(1.5).extrude(2.4)
+                   .rotate((0, 0, 0), (1, 0, 0), -90)
+                   .translate((x, HOLDER_NUT[0] + 0.1 if side > 0
+                               else -HOLDER_NUT[0] - 2.5, 0)))
+        add(f"holder_nut_{i}", captive, steel, True, "buy", metal)
     add("magnet", cyl(s["magnet_face"], s["magnet_face"] + p.magnet_t, p.magnet_d),
         p.density_ndfeb, True, "buy", (0.8, 0.8, 0.85))
     return parts
