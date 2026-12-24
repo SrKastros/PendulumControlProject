@@ -18,10 +18,13 @@ import cadquery as cq
 M3_CLEAR = 3.4
 M3_INSERT = 4.2  # hole for a heat-set insert
 HUB_HOLE = 10.4  # through the motor plate, for the magnet holder
+M4_INSERT = 5.6
+BRIDGE_Y = 21.0  # screws of the shoulder encoder's bridge
 NUT_WEB = 5  # height of the M6 nut on the propeller adapter
 
 GREY, ORANGE = (0.75, 0.78, 0.8), (0.95, 0.45, 0.1)
 SILVER, STEEL = (0.86, 0.87, 0.89), (0.5, 0.52, 0.55)
+CARBON = (0.16, 0.16, 0.18)
 BLACK, COPPER, GREEN = (0.1, 0.1, 0.11), (0.78, 0.45, 0.2), (0.05, 0.35, 0.2)
 YELLOW, WHITE = (0.95, 0.8, 0.15), (0.95, 0.95, 0.92)
 
@@ -73,6 +76,8 @@ def nut(x_back, flats, thickness, bore, y, z):
 def cable(points, d, bend=4.0):
     """Round cable through the points, with a smooth bend at each corner."""
     v = [cq.Vector(*q) for q in points]
+    straight = [b for a, b, c in zip(v, v[1:], v[2:]) if (b - a).getAngle(c - b) < 1e-6]
+    v = [q for q in v if q not in straight]
     edges, start = [], v[0]
     for a, b, c in zip(v, v[1:], v[2:]):
         r = min(bend, 0.49 * (b - a).Length, 0.49 * (c - b).Length)
@@ -103,7 +108,9 @@ def stations(p):
     s["chip_face"] = s["magnet_face"] - p.encoder_air_gap
     s["board_front"] = s["chip_face"] - p.encoder_chip_h
     s["board_back"] = s["board_front"] - p.board_t
-    s["plate_rear"] = s["frame_rear"] - p.encoder_plate_t
+    s["bridge_front"] = s["board_back"] - 3.5
+    s["bridge_rear"] = s["bridge_front"] - 4
+    s["wall_front"] = s["frame_rear"] - p.rear_box_l  # outside of the electronics box
     # Cable drum and carrier
     s["carrier_back"] = s["bell_front"] + p.adapter_flange_t
     s["lid_back"], s["drum_front"] = 12.0, 13.6
@@ -196,58 +203,87 @@ def motor_slot(p, x0, x1, width, angle):
             .rotate((0, 0, 0), (1, 0, 0), angle))
 
 
+def cable_tunnel(p):
+    """Middle of the elbow cable's tunnel: a corner that the bell and drum leave free."""
+    return 21.0, 31.0
+
+
 def frame(p, s):
-    """One-piece motor plate, bell guard and foot. Prints on its front face."""
+    """Motor plate and bell guard in one piece. Prints on its rear face."""
     w, rear = p.frame_half_w, s["frame_rear"]
-    body = box(rear, 0, -w, w, -p.axis_height, w)
-    foot = box(-p.foot_depth, 0, -p.foot_half_w, p.foot_half_w,
-               -p.axis_height, -p.axis_height + p.foot_t)
-    body = body.union(foot)
+    body = box(rear, 0, -w, w, -w, w)
     body = body.cut(cyl(s["motor_rear"], 0, p.motor_diameter + 2 * p.motor_clearance))
     body = body.cut(cyl(rear, 0, HUB_HOLE))
     # All four slots take either spacing, so the motor fits in any quarter turn.
     for angle in range(0, 360, 90):
         body = body.cut(motor_slot(p, rear, s["motor_rear"], M3_CLEAR, angle))
         body = body.cut(motor_slot(p, rear, rear + p.screw_recess, 6.2, angle))
-    # Way out for the motor leads.
-    body = body.cut(box(s["motor_rear"], s["motor_rear"] + 10, -9, 9, 0, w))
+    # Way through for the motor leads with their plugs, and for the thermistor's wires.
+    body = body.cut(box(rear, s["motor_rear"], -11, 11, 18.5, 27))
+    body = body.cut(cyl(rear, 0, 6, *cable_tunnel(p)))
     for y, z in corner_screws(p):
-        body = body.cut(cyl(rear, rear + 10, M3_INSERT, y, z))
+        body = body.cut(cyl(rear, rear + 10, M4_INSERT, y, z))
         body = body.cut(cyl(-10, 0, M3_INSERT, y, z))
-    for x in (-20, -p.foot_depth + 15):
-        for y in (-(p.foot_half_w - 14), p.foot_half_w - 14):
-            body = body.cut(zcyl(-p.axis_height, 0, 5.5, x, y))
+    for y in (-BRIDGE_Y, BRIDGE_Y):
+        body = body.cut(cyl(rear, rear + 6, M3_INSERT, y, 0))
     return body
 
 
-def board(p, front, z=0.0):
-    """AS5048A board: round, with a flat edge for the wire pads on the +Z side."""
-    r = p.board_d / 2
-    return cyl(front - p.board_t, front, p.board_d, 0, z).intersect(
-        box(front - p.board_t, front, -r, r, z - r, z + p.board_flat))
-
-
-def encoder_plate(p, s):
-    """Rear cover with a pocket for the shoulder's AS5048A board."""
-    w, front, rear = p.frame_half_w, s["frame_rear"], s["plate_rear"]
-    body = box(rear, front, -w, w, -p.axis_height + p.foot_t + 0.5, w)
-    body = body.cut(cyl(s["board_back"], front, p.board_d + 0.4))
-    body = body.cut(cyl(rear, front, p.board_d - 6))  # room for the wire joints
-    # Oversize holes: slide the plate up to 0.8 mm to centre the chip.
+def rear_box(p, s):
+    """Spacer between the motor and the electronics box, with room to bend the cables."""
+    w, back, front = p.frame_half_w, s["wall_front"], s["frame_rear"]
+    body = box(back, front, -w, w, -w, w).cut(box(back, front, 4 - w, w - 4, 4 - w, w - 4))
     for y, z in corner_screws(p):
-        body = body.cut(cyl(rear, front, 4.6, y, z))
-    for x, y in saddle_screws(s):
-        body = body.cut(zcyl(w - 7, w, M3_INSERT, x, y))
-    # Two holes and a groove for a cable tie around the board's cable.
-    for z in (1.2, 8.8):
-        body = body.cut(box(rear, front, -21.5, -18.5, z - 1, z + 1))
-    return body.cut(box(front - 1.6, front, -21.5, -18.5, 0.2, 9.8))
+        post = box(back, front, y - 5.5, y + 5.5, z - 5.5, z + 5.5)
+        body = body.union(post)
+    for y, z in corner_screws(p):
+        body = body.cut(cyl(back, front, 4.5, y, z))
+    return body.cut(cyl(back, front, 6, *cable_tunnel(p)))
 
 
-def board_ring(p, s):
-    """Ring that the frame presses on to the board's rim, so no board holes are needed."""
-    return cyl(s["board_front"], s["frame_rear"], p.board_d + 0.2).cut(
-        cyl(s["board_front"], s["frame_rear"], p.board_d - 3))
+def board(p, front, z=0.0, grow=0.0, depth=None):
+    """AS5048A board: flat top with cut corners, straight sides, round bottom.
+
+    The chip's middle is at (0, z). grow widens the outline for a pocket.
+    """
+    w, top, low = p.board_w / 2 + grow, p.board_top + grow, -p.board_bottom - grow
+    side_top, side_low, half_top = p.board_side_top, -p.board_side_low, p.board_half_top + grow
+    depth = p.board_t if depth is None else depth
+    return (cq.Workplane("YZ", origin=(front - depth, 0, z))
+            .moveTo(-half_top, top).lineTo(half_top, top).lineTo(w, side_top)
+            .lineTo(w, side_low).threePointArc((0, low), (-w, side_low))
+            .lineTo(-w, side_top).close().extrude(depth))
+
+
+def board_holes(p, z=0.0):
+    return [(side * p.board_hole_spacing / 2, z + 0.3) for side in (-1, 1)]
+
+
+def drilled_board(p, front, z=0.0):
+    body = board(p, front, z)
+    for y, zz in board_holes(p, z):
+        body = body.cut(cyl(front - p.board_t, front, p.board_hole_d, y, zz))
+    return body
+
+
+def board_screws(p, front, z=0.0):
+    """M2 x 5 screws, which cut their thread in the plastic. Drawn with their core."""
+    return [cyl(front - 5, front, 1.6, y, zz).union(cyl(front, front + 1.3, 3.6, y, zz))
+            for y, zz in board_holes(p, z)]
+
+
+def encoder_bridge(p, s):
+    """Carries the shoulder's board behind the motor plate. Slides to centre the chip."""
+    front, back = s["bridge_front"], s["bridge_rear"]
+    body = box(back, front, -BRIDGE_Y - 5, BRIDGE_Y + 5, -8, 8)
+    body = body.union(box(front, s["board_back"], -7.3, 7.3, -4, 4.5))
+    for y in (-BRIDGE_Y, BRIDGE_Y):
+        body = body.union(cyl(front, s["frame_rear"], 10, y, 0))
+    for y in (-BRIDGE_Y, BRIDGE_Y):
+        body = body.cut(cyl(back, s["frame_rear"], 4.6, y, 0))
+    for y, z in board_holes(p):
+        body = body.cut(cyl(back, s["board_back"], 1.6, y, z))
+    return body
 
 
 def motor_magnet_holder(p, s):
@@ -271,7 +307,10 @@ def drum(p, s):
     body = box(0, s["lid_back"], -w, w, -w, w)
     body = body.cut(cyl(1.6, s["lid_back"], 2 * p.drum_outer_r))
     body = body.cut(cyl(0, 1.6, 2 * p.drum_inner_r + 1.8))
-    body = body.cut(box(3.2, s["lid_back"], -2.2, 2.2, p.drum_outer_r - 3, w))
+    # Way out for the ribbon's fixed end, back into the frame's tunnel.
+    y, z = cable_tunnel(p)
+    body = body.cut(cyl(0, s["lid_back"], 6, y, z))
+    body = body.cut(cyl(3.2, s["lid_back"], 6, 0.9 * y, 0.9 * z))
     for y, z in corner_screws(p):
         body = body.cut(cyl(0, s["lid_back"], M3_CLEAR, y, z))
     return body
@@ -346,22 +385,23 @@ def elbow_housing(p, s):
     body = cyl(back, front, 16, 0, e).union(box(back, front, -7, 7, e, e + 16))
     body = body.union(box(back, front, -13, 7, e + 14, e + 32))
     # Sensor cup behind the bearings.
-    cup, rim = 30, p.board_d + 7
-    body = body.union(cyl(s["e_board_front"], back, cup, 0, e))
-    body = body.union(cyl(s["e_cover_inner"], s["e_board_front"] + 1.5, rim, 0, e))
-    body = body.cut(cyl(s["e_board_front"], back - 1.5, p.board_d - 4, 0, e))
-    body = body.cut(cyl(s["e_cover_inner"], s["e_board_front"], p.board_d + 0.4, 0, e))
+    body = body.union(cyl(s["e_cover_inner"], back, CUP + 5, 0, e))
+    # Keeps a wall round the wire way, which runs past the cup.
+    body = body.union(cyl(s["e_cover_inner"], back + 0.5, 6.6, 0, e + 11.3))
+    for y, z in cover_screws(p):
+        body = body.union(cyl(s["e_cover_inner"], s["e_cover_inner"] + 7, 6, y, z))
+    body = body.cut(cyl(s["e_cover_inner"], back - 1.5, CUP, 0, e))
     body = body.cut(cyl(back - 1.5, front, p.bearing_od - 2, 0, e))
     body = body.cut(cyl(back, back + p.bearing_t, seat, 0, e))
     body = body.cut(cyl(front - p.bearing_t, front, seat, 0, e))
     body = body.cut(tube_clamp(p, p.upper_x, e + 14, e + 32, -1))
     body = body.cut(clamp_bolt_cuts(p, p.upper_x, e + 23, -1))
     # Wire way from the tube back into the cup, past the board's flat edge.
-    body = body.cut(cyl(s["e_cover_inner"], p.upper_x + 1.5, 3.4, 0, e + 11.3))
+    body = body.cut(cyl(s["e_board_back"], p.upper_x + 1.5, 3.4, 0, e + 11.3))
     body = body.cut(zcyl(e + 9.8, e + 15, 5, x=p.upper_x))
     body = body.cut(zero_pin(p, s))
     for y, z in cover_screws(p):
-        body = body.cut(cyl(s["e_cover_inner"], s["e_board_front"] + 1.5, 1.6, y, z))
+        body = body.cut(cyl(s["e_cover_inner"], s["e_cover_inner"] + 6, 1.6, y, z))
     return body
 
 
@@ -370,22 +410,27 @@ def zero_pin(p, s):
     return cyl(s["clamp_front"] - 4, s["hub_front"], 2.6, -5.2, -p.upper_length + 11.5)
 
 
+CUP = 21.0  # inside of the elbow's sensor cup
+
+
 def cover_screws(p):
-    r, e = p.board_d / 2 + 1.8, -p.upper_length
+    r, e = CUP / 2 + 3, -p.upper_length
     return [(r * math.cos(a), e + r * math.sin(a))
             for a in (math.radians(d) for d in (0, 180, 270))]
 
 
 def elbow_cover(p, s):
-    """Lid of the sensor cup. Its rim holds the board against the ledge."""
-    e = -p.upper_length
-    body = cyl(s["e_cover_outer"], s["e_cover_inner"], p.board_d + 7, 0, e)
-    lip = cyl(s["e_cover_inner"], s["e_board_back"], p.board_d, 0, e).cut(
-        cyl(s["e_cover_inner"], s["e_board_back"], p.board_d - 3, 0, e))
-    lip = lip.cut(box(s["e_cover_inner"], s["e_board_back"], -7, 7, e + 5, e + 20))
-    body = body.union(lip)
+    """Lid of the sensor cup. The board is screwed to it, chip towards the magnet."""
+    e, back, front = -p.upper_length, s["e_cover_outer"], s["e_cover_inner"]
+    body = cyl(back, front, CUP + 5, 0, e)
+    body = body.union(cyl(front, front + 1.5, CUP - 0.3, 0, e))  # spigot that centres it
     for y, z in cover_screws(p):
-        body = body.cut(cyl(s["e_cover_outer"], s["e_cover_inner"], 2.2, y, z))
+        body = body.union(cyl(back, front, 6, y, z))
+    body = body.union(box(front, s["e_board_back"], -7.3, 7.3, e - 4, e + 4.5))
+    for y, z in cover_screws(p):
+        body = body.cut(cyl(back, front + 1.5, 2.2, y, z))
+    for y, z in board_holes(p, e):
+        body = body.cut(cyl(back + 0.8, s["e_board_back"], 1.6, y, z))
     return body
 
 
@@ -414,27 +459,34 @@ def lower_hub(p, s):
     return body.cut(zero_pin(p, s))
 
 
-def weight_stations(p):
-    """Z of the outer bolt, both faces of the washer stack and the inner bolt."""
-    outer = -p.upper_length - p.lower_length + 6
-    z0 = outer + 3.3  # clear of the screw heads and nuts
-    z1 = z0 + p.washer_count * p.washer_t
-    return outer, z0, z1, z1 + 3.3
+def tip_station(p):
+    """Z of the lower face of the tip weight, against the end plug's flange."""
+    return -p.upper_length - p.lower_length + 0.5
+
+
+def tip_weight(p):
+    """Aluminium one-piece clamp collar on the end of the tube."""
+    z, r = tip_station(p), p.collar_od / 2
+    body = zcyl(z, z + p.collar_w, p.collar_od, x=p.lower_x)
+    body = body.cut(zcyl(z, z + p.collar_w, p.tube_od, x=p.lower_x))
+    return body.cut(box(p.lower_x, p.lower_x + r, -0.5, 0.5, z, z + p.collar_w))
+
+
+def tip_plug(p):
+    """Glued into the tube: backs it up under the collar, which cannot slide off."""
+    z = -p.upper_length - p.lower_length
+    return zcyl(z, z + 14, p.tube_id - 0.2, x=p.lower_x).union(
+        zcyl(z - 2, z, 12, x=p.lower_x))
 
 
 def lower_tube(p, s):
     z0, z1 = -p.upper_length - p.lower_length, -p.upper_length - 9
-    body = zcyl(z0, z1, p.tube_od, x=p.lower_x).cut(zcyl(z0, z1, p.tube_id, x=p.lower_x))
-    outer, _, _, inner = weight_stations(p)
-    for z in (outer, inner):
-        body = body.cut(cyl(p.lower_x - 8, p.lower_x + 8, 3, 0, z))
-    return body
+    return zcyl(z0, z1, p.tube_od, x=p.lower_x).cut(zcyl(z0, z1, p.tube_id, x=p.lower_x))
 
 
 # --- Cables ----------------------------------------------------------------
 
 RIBBON_X = 4.4  # back edge of the ribbon in the drum
-ENCODER_LANE, TOP = -14.0, 37.0  # where the cables run over the frame
 
 
 PLUG_TOP, PLUG_T = -9.3, 2.5  # upper face and thickness of the breakaway plug
@@ -461,12 +513,14 @@ def ribbon(p, s):
     """Flat cable wound as a loose spiral. Its inner end meets the breakaway plug."""
     (a, b), turns = spiral_radii(p), p.ribbon_turns
     steps = 270
+    y, z = cable_tunnel(p)
+    outer = math.atan2(z, y)  # the fixed end points at the tunnel
 
     def edge(offset):
         points = []
         for i in range(steps + 1):
             f = i / steps
-            r, angle = a + (b - a) * f + offset, math.pi / 2 - 2 * math.pi * turns * (1 - f)
+            r, angle = a + (b - a) * f + offset, outer - 2 * math.pi * turns * (1 - f)
             points.append((r * math.cos(angle), r * math.sin(angle)))
         return points
 
@@ -478,55 +532,25 @@ def ribbon(p, s):
 
 def upper_cable(p, s):
     """From the drum along the hub, inside the upper tube, to the elbow board."""
-    e, back = -p.upper_length, (s["e_cover_inner"] + s["e_board_back"]) / 2 - 0.05
-    return cable([*hub_wire_way(p), (p.upper_x, 0, e + 11.3), (back, 0, e + 11.3), (back, 0, e + 7.5)], p.cable_d)
+    e = -p.upper_length
+    return cable([*hub_wire_way(p), (p.upper_x, 0, e + 11.3),
+                  (s["e_chip_face"] + 0.6, 0, e + 11.3),
+                  (s["e_chip_face"] + 0.6, 0, e + 7.5)], p.cable_d)
 
 
 def fixed_encoder_cable(p, s):
-    """From the drum, over the frame, to the plug at the back."""
+    """From the drum, through the frame's tunnel, into the electronics box."""
     x = RIBBON_X + p.ribbon_w / 2
-    return cable([(x, 0, p.drum_outer_r - 1), (x, 0, TOP), (x, ENCODER_LANE, TOP),
-                  (-60, ENCODER_LANE, TOP)], p.cable_d)
-
-
-def shoulder_encoder_cable(p, s):
-    back = s["board_back"] - 0.1
-    lane = s["plate_rear"] - p.cable_d / 2
-    return cable([(back, 0, 5), (lane, 0, 5), (lane, -26, 5), (-60, -26, 5)], p.cable_d)
-
-
-def motor_lead(p, s, i):
-    y0, y = (-3.5, 0, 3.5)[i], (1, 6, 11)[i]
-    x = s["motor_rear"] + 2.2  # between the motor plate and the bell
-    return cable([(x, y0, 14.5), (x, y0, TOP), (x - 7, y, TOP), (-56, y, TOP)], 2.6, 3)
-
-
-def plug(p, x, y, z):
-    """Six-way JST XH housing, 2.5 mm pitch."""
-    return box(x - 10, x, y - 7.5, y + 7.5, z - 2.9, z + 2.9)
-
-
-def saddle_screws(s):
-    x = (s["plate_rear"] + s["frame_rear"]) / 2
-    return [(x, -20.5), (x, 18)]
-
-
-def cable_saddle(p, s, cables):
-    """Clip on top of the encoder plate that holds the cables against a pull."""
-    body = box(s["plate_rear"], s["frame_rear"], -24.5, 22, p.frame_half_w + 0.4, TOP + 4)
-    for x, y in saddle_screws(s):
-        body = body.cut(zcyl(p.frame_half_w, TOP + 4, M3_CLEAR, x, y))
-    for y, d in cables:  # slots open at the bottom, so the cables drop in
-        body = body.cut(cyl(s["plate_rear"], s["frame_rear"], d, y, TOP))
-        body = body.cut(box(s["plate_rear"], s["frame_rear"], y - d / 2, y + d / 2,
-                            p.frame_half_w, TOP))
-    return body
+    y, z = cable_tunnel(p)
+    return [(x, 0.88 * y, 0.88 * z), (x, y, z), (s["frame_rear"] - 6, y, z)]
 
 
 # --- Assembly --------------------------------------------------------------
 
 def build(p):
     """Return every part of the assembly."""
+    from .enclosure import enclosure_parts
+
     s = stations(p)
     petg, steel, aluminium = p.density_petg, p.density_steel, p.density_aluminium
     e = -p.upper_length
@@ -538,8 +562,12 @@ def build(p):
     # Fixed parts
     base, windings, bell = motor_parts(p, s)
     add("frame", frame(p, s), petg, "base", "print", GREY)
-    add("encoder_plate", encoder_plate(p, s), petg, "base", "print", GREY)
-    add("board_ring", board_ring(p, s), petg, "base", "print", ORANGE)
+    add("rear_box", rear_box(p, s), petg, "base", "print", GREY)
+    add("encoder_bridge", encoder_bridge(p, s), petg, "base", "print", ORANGE)
+    for i, y in enumerate((-BRIDGE_Y, BRIDGE_Y)):
+        x = s["bridge_rear"]
+        add(f"bridge_screw_{i}", cyl(x, x + 16, 3, y, 0).union(cyl(x - 3, x, 5.5, y, 0)),
+            steel, "base", "buy", STEEL)
     add("cable_drum", drum(p, s), petg, "base", "print", GREY)
     add("drum_lid", drum_lid(p, s), petg, "base", "print", GREY)
     # The three motor parts share the published mass by estimate.
@@ -552,39 +580,25 @@ def build(p):
         add(f"motor_screw_{i}", screw, steel, "base", "buy", STEEL)
     for i, (y, z) in enumerate(corner_screws(p)):
         add(f"drum_screw_{i}", cap_screw(s["drum_front"], 20, y, z), steel, "base", "buy", STEEL)
-        rear = cyl(s["plate_rear"], s["plate_rear"] + 14, 3, y, z).union(
-            cyl(s["plate_rear"] - 3, s["plate_rear"], 5.5, y, z))
-        add(f"plate_screw_{i}", rear, steel, "base", "buy", STEEL)
-    add("shoulder_board", board(p, s["board_front"]), p.density_fr4, "base", "buy", GREEN)
+    add("shoulder_board", drilled_board(p, s["board_front"]), p.density_fr4, "base", "buy", GREEN)
     add("shoulder_chip", box(s["board_front"], s["chip_face"], -2.5, 2.5, -2.2, 2.2),
         p.density_fr4, "base", "buy", BLACK)
+    for i, screw in enumerate(board_screws(p, s["board_front"])):
+        add(f"shoulder_board_screw_{i}", screw, steel, "base", "buy", STEEL)
     add("shoulder_magnet_holder", motor_magnet_holder(p, s), petg, "upper", "print", ORANGE)
     add("shoulder_magnet", cyl(s["magnet_face"], s["magnet_face"] + p.magnet_t, p.magnet_d),
         p.density_ndfeb, "upper", "buy", STEEL)
 
     # Cables on the fixed side
     add("cable_spiral", ribbon(p, s), p.density_cable, "base", "buy", YELLOW)
-    add("elbow_cable_fixed", fixed_encoder_cable(p, s), p.density_cable, "base", "buy", YELLOW)
-    add("shoulder_cable", shoulder_encoder_cable(p, s), p.density_cable, "base", "buy", YELLOW)
-    add("elbow_plug", plug(p, -60, ENCODER_LANE, TOP), p.density_petg, "base", "buy", WHITE)
-    add("shoulder_plug", plug(p, -60, -26, 5), p.density_petg, "base", "buy", WHITE)
-    for i in range(3):
-        y = (1, 6, 11)[i]
-        add(f"motor_lead_{i}", motor_lead(p, s, i), p.density_cable, "base", "buy", BLACK)
-        add(f"motor_bullet_{i}", cyl(-74, -56, 4.4, y, TOP), p.density_copper, "base", "buy", YELLOW)
-
-    lanes = [(ENCODER_LANE, p.cable_d), (1, 2.6), (6, 2.6), (11, 2.6)]
-    add("cable_saddle", cable_saddle(p, s, lanes), petg, "base", "print", ORANGE)
-    for i, (x, y) in enumerate(saddle_screws(s)):
-        screw = zcyl(TOP - 6, TOP + 4, 3, x, y).union(zcyl(TOP + 4, TOP + 7, 5.5, x, y))
-        add(f"saddle_screw_{i}", screw, steel, "base", "buy", STEEL)
+    parts += enclosure_parts(p, s)
 
     # Upper link
     add("adapter", adapter(p, s), aluminium, "upper", "buy", SILVER)
     add("adapter_nut", nut(s["carrier_back"] + p.carrier_web, 10, NUT_WEB, p.adapter_stud_d, 0, 0),
         steel, "upper", "buy", STEEL)
     add("carrier", carrier(p, s), petg, "upper", "print", ORANGE)
-    add("upper_tube", upper_tube(p, s), aluminium, "upper", "cut", SILVER)
+    add("upper_tube", upper_tube(p, s), p.density_carbon, "upper", "cut", CARBON)
     add("elbow_housing", elbow_housing(p, s), petg, "upper", "print", ORANGE)
     add("elbow_cover", elbow_cover(p, s), petg, "upper", "print", GREY)
     # The elbow clamp faces the other way, which balances the link sideways.
@@ -598,7 +612,7 @@ def build(p):
         ring = cyl(x, x + p.bearing_t, p.bearing_od, 0, e).cut(
             cyl(x, x + p.bearing_t, p.axle_d, 0, e))
         add(f"bearing_{i}", ring, 0.8 * steel, "upper", "buy", STEEL)
-    add("elbow_board", board(p, s["e_board_front"], e), p.density_fr4, "upper", "buy", GREEN)
+    add("elbow_board", drilled_board(p, s["e_board_front"], e), p.density_fr4, "upper", "buy", GREEN)
     add("elbow_chip", box(s["e_board_front"], s["e_chip_face"], -2.5, 2.5, e - 2.2, e + 2.2),
         p.density_fr4, "upper", "buy", BLACK)
     add("breakaway_fixed_half", breakaway(p, -2.5, 2), petg, "upper", "buy", BLACK)
@@ -606,8 +620,10 @@ def build(p):
     add("upper_cable", upper_cable(p, s), p.density_cable, "upper", "buy", YELLOW)
     for i, (y, z) in enumerate(cover_screws(p)):
         x = s["e_cover_outer"]
-        add(f"cover_screw_{i}", cyl(x, x + 5, 1.6, y, z).union(cyl(x - 1, x, 3.4, y, z)),
+        add(f"cover_screw_{i}", cyl(x, x + 6, 1.6, y, z).union(cyl(x - 1.3, x, 3.6, y, z)),
             steel, "upper", "buy", STEEL)
+    for i, screw in enumerate(board_screws(p, s["e_board_front"], e)):
+        add(f"elbow_board_screw_{i}", screw, steel, "upper", "buy", STEEL)
 
     # Lower link
     add("axle", cyl(s["e_axle_end"], s["hub_front"] - 1.5, p.axle_d, 0, e),
@@ -618,17 +634,11 @@ def build(p):
     add("lower_hub", lower_hub(p, s), petg, "lower", "print", ORANGE)
     add("hub_set_screw", zcyl(e + p.axle_d / 2, e + 7.5, 3, x=p.lower_x),
         steel, "lower", "buy", STEEL)
-    add("lower_tube", lower_tube(p, s), aluminium, "lower", "cut", SILVER)
+    add("lower_tube", lower_tube(p, s), p.density_carbon, "lower", "cut", CARBON)
     add("hub_screw", cap_screw(s["hub_front"], 16, p.clamp_bolt_y, e - 18),
         steel, "lower", "buy", STEEL)
     add("hub_nut", nut(p.lower_x - p.clamp_t / 2 + 0.6, 5.5, 2.4, 3, p.clamp_bolt_y, e - 18),
         steel, "lower", "buy", STEEL)
-    outer, z0, z1, inner = weight_stations(p)
-    add("washers", zcyl(z0, z1, p.washer_od, x=p.lower_x).cut(
-        zcyl(z0, z1, p.washer_id, x=p.lower_x)), steel, "lower", "buy", STEEL)
-    r = p.tube_od / 2
-    for i, z in enumerate((outer, inner)):
-        add(f"tip_screw_{i}", cap_screw(p.lower_x + r, 12, 0, z), steel, "lower", "buy", STEEL)
-        add(f"tip_nut_{i}", nut(p.lower_x - r - 2.4, 5.5, 2.4, 3, 0, z),
-            steel, "lower", "buy", STEEL)
+    add("tip_collar", tip_weight(p), aluminium, "lower", "buy", SILVER, p.collar_mass)
+    add("tip_plug", tip_plug(p), petg, "lower", "print", ORANGE)
     return parts

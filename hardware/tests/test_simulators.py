@@ -14,7 +14,7 @@ import pytest
 
 GAZEBO_PYTHON = os.environ.get("GAZEBO_PYTHON", sys.executable)
 DT = 0.001
-GAZEBO_STEPS = 4  # Gazebo steps in one DT
+GAZEBO_STEPS = 10  # Gazebo steps in one DT
 
 
 def equation(d, start, torque, steps, friction):
