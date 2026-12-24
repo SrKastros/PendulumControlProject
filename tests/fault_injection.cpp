@@ -429,7 +429,7 @@ void restart_rules() {
         Bench b;
         bool ok = b.start();
         b.rig.faults.estop_pressed = true;
-        b.run_ms(600);  // Long enough for the links to fall out of the window.
+        b.run_ms(5000);  // Long enough for the links to fall and calm down.
         b.rig.faults.estop_pressed = false;
         b.arm_button = true;  // Held down across the reset.
         b.run_ms(100);

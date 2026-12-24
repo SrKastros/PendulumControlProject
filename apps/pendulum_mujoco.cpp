@@ -34,8 +34,7 @@ constexpr double kPeriod = 0.002;
 constexpr std::size_t kPeriods = 5000;
 constexpr std::size_t kLastSecond = 500;
 constexpr double kLargestSway = 4.0 * kDegree;
-// The two models treat dry friction near rest differently, so the paths differ slightly.
-constexpr double kLargestDifference = 8.0 * kDegree;
+constexpr double kLargestDifference = 5.0 * kDegree;
 
 using Model = std::unique_ptr<mjModel, decltype(&mj_deleteModel)>;
 using Data = std::unique_ptr<mjData, decltype(&mj_deleteData)>;
@@ -88,7 +87,9 @@ int run(const std::string& csv_folder) {
         options.period = kPeriod;
         options.duration = static_cast<double>(kPeriods) * kPeriod;
         options.limits = rig.torque_limits;
-        const Vector<4> start(0.05, 0.05, 0.0, 0.0);
+        // From rest, so that both swing-ups begin in the same cycle. The two models treat dry
+        // friction differently, and links that still sway would settle at slightly other times.
+        const Vector<4> start = Vector<4>::Zero();
         EncoderFeedback expected_feedback(*controller, equations, kPeriod);
         const auto expected = simulate(equations, expected_feedback, start, options);
 
