@@ -40,10 +40,10 @@ B2,J3:2,B:GND,0 V drive,shielded cable 1,brown,shoulder_to_drive
 B3,J3:8,B:SCK,clock,shielded cable 1,green,shoulder_to_drive
 B4,J3:9,B:MISO,data out,shielded cable 1,grey,shoulder_to_drive
 B5,J3:14,B:CS,chip select,shielded cable 1,pink,shoulder_to_drive
-B6,J3:16,B:GPIO6,stop to drive,shielded cable 2,white,shoulder_to_drive
-B7,J3:6,B:AVCC,3.3 V analog,shielded cable 2,brown,shoulder_to_drive
-B8,J3:7,B:AGND,analog ground,shielded cable 2,green,shoulder_to_drive
-B9,J3:13,B:GPIO3,motor temperature,shielded cable 2,grey,shoulder_to_drive
+B6,J3:16,B:GPIO6,stop to drive,shielded cable 2,white,shoulder_to_drive_2
+B7,J3:6,B:AVCC,3.3 V analog,shielded cable 2,brown,shoulder_to_drive_2
+B8,J3:7,B:AGND,analog ground,shielded cable 2,green,shoulder_to_drive_2
+B9,J3:13,B:GPIO3,motor temperature,shielded cable 2,grey,shoulder_to_drive_2
 T1,B:AVCC,NTC:1,motor temperature,0.14 mm2 twisted,red,thermistor
 T2,B:GPIO3,NTC:2,motor temperature,0.14 mm2 twisted,black,thermistor
 A1,PI:17,A:3V3,3.3 V,0.14 mm2,red,elbow_to_pi

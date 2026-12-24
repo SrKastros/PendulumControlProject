@@ -20,7 +20,7 @@ or connect anything. The last column says what to change.
 | Motor is 26 mm long and 50 mm wide | Caliper | `motor_length`, `motor_diameter` |
 | Holes 16 and 19 mm apart, M3, and 3.2 mm of screw is safe | Caliper; feel the depth with a toothpick | `motor_hole_spacing_*`, `motor_screw_l`. A long screw destroys the winding |
 | Encoder boards are 15 x 17 mm with holes 12.6 mm apart, scaled from the photo of one | Caliper | `board_*` |
-| ODrive board is about 140 x 50 mm | Ruler | `board_*`-style names in `parameters.yaml`. The tray has slots for other sizes |
+| ODrive board is about 140 x 50 mm | Ruler | `hardware/pendulum_cad/enclosure.py`. The tray has slots for other sizes |
 | Shaft is 4 mm | Caliper | `motor_shaft_d` |
 | Propeller adapter: 14 mm flange, 3 mm thick, M6 stud 14 mm long | Caliper | `adapter_*` |
 

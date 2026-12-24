@@ -47,8 +47,8 @@ def scene():
     spec.add_texture(name="sky", type=mujoco.mjtTexture.mjTEXTURE_SKYBOX,
                      builtin=mujoco.mjtBuiltin.mjBUILTIN_FLAT, rgb1=[0.95, 0.96, 0.97],
                      rgb2=[0.95, 0.96, 0.97], width=64, height=64)
-    spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.09, 0.21, 0.012],
-                            pos=[-0.0905, 0, -0.0525], rgba=[0.80, 0.70, 0.57, 1])
+    spec.worldbody.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[0.24, 0.45, 0.012],
+                            pos=[-0.3052, 0, -0.1355], rgba=[0.62, 0.65, 0.69, 1])
     return spec.compile()
 
 
@@ -58,7 +58,7 @@ def film(run, out):
     data = mujoco.MjData(model)
     camera = mujoco.MjvCamera()
     camera.lookat = [0.0, 0, 0.0]
-    camera.distance, camera.azimuth, camera.elevation = 1.05, 155, -8
+    camera.distance, camera.azimuth, camera.elevation = 1.05, 150, -14
     size, fps, seconds = 480, 25, 5.0
     time, shoulder, elbow, *_ = run
     frames = []
