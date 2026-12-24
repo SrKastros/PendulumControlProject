@@ -2,45 +2,54 @@
 
 #include <gtest/gtest.h>
 
-#include <functional>
+#include <algorithm>
+#include <cmath>
 #include <memory>
 #include <stdexcept>
 #include <thread>
 #include <utility>
 #include <vector>
 
+#include "pendulum/controllers.hpp"
 #include "pendulum/hw/ring_buffer.hpp"
 #include "pendulum/hw/sim_rig.hpp"
 
 namespace pendulum::hw {
 namespace {
 
-/// Holds the arm upright, and remembers how it was used.
-class Probe final : public Controller<2, 1> {
+/// Balances both links, and remembers how it was used.
+class Probe final : public Controller<4, 1> {
   public:
     explicit Probe(std::vector<int>& resets) : resets_(resets), index_(resets.size()) {
         resets_.push_back(0);
     }
-    Vector<1> compute(const Vector<2>& state) override {
-        return Vector<1>(-0.3 * wrapAngle(state(0) - kPi) - 0.015 * state(1));
+    Vector<1> compute(const Vector<4>& state) override { return balance_->compute(state); }
+    void reset() override {
+        ++resets_[index_];
+        balance_->reset();
     }
-    void reset() override { ++resets_[index_]; }
 
   private:
     std::vector<int>& resets_;
     std::size_t index_;
+    std::unique_ptr<Controller<4, 1>> balance_ =
+        makeController("pid", loadRig(PENDULUM_RIG_FILE), {});
 };
+
+const DoublePendulum& model() {
+    static const DoublePendulum pendulum(loadRig(PENDULUM_RIG_FILE).pendulum);
+    return pendulum;
+}
 
 class Loop : public testing::Test {
   protected:
     Loop() {
-        SafetyConfig limits;
-        limits.angle_min = kPi - 0.5;
-        limits.angle_max = kPi + 0.5;
         std::vector<NamedController> controllers;
         controllers.push_back({"first", std::make_unique<Probe>(resets_)});
         controllers.push_back({"second", std::make_unique<Probe>(resets_)});
-        loop_ = std::make_unique<ControlLoop>(rig_, nullptr, rig_, limits, std::move(controllers));
+        loop_ = std::make_unique<ControlLoop>(model(), rig_, rig_, rig_, SafetyConfig{},
+                                              std::move(controllers));
+        loop_->confirmCable();
     }
 
     CycleReport run(int cycles, bool operator_present = true) {
@@ -55,7 +64,7 @@ class Loop : public testing::Test {
         return report;
     }
 
-    /// Lets the arm hang for the rest check, then lifts it upright by hand.
+    /// Lets both links hang for the rest check, then lifts them upright by hand.
     void lift() {
         run(550);
         rig_.held = true;
@@ -72,7 +81,7 @@ class Loop : public testing::Test {
         return run(50);
     }
 
-    sim::SimRig rig_{{}, {}, 0.0, 1};
+    sim::SimRig rig_{model(), {}, Vector<4>::Zero(), 1};
     std::vector<int> resets_;
     std::unique_ptr<ControlLoop> loop_;
 };
@@ -137,34 +146,143 @@ TEST_F(Loop, ResetClearsADriveThatFailedBeforeTheProgramStarted) {
     ASSERT_EQ(before.mode, Mode::Disarmed);
     ASSERT_TRUE((before.faults & kDriveError) != 0);
     loop_->requestReset();
+    loop_->confirmCable();
     const CycleReport after = run(50);
     EXPECT_EQ(after.mode, Mode::Disarmed);
     EXPECT_EQ(after.faults & kDriveError, 0U);
     EXPECT_EQ(start().mode, Mode::Active);
 }
 
-TEST_F(Loop, ForeignSenderTrips) {
-    SafetyConfig limits;
-    limits.angle_max = 1.0;
-    SafetySupervisor supervisor(limits);
-    SupervisorInput in;
-    in.now = 1000;
-    in.drive.foreign_sender = true;
-    supervisor.observe(in);
-    supervisor.decide(0.0);
-    EXPECT_TRUE((supervisor.faults() & kForeignSender) != 0);
+TEST_F(Loop, EstimatesTheStateOfBothLinks) {
+    ASSERT_EQ(start().mode, Mode::Active);
+    const CycleReport report = run(500);
+    // The report is one cycle older than the rig.
+    for (int i = 0; i < 4; ++i) {
+        EXPECT_NEAR(report.state[static_cast<std::size_t>(i)], rig_.state()(i), i < 2 ? 0.02 : 0.4);
+    }
+}
+
+TEST_F(Loop, LowersBothLinksWithoutWindingTheCableAndThenStops) {
+    ASSERT_EQ(start().mode, Mode::Active);
+    loop_->requestLower();
+    EXPECT_TRUE(run(10).lowering);
+    double farthest = 0.0;
+    CycleReport report;
+    for (int i = 0; i < 5000 && report.mode != Mode::Fault; ++i) {
+        report = run(1);
+        farthest = std::max(farthest, std::abs(rig_.state()(0)));
+    }
+    EXPECT_EQ(report.faults, kOperatorStop);
+    EXPECT_LT(std::abs(rig_.state()(0)), 0.1);
+    EXPECT_LT(std::abs(wrapAngle(rig_.state()(1))), 0.1);
+    EXPECT_LT(farthest, 1.2 * kPi);
+}
+
+// ---- Supervisor alone, with made-up readings
+
+class Supervisor : public testing::Test {
+  protected:
+    /// One healthy cycle with the given true angles; returns the faults.
+    std::uint32_t step(double shoulder, double elbow = 0.0) {
+        input_.now += 2000;
+        input_.estop_closed = true;
+        input_.drive.heartbeat_time = input_.now;
+        input_.drive.angle_time = input_.now;
+        input_.drive.bus_time = input_.now;
+        input_.drive.bus_voltage = 24.0;
+        flicker_ = -flicker_;  // A working encoder never repeats one value for long.
+        input_.drive.motor_angle = wrapAngle(shoulder + flicker_);
+        input_.elbow = {true, true, wrapAngle(elbow + flicker_)};
+        supervisor_.observe(input_);
+        supervisor_.decide(0.0);
+        input_.cable_checked = false;
+        return supervisor_.faults();
+    }
+
+    /// Turns the shoulder slowly from the last angle to a new one.
+    std::uint32_t turnTo(double target) {
+        while (std::abs(target - angle_) > 0.02) {
+            angle_ += std::copysign(0.02, target - angle_);
+            step(angle_);
+        }
+        return step(target);
+    }
+
+    SafetySupervisor supervisor_{SafetyConfig{}};
+    SupervisorInput input_;
+    double angle_ = 0.0;
+    double flicker_ = 0.0005;
+};
+
+TEST_F(Supervisor, CountsTurnsBothWaysAndStopsBeforeTheCableEnds) {
+    for (const double side : {1.0, -1.0}) {
+        EXPECT_EQ(turnTo(side * 5.7) & kAngleLimit, 0U);
+        EXPECT_NE(turnTo(side * 5.8) & kAngleLimit, 0U);
+        // A full turn looks like hanging to the encoder, but not to the count.
+        EXPECT_NE(turnTo(side * 2.0 * kPi) & kAngleLimit, 0U);
+        EXPECT_NEAR(supervisor_.shoulder(), side * 2.0 * kPi, 0.01);
+        turnTo(0.0);
+    }
+}
+
+TEST_F(Supervisor, KeepsTheTurnsThroughAFault) {
+    turnTo(4.0);
+    input_.stop_request = true;
+    step(angle_);
+    input_.stop_request = false;
+    ASSERT_EQ(supervisor_.mode(), Mode::Fault);
+    turnTo(2.0 * kPi);
+    EXPECT_NEAR(supervisor_.shoulder(), 2.0 * kPi, 0.01);
+    input_.reset_request = true;
+    step(angle_);
+    input_.reset_request = false;
+    turnTo(2.0 * kPi);
+    EXPECT_NEAR(supervisor_.shoulder(), 2.0 * kPi, 0.01);
+}
+
+TEST_F(Supervisor, NeedsACableCheckBeforeTheFirstRunAndAfterAGap) {
+    for (int i = 0; i < 600; ++i) {
+        step(0.0);
+    }
+    EXPECT_EQ(step(0.0), kTurnsUnknown);
+    input_.cable_checked = true;
+    step(0.0);
+    EXPECT_EQ(step(0.0), kNone);
+    input_.now += 150000;
+    EXPECT_EQ(step(0.0) & kTurnsUnknown, kTurnsUnknown);
+}
+
+TEST_F(Supervisor, RestCheckUsesTheLowerLinkAsAPlumbLine) {
+    input_.cable_checked = true;
+    for (int i = 0; i < 600; ++i) {
+        step(0.1, 0.0);  // The shoulder is allowed this error, the lower link is not.
+    }
+    EXPECT_EQ(supervisor_.faults(), kRestCheckMissing);
+    for (int i = 0; i < 600; ++i) {
+        step(0.1, -0.1);  // Friction holds the upper link; the lower one hangs straight.
+    }
+    EXPECT_EQ(supervisor_.faults(), kNone);
+}
+
+TEST_F(Supervisor, IgnoresOneJumpOfTheElbowEncoder) {
+    turnTo(0.1);
+    step(angle_, 0.0);
+    step(angle_, 2.0);
+    EXPECT_NEAR(supervisor_.elbow(), 0.0, 0.01);
+    EXPECT_EQ(step(angle_, 0.0) & kElbowEncoderLost, 0U);
+}
+
+TEST_F(Supervisor, ForeignSenderBlocksARun) {
+    input_.drive.foreign_sender = true;
+    EXPECT_NE(step(0.0) & kForeignSender, 0U);
 }
 
 TEST(ControlLoop, RejectsMissingParts) {
-    sim::SimRig rig({}, {}, 0.0, 1);
-    SafetyConfig limits;
-    limits.angle_max = 1.0;
-    EXPECT_THROW(ControlLoop(rig, nullptr, rig, limits, {}), std::invalid_argument);
-    std::vector<int> resets;
-    std::vector<NamedController> controllers;
-    controllers.push_back({"probe", std::make_unique<Probe>(resets)});
-    EXPECT_THROW(ControlLoop(rig, &rig, rig, limits, std::move(controllers)),
-                 std::invalid_argument);
+    sim::SimRig rig(model(), {}, Vector<4>::Zero(), 1);
+    EXPECT_THROW(ControlLoop(model(), rig, rig, rig, {}, {}), std::invalid_argument);
+    SafetyConfig bad;
+    bad.shoulder_travel = 0.0;
+    EXPECT_THROW(SafetySupervisor{bad}, std::invalid_argument);
 }
 
 TEST(RingBuffer, KeepsOrderAndDropsWhenFull) {

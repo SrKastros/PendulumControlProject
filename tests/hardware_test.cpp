@@ -135,26 +135,26 @@ class DriveFile : public testing::Test {
 TEST_F(DriveFile, ShippedFileIsValidButNotCalibrated) {
     const RigConfig config = load();
     EXPECT_FALSE(config.calibrated);
-    EXPECT_FALSE(config.arm_encoder);
+    EXPECT_EQ(config.elbow_encoder.device, "/dev/spidev0.0");
 }
 
-TEST_F(DriveFile, ReadsCalibrationAndSecondEncoder) {
+TEST_F(DriveFile, IsCalibratedOnceBothZerosAreKnown) {
     json_["motor_encoder"] = {{"direction", -1}, {"zero_count", 1234}};
-    EXPECT_TRUE(load().calibrated);
-    json_["arm_encoder"] = {
-        {"spi_device", "/dev/spidev0.0"}, {"direction", 1}, {"zero_count", nullptr}};
+    EXPECT_FALSE(load().calibrated);
+    json_["elbow_encoder"]["zero_count"] = 4321;
     const RigConfig config = load();
-    EXPECT_FALSE(config.calibrated);
-    ASSERT_TRUE(config.arm_encoder);
+    EXPECT_TRUE(config.calibrated);
+    EXPECT_EQ(config.elbow_encoder.mounting.zero_count, 4321);
     EXPECT_EQ(config.drive.mounting.direction, -1);
     EXPECT_EQ(config.drive.mounting.zero_count, 1234);
 }
 
 TEST_F(DriveFile, RejectsWrongValues) {
     const nlohmann::json good = json_;
-    const std::array<std::pair<const char*, nlohmann::json>, 6> cases = {{
+    const std::array<std::pair<const char*, nlohmann::json>, 7> cases = {{
         {"/motor_encoder/direction", 0},
         {"/motor_encoder/zero_count", 16384},
+        {"/elbow_encoder/direction", 2},
         {"/odrive/node_id", 64},
         {"/limits/bus_min_v", 30.0},
         {"/limits/balance_window_deg", 0.0},
@@ -165,6 +165,15 @@ TEST_F(DriveFile, RejectsWrongValues) {
         json_[nlohmann::json::json_pointer(where)] = value;
         EXPECT_THROW(load(), std::runtime_error) << where;
     }
+}
+
+TEST_F(DriveFile, LimitsStopTheMotorBeforeTheCableEnds) {
+    const Rig rig = loadRig(PENDULUM_RIG_FILE);
+    const SafetyConfig full = safetyLimits(rig, load(), Window::Full);
+    EXPECT_NEAR(full.shoulder_travel, 330.0 * kPi / 180.0, 1e-12);
+    EXPECT_EQ(full.balance_window, 0.0);
+    EXPECT_DOUBLE_EQ(full.torque_limit, 0.1);
+    EXPECT_NEAR(safetyLimits(rig, load(), Window::Balance).balance_window, kPi / 6.0, 1e-12);
 }
 
 }  // namespace

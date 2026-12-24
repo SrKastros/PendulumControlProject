@@ -71,15 +71,14 @@ turns while it is off. Before each run, check that the ribbon is at rest.
 | 1 | 3.3 V | Join VDD5V and VDD3V on the board, with 100 nF next to the chip |
 | 2 | Ground | |
 | 3 | Clock | Next to a ground, to keep noise down |
-| 4 | Ground | Second ground |
+| 4 | Shoulder: ground. Elbow: MOSI | The elbow needs MOSI to read its magnet diagnostics |
 | 5 | MISO | |
 | 6 | Chip select | One for each encoder |
 
-- Tie each board's MOSI to its own 3.3 V, as in [`../docs/bring-up.md`](../docs/bring-up.md),
-  which also says where the shoulder encoder plugs in. The elbow encoder's place on
-  the controller is not decided here.
-- Both plugs are alike, so label them.
-- Start at about 1 MHz on the elbow's cable, and check the parity bit.
+- Tie the shoulder board's MOSI to its own 3.3 V. The elbow's MOSI goes to the Raspberry
+  Pi. [`../docs/bring-up.md`](../docs/bring-up.md) says where both encoders plug in.
+- Both plugs look alike but are wired differently, so label them.
+- The software runs the elbow's cable at 500 kHz and checks the parity of every word.
 - Keep the encoder cables apart from the motor wires, and twist the motor wires.
 - Fix the ribbon with a drop of flexible glue where it leaves the drum and where it
   enters the carrier, so the solder joints carry no pull.

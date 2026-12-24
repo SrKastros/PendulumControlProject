@@ -74,6 +74,7 @@ int run(const std::string& rig_file, const std::string& output) {
     std::mt19937_64 generator(1);
 
     std::vector<PolicyExample> examples;
+    examples.reserve(kFirstExamples);
     for (int i = 0; i < kFirstExamples; ++i) {
         // Half of the examples are close to upright, where accuracy matters most.
         examples.push_back(expert.label(randomError(generator, i % 2 == 0 ? 0.25 : 0.04)));

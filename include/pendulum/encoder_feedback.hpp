@@ -44,6 +44,7 @@ class EncoderFeedback final : public Controller<4, 1> {
           generator_(encoders.seed),
           noise_(0.0, encoders.noise > 0.0 ? encoders.noise : 1.0) {}
 
+    /// Measures the true state, updates the observer and runs the inner controller.
     Vector<1> compute(const Vector<4>& state) override {
         const double shoulder = read(state(0) + encoders_.shoulder_zero);
         const double elbow = read(state(1) - state(0) + encoders_.elbow_zero);

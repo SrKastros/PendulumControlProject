@@ -297,18 +297,47 @@ void SwingUpPlan::save(const std::string& path) const {
     }
 }
 
+SettleController::SettleController(const DoublePendulum& model, const TorqueLimits<1>& limits,
+                                   double period)
+    : limits_(limits), period_(period), friction_(model.parameters().upper.coulomb_friction) {
+    limits_.validate();
+    const auto hanging = discretize(model.linearize(State::Zero(), Vector<1>::Zero()), period);
+    const auto cost = trackingCost();
+    gain_ = lqrGain(hanging, cost, solveDare(hanging, cost));
+}
+
+Vector<1> SettleController::compute(const Vector<4>& state) {
+    constexpr double kDamping = 0.02;    // [N m s/rad]
+    constexpr double kSpring = 0.05;     // [N m/rad]
+    constexpr double kSmall = 0.5;       // Angles for which the linear controller is right [rad].
+    constexpr double kHanging = 0.05;    // Angle that counts as hanging [rad].
+    constexpr double kStillSpeed = 0.3;  // Speed that counts as still [rad/s].
+    constexpr double kFullFriction = 0.01;  // Torque from which all dry friction is added [N m].
+
+    // Full turns count for the shoulder, but not for the lower link, which has no cable.
+    const Vector<4> error(state(0), wrapAngle(state(1)), state(2), state(3));
+    const double angle = error.head<2>().cwiseAbs().maxCoeff();
+    const bool still = angle < kHanging && state.tail<2>().cwiseAbs().maxCoeff() < kStillSpeed;
+    still_ = still ? still_ + 1 : 0;
+    if (angle > kSmall) {
+        return limits_.clamp(Vector<1>(-kSpring * error(0) - kDamping * state(2)));
+    }
+    const double torque = -(gain_ * error).value();
+    return limits_.clamp(Vector<1>(torque + friction_ * std::tanh(torque / kFullFriction)));
+}
+
+bool SettleController::settled() const {
+    constexpr double kStillTime = 0.3;  // [s]
+    return still_ * period_ >= kStillTime;
+}
+
 SwingUpController::SwingUpController(const DoublePendulum& model, SwingUpPlan plan,
                                      std::unique_ptr<Controller<4, 1>> balance,
                                      const TorqueLimits<1>& limits)
     : plan_(std::move(plan)),
       balance_(std::move(balance)),
       limits_(limits),
-      friction_(model.parameters().upper.coulomb_friction) {
-    limits_.validate();
-    const auto hanging =
-        discretize(model.linearize(State::Zero(), Vector<1>::Zero()), plan_.period());
-    const auto cost = trackingCost();
-    settle_gain_ = lqrGain(hanging, cost, solveDare(hanging, cost));
+      settle_(model, limits, plan_.period()) {
     if (!balance_) {
         throw std::invalid_argument("balance controller must not be empty");
     }
@@ -332,14 +361,14 @@ Vector<1> SwingUpController::compute(const Vector<4>& state) {
             phase_ = SwingUpPhase::Balancing;
             balance_->reset();
         } else {
-            return brake(state);
+            return calm(state);
         }
     }
     if (phase_ == SwingUpPhase::Swinging) {
         const Vector<4> off = stateError<4>(state, plan_.state(step_));
         if (off.head<2>().cwiseAbs().maxCoeff() > kOffPlan) {
             settle();
-            return brake(state);
+            return calm(state);
         }
         const double torque = plan_.torque(step_) - (plan_.gain(step_) * off).value();
         if (++step_ == plan_.size()) {
@@ -354,33 +383,15 @@ Vector<1> SwingUpController::compute(const Vector<4>& state) {
 void SwingUpController::settle() {
     phase_ = SwingUpPhase::Settling;
     step_ = 0;
-    still_ = 0;
+    settle_.reset();
 }
 
-Vector<1> SwingUpController::brake(const Vector<4>& state) {
-    constexpr double kDamping = 0.02;    // Damping of the shoulder in a large motion [N m s/rad].
-    constexpr double kSpring = 0.05;     // Pull of the shoulder back to zero turns [N m/rad].
-    constexpr double kSmall = 0.5;       // Angles for which the linear controller is right [rad].
-    constexpr double kHanging = 0.05;    // Angle that counts as hanging [rad].
-    constexpr double kStillSpeed = 0.3;  // Speed that counts as still [rad/s].
-    constexpr double kStillTime = 0.3;   // [s]
-    constexpr double kFullFriction = 0.01;  // Torque from which all dry friction is added [N m].
-
-    // The shoulder's whole turns count, because its cables wind up. The lower link's do not.
-    const Vector<4> error(state(0), wrapAngle(state(1)), state(2), state(3));
-    const double angle = error.head<2>().cwiseAbs().maxCoeff();
-    const bool still = angle < kHanging && state.tail<2>().cwiseAbs().maxCoeff() < kStillSpeed;
-    still_ = still ? still_ + 1 : 0;
-    if (still_ * plan_.period() >= kStillTime) {
+Vector<1> SwingUpController::calm(const Vector<4>& state) {
+    const Vector<1> torque = settle_.compute(state);
+    if (settle_.settled()) {
         phase_ = SwingUpPhase::Swinging;
     }
-    // Far from hanging, a spring and a damper on the shoulder can only take energy out. Close to it
-    // the linear controller also calms the lower link, for which the shoulder has to follow it.
-    if (angle > kSmall) {
-        return limits_.clamp(Vector<1>(-kSpring * error(0) - kDamping * state(2)));
-    }
-    const double torque = -(settle_gain_ * error).value();
-    return limits_.clamp(Vector<1>(torque + friction_ * std::tanh(torque / kFullFriction)));
+    return torque;
 }
 
 void SwingUpController::reset() {

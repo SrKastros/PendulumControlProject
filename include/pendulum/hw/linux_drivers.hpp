@@ -1,6 +1,6 @@
 /**
  * @file linux_drivers.hpp
- * @brief Drivers for the real rig on a Raspberry Pi: ODrive over CAN, stop button, arm encoder.
+ * @brief Drivers for the real rig on a Raspberry Pi: ODrive over CAN, stop button, elbow encoder.
  */
 #pragma once
 

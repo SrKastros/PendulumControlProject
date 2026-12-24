@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
-project(PendulumControl VERSION 1.0.0 LANGUAGES CXX
-        DESCRIPTION "Model, control and safe operation of a motor-driven pendulum")
+project(PendulumControl VERSION 2.0.0 LANGUAGES CXX
+        DESCRIPTION "Model, control and safe operation of a double pendulum with one motor")
 
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(PENDULUM_BUILD_RIG "Build pendulum_rig, the operator program (needs cpp-httplib)" ON)

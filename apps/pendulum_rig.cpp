@@ -286,6 +286,9 @@ int run(const Arguments& a) {
     if (!loop.selectController(a.controller)) {
         throw std::invalid_argument("controller '" + a.controller + "' does not exist");
     }
+    if (!a.real) {
+        loop.confirmCable();  // The simulated links start hanging, with a straight cable.
+    }
     Telemetry telemetry(a.log);
     if (a.headless) {
         return runHeadless(*a.headless, window, loop, *backend, telemetry);

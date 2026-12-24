@@ -2,12 +2,13 @@
 
 #include <algorithm>
 #include <cmath>
-#include <functional>
 #include <limits>
 #include <memory>
 #include <string>
 #include <vector>
 
+#include "pendulum/controllers.hpp"
+#include "pendulum/encoder_feedback.hpp"
 #include "pendulum/mpc.hpp"
 #include "pendulum/pid.hpp"
 #include "pendulum/simulation.hpp"
@@ -16,238 +17,194 @@
 namespace pendulum {
 namespace {
 
-constexpr double kPeriod = 0.002;
-constexpr double kDegree = kPi / 180.0;
+using test::kDegree;
+using test::kPeriod;
+using test::offUpright;
 
-const TorqueLimits<1> kStrongMotor{Vector<1>(0.30)};  // Can lift the link from any angle.
-const TorqueLimits<1> kWeakMotor{Vector<1>(0.15)};    // Loses to gravity beyond about 35 degrees.
+using Samples = std::vector<Sample<4, 1>>;
 
-using SingleController = std::unique_ptr<Controller<2, 1>>;
-using MakeController = std::function<SingleController(
-    const SinglePendulum&, const Equilibrium<2, 1>&, const TorqueLimits<1>&)>;
-
-SingleController makePid(const SinglePendulum& model, const Equilibrium<2, 1>& target,
-                         const TorqueLimits<1>& limits) {
-    const PidGains gains = designPid(model.linearize(target), {12.0, 0.9, 2.0});
-    return std::make_unique<PidController>(gains, target, limits, kPeriod);
-}
-
-QuadraticCost<2, 1> singleCost() {
-    QuadraticCost<2, 1> cost;
-    cost.q = Vector<2>(10.0, 0.1).asDiagonal();
-    cost.r << 1.0;
-    return cost;
-}
-
-SingleController makeMpc(const SinglePendulum& model, const Equilibrium<2, 1>& target,
-                         const TorqueLimits<1>& limits) {
-    return std::make_unique<MpcController<2, 1, 50>>(discretize(model.linearize(target), kPeriod),
-                                                     singleCost(), target, limits);
-}
-
-/// Largest angle error over the last second [rad].
-double finalError(const std::vector<Sample<2, 1>>& samples, double target) {
+/// Largest error over the last second [rad].
+double finalSway(const Samples& samples) {
     const auto last_second = static_cast<std::ptrdiff_t>(1.0 / kPeriod);
     double worst = 0.0;
     for (auto it = samples.end() - last_second; it != samples.end(); ++it) {
-        worst = std::max(worst, std::abs(wrapAngle(it->state(0) - target)));
+        worst = std::max(worst, offUpright(it->state));
     }
     return worst;
 }
 
-struct ControllerCase {
-    std::string name;
-    MakeController make;
-};
+SimulationOptions<4, 1> simulation(const Rig& rig) {
+    SimulationOptions<4, 1> options;
+    options.duration = 6.0;
+    options.limits = rig.torque_limits;
+    options.delay_periods = 1;
+    return options;
+}
 
-class SingleControl : public testing::TestWithParam<ControllerCase> {
+/// Every balancing controller, without the swing-up. The network was trained for the shipped rig.
+class Balance : public testing::TestWithParam<const char*> {
   protected:
-    SimulationOptions<2, 1> options(const TorqueLimits<1>& limits) const {
-        SimulationOptions<2, 1> result;
-        result.duration = 8.0;
-        result.period = kPeriod;
-        result.limits = limits;
-        return result;
+    Balance() {
+        ControllerOptions options;
+        options.policy_file = PENDULUM_SHIPPED_POLICY_FILE;
+        controller_ = makeController(GetParam(), rig_, options);
     }
 
-    const SinglePendulum rig_{test::rigParameters()};
-    const Equilibrium<2, 1> upright_ = rig_.equilibriumAt(kPi);
+    Samples run(const Vector<4>& offset, const DoublePendulumParameters& actual,
+                const SimulationOptions<4, 1>& options, const EncoderModel& encoders = {}) {
+        EncoderFeedback feedback(*controller_, DoublePendulum(rig_.pendulum), kPeriod, encoders);
+        const Vector<4> start = DoublePendulum::upright().state + offset;
+        return simulate(DoublePendulum(actual), feedback, start, options);
+    }
+
+    const Rig rig_ = loadRig(PENDULUM_SHIPPED_RIG_FILE);
+    std::unique_ptr<Controller<4, 1>> controller_;
 };
 
-TEST(OpenLoop, UprightPendulumFallsWithoutControl) {
-    const SinglePendulum model(test::rigParameters());
-    PolicyController<2, 1> nothing([](const Vector<2>&) { return Vector<1>::Zero().eval(); },
-                                   model.equilibriumAt(kPi), kStrongMotor);
-    SimulationOptions<2, 1> options;
-    options.limits = kStrongMotor;
-    const auto samples = simulate(model, nothing, {kPi + 5.0 * kDegree, 0.0}, options);
-    const double largest =
-        std::abs(std::max_element(samples.begin(), samples.end(),
-                                  [](const auto& a, const auto& b) {
-                                      return std::abs(wrapAngle(a.state(0) - kPi)) <
-                                             std::abs(wrapAngle(b.state(0) - kPi));
-                                  })
-                     ->state(0) -
-                 kPi);
-    EXPECT_GT(largest, 90.0 * kDegree);
-}
-
-TEST_P(SingleControl, StabilisesUprightFromBothSides) {
-    const auto controller = GetParam().make(rig_, upright_, kStrongMotor);
-    for (const double start : {-40.0, -5.0, 5.0, 40.0}) {
-        const auto samples =
-            simulate(rig_, *controller, {kPi + start * kDegree, 0.0}, options(kStrongMotor));
-        EXPECT_LT(finalError(samples, kPi), 0.5 * kDegree) << "start " << start;
+TEST_P(Balance, HoldsBothLinksFromAnySideOfUpright) {
+    for (const Vector<2>& degrees :
+         {Vector<2>(5.0, 5.0), Vector<2>(-5.0, -5.0), Vector<2>(12.0, 0.0), Vector<2>(0.0, 5.0)}) {
+        Vector<4> offset = Vector<4>::Zero();
+        offset.head<2>() = degrees * kDegree;
+        const auto samples = run(offset, rig_.pendulum, simulation(rig_));
+        EXPECT_LT(finalSway(samples), 3.0 * kDegree) << "start " << degrees.transpose();
+        for (const auto& sample : samples) {
+            ASSERT_LE(std::abs(sample.torque(0)), rig_.torque_limits.max(0));
+        }
     }
 }
 
-TEST_P(SingleControl, LiftsTheLinkFromHangingWithAStrongMotor) {
-    const auto controller = GetParam().make(rig_, upright_, kStrongMotor);
-    const auto samples = simulate(rig_, *controller, {0.05, 0.0}, options(kStrongMotor));
-    EXPECT_LT(finalError(samples, kPi), 0.5 * kDegree);
-}
-
-TEST_P(SingleControl, StabilisesWithAWeakMotorInsideItsReach) {
-    const auto controller = GetParam().make(rig_, upright_, kWeakMotor);
-    const auto samples =
-        simulate(rig_, *controller, {kPi + 20.0 * kDegree, 0.0}, options(kWeakMotor));
-    EXPECT_LT(finalError(samples, kPi), 0.5 * kDegree);
-    for (const auto& sample : samples) {
-        ASSERT_LE(std::abs(sample.torque(0)), kWeakMotor.max(0));
+TEST_P(Balance, ToleratesWrongMassesFrictionAndZeros) {
+    for (const double factor : {0.8, 1.2}) {
+        DoublePendulumParameters actual = rig_.pendulum;
+        for (LinkParameters* link : {&actual.upper, &actual.lower}) {
+            link->mass *= factor;
+            link->com_inertia *= factor;
+            link->coulomb_friction *= factor;
+            link->viscous_friction *= 2.0;
+        }
+        EncoderModel encoders;
+        encoders.elbow_zero = 0.5 * kDegree;
+        const Vector<4> offset(3.0 * kDegree, 3.0 * kDegree, 0.0, 0.0);
+        const auto samples = run(offset, actual, simulation(rig_), encoders);
+        EXPECT_LT(finalSway(samples), 8.0 * kDegree) << "factor " << factor;
     }
 }
 
-TEST_P(SingleControl, HoldsAnAngleAgainstGravity) {
-    const auto target = rig_.equilibriumAt(kPi / 2.0);
-    const auto controller = GetParam().make(rig_, target, kStrongMotor);
-    const auto samples = simulate(rig_, *controller, {kPi / 2.0 + 0.3, 0.0}, options(kStrongMotor));
-    EXPECT_LT(finalError(samples, kPi / 2.0), 0.5 * kDegree);
-}
-
-TEST_P(SingleControl, RemovesTheErrorOfAConstantDisturbance) {
-    const auto controller = GetParam().make(rig_, upright_, kStrongMotor);
-    auto setup = options(kStrongMotor);
-    setup.disturbance = [](double) { return Vector<1>(0.05); };
-    const auto samples = simulate(rig_, *controller, {kPi, 0.0}, setup);
-    EXPECT_LT(finalError(samples, kPi), 0.5 * kDegree);
-}
-
-TEST_P(SingleControl, ToleratesModelErrorDelayAndEncoderResolution) {
-    // The controller believes the nominal rig; the simulated one is heavier with more friction.
-    SinglePendulumParameters actual = test::rigParameters();
-    actual.mass *= 1.2;
-    actual.com_inertia *= 1.2;
-    actual.viscous_friction *= 2.0;
-    actual.coulomb_friction *= 1.5;
-    const auto controller = GetParam().make(rig_, upright_, kStrongMotor);
-
-    auto setup = options(kStrongMotor);
-    setup.delay_periods = 1;
-    const double start = kPi + 15.0 * kDegree;
-    // A 14-bit encoder, with the rate from a tracking loop of 100 rad/s bandwidth.
-    setup.sensor = [angle = start, rate = 0.0](const Vector<2>& state) mutable {
-        constexpr double kCount = 2.0 * kPi / 16384.0;
-        constexpr double kBandwidth = 100.0;
-        const double measured = std::round(state(0) / kCount) * kCount;
-        angle += kPeriod * rate;
-        const double error = measured - angle;
-        angle += kPeriod * 2.0 * kBandwidth * error;
-        rate += kPeriod * kBandwidth * kBandwidth * error;
-        return Vector<2>(measured, rate);
+TEST_P(Balance, SurvivesAPushOnTheMotor) {
+    auto options = simulation(rig_);
+    options.disturbance = [](double time) {
+        return Vector<1>(time > 2.0 && time < 2.05 ? 0.04 : 0.0);
     };
-    const auto samples = simulate(SinglePendulum(actual), *controller, {start, 0.0}, setup);
-    EXPECT_LT(finalError(samples, kPi), 1.0 * kDegree);
+    EXPECT_LT(finalSway(run(Vector<4>::Zero(), rig_.pendulum, options)), 3.0 * kDegree);
 }
 
-INSTANTIATE_TEST_SUITE_P(Controllers, SingleControl,
-                         testing::Values(ControllerCase{"Pid", makePid},
-                                         ControllerCase{"Mpc", makeMpc}),
-                         [](const auto& instance) { return instance.param.name; });
+INSTANTIATE_TEST_SUITE_P(Controllers, Balance, testing::Values("pid", "mpc", "neural"),
+                         [](const auto& instance) { return std::string(instance.param); });
 
-TEST(Pid, DesignPlacesThePoles) {
-    const SinglePendulum model(test::withoutCoulomb());
-    const auto linear = model.linearize(model.equilibriumAt(kPi));
-    const PidGains gains = designPid(linear, {12.0, 0.9, 2.0});
-    // States: angle error, rate and the integral of the angle error.
-    Matrix<3, 3> closed = Matrix<3, 3>::Zero();
-    closed.topLeftCorner<2, 2>() =
-        linear.a - linear.b * Eigen::RowVector2d(gains.proportional, gains.derivative);
-    closed.block<2, 1>(0, 2) = -linear.b * gains.integral;
-    closed(2, 0) = 1.0;
-    // Characteristic polynomial of the requested poles: (s^2 + 21.6 s + 144)(s + 2).
-    for (const std::complex<double> s : closed.eigenvalues()) {
-        EXPECT_LT(std::abs((s * s + 21.6 * s + 144.0) * (s + 2.0)), 1e-8);
-    }
+TEST(OpenLoop, FallsWithoutControl) {
+    const Rig rig = loadRig(PENDULUM_RIG_FILE);
+    PolicyController<4, 1> nothing([](const Vector<4>&) { return Vector<1>::Zero().eval(); },
+                                   DoublePendulum::upright(), rig.torque_limits);
+    const Vector<4> start = DoublePendulum::upright().state + Vector<4>(0.0, 0.05, 0.0, 0.0);
+    const auto samples = simulate(DoublePendulum(rig.pendulum), nothing, start, simulation(rig));
+    EXPECT_GT(finalSway(samples), 1.0);
+}
+
+TEST(Controllers, RejectAnUnknownName) {
+    EXPECT_THROW(makeController("lqr", loadRig(PENDULUM_RIG_FILE), {}), std::invalid_argument);
+}
+
+// ---- Parts
+
+QuadraticCost<4, 1> testCost() {
+    QuadraticCost<4, 1> cost;
+    cost.q = Vector<4>(10.0, 10.0, 0.1, 0.1).asDiagonal();
+    cost.r << 30.0;
+    return cost;
+}
+
+LinearModel<4, 1> uprightModel(const Rig& rig) {
+    const auto upright = DoublePendulum::upright();
+    return DoublePendulum(rig.pendulum).linearize(upright.state, upright.input);
+}
+
+TEST(Pid, DesignMatchesTheRegulatorWithoutAnIntegral) {
+    const auto linear = uprightModel(loadRig(PENDULUM_RIG_FILE));
+    const auto discrete = discretize(linear, kPeriod);
+    const Matrix<1, 4> gain = lqrGain(discrete, testCost(), solveDare(discrete, testCost()));
+    const PidGains pid = designPid(linear, testCost(), 1e-6, kPeriod);
+    const Vector<4> gains(pid.shoulder_proportional, pid.elbow_proportional,
+                          pid.shoulder_derivative, pid.elbow_derivative);
+    EXPECT_LT((gains.transpose() - gain).norm(), 0.01 * gain.norm());
 }
 
 TEST(Mpc, EqualsLqrAwayFromTheLimits) {
-    const SinglePendulum model(test::withoutCoulomb());
-    const auto upright = model.equilibriumAt(kPi);
-    const auto discrete = discretize(model.linearize(upright), kPeriod);
-    const auto cost = singleCost();
-    const Matrix<1, 2> gain = lqrGain(discrete, cost, solveDare(discrete, cost));
-    MpcController<2, 1, 50> mpc(discrete, cost, upright, {Vector<1>(100.0)});
-    const Vector<2> offset(0.02, -0.1);
-    EXPECT_NEAR(mpc.compute(upright.state + offset)(0), upright.input(0) - (gain * offset)(0),
-                1e-7);
+    const auto upright = DoublePendulum::upright();
+    const auto discrete = discretize(uprightModel(loadRig(PENDULUM_RIG_FILE)), kPeriod);
+    const Matrix<1, 4> gain = lqrGain(discrete, testCost(), solveDare(discrete, testCost()));
+    MpcController<4, 1, 50> mpc(discrete, testCost(), upright, {Vector<1>(100.0)});
+    const Vector<4> offset(0.02, -0.01, -0.1, 0.05);
+    EXPECT_NEAR(mpc.compute(upright.state + offset)(0), -(gain * offset)(0), 1e-7);
 }
 
 TEST(Mpc, EstimatesAConstantDisturbance) {
-    const SinglePendulum model(test::withoutCoulomb());
-    const auto upright = model.equilibriumAt(kPi);
-    MpcController<2, 1, 50> mpc(discretize(model.linearize(upright), kPeriod), singleCost(),
-                                upright, kStrongMotor);
-    SimulationOptions<2, 1> options;
-    options.limits = kStrongMotor;
-    options.disturbance = [](double) { return Vector<1>(0.05); };
-    const auto samples = simulate(model, mpc, upright.state, options);
-    EXPECT_NEAR(mpc.disturbance()(0), 0.05, 1e-4);
-    EXPECT_NEAR(samples.back().state(0), kPi, 1e-4);
+    Rig rig = loadRig(PENDULUM_RIG_FILE);
+    rig.pendulum.upper.coulomb_friction = 0.0;
+    rig.pendulum.lower.coulomb_friction = 0.0;
+    const auto upright = DoublePendulum::upright();
+    MpcController<4, 1, 50> mpc(discretize(uprightModel(rig), kPeriod), testCost(), upright,
+                                rig.torque_limits);
+    SimulationOptions<4, 1> options;
+    options.duration = 10.0;
+    options.limits = rig.torque_limits;
+    options.disturbance = [](double) { return Vector<1>(0.01); };
+    simulate(DoublePendulum(rig.pendulum), mpc, upright.state, options);
+    EXPECT_NEAR(mpc.disturbance()(0), 0.01, 1e-3);
     EXPECT_TRUE(mpc.converged());
 }
 
-TEST(Mpc, StabilisesTheUprightDoublePendulum) {
-    const DoublePendulum model(test::doubleLinks());
-    const auto upright = model.equilibriumAt(kPi, kPi);
-    QuadraticCost<4, 2> cost;
-    cost.q = Vector<4>(10.0, 10.0, 0.1, 0.1).asDiagonal();
-    cost.r.setIdentity();
-    const TorqueLimits<2> limits{Vector<2>(1.0, 0.5)};
-    MpcController<4, 2, 20> mpc(discretize(model.linearize(upright), kPeriod), cost, upright,
-                                limits);
-    SimulationOptions<4, 2> options;
-    options.limits = limits;
-    const Vector<4> offset(0.15, -0.1, 0.0, 0.0);
-    const auto samples = simulate(model, mpc, upright.state + offset, options);
-    EXPECT_LT((samples.back().state - upright.state).norm(), 1e-3);
-}
-
-TEST(PolicyController, RunsAPolicyWithinTheLimits) {
-    const SinglePendulum model(test::rigParameters());
-    const auto upright = model.equilibriumAt(kPi);
-    PolicyController<2, 1> policy(
-        [](const Vector<2>& error) { return Vector<1>(-2.0 * error(0) - 0.2 * error(1)); }, upright,
-        kStrongMotor);
-    SimulationOptions<2, 1> options;
-    options.limits = kStrongMotor;
-    const auto samples = simulate(model, policy, {kPi + 0.3, 0.0}, options);
-    EXPECT_NEAR(samples.back().state(0), kPi, 1.0 * kDegree);
-    EXPECT_DOUBLE_EQ(policy.compute({kPi - 1.0, 0.0})(0), 0.30);
+TEST(Observer, FindsTheSpeedsFromNoisyEncoders) {
+    const DoublePendulum model(loadRig(PENDULUM_RIG_FILE).pendulum);
+    StateObserver observer(model, kPeriod);
+    std::mt19937 generator(1);
+    std::normal_distribution<double> noise(0.0, 0.001);
+    Vector<4> state(1.0, 2.0, 0.0, 0.0);
+    double sum = 0.0;
+    int count = 0;
+    for (int k = 0; k < 1500; ++k) {
+        const double torque = 0.05 * std::sin(0.01 * k);
+        state = rk4Step(model, state, Vector<1>(torque), kPeriod);
+        // The observer starts without the speeds, and the elbow is measured from the upper link.
+        const double upper = state(0) + noise(generator);
+        const Vector<2> angles(upper, upper + state(1) - state(0) + noise(generator));
+        if (k == 0) {
+            observer.reset(angles);
+        }
+        const Vector<4> error = observer.update(angles, torque) - state;
+        if (k > 100) {
+            sum += error.tail<2>().squaredNorm();
+            ++count;
+        }
+    }
+    // Differences of the same readings would be wrong by about 0.7 rad/s.
+    EXPECT_LT(std::sqrt(sum / count), 0.15);
 }
 
 TEST(PolicyController, StopsAfterAnInvalidOutput) {
     bool broken = true;
-    PolicyController<2, 1> policy(
-        [&](const Vector<2>&) {
-            return Vector<1>(broken ? std::numeric_limits<double>::quiet_NaN() : 0.1);
+    const TorqueLimits<1> limits{Vector<1>(0.3)};
+    PolicyController<4, 1> policy(
+        [&](const Vector<4>&) {
+            return Vector<1>(broken ? std::numeric_limits<double>::quiet_NaN() : 1.0);
         },
-        {Vector<2>::Zero(), Vector<1>::Zero()}, kStrongMotor);
-    EXPECT_EQ(policy.compute(Vector<2>::Zero())(0), 0.0);
+        {Vector<4>::Zero(), Vector<1>::Zero()}, limits);
+    EXPECT_EQ(policy.compute(Vector<4>::Zero())(0), 0.0);
     broken = false;
     EXPECT_TRUE(policy.faulted());
-    EXPECT_EQ(policy.compute(Vector<2>::Zero())(0), 0.0);
+    EXPECT_EQ(policy.compute(Vector<4>::Zero())(0), 0.0);
     policy.reset();
-    EXPECT_DOUBLE_EQ(policy.compute(Vector<2>::Zero())(0), 0.1);
+    EXPECT_DOUBLE_EQ(policy.compute(Vector<4>::Zero())(0), 0.3);
 }
 
 }  // namespace

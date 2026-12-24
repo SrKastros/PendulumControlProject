@@ -15,6 +15,8 @@ ControlLoop::ControlLoop(const DoublePendulum& model, MotorDrive& drive, ElbowEn
       estop_(estop),
       supervisor_(limits),
       observer_(model, static_cast<double>(limits.period) * 1e-6),
+      settle_(model, TorqueLimits<1>{Vector<1>(limits.torque_limit)},
+              static_cast<double>(limits.period) * 1e-6),
       controllers_(std::move(controllers)),
       operator_timeout_(operator_timeout) {
     if (controllers_.empty() ||
@@ -47,7 +49,8 @@ CycleReport ControlLoop::cycle(Micros now) {
     in.estop_closed = estop_.closed();
     in.arm_request = arm_.exchange(false);
     in.reset_request = reset_.exchange(false);
-    in.stop_request = stop_.exchange(false);
+    in.stop_request = stop_.exchange(false) || (lowering_ && settle_.settled());
+    in.cable_checked = cable_.exchange(false);
     if (alive_.exchange(false)) {
         last_alive_ = now;
     }
@@ -56,6 +59,13 @@ CycleReport ControlLoop::cycle(Micros now) {
     estimate(in.drive, now);
 
     const Mode before = supervisor_.mode();
+    const bool lower = lower_.exchange(false);
+    if (before != Mode::Active) {
+        lowering_ = false;
+    } else if (lower && !lowering_) {
+        lowering_ = true;
+        settle_.reset();
+    }
     if (before == Mode::Active || before == Mode::Arming) {
         wanted_ = active_;  // A change asked for while running is dropped.
     } else {
@@ -65,7 +75,9 @@ CycleReport ControlLoop::cycle(Micros now) {
     CycleReport report;
     if (before == Mode::Active) {
         const auto begin = std::chrono::steady_clock::now();
-        report.requested = controllers_[active_].controller->compute(observer_.state())(0);
+        Controller<4, 1>& controller =
+            lowering_ ? static_cast<Controller<4, 1>&>(settle_) : *controllers_[active_].controller;
+        report.requested = controller.compute(observer_.state())(0);
         const std::chrono::duration<double, std::micro> elapsed =
             std::chrono::steady_clock::now() - begin;
         report.compute_time = elapsed.count();
@@ -85,6 +97,7 @@ CycleReport ControlLoop::cycle(Micros now) {
     report.mode = supervisor_.mode();
     report.faults = supervisor_.faults();
     report.controller = active_;
+    report.lowering = lowering_;
     return report;
 }
 

@@ -73,6 +73,38 @@ class SwingUpPlan {
     std::vector<Matrix<1, 4>> gains_;
 };
 
+/**
+ * @brief Brings both links to rest hanging down, with the shoulder at zero turns.
+ *
+ * Far from hanging it acts as a spring and a damper on the shoulder, which can only take energy
+ * out. Close to it a linear controller (LQR) also calms the lower link, which its own ball bearings
+ * hardly do. The shoulder unwinds the way it came, so its cables stay straight.
+ */
+class SettleController final : public Controller<4, 1> {
+  public:
+    /**
+     * @param model  Pendulum model.
+     * @param limits Torque limits.
+     * @param period Control period [s].
+     */
+    SettleController(const DoublePendulum& model, const TorqueLimits<1>& limits, double period);
+
+    /// Computes the calming torque [N m].
+    Vector<1> compute(const Vector<4>& state) override;
+    /// Starts to wait for stillness again.
+    void reset() override { still_ = 0; }
+
+    /// True once both links have hung still for 0.3 s.
+    bool settled() const;
+
+  private:
+    TorqueLimits<1> limits_;
+    double period_;
+    double friction_;
+    Matrix<1, 4> gain_;
+    int still_ = 0;
+};
+
 /// What SwingUpController is doing.
 enum class SwingUpPhase : std::uint8_t {
     Settling,  ///< Turns the shoulder back to zero and calms both links until they hang still.
@@ -109,16 +141,14 @@ class SwingUpController final : public Controller<4, 1> {
 
   private:
     void settle();
-    Vector<1> brake(const Vector<4>& state);
+    Vector<1> calm(const Vector<4>& state);
 
     SwingUpPlan plan_;
     std::unique_ptr<Controller<4, 1>> balance_;
     TorqueLimits<1> limits_;
-    double friction_;
-    Matrix<1, 4> settle_gain_;
+    SettleController settle_;
     SwingUpPhase phase_ = SwingUpPhase::Settling;
     std::size_t step_ = 0;
-    int still_ = 0;
 };
 
 }  // namespace pendulum

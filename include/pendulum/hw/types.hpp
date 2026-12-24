@@ -65,7 +65,8 @@ enum Fault : std::uint32_t {
     kOperatorStop = 1u << 15,
     kOperatorLost = 1u << 16,
     kForeignSender = 1u << 17,
-    kRestCheckMissing = 1u << 18  ///< Blocks arming only: let both links hang still first.
+    kRestCheckMissing = 1u << 18,  ///< Blocks arming only: let both links hang still first.
+    kTurnsUnknown = 1u << 19       ///< The operator has to look at the shoulder cable first.
 };
 
 /// @brief Lists the names of the set fault bits, separated by "+".

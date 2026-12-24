@@ -210,7 +210,7 @@ SpiElbowEncoder::SpiElbowEncoder(const std::string& device, const EncoderMountin
     }
     const std::uint8_t mode = SPI_MODE_1;
     const std::uint8_t bits = 8;
-    const std::uint32_t speed = 2'000'000;
+    const std::uint32_t speed = 500'000;  // Slow, because the cable is long and moves.
     if (::ioctl(device_.get(), SPI_IOC_WR_MODE, &mode) < 0 ||
         ::ioctl(device_.get(), SPI_IOC_WR_BITS_PER_WORD, &bits) < 0 ||
         ::ioctl(device_.get(), SPI_IOC_WR_MAX_SPEED_HZ, &speed) < 0) {

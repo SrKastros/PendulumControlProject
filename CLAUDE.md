@@ -1,6 +1,7 @@
 # Pendulum Control
 
-C++20 model, controllers, safety layer and operator screen for a direct-drive pendulum. Start with
+C++20 model, controllers, safety layer and operator screen for a double pendulum with one
+direct-drive motor on the shoulder and a free elbow. Start with
 `README.md`, `docs/architecture.md` and `docs/HANDOFF.md`.
 
 - **Never move a real motor** without a yes from the person beside it: no `--backend odrive`, and no

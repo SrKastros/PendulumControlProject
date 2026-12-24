@@ -13,6 +13,7 @@ Read `docs/architecture.md` first. It has the folders, the control cycle and whe
 - `SafetySupervisor` decides every torque. `MotorDrive::send()` is called with its decision, or with a stop. Nothing else may transmit on CAN: on firmware 0.5.1 even a request feeds the drive's watchdog.
 - No allocation, lock, file or network access in the control loop. Pass data out through `RingBuffer`.
 - SI units, zero hanging down, counter-clockwise positive. Convert only in the driver.
+- The shoulder angle keeps its full turns, because the cable winds up. Never wrap it in the supervisor or a controller.
 - `hardware/parameters.yaml` is the only source of sizes and motor data. Never edit files in `hardware/generated`.
 - Never use `-ffast-math`: it breaks the checks for NaN.
 - The operator screen shows state, faults and limits in words, never by colour alone. Stop always works and asks nothing.
@@ -22,8 +23,8 @@ Read `docs/architecture.md` first. It has the folders, the control cycle and whe
 | Changed | Also do |
 | --- | --- |
 | Supervisor or driver | Add a case to `tests/fault_injection.cpp`. Remove the check and see that the case fails. Update the table in `docs/safety.md` |
-| `hardware/parameters.yaml` | `python -m pendulum_cad.generate`, `./build/train_policy`, then the MuJoCo comparison |
-| Controller tuning | `./build/pendulum_sim --controller all --start 180`, and update the README table |
+| `hardware/parameters.yaml` | `python -m pendulum_cad.generate`, `./build/plan_swing_up`, `./build/train_policy`, then the MuJoCo comparison |
+| Controller tuning | `./build/pendulum_sim --controller all`, with and without `--elbow-zero 1`, and update the README table |
 | Public header | Build the `docs` target. Undocumented items fail it. Give units as `[N m]` |
 | Operator screen | Look at it in a browser, light and dark, wide and narrow |
 

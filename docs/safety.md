@@ -5,10 +5,17 @@ times below are simulated. Have a qualified person check the wiring and the guar
 
 ## What can hurt
 
-- **The arm** passes 8 mm in front of the table edge and can trap fingers. Its tip moves at up to
-  5.5 m/s at the speed limit. Keep a screen around the full 250 mm circle and stay out of its plane.
-- **After a stop the arm falls.** Stopping means no torque, not a brake.
-- **The motor without the arm** could reach about 8600 rpm at 24 V. Only the drive limits prevent it.
+- **The links** reach 350 mm, and the lower one can whip round much faster than the motor turns.
+  The elbow passes 4 mm in front of the table edge and can trap fingers. Keep a screen around a
+  circle of 400 mm radius and stay out of its plane.
+- **After a stop the links fall.** Stopping means no torque, not a brake. To end a normal run, use
+  **Lower the links**. The motor then brings them down and stops.
+- **The shoulder cable can be torn.** It allows 360° each way and has no mechanical stop. The
+  software stops the motor at 330°, but it cannot stop links that are already falling. If the power
+  goes off while they stand upright, about half of the simulated falls turn the shoulder past 360°,
+  up to 510°. **Until the cable has a connector that pulls apart, or a slip ring, do not balance or
+  swing up on the real rig with the cable fixed at both ends.**
+- **The motor without the links** could reach about 8600 rpm at 24 V. Only the drive limits prevent it.
 - **The motor gets hot.** At 5 A it turns about 5 W into heat next to a plastic mount that softens
   at 70 to 80 °C.
 
@@ -28,9 +35,11 @@ one that counts.
 
 | Quantity | Limit | Why |
 | --- | --- | --- |
-| Torque | 0.10 N·m, at most 10 N·m/s | Under 5 A; 1.4 times the torque that holds the arm level |
-| Speed | 22 rad/s | Twice the fastest simulated swing, 10.5 rad/s |
-| Angle | Upright ±30° by default on the real rig | A failed balance ends early. Swing-up needs `--window full` |
+| Torque | 0.10 N·m, at most 10 N·m/s | Under 5 A; about what holds the upper link level |
+| Shoulder speed | 22 rad/s | The planned swing-up reaches 14.4 rad/s |
+| Elbow speed | 60 rad/s | The planned swing-up reaches 30 rad/s |
+| Shoulder travel | 330° each way from hanging | 30° before the cable ends |
+| Angle window | Both links upright ±30° by default on the real rig | A failed balance ends early. Swing-up needs `--window full` |
 | Supply | 20 to 25.5 V | Inside the drive's own limits |
 | Cycle gap | 6 ms | Three missed cycles |
 | Operator screen | 1.5 s of silence | A closed browser stops the motor |
@@ -39,25 +48,32 @@ one that counts.
 
 The motor starts only after a person presses **Start motor**, and only if:
 
-- no fault is present and the arm is slower than 1 rad/s,
-- since the last run, the arm has hung still for one second and read within 8° of zero. This finds
-  a slipped magnet or arm.
+- no fault is present and both joints are slower than 1 rad/s,
+- since the last run, both links have hung still for one second, the shoulder within 8° of zero and
+  the lower link within 3° of vertical. The lower link works as a plumb line: it finds a slip of
+  either magnet or of the upper link,
+- a person has looked at the shoulder cable and confirmed that it is unwound. This is asked after
+  every start of the program, and whenever no shoulder angle arrived for 0.1 s, because a full turn
+  looks like none to the encoder.
 
 A fault stays until the operator clears it. Clearing never starts the motor. It cannot be cleared
 while the stop button is pressed.
 
 ## Faults and what stops them
 
-Simulated with firmware 0.5.1 and one encoder. The worst of eight positions counts. Reproduce the
-table with `./build/tests/fault_injection`.
+Simulated with firmware 0.5.1. The worst of eight runs counts. Reproduce the table with
+`./build/tests/fault_injection`.
 
 | Fault | Noticed by | Motor off after | Test |
 | --- | --- | --- | --- |
-| Encoder unplugged | ODrive | 6 ms | S1 |
-| Encoder data shorted to ground | ODrive overspeed | 2 ms | S2 |
-| Encoder frozen but answering | Supervisor, ten equal readings | 24 ms | S3 |
-| Magnet slips 10° at once | ODrive overspeed | 2 ms | S4 |
-| **Magnet creeps slowly** | **Nothing until the arm falls** | **After 12° of error** | S9 |
+| Shoulder encoder unplugged | ODrive | 6 ms | S1 |
+| Shoulder encoder data shorted to ground | ODrive overspeed | 2 ms | S2 |
+| Shoulder encoder frozen but answering | Supervisor, ten equal readings | 24 ms | S3 |
+| Shoulder magnet slips 10° at once | ODrive overspeed | 2 ms | S4 |
+| Elbow encoder unplugged | Supervisor, three bad readings | 6 ms | S6 |
+| Elbow encoder frozen but answering | Supervisor, ten equal readings | 22 ms | S7 |
+| Elbow magnet too weak or missing | Supervisor | 6 ms | S8 |
+| **A magnet creeps slowly** | **Nothing until the links fall** | **After about 11° of error** | S9 |
 | CAN cable unplugged | ODrive watchdog and supervisor | 20 ms | C1 |
 | Drive restarts | Drive forgets its state | At once | C5, C6 |
 | Heartbeat lost | Supervisor | 38 ms | C7 |
@@ -65,24 +81,25 @@ table with `./build/tests/fault_injection`.
 | Control program crashes | ODrive watchdog | 20 ms | P1 |
 | Control loop stalls for 14 ms | Supervisor | 16 ms | P2 |
 | Controller returns an invalid number | Supervisor | 2 ms | P4 |
-| Controller demands full torque | Supervisor, angle window | 3.4° past the window | P5 |
-| Overspeed | Supervisor at 22 rad/s, then the ODrive | At the limit | L1, L2 |
+| Controller demands full torque | Supervisor, angle window | 3° past the window | P5 |
+| Overspeed | Supervisor at 22 rad/s, then the ODrive | 25 rad/s | L1, L2 |
+| Shoulder turns too far | Supervisor at 330° | 333° | L3 |
 | Supply too high, too low | ODrive, supervisor | 2 ms, 12 ms | E4, E5 |
 | Stop button | All three contacts | 2 ms | E1 |
 | Stop button with a dead Pi | ODrive input | 6 ms | E2 |
 | Stop button, only the supply cut works | Undervoltage | 16 ms | E3 |
 
-With a second encoder on the arm, a creeping magnet is found in 0.27 s and 5°. The tests also show
-80 s without a false stop, and 80 s with 1% of all CAN messages lost.
+The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messages lost.
 
 ## Risks that remain
 
 | Risk | What to do |
 | --- | --- |
-| A slowly creeping magnet is not seen with one encoder | Paint a line across the magnet holder and shaft, and look at it before each run. Better, fit the second encoder |
-| The propeller nut loosens, because the arm reverses | Locking nut, threadlocker and a paint line across nut and arm |
+| Links that fall without power can tear the shoulder cable | See the top of this page |
+| A slowly creeping magnet is not seen, because each joint has only one encoder | Paint a line across each magnet holder and shaft, and look at it before each run |
+| The propeller nut loosens, because the links reverse | Locking nut, threadlocker and a paint line across nut and link |
 | Another program on the CAN bus keeps the drive's watchdog fed after a crash (test P3) | Close `odrivetool`. The supervisor stops if it sees a foreign command, but not if it has crashed |
-| The ODrive cannot see a weak magnet | Check the magnet distance during assembly |
+| The ODrive cannot see a weak magnet at the shoulder | Check the magnet distance during assembly |
 | Ten equal readings count as a frozen encoder | Relies on sensor noise. Confirm on the bench |
 | The board is a clone with unknown parts | Stay at 5 A, and watch its temperature |
 | Motor temperature is not measured | Feel the motor after each of the first runs |
@@ -97,5 +114,5 @@ With a second encoder on the arm, a creeping magnet is found in 0.27 s and 5°. 
 | Memory, locks or files inside the control loop | None found by reading; a test covers memory in the controllers |
 | Data races | None reported by ThreadSanitizer while the operator screen ran a complete session |
 | Memory errors, undefined behaviour | None reported by AddressSanitizer and UBSan over all C++ tests |
-| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 1.1° of the C++ model |
+| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 2.3° of the C++ model |
 | Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |

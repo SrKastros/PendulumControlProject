@@ -46,6 +46,7 @@ class PidController final : public Controller<4, 1> {
     PidController(const PidGains& gains, const Equilibrium<4, 1>& target,
                   const TorqueLimits<1>& limits, double period);
 
+    /// Computes the torque [N m] and advances the integral, unless the torque is at its limit.
     Vector<1> compute(const Vector<4>& state) override;
     void reset() override { integral_ = 0.0; }
 

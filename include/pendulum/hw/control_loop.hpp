@@ -14,6 +14,7 @@
 #include "pendulum/hw/interfaces.hpp"
 #include "pendulum/hw/safety_supervisor.hpp"
 #include "pendulum/state_observer.hpp"
+#include "pendulum/swing_up.hpp"
 
 namespace pendulum::hw {
 
@@ -35,6 +36,7 @@ struct CycleReport {
     Mode mode = Mode::Disarmed;    ///< Supervisor mode after the cycle.
     std::uint32_t faults = kNone;  ///< Fault bits.
     std::size_t controller = 0;    ///< Index of the selected controller.
+    bool lowering = false;         ///< The motor is bringing both links down.
 };
 
 /**
@@ -70,6 +72,10 @@ class ControlLoop {
     void requestReset() { reset_ = true; }
     /// Stops the motor in any mode and latches a fault.
     void requestStop() { stop_ = true; }
+    /// Brings both links down with the motor and then stops it. Only while the motor runs.
+    void requestLower() { lower_ = true; }
+    /// The operator has looked: the shoulder cable is unwound and both links hang down.
+    void confirmCable() { cable_ = true; }
     /// Tells the loop that the operator screen is still open.
     void keepAlive() { alive_ = true; }
 
@@ -90,17 +96,21 @@ class ControlLoop {
     EstopContact& estop_;
     SafetySupervisor supervisor_;
     StateObserver observer_;
-    double torque_ = 0.0;  ///< Torque sent in the last cycle [N m].
-    bool started_ = false;
+    SettleController settle_;
     std::vector<NamedController> controllers_;
     Micros operator_timeout_;
     Micros last_alive_ = -1;
     std::size_t active_ = 0;
+    double torque_ = 0.0;  ///< Torque sent in the last cycle [N m].
     std::atomic<std::size_t> wanted_{0};
     std::atomic<bool> arm_{false};
     std::atomic<bool> reset_{false};
     std::atomic<bool> stop_{false};
+    std::atomic<bool> lower_{false};
+    std::atomic<bool> cable_{false};
     std::atomic<bool> alive_{false};
+    bool started_ = false;   ///< The observer has its first angles.
+    bool lowering_ = false;  ///< The motor is bringing the links down.
 };
 
 /// Short name of a supervisor mode, such as "disarmed".

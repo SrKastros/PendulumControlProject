@@ -3,6 +3,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 
 #include "pendulum/hw/rest_check.hpp"
 #include "pendulum/hw/types.hpp"
@@ -16,16 +17,18 @@ struct SafetyConfig {
     Micros heartbeat_timeout = 35000;  ///< Three missed 10 ms heartbeats.
     Micros angle_timeout = 10000;      ///< Five missed 2 ms angle frames.
     Micros bus_timeout = 50000;        ///< Five missed 10 ms bus frames.
+    Micros turns_timeout = 100000;     ///< Silence after which the shoulder's turns are unknown.
     Micros arm_timeout = 200000;       ///< Longest wait for closed loop.
     Micros recover_timeout = 100000;   ///< Longest wait for errors to clear.
     int bad_samples = 3;               ///< Consecutive bad cycles before a sensor fault.
     int frozen_samples = 10;           ///< Identical readings that mean a frozen encoder.
     int estop_repeats = 3;             ///< Emergency stop frames sent before going silent.
     int zero_torque_cycles = 5;        ///< Zero torque cycles sent before arming.
-    double shoulder_travel = 4.36;     ///< [rad] turn from hanging that the cables allow.
+    double shoulder_travel = 5.76;     ///< [rad] largest turn from hanging (330 degrees).
     double balance_window = 0.0;       ///< [rad] both links stay this close to upright; 0 is off.
     double shoulder_speed = 22.0;      ///< [rad/s] highest speed of the upper link.
     double elbow_speed = 60.0;         ///< [rad/s] highest speed between the links.
+    double elbow_jump = 0.5;           ///< [rad] change in one cycle that must be a bad reading.
     double arming_speed = 1.0;         ///< [rad/s] highest speed at which arming is allowed.
     double torque_limit = 0.10;        ///< [N m]
     double torque_rate = 10.0;         ///< [N m/s]
@@ -49,6 +52,7 @@ struct SupervisorInput {
     bool arm_request = false;      ///< Operator button; acts on the rising edge.
     bool reset_request = false;    ///< Operator button; acts on the rising edge.
     bool stop_request = false;     ///< Operator stop; latches a fault in every mode.
+    bool cable_checked = false;    ///< Operator: cable unwound and both links hanging.
     bool operator_present = true;  ///< False once the operator screen has gone silent.
 };
 
@@ -65,8 +69,9 @@ struct SupervisorOutput {
  * and send exactly what it returns. The class has no I/O and no clock, so tests can replay any
  * case.
  *
- * It counts the turns of the shoulder from the start of the program and never forgets one, because
- * its cables wind up. Start the program with the links hanging and the cables straight.
+ * It counts the turns of the shoulder in every mode and never drops one, because its cable winds
+ * up. The encoders cannot tell a full turn from none. So after a start, or after the drive was
+ * silent, the operator has to look at the cable before the motor can be armed.
  */
 class SafetySupervisor {
   public:
@@ -119,6 +124,9 @@ class SafetySupervisor {
     RestCheck rest_;
     Joint shoulder_;
     Joint elbow_;
+    bool turns_known_ = false;
+    Micros cable_checked_ = -1;         ///< When the operator last confirmed the cable.
+    std::optional<double> last_elbow_;  ///< Last valid reading, even if it was a jump.
     int bad_elbow_ = 0;
     int bad_magnet_ = 0;
     int estop_sent_ = 0;

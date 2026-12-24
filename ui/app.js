@@ -28,10 +28,12 @@ const FAULTS = {
   BadCommand: "The controller returned an invalid torque.",
   ArmTimeout: "The motor drive did not start in time.",
   EncoderFrozen: "An encoder is stuck on one value. Check the magnet and the cable.",
-  OperatorStop: "You pressed stop.",
+  OperatorStop: "You stopped the motor.",
   OperatorLost: "This screen was closed or hidden, so the motor stopped.",
   RestCheckMissing: "Let both links hang down, still, for one second. This checks the encoder " +
     "zeros. If they already hang still, a zero has moved. Find out why before you go on.",
+  TurnsUnknown: "Look at the cable at the shoulder. Turn the upper link by hand until the cable is " +
+    "unwound and both links hang straight, then confirm.",
   ForeignSender: "Another program is sending commands to the drive. Close it.",
 };
 
@@ -280,16 +282,34 @@ let charts = [];
 
 // ---------------------------------------------------------------- State
 
-const ACTIONS = { start: "Start motor", clear: "Clear fault" };
+const ACTIONS = {
+  start: ["Start motor", "arm"],
+  clear: ["Clear fault", "reset"],
+  cable: ["Cable is unwound", "cable"],
+  lower: ["Lower the links", "lower"],
+};
+
+/** True if both links point down within 20 degrees, whatever the number of turns. */
+function bothHang() {
+  return ["upper", "lower"].every((key) => Math.cos(history[key].at(-1)) > Math.cos(20 / DEGREES));
+}
+
+/** Faults to explain. Without a turn count, the angle and the rest check mean nothing yet. */
+function shownFaults() {
+  const faults = status?.faults ?? [];
+  return faults.includes("TurnsUnknown")
+    ? faults.filter((name) => name !== "AngleLimit" && name !== "RestCheckMissing") : faults;
+}
 
 /** What the main button does in the current state, or null if there is nothing to do. */
 function nextAction() {
   if (!status) return null;
   if (status.mode === "fault") return "clear";
+  if (status.mode === "active") return status.lowering || info.balance_window > 0 ? null : "lower";
   if (status.mode !== "disarmed") return null;
   if (status.faults.length === 0) return "start";
   return status.faults.includes("DriveError") || status.faults.includes("ForeignSender")
-    ? "clear" : null;
+    ? "clear" : status.faults.includes("TurnsUnknown") && bothHang() ? "cable" : null;
 }
 
 function describe() {
@@ -303,6 +323,7 @@ function describe() {
     case "arming":
       return ["Starting", "Waiting for the motor drive."];
     case "active": {
+      if (status.lowering) return ["Lowering", "The motor stops once both links hang still."];
       const farthest = Math.max(...["upper", "lower"].map((key) =>
         Math.abs(fromUpright(history[key].at(-1)))));
       return farthest < 10
@@ -325,7 +346,7 @@ function showState() {
   $("status").dataset.mode = status ? status.mode : "offline";
   setText($("state"), title);
   setText($("advice"), advice);
-  const reasons = (status?.faults ?? []).map((name) =>
+  const reasons = shownFaults().map((name) =>
     name === "AngleLimit" ? angleLimitText() : FAULTS[name] ?? name);
   if ($("reasons").dataset.shown !== reasons.join()) {
     $("reasons").dataset.shown = reasons.join();
@@ -337,7 +358,7 @@ function showState() {
   }
   const action = nextAction();
   $("action").disabled = action === null;
-  setText($("action"), ACTIONS[action ?? "start"]);
+  setText($("action"), ACTIONS[action ?? "start"][0]);
   const running = ["active", "arming", "recovering"].includes(status?.mode);
   $("controller").disabled = !status || running;
   if (status && document.activeElement !== $("controller")) {
@@ -380,7 +401,7 @@ async function start() {
   $("stop").addEventListener("click", () => send("stop"));
   $("action").addEventListener("click", () => {
     const action = nextAction();
-    if (action) send(action === "clear" ? "reset" : "arm");
+    if (action) send(ACTIONS[action][1]);
   });
   $("controller").addEventListener("change", (e) => {
     send("controller", e.target.value);

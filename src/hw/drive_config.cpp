@@ -80,7 +80,9 @@ SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config, Window window
     // Zero to full torque takes 10 ms on every rig.
     limits.torque_rate = 100.0 * limits.torque_limit;
     limits.shoulder_speed = rig.velocity_limit;
-    limits.shoulder_travel = rig.shoulder_travel;
+    // The motor stops this far before the end of the cable.
+    constexpr double kTravelMargin = 30.0 * kPi / 180.0;
+    limits.shoulder_travel = rig.shoulder_travel - kTravelMargin;
     limits.bus_min = config.bus_min;
     limits.bus_max = config.bus_max;
     limits.balance_window = window == Window::Balance ? config.balance_window : 0.0;

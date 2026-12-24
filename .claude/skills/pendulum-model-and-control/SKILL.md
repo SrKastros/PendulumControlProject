@@ -5,7 +5,7 @@ description: Derive, check or simulate a single, double or rotary pendulum model
 
 # Pendulum model and control
 
-In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The rig is a direct-drive single pendulum. The other layouts below are for new mechanisms.
+In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The rig is a double pendulum with one motor on the shoulder and a free elbow. The other layouts below are for new mechanisms.
 
 One model feeds everything: the C++ plant, the MuJoCo and Gazebo files and the controller design. A sign or unit mistake here reaches the motor, so every result below ends with a check that can fail.
 
@@ -77,7 +77,7 @@ Move to the next step only after the current one works in simulation with sampli
 1. **PID** about hanging, then upright. Filter the derivative, take it on the measurement, and add anti-windup. A PID on one angle does not stabilise an underactuated double pendulum.
 2. **LQR** about upright. Check controllability first. Discretise exactly, with a zero-order hold at the real sample time, and solve the **discrete** Riccati equation. Start from Bryson's rule: `Q_ii = 1 / x_max^2`, `R = 1 / u_max^2`. Confirm all closed-loop eigenvalues lie inside the unit circle.
 3. **Observer.** Encoders give angle, not speed. Use a Kalman filter or a filtered difference. At 14 bits and 1 kHz, one count of raw difference is 0.38 rad/s.
-4. **Swing-up** by energy shaping, then switch to LQR inside a measured region of attraction, with hysteresis. For a single link with `E = J w^2 / 2 - m g l cos(q)` and `E_up = m g l`, use `tau = clip(k (E_up - E) sign(w))` with a kick at rest.
+4. **Swing-up.** For the double pendulum of this rig, plan it by trajectory optimisation and follow it with time-varying LQR (`plan_swing_up`). For one link, use energy shaping, then switch to LQR inside a measured region of attraction, with hysteresis. For a single link with `E = J w^2 / 2 - m g l cos(q)` and `E_up = m g l`, use `tau = clip(k (E_up - E) sign(w))` with a kick at rest.
 5. **MPC.** Use the discrete model, torque limits as hard constraints, soft angle limits, and the LQR cost matrix `P` as terminal cost. Measure worst-case solve time on the Pi, not on a laptop. Define what happens when the solver is late.
 6. **Learning.** Only after LQR sets a baseline. Randomise parameters and delay, keep the same torque clamp and safety supervisor outside the policy, and compare on the same starting states.
 

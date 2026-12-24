@@ -24,8 +24,8 @@ int main(int argc, char** argv) {
         const std::string output = argc > 1 ? argv[1] : PENDULUM_SWING_UP_FILE;
         const Rig rig = loadRig(argc > 2 ? argv[2] : PENDULUM_RIG_FILE);
         SwingUpSearch options;
-        // Stay 15 degrees clear of the end of the cables.
-        options.shoulder_travel = rig.shoulder_travel - 15.0 * kPi / 180.0;
+        // The motor stops 30 degrees before the end of the cable. Stay clear of that too.
+        options.shoulder_travel = rig.shoulder_travel - 45.0 * kPi / 180.0;
         options.shoulder_speed = 0.65 * rig.velocity_limit;
         const SwingUpPlan plan =
             SwingUpPlan::search(DoublePendulum(rig.pendulum), rig.torque_limits, options);

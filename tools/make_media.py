@@ -19,21 +19,21 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
-from PIL import Image, ImageDraw, ImageFont  # noqa: E402
+from PIL import Image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "hardware/generated/mujoco/pendulum.xml"
-TITLES = {"pid": "PID", "mpc": "MPC", "neural": "Neural network", "swingup": "Energy swing-up"}
+TITLES = {"pid": "PID", "mpc": "MPC", "neural": "Neural network"}
 THEMES = {
-    "light": {"line": "#257de0", "ink": "#1f2328", "quiet": "#59636e", "grid": "#d1d9e0"},
-    "dark": {"line": "#338ced", "ink": "#f0f6fc", "quiet": "#9198a1", "grid": "#3d444d"},
+    "light": {"upper": "#c2410c", "lower": "#0077a3", "ink": "#1f2328", "quiet": "#59636e", "grid": "#d1d9e0"},
+    "dark": {"upper": "#e0702c", "lower": "#2f9fc0", "ink": "#f0f6fc", "quiet": "#9198a1", "grid": "#3d444d"},
 }
 
 
 def read_run(path):
     with open(path, newline="") as file:
         rows = np.array([[float(x) for x in row] for row in list(csv.reader(file))[1:]])
-    return rows.T  # time, angle, rate, torque
+    return rows.T  # time, shoulder, elbow, upper, lower, torque
 
 
 def scene():
@@ -52,33 +52,22 @@ def scene():
     return spec.compile()
 
 
-def film(runs, out):
-    """Two ways up, side by side, at the real speed."""
+def film(run, out):
+    """The MPC swings both links up and holds them, at the real speed."""
     model = scene()
     data = mujoco.MjData(model)
     camera = mujoco.MjvCamera()
     camera.lookat = [0.0, 0, 0.0]
-    camera.distance, camera.azimuth, camera.elevation = 0.70, 160, -8
-    size, fps, seconds = 400, 25, 3.2
-    font = ImageFont.truetype(matplotlib.get_data_path() + "/fonts/ttf/DejaVuSans-Bold.ttf", 17)
-    small = ImageFont.truetype(matplotlib.get_data_path() + "/fonts/ttf/DejaVuSans.ttf", 14)
-    names = ("mpc", "swingup")
-    notes = {"mpc": "full torque, 0.10 N m", "swingup": "40% torque, then a catch"}
+    camera.distance, camera.azimuth, camera.elevation = 1.05, 155, -8
+    size, fps, seconds = 480, 25, 5.0
+    time, shoulder, elbow, *_ = run
     frames = []
     with mujoco.Renderer(model, 2 * size, 2 * size) as renderer:
         for k in range(int(seconds * fps)):
-            canvas = Image.new("RGB", (2 * size, size))
-            draw = ImageDraw.Draw(canvas)
-            for i, name in enumerate(names):
-                time, angle, *_ = runs[name]
-                data.qpos[0] = np.interp(max(0.0, k / fps - 0.3), time, angle)
-                mujoco.mj_forward(model, data)
-                renderer.update_scene(data, camera)
-                view = Image.fromarray(renderer.render()).resize((size, size), Image.LANCZOS)
-                canvas.paste(view, (i * size, 0))
-                draw.text((i * size + 16, 14), TITLES[name], font=font, fill="#1f2328")
-                draw.text((i * size + 16, 36), notes[name], font=small, fill="#59636e")
-            frames.append(canvas)
+            data.qpos[:] = [np.interp(k / fps, time, joint) for joint in (shoulder, elbow)]
+            mujoco.mj_forward(model, data)
+            renderer.update_scene(data, camera)
+            frames.append(Image.fromarray(renderer.render()).resize((size, size), Image.LANCZOS))
     palette = frames[len(frames) // 2].quantize(128)
     frames = [f.quantize(palette=palette, dither=Image.Dither.NONE) for f in frames]
     frames[0].save(out / "balance.gif", save_all=True, append_images=frames[1:],
@@ -86,32 +75,35 @@ def film(runs, out):
 
 
 def plot(runs, out):
-    """Angle and torque of every controller, for light and dark pages."""
+    """Angles and torque of every controller, for light and dark pages."""
     for theme, c in THEMES.items():
         plt.rcParams.update({"font.size": 9, "text.color": c["ink"], "axes.labelcolor": c["quiet"],
                              "xtick.color": c["quiet"], "ytick.color": c["quiet"],
                              "svg.hashsalt": "pendulum", "svg.fonttype": "path"})
-        figure, axes = plt.subplots(2, 4, figsize=(9, 4.1), sharex=True, sharey="row")
+        figure, axes = plt.subplots(2, len(TITLES), figsize=(9, 4.1), sharex=True, sharey="row")
         for column, (name, title) in enumerate(TITLES.items()):
-            time, angle, _, torque = runs[name]
-            shown = time <= 3.0
+            time, _, _, upper, lower, torque = runs[name]
+            shown = time <= 5.0
             top, bottom = axes[:, column]
-            top.plot(time[shown], np.degrees(angle[shown]), color=c["line"], lw=2)
+            for label, angle in (("upper link", upper), ("lower link", lower)):
+                top.plot(time[shown], np.degrees(angle[shown]), color=c[label.split()[0]], lw=1.8,
+                         label=label)
             for upright in (-180, 180):
                 top.axhline(upright, color=c["quiet"], lw=1, ls=(0, (4, 3)))
-            bottom.plot(time[shown], torque[shown], color=c["line"], lw=1.2)
+            bottom.plot(time[shown], torque[shown], color=c["ink"], lw=0.8)
             for limit in (-0.1, 0.1):
                 bottom.axhline(limit, color=c["quiet"], lw=1, ls=(0, (4, 3)))
             top.set_title(title, loc="left", fontsize=10, fontweight="bold")
             bottom.set_xlabel("time, s")
         axes[0, 0].set_ylabel("angle, degrees")
-        axes[0, 0].set_yticks([-180, -90, 0, 90, 180])
-        axes[0, 0].set_ylim(-215, 250)
-        axes[0, 0].text(2.45, 200, "upright", color=c["quiet"], fontsize=8)
+        axes[0, 0].set_yticks([-180, 0, 180])
+        axes[0, 0].set_ylim(-290, 290)
+        axes[0, 0].text(0.05, 192, "upright", color=c["quiet"], fontsize=8)
+        axes[0, 0].legend(loc="lower right", frameon=False, fontsize=8, labelcolor=c["ink"])
         axes[1, 0].set_ylabel("torque, N m")
         axes[1, 0].set_yticks([-0.1, 0, 0.1])
         axes[1, 0].set_ylim(-0.15, 0.15)
-        axes[1, 0].text(1.9, 0.112, "motor limit", color=c["quiet"], fontsize=8)
+        axes[1, 0].text(3.4, 0.112, "motor limit", color=c["quiet"], fontsize=8)
         for ax in axes.flat:
             ax.set_facecolor("none")
             ax.grid(color=c["grid"], lw=0.6)
@@ -132,7 +124,7 @@ def main():
     arguments = parser.parse_args()
     runs = {name: read_run(arguments.runs / f"{name}.csv") for name in TITLES}
     arguments.out.mkdir(parents=True, exist_ok=True)
-    film(runs, arguments.out)
+    film(runs["mpc"], arguments.out)
     plot(runs, arguments.out)
 
 

@@ -46,6 +46,7 @@ json toJson(const std::vector<hw::CycleReport>& reports) {
     message["bus"] = last.bus_voltage;
     message["compute"] = last.compute_time;
     message["controller"] = last.controller;
+    message["lowering"] = last.lowering;
     return message;
 }
 
@@ -127,6 +128,8 @@ struct Server::Impl {
         post("/api/stop", [this](const auto&) { return loop.requestStop(), true; });
         post("/api/arm", [this](const auto&) { return loop.requestArm(), true; });
         post("/api/reset", [this](const auto&) { return loop.requestReset(), true; });
+        post("/api/lower", [this](const auto&) { return loop.requestLower(), true; });
+        post("/api/cable", [this](const auto&) { return loop.confirmCable(), true; });
         post("/api/alive", [this](const auto&) { return loop.keepAlive(), true; });
         post("/api/controller", [this](const httplib::Request& request) {
             return loop.selectController(request.body);

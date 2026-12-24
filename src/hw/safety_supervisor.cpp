@@ -15,10 +15,10 @@ bool stale(Micros now, Micros stamp, Micros limit) { return stamp < 0 || now - s
 
 std::string faultNames(std::uint32_t faults) {
     static const char* const names[] = {
-        "EstopOpen",        "HeartbeatLost", "MotorAngleLost",  "DriveError",      "DriveNotArmed",
-        "ElbowEncoderLost", "Magnet",        "ElbowSpeedLimit", "AngleLimit",      "SpeedLimit",
-        "BusVoltage",       "LoopOverrun",   "BadCommand",      "ArmTimeout",      "EncoderFrozen",
-        "OperatorStop",     "OperatorLost",  "ForeignSender",   "RestCheckMissing"};
+        "EstopOpen",        "HeartbeatLost", "MotorAngleLost",  "DriveError",       "DriveNotArmed",
+        "ElbowEncoderLost", "Magnet",        "ElbowSpeedLimit", "AngleLimit",       "SpeedLimit",
+        "BusVoltage",       "LoopOverrun",   "BadCommand",      "ArmTimeout",       "EncoderFrozen",
+        "OperatorStop",     "OperatorLost",  "ForeignSender",   "RestCheckMissing", "TurnsUnknown"};
     std::string text;
     for (std::size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (faults & (1u << i)) {
@@ -54,10 +54,29 @@ void SafetySupervisor::Joint::add(double wrapped, Micros time, double filter) {
 }
 
 void SafetySupervisor::updateAngles(const SupervisorInput& in) {
+    if (stale(in.now, in.drive.angle_time, cfg_.turns_timeout)) {
+        turns_known_ = false;
+    }
     if (in.drive.angle_time >= 0) {
+        turns_known_ = turns_known_ && in.drive.angle_time - shoulder_.stamp <= cfg_.turns_timeout;
         shoulder_.add(in.drive.motor_angle, in.drive.angle_time, cfg_.speed_filter);
     }
-    const bool good = in.elbow.valid && std::isfinite(in.elbow.angle);
+    if (in.cable_checked) {
+        cable_checked_ = in.now;
+    }
+    // The first angle may arrive some cycles after the operator's answer.
+    if (mode_ == Mode::Disarmed && !stale(in.now, cable_checked_, cfg_.turns_timeout) &&
+        !stale(in.now, in.drive.angle_time, cfg_.angle_timeout)) {
+        cable_checked_ = -1;
+        turns_known_ = true;
+        shoulder_.angle = wrapAngle(shoulder_.angle);
+    }
+    bool good = in.elbow.valid && std::isfinite(in.elbow.angle);
+    if (good) {
+        const double before = last_elbow_.value_or(in.elbow.angle);
+        last_elbow_ = in.elbow.angle;
+        good = std::abs(wrapAngle(in.elbow.angle - before)) <= cfg_.elbow_jump;
+    }
     bad_elbow_ = good ? 0 : bad_elbow_ + 1;
     bad_magnet_ = good && !in.elbow.magnet_ok ? bad_magnet_ + 1 : 0;
     if (good) {
@@ -152,7 +171,8 @@ SupervisorOutput SafetySupervisor::decide(double requested_torque) {
     switch (mode_) {
         case Mode::Disarmed:
             // Faults are only shown here. They block arming and clear by themselves.
-            faults_ = now_bad | (rest_.passed() ? kNone : kRestCheckMissing);
+            faults_ = now_bad | (rest_.passed() ? kNone : kRestCheckMissing) |
+                      (turns_known_ ? kNone : kTurnsUnknown);
             // A drive whose watchdog ran out before this program started needs this to recover.
             if (reset_edge_ && in.estop_closed && now_bad != kNone) {
                 mode_ = Mode::Recovering;
