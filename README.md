@@ -46,15 +46,15 @@ link, cut the CAN cable or unplug the elbow encoder, and watch how the rig react
 
 ## The three controllers
 
-The motor gives at most 0.10 N·m, and holding the upper link level already takes 0.095 N·m. So the
+The motor gives at most 0.10 N·m, and holding the upper link level already takes 0.08 N·m. So the
 links have to be swung up. All controllers follow the same planned swing-up, which takes 2.4 s and
-turns the shoulder 186° at most. Then they balance:
+turns the shoulder 187° at most. Then they balance:
 
 | Controller | Idea | Largest sway | With 1° error in the elbow's zero |
 | --- | --- | --- | --- |
-| `pid` | PID on the upper link and PD on the lower one | 0.6° | 0.8° |
-| `mpc` | Plans 50 steps ahead within the torque limit | 0.8° | 5.4° |
-| `neural` | Network of 1,248 weights trained to imitate the MPC | 1.1° | 6.2° |
+| `pid` | PID on the upper link and PD on the lower one | 1.6° | 1.5° |
+| `mpc` | Plans 50 steps ahead within the torque limit | 1.4° | 6.6° |
+| `neural` | Network of 1,248 weights trained to imitate the MPC | 1.4° | 6.1° |
 
 After a fall, each lets the links settle, turns the shoulder back so that its cable unwinds, and
 tries again.
@@ -74,7 +74,7 @@ the table with `./build/pendulum_sim --controller all`, and its last column by a
 | --- | --- |
 | Motor | ReadyToSky 5010, 360 KV, upper link fixed straight to it |
 | Drive | ODrive 3.6 clone, assumed to be Makerbase, 24 V, firmware 0.5.1 |
-| Links | 150 mm and 200 mm, 69 g and 33 g, with ball bearings at the elbow |
+| Links | 150 mm and 200 mm, 63 g and 28 g, carbon tubes, with ball bearings at the elbow |
 | Encoders | One AS5048A magnetic encoder on each joint |
 | Computer | Raspberry Pi 4 or 5 with an isolated CAN board, 500 Hz loop |
 | Supply | 24 V, at least 5 A, with a brake resistor and a stop button that cuts the power |

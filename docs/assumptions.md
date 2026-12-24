@@ -49,7 +49,7 @@ These names are in `hardware/parameters.yaml`. Generate the files again after a 
 | 5 A is safe without a propeller's airflow | Motor temperature after ten minutes | Lower `current_limit` and `torque_limit` |
 | Dry friction 0.008 N·m at the shoulder and 0.0002 N·m at the elbow, viscous 0.00001 N·m·s | Let the links swing freely and fit the log | `friction_coulomb`, `friction_viscous` |
 | Rotor inertia 2.5·10⁻⁵ kg·m² | Same log | `rotor_inertia`. It is 2% of the total |
-| The links weigh 69 g and 33 g | Kitchen scale | Sizes in `parameters.yaml`, or the printed parts are not solid |
+| The links weigh 63 g and 28 g | Kitchen scale | Sizes in `parameters.yaml`, or the printed parts are not solid |
 | The plug in the shoulder cable lets go at 3 to 10 N | Pull it with a luggage scale | Leave pins out, or use a looser strip |
 | The shoulder cable needs no torque | Turn the upper link by hand | Not modelled |
 | No noticeable cogging | Turn the shaft by hand | Not modelled. The controllers may shake near upright |

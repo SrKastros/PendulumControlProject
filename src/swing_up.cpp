@@ -307,9 +307,9 @@ SettleController::SettleController(const DoublePendulum& model, const TorqueLimi
 }
 
 Vector<1> SettleController::compute(const Vector<4>& state) {
-    constexpr double kDamping = 0.02;    // [N m s/rad]
+    constexpr double kDamping = 0.01;    // [N m s/rad]
     constexpr double kSpring = 0.05;     // [N m/rad]
-    constexpr double kSmall = 0.5;       // Angles for which the linear controller is right [rad].
+    constexpr double kSmall = 0.8;       // Angles for which the linear controller is right [rad].
     constexpr double kHanging = 0.05;    // Angle that counts as hanging [rad].
     constexpr double kStillSpeed = 0.3;  // Speed that counts as still [rad/s].
     constexpr double kFullFriction = 0.01;  // Torque from which all dry friction is added [N m].

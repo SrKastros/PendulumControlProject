@@ -12,7 +12,7 @@ times below are simulated. Have a qualified person check the wiring and the guar
   **Lower the links**. The motor then brings them down and stops.
 - **The shoulder cable can wind up.** It has room for 540° each way. The software stops the motor at
   330°, but it cannot stop links that are already falling. In simulated power cuts during swing-up
-  and balance, the shoulder turned up to 524°, so the reserve is small. A plug in the cable drum is
+  and balance, the shoulder turned up to 498°, so the reserve is small. A plug in the cable drum is
   meant to pull apart before the wires tear, and the lost elbow signal then stops the motor.
   **Do not run the links until the plug is fitted and has passed the tests in
   [bring-up.md](bring-up.md).** After a fall that parts it, unwind the cable and refit the plug
@@ -39,7 +39,7 @@ one that counts.
 | --- | --- | --- |
 | Torque | 0.10 N·m, at most 10 N·m/s | Under 5 A; about what holds the upper link level |
 | Shoulder speed | 22 rad/s | The planned swing-up reaches 14.4 rad/s |
-| Elbow speed | 60 rad/s | The planned swing-up reaches 35 rad/s |
+| Elbow speed | 60 rad/s | The planned swing-up reaches 33 rad/s |
 | Shoulder travel | 330° each way from hanging | The cable ends at 540°. The rest is for falls without power |
 | Average angle of the balanced lower link | 3° | Nothing drives the elbow, so the link is upright on average unless an encoder is wrong |
 | Angle window | Both links upright ±30° by default on the real rig | A failed balance ends early. Swing-up needs `--window full` |
@@ -86,7 +86,7 @@ Simulated with firmware 0.5.1. The worst of eight runs counts. Reproduce the tab
 | Controller returns an invalid number | Supervisor | 2 ms | P4 |
 | Controller demands full torque | Supervisor, angle window | 3° past the window | P5 |
 | Overspeed | Supervisor at 22 rad/s, then the ODrive | 25 rad/s | L1, L2 |
-| Shoulder turns too far | Supervisor at 330° | 333° | L3 |
+| Shoulder turns too far | Supervisor at 330° | 337° | L3 |
 | Supply too high, too low | ODrive, supervisor | 2 ms, 12 ms | E4, E5 |
 | Stop button | All three contacts | 2 ms | E1 |
 | Stop button with a dead Pi | ODrive input | 6 ms | E2 |
@@ -117,5 +117,5 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | Memory, locks or files inside the control loop | None found by reading; a test covers memory in the controllers |
 | Data races | None reported by ThreadSanitizer while the operator screen ran a complete session |
 | Memory errors, undefined behaviour | None reported by AddressSanitizer and UBSan over all C++ tests |
-| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 2.8° of the C++ model |
+| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 3.1° of the C++ model |
 | Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |
