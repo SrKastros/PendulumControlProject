@@ -14,7 +14,7 @@
 | supply_minus | 24 V supply, -V | ODrive, minus | 1.5 mm2 | 475 | 610 |
 | supply_plus_2 | 24 V supply, +V | Fuse F2 | 1.5 mm2 | 171 | 270 |
 | converter_minus | 24 V supply, -V | 5 V converter | 1.5 mm2 | 302 | 420 |
-| fuse_to_contactor | Fuse F1 | Contactor | 1.5 mm2 | 123 | 220 |
+| fuse_to_contactor | Fuse F1 | Contactor | 1.5 mm2 | 126 | 220 |
 | contactor_to_inrush | Contactor | Resistor 1 ohm | 1.5 mm2 | 346 | 470 |
 | inrush_to_drive | Resistor 1 ohm | ODrive, plus | 1.5 mm2 | 614 | 760 |
 | brake | ODrive AUX | Resistor 2 ohm | 2 x 1.5 mm2 | 496 | 630 |
@@ -23,8 +23,9 @@
 | can | ODrive J3 | CAN board | twisted pair | 151 | 250 |
 | elbow_to_pi | Board A | Raspberry Pi, SPI | 6 x 0.14 mm2 | 73 | 170 |
 | shoulder_to_drive | Board B | ODrive J3 | Lapp 0034306 | 141 | 240 |
+| shoulder_to_drive_2 | Board B | ODrive J3 | Lapp 0034306 | 128 | 230 |
 | stop_button | Stop button | Contactor, Pi and ODrive | Lapp 0034306 | 208 | 310 |
-| network | Raspberry Pi, network | Network socket, rear wall | Cat 5e patch cable | 404 | 530 |
+| network | Raspberry Pi, network | Network socket, rear wall | Cat 5e patch cable, unshielded | 404 | 530 |
 | earth_box | 24 V supply, earth | Earth stud of the box and resistor plate | 1.0 mm2, mains rated | 305 | 420 |
 | spiral | Cable drum | Breakaway plug | 6 x 30 AWG silicone, side by side | 1186 | 1390 |
 | upper_link | Breakaway plug | Elbow encoder, SPI pads | 6 x 30 AWG silicone | 173 | 280 |

@@ -111,6 +111,8 @@ for bends and 80 mm for stripping. The pins are in
 - **Power and signals.** Twist the three motor wires. Keep them on the ODrive's side of the
   hole and the encoder wires on the other. In the hole itself they are only 2 to 10 mm
   apart, so put the shoulder encoder's wires in a copper braid, grounded at board B only.
+  Cover the whole braid with heat-shrink tube: bare copper must not touch the encoder, the
+  motor or the box. The hole has room for a second braid if the elbow's wires need one.
 - **Encoder pads.** Use the eight fine pads. The three big pads give PWM, so the cable
   supplied with the board stays unused. Before soldering, find each pad's signal with a
   meter from the chip's legs: 1 chip select, 2 clock, 3 MISO, 4 MOSI, 11 VDD5V, 12 VDD3V,
@@ -127,7 +129,8 @@ for bends and 80 mm for stripping. The pins are in
   Glue each half by its body, so that no pull reaches the solder. Test that it lets go
   between 3 and 10 N.
 - **Network.** The closed steel box blocks the Raspberry Pi's wireless link, so use the
-  network socket on the rear wall.
+  network socket on the rear wall. Use an unshielded patch cable inside the box, which keeps
+  the Pi isolated from the earth.
 
 ### Mains side
 
@@ -139,9 +142,10 @@ plugged in.**
   the mains plug pulled out, and wait for the supply to discharge.
 - Use insulated crimp connectors on the inlet and ferrules at the supply. Tie the mains
   wires together, so that a loose one cannot reach the 24 V side.
-- Bond the box, its door, the mounting plate, the inlet panel and the resistor plate to
-  the mains earth, each with a ring terminal on bare metal. The door needs its own strap,
-  because hinges are not a reliable connection.
+- Take one earth wire from the supply to a stud on the box. From there, bond the box, its
+  door, the mounting plate, the inlet panel and the resistor plate, each with a ring
+  terminal on bare metal. The door needs its own strap, because hinges are not a reliable
+  connection.
 - Check with a meter that every metal part has a low resistance to the plug's earth pin.
 - Set the supply's input voltage switch to your mains voltage before the first use.
 
@@ -151,7 +155,7 @@ Checked by the tests in `tests/`, on the model only:
 
 | Check | Result |
 |---|---|
-| Overlap of any two parts, including all 27 cables | None |
+| Overlap of any two parts, including all 28 cables | None |
 | Links turned through a full circle at both joints | Never touch a fixed part or a cable |
 | Both ends of each fixed cable meet their parts | Yes |
 | All electronics inside the box, 5 mm or more under the door | Yes |

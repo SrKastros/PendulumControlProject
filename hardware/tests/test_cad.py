@@ -156,6 +156,7 @@ CABLE_ENDS = {
     "brake": ("motor_drive", "brake_resistor"), "converter_feed": ("fuse_f2", "converter_5v"),
     "pi_supply": ("converter_5v", "terminal_board"), "can": ("motor_drive", "can_board"),
     "elbow_to_pi": ("board_a", "terminal_board"), "shoulder_to_drive": ("board_b", "motor_drive"),
+    "shoulder_to_drive_2": ("board_b", "motor_drive"),
     "stop_button": ("stop_button", "contactor"), "network": ("raspberry_pi", "network_socket"),
     "earth_box": ("supply_24v", "resistor_plate"),
 }

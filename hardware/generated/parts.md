@@ -82,7 +82,7 @@
 | cable_supply_minus | buy | base | 8.49 |
 | cable_supply_plus_2 | buy | base | 2.98 |
 | cable_converter_minus | buy | base | 5.36 |
-| cable_fuse_to_contactor | buy | base | 2.18 |
+| cable_fuse_to_contactor | buy | base | 2.22 |
 | cable_contactor_to_inrush | buy | base | 6.26 |
 | cable_inrush_to_drive | buy | base | 11.07 |
 | cable_brake | buy | base | 24.91 |
@@ -91,6 +91,7 @@
 | cable_can | buy | base | 2.70 |
 | cable_elbow_to_pi | buy | base | 0.82 |
 | cable_shoulder_to_drive | buy | base | 6.66 |
+| cable_shoulder_to_drive_2 | buy | base | 6.03 |
 | cable_stop_button | buy | base | 9.90 |
 | cable_network | buy | base | 24.53 |
 | cable_earth_box | buy | base | 4.14 |
