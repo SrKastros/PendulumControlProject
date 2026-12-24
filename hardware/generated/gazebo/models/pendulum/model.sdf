@@ -5,11 +5,11 @@
     <joint name="fixed_to_world" type="fixed"><parent>world</parent><child>base</child></joint>
     <link name="base">
       <inertial>
-        <pose>-2.427356597e-02 -7.545767918e-19 -1.098483909e-02 0 0 0</pose>
-        <mass>3.316646292e-01</mass>
+        <pose>-2.483848582e-02 -1.477129438e-05 -7.145357565e-03 0 0 0</pose>
+        <mass>4.206466158e-01</mass>
         <inertia>
-          <ixx>3.832383668e-04</ixx><iyy>3.159954585e-04</iyy><izz>3.585508689e-04</izz>
-          <ixy>2.599114161e-21</ixy><ixz>-7.038450923e-05</ixz><iyz>7.136642503e-21</iyz>
+          <ixx>5.093330281e-04</ixx><iyy>4.566719567e-04</iyy><izz>4.623243814e-04</izz>
+          <ixy>-4.738053185e-07</ixy><ixz>-5.198815982e-05</ixz><iyz>-4.726548164e-07</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
@@ -17,35 +17,56 @@
         <material><ambient>0.75 0.78 0.8 1</ambient><diffuse>0.75 0.78 0.8 1</diffuse></material>
       </visual>
     </link>
-    <!-- Visual only: no collisions, so the arm can turn full circles. -->
-    <link name="arm">
+    <!-- Visual only: no collisions, so the links can turn full circles. -->
+    <link name="upper">
       <inertial>
-        <pose>1.713681023e-02 -6.255067919e-09 -9.976090669e-02 0 0 0</pose>
-        <mass>7.393480446e-02</mass>
+        <pose>2.282830745e-02 5.076617787e-04 -6.963102511e-02 0 0 0</pose>
+        <mass>6.653815986e-02</mass>
         <inertia>
-          <ixx>7.319934976e-04</ixx><iyy>7.332816940e-04</iyy><izz>3.136473631e-05</izz>
-          <ixy>3.188022022e-13</ixy><ixz>6.124185054e-06</ixz><iyz>-1.627770672e-11</iyz>
+          <ixx>2.949546922e-04</ixx><iyy>3.015323402e-04</iyy><izz>3.760482266e-05</izz>
+          <ixy>-2.635358760e-07</ixy><ixz>3.921193567e-06</ixz><iyz>-4.244318185e-06</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
-        <geometry><mesh><uri>meshes/arm.stl</uri><scale>0.001 0.001 0.001</scale></mesh></geometry>
+        <geometry><mesh><uri>meshes/upper.stl</uri><scale>0.001 0.001 0.001</scale></mesh></geometry>
         <material><ambient>0.95 0.45 0.1 1</ambient><diffuse>0.95 0.45 0.1 1</diffuse></material>
       </visual>
     </link>
-    <joint name="pivot" type="revolute">
+    <link name="lower">
+      <pose>0 0 -0.15 0 0 0</pose>
+      <inertial>
+        <pose>4.731307559e-02 5.186344089e-04 -7.793102758e-02 0 0 0</pose>
+        <mass>3.339262797e-02</mass>
+        <inertia>
+          <ixx>2.005556586e-04</ixx><iyy>2.016265977e-04</iyy><izz>2.457812480e-06</izz>
+          <ixy>-6.197055287e-08</ixy><ixz>4.413214257e-06</ixz><iyz>-9.991639606e-07</iyz>
+        </inertia>
+      </inertial>
+      <visual name="visual">
+        <geometry><mesh><uri>meshes/lower.stl</uri><scale>0.001 0.001 0.001</scale></mesh></geometry>
+        <material><ambient>0.3 0.55 0.8 1</ambient><diffuse>0.3 0.55 0.8 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="shoulder" type="revolute">
       <parent>base</parent>
-      <child>arm</child>
+      <child>upper</child>
       <axis>
         <xyz>1 0 0</xyz>
         <limit><effort>0.1</effort></limit>
         <dynamics><damping>1e-05</damping><friction>0.008</friction></dynamics>
       </axis>
     </joint>
+    <joint name="elbow" type="revolute">
+      <parent>upper</parent>
+      <child>lower</child>
+      <axis>
+        <xyz>1 0 0</xyz>
+        <dynamics><damping>1e-05</damping><friction>0.0002</friction></dynamics>
+      </axis>
+    </joint>
     <plugin filename="gz-sim-apply-joint-force-system" name="gz::sim::systems::ApplyJointForce">
-      <joint_name>pivot</joint_name>
+      <joint_name>shoulder</joint_name>
     </plugin>
-    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
-      <joint_name>pivot</joint_name>
-    </plugin>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher"/>
   </model>
 </sdf>
