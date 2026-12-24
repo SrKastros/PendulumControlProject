@@ -5,38 +5,51 @@ encoder behind the motor. Every size, mass and simulator value comes from one
 file, [`parameters.yaml`](parameters.yaml), which gives each number its unit,
 source and confidence.
 
-The motor is an ODrive D5065 270KV or a 5065 clone. Clones differ, so measure
-yours.
+The motor is a ReadyToSky 5010, 360 KV. No drawing of it was found, so some sizes
+are assumed. They are listed below and can be changed in the sheet.
 
 ## How it goes together
 
 The frame clamps to a table with its front face level with the table edge, so
 the 250 mm arm swings in front of the edge and can turn full circles. The motor
-sits inside the frame, which covers the spinning can.
+bolts to a plate inside the frame, which surrounds most of the spinning bell. The
+arm clamps to the bell with the motor's own propeller adapter. This motor has no
+rear shaft, so the encoder magnet is glued to the end of the main shaft and turns
+inside a hole in the motor plate.
 
 - **Print** (PETG): `frame` on its front face, `encoder_plate`, `carrier`,
-  `collar_lower`, `collar_upper`, `magnet_holder`. Print the last four solid,
-  because the masses assume it.
-- **Cut**: aluminium tube, 10 x 1 mm, 275 mm long, with four 3.2 mm cross holes.
-- **Buy**: motor, 8 mm flange coupling, 8 M10 wide washers (DIN 9021), a 6 x 2.5 mm
-  diametric magnet, AS5048A board, four M3 heat-set inserts, two M3 x 6 set
-  screws, and M3 and M4 screws and nuts.
+  `collar_lower`, `collar_upper`, `magnet_holder`, and the tool
+  `magnet_jig_tool`. Print the carrier, collars and holder solid, because the
+  masses assume it.
+- **Cut**: aluminium tube, 10 x 1 mm, 238 mm long, with four 3.2 mm cross holes.
+- **Buy**: motor with its propeller adapter and a locking nut, 3 plain M10 washers
+  (DIN 125), a 6 x 2.5 mm diametric magnet, AS5048A board, four M3 heat-set
+  inserts, four M3 x 8 and four M3 x 20 screws, M3 nuts, and epoxy.
+
+Fit the motor first. Then push the jig into the motor plate from behind, and use
+it to centre the magnet holder while the epoxy sets. Let the holder touch only
+the shaft, not the motor base.
 
 [`generated/parts.md`](generated/parts.md) lists every part with its mass.
 
-## Measure before you print or build
+## Assumed values to check on the real motor
 
-These values are guesses or come from a similar motor. Correct them in
-`parameters.yaml`, then generate again.
+Correct them in `parameters.yaml`, then generate again.
 
-| Measure | Assumed | Why it matters |
+| Check | Assumed | Why it matters |
 |---|---|---|
-| Motor bolt circle | 28.3 mm (slots take 24 to 33) | The motor may not bolt on |
-| Front and rear shaft length | 20 mm and 12 mm | Coupling grip, magnet gap |
-| Depth of the motor's M4 threads | 4 mm of screw goes in | A long screw can damage the windings |
-| Flange coupling sizes | 12 mm long, 31 mm flange | Carrier bolts |
-| AS5048A board holes | 2.5 mm from the edges | Holder slots |
-| Friction and rotor inertia | see the sheet | Controller tuning |
+| End of the shaft, seen from the mounting face | Bare and level with the face | The encoder magnet is glued there. If it is recessed, make the holder longer (`magnet_web`) |
+| Propeller adapter | 14 mm flange, 3 mm thick, M6 stud 14 mm long | The arm clamps on it |
+| Screw depth in the motor base | 3.2 mm of screw goes in | A longer screw can damage the windings |
+| Motor length | 26 mm (some sellers give only the 10 mm stator) | The bell should stand 6 mm out of the frame |
+| Mounting holes | 16 and 19 mm apart, M3 (every seller agrees) | The slots take both |
+| Winding resistance | 0.145 ohm per phase, scaled from sister motors | Heat; the ODrive measures it |
+| Friction, cogging and rotor inertia | See the sheet | Controller tuning |
+| Moving weight | 74 g without the motor's bell | Weigh the finished arm |
+
+The arm needs at most 0.072 N·m to hold it level, about 3.2 A. That is 72% of the
+0.10 N·m torque limit. The 5 A current limit is a cautious choice, because no
+seller gives a rating without propeller airflow.
 
 ## Generate and test
 
@@ -72,13 +85,17 @@ GZ_SIM_RESOURCE_PATH=generated/gazebo/models gz sim generated/gazebo/world.sdf
 Nothing here has been built or tested on a motor. Have someone qualified check it
 before you use it.
 
-- The motor can reach about 6500 rpm at 24 V. Set the ODrive's current and
-  velocity limits and an emergency stop before fitting the arm.
-- The weight passes about 7 mm in front of the table edge, which can trap
+- The motor can reach about 8600 rpm at 24 V. Set the ODrive's current and velocity
+  limits and an emergency stop before fitting the arm.
+- The weight passes about 8 mm in front of the table edge, which can trap
   fingers. Put a screen around the arm's 250 mm circle, and stay out of its plane.
+- The propeller nut can work loose, because the arm reverses direction and a
+  propeller does not. Use a locking nut with threadlocker, paint a line across the
+  nut and carrier, and check the line before each run.
+- Nothing detects a glued magnet that slips. Before each run, let the arm hang
+  still and check that the encoder reads zero.
 - By hand estimate, the bolt bearing on the printed collar reaches the plastic's
-  strength at roughly 160 rad/s. The 22 rad/s limit is well below that, but a
+  strength at roughly 370 rad/s. The 22 rad/s limit is far below that, but a
   runaway motor is not.
-- Nothing detects a magnet that slips slowly. Lock the magnet holder with its two
-  M3 x 6 set screws and threadlocker, then paint a line along its groove and on to
-  the shaft. Check the line through the slot on top of the frame before each run.
+- PETG softens at about 70 to 80 °C. Feel or measure the motor's temperature
+  during the first long runs.

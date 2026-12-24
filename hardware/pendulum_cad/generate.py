@@ -11,7 +11,7 @@ from pathlib import Path
 import cadquery as cq
 
 from .massprops import group_props, part_props
-from .model import build, stations
+from .model import build, magnet_jig, stations
 from .params import HARDWARE, load_params, load_sheet
 
 NOTE = "Generated from hardware/parameters.yaml. Do not edit by hand."
@@ -225,6 +225,8 @@ def write_all(out):
     for q in parts:
         if q.made == "print":
             cq.exporters.export(q.solid, str(out / "print" / f"{q.name}.stl"), tolerance=0.05)
+    jig = magnet_jig(p, stations(p))
+    cq.exporters.export(jig, str(out / "print" / "magnet_jig_tool.stl"), tolerance=0.05)
     for name, moving in (("base", False), ("arm", True)):
         for folder in (out / "mujoco" / "meshes", model / "meshes"):
             compound(parts, moving).exportStl(str(folder / f"{name}.stl"), 0.1, 0.3)
