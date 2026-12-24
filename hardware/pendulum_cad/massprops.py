@@ -28,5 +28,6 @@ def combine(props):
     return mass, com, inertia
 
 
-def group_props(parts, moving):
-    return combine([part_props(q) for q in parts if q.moving == moving])
+def group_props(parts, *bodies):
+    """Combine the parts of the named bodies."""
+    return combine([part_props(q) for q in parts if q.body in bodies])

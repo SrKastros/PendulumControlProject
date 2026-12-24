@@ -2,30 +2,38 @@
 <mujoco model="pendulum">
   <compiler angle="radian" meshdir="meshes" autolimits="true"/>
   <option gravity="0 0 -9.81" timestep="0.001" integrator="RK4"/>
+  <default><geom type="mesh" contype="0" conaffinity="0"/></default>
   <asset>
     <mesh name="base" file="base.stl" scale="0.001 0.001 0.001"/>
-    <mesh name="arm" file="arm.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="upper" file="upper.stl" scale="0.001 0.001 0.001"/>
+    <mesh name="lower" file="lower.stl" scale="0.001 0.001 0.001"/>
   </asset>
   <worldbody>
     <light pos="1 0.5 1.5" dir="-1 -0.5 -1"/>
-    <!-- Visual only: contacts are off, so the arm can turn full circles. -->
+    <!-- Visual only: contacts are off, so the links can turn full circles. -->
     <body name="base">
-      <inertial pos="-2.427356597e-02 -7.545767918e-19 -1.098483909e-02" mass="3.316646292e-01" fullinertia="3.832383668e-04 3.159954585e-04 3.585508689e-04 2.599114161e-21 -7.038450923e-05 7.136642503e-21"/>
-      <geom type="mesh" mesh="base" rgba="0.75 0.78 0.8 1" contype="0" conaffinity="0"/>
-      <body name="arm">
-        <inertial pos="1.713681023e-02 -6.255067919e-09 -9.976090669e-02" mass="7.393480446e-02" fullinertia="7.319934976e-04 7.332816940e-04 3.136473631e-05 3.188022022e-13 6.124185054e-06 -1.627770672e-11"/>
-        <!-- The solver settings make dry friction nearly rigid; the defaults let it creep. -->
-        <joint name="pivot" type="hinge" axis="1 0 0" damping="1e-05" frictionloss="0.008" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
-        <geom type="mesh" mesh="arm" rgba="0.95 0.45 0.1 1" contype="0" conaffinity="0"/>
-        <site name="tip" pos="0.018000000000000002 0 -0.25" size="0.003"/>
+      <inertial pos="-2.483848582e-02 -1.477129438e-05 -7.145357565e-03" mass="4.206466158e-01" fullinertia="5.093330281e-04 4.566719567e-04 4.623243814e-04 -4.738053185e-07 -5.198815982e-05 -4.726548164e-07"/>
+      <geom mesh="base" rgba="0.75 0.78 0.8 1"/>
+      <body name="upper">
+        <inertial pos="2.282830745e-02 5.076617787e-04 -6.963102511e-02" mass="6.653815986e-02" fullinertia="2.949546922e-04 3.015323402e-04 3.760482266e-05 -2.635358760e-07 3.921193567e-06 -4.244318185e-06"/>
+        <joint name="shoulder" type="hinge" axis="1 0 0" damping="1e-05" frictionloss="0.008" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
+        <geom mesh="upper" rgba="0.95 0.45 0.1 1"/>
+        <body name="lower" pos="0 0 -0.15">
+          <inertial pos="4.731307559e-02 5.186344089e-04 -7.793102758e-02" mass="3.339262797e-02" fullinertia="2.005556586e-04 2.016265977e-04 2.457812480e-06 -6.197055287e-08 4.413214257e-06 -9.991639606e-07"/>
+          <joint name="elbow" type="hinge" axis="1 0 0" damping="1e-05" frictionloss="0.0002" solreffriction="0.002 1" solimpfriction="0.99 0.999 0.001"/>
+          <geom mesh="lower" rgba="0.3 0.55 0.8 1"/>
+          <site name="tip" pos="0.049 0 -0.2" size="0.003"/>
+        </body>
       </body>
     </body>
   </worldbody>
   <actuator>
-    <motor name="motor" joint="pivot" ctrlrange="-0.1 0.1"/>
+    <motor name="motor" joint="shoulder" ctrlrange="-0.1 0.1"/>
   </actuator>
   <sensor>
-    <jointpos name="angle" joint="pivot"/>
-    <jointvel name="velocity" joint="pivot"/>
+    <jointpos name="shoulder_angle" joint="shoulder"/>
+    <jointvel name="shoulder_velocity" joint="shoulder"/>
+    <jointpos name="elbow_angle" joint="elbow"/>
+    <jointvel name="elbow_velocity" joint="elbow"/>
   </sensor>
 </mujoco>

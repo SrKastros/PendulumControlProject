@@ -1,41 +1,41 @@
-"""Release the pendulum in headless Gazebo and print "time angle velocity" lines.
+"""Release the pendulum in headless Gazebo and print "step shoulder elbow" lines.
 
 Needs the Gazebo Harmonic Python bindings (gz.sim8). test_simulators.py runs it.
-Usage: gazebo_swing.py WORLD START_ANGLE TORQUE STEPS
+Usage: gazebo_swing.py WORLD SHOULDER_START ELBOW_START TORQUE STEPS
 """
 
 import sys
 
 from gz.sim8 import Joint, Model, TestFixture, World, world_entity
 
-world_file, start, torque, steps = (
-    sys.argv[1], float(sys.argv[2]), float(sys.argv[3]), int(sys.argv[4]))
+world_file, torque, steps = sys.argv[1], float(sys.argv[4]), int(sys.argv[5])
+start = {"shoulder": float(sys.argv[2]), "elbow": float(sys.argv[3])}
 fixture = TestFixture(world_file)
-state = {"joint": None}
+joints = {}
 rows = []
 
 
 def pre_update(info, ecm):
-    if state["joint"] is None:
-        model = World(world_entity(ecm)).model_by_name(ecm, "pendulum")
-        state["joint"] = joint = Joint(Model(model).joint_by_name(ecm, "pivot"))
-        joint.enable_position_check(ecm)
-        joint.enable_velocity_check(ecm)
-        joint.reset_position(ecm, [start])
-        joint.reset_velocity(ecm, [0.0])
+    if not joints:
+        model = Model(World(world_entity(ecm)).model_by_name(ecm, "pendulum"))
+        for name, angle in start.items():
+            joints[name] = joint = Joint(model.joint_by_name(ecm, name))
+            joint.enable_position_check(ecm)
+            joint.reset_position(ecm, [angle])
+            joint.reset_velocity(ecm, [0.0])
     if torque:
-        state["joint"].set_force(ecm, [torque])
+        joints["shoulder"].set_force(ecm, [torque])
 
 
 def post_update(info, ecm):
-    q, v = state["joint"].position(ecm), state["joint"].velocity(ecm)
-    if q and v:
-        rows.append((info.sim_time.total_seconds(), q[0], v[0]))
+    angles = [joints[name].position(ecm) for name in start]
+    if all(angles):
+        rows.append([a[0] for a in angles])
 
 
 fixture.on_pre_update(pre_update)
 fixture.on_post_update(post_update)
 fixture.finalize()
 fixture.server().run(True, steps, False)
-for i, (_, q, v) in enumerate(rows):
-    print(i, repr(q), repr(v))
+for i, (shoulder, elbow) in enumerate(rows):
+    print(i, repr(shoulder), repr(elbow))
