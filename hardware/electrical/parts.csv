@@ -27,10 +27,13 @@ Rs,Resistors on the boards,"10 kohm (1), 1 kohm (2), 3.3 kohm 1% (1), 0.25 W",4,
 C1,Capacitor on board B,"1 uF ceramic, 16 V or more",1,,The ODrive guide asks for 0.47 to 4.7 uF,
 C2,Capacitor at each encoder,"100 nF ceramic",2,,None,Skip it if the board already has two capacitors
 NTC,Motor temperature sensor,Vishay NTCALUG03A103H,1,https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/NTCALUG03A103H/2230714,"10 kohm at 25 C, B 3984 K, up to 125 C, 70 mm leads",Size of the lug
-CABLE,Shielded cable for the stop button and the shoulder encoder,"Lapp UNITRONIC LiYCY 6 x 0.14 mm2, 0034306",2 m,https://uk.rs-online.com/web/p/twisted-pair-multicore-data-cable/4918494,"6 cores, 4.9 mm outside, 250 V",
+CABLE,Shielded cable for the stop button and from board B to the ODrive (two pieces),"Lapp UNITRONIC LiYCY 6 x 0.14 mm2, 0034306",2 m,https://uk.rs-online.com/web/p/twisted-pair-multicore-data-cable/4918494,"6 cores, 4.9 mm outside, 250 V",
 CABLE,CAN cable,Piece of Cat 5e patch cable,0.5 m,,None,
-CABLE,Elbow encoder cable,"30 AWG silicone wire, six colours",1.5 m of each,,None,See the 3D model for the length
+CABLE,Elbow encoder cable,"30 AWG silicone wire, six colours",3 m of each,,None,
+CABLE,Shield for the shoulder encoder wires,"3 mm tinned copper braid, 0.3 m, with heat-shrink tube over it",1,,None,
+NET,Network socket,Neutrik NE8FDP,1,https://www.neutrik.com/product/ne8fdp,"RJ45 feed-through, metal flange",
+STUD,Earth stud with ring lugs,"M5, with toothed washers and lugs for 1.0 mm2",1 set,,None,
 CABLE,Motor-side wires,"1.5 mm2 (16 AWG) stranded, red, black, white",2 m of each,,None,
-CABLE,Other wires,"1.0, 0.5 and 0.14 mm2 stranded; 1.0 mm2 (or 18 AWG) in the mains colours",2 m of each,,None,
+CABLE,Other wires,"1.0, 0.75, 0.5 and 0.14 mm2 stranded; 1.0 mm2 (or 18 AWG) in the mains colours",2 m of each,,None,
 CABLE,Mains lead,IEC C13 lead with the local earthed plug: type B (NEMA 5-15) at 120 V or for example type F at 230 V,1,,None,Country of use
-END,Wire ends,"Ferrules, insulated 4.8 mm tabs, M3.5 fork lugs, 3.5 mm bullet sockets (3)",1 set,,None,
+END,Wire ends,"Ferrules, insulated 4.8 mm tabs, M3.5 fork lugs",1 set,,None,

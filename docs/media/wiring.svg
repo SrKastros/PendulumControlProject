@@ -71,7 +71,7 @@
 <text x="1085.0" y="648" class="s">1 kΩ pull-up on GPIO6</text>
 <text x="1085.0" y="665" class="s">socket for the shoulder encoder</text>
 <polyline points="1085,686 1085,730" fill="none" stroke="#1565c0" stroke-width="2.6" stroke-linejoin="round"/>
-<text x="1093" y="714" class="l" fill="#1565c0" style="text-anchor:start">under 0.5 m</text>
+<text x="1093" y="714" class="l" fill="#1565c0" style="text-anchor:start">in a copper braid</text>
 <rect x="960" y="730" width="250" height="90" rx="8" fill="#eefaf0" stroke="#44505c" stroke-width="1.5"/>
 <text x="1085.0" y="752" class="h">Shoulder encoder + thermistor</text>
 <text x="1085.0" y="771" class="s">AS5048A, SPI, 3.3 V</text>
@@ -101,4 +101,4 @@
 <text x="24" y="36" class="t">Wiring of the double pendulum</text>
 <text x="1216" y="36" class="s" style="text-anchor:end">Every wire, pin and colour: hardware/electrical/wires.csv</text>
 <text x="340" y="816" class="s" style="text-anchor:start">The Pi side and the drive side share no ground. Only the isolated CAN board touches both.</text>
-<text x="340" y="836" class="s" style="text-anchor:start">Earth also goes to the aluminium plate that carries R1 and R2.</text></svg>
+<text x="340" y="836" class="s" style="text-anchor:start">Earth also goes to the box, its door, the inlet panel and the plate with R1 and R2.</text></svg>

@@ -9,6 +9,7 @@ import re
 import unittest
 
 HERE = pathlib.Path(__file__).parent
+CABLES = HERE / "../generated/cables.md"  # Lengths, generated from the 3D model.
 
 # Raspberry Pi header, only the pins that are used here.
 PI = {2: "5V", 4: "5V", 6: "GND", 14: "GND", 17: "3V3", 19: "SPI0_MOSI", 20: "GND",
@@ -56,7 +57,7 @@ class WiringTest(unittest.TestCase):
         self.assertFalse({pin for pin, _ in self.ends("PI")} & CAN_HAT_PINS)
 
     def test_terminals_are_not_overfilled(self):
-        shared = {"W1": 3, "W2": 5, "W3": 3, "PSU:FG": 2, "U5:+Vo": 2, "U5:-Vo": 2, "PI:37": 2}
+        shared = {"W1": 3, "W2": 5, "W3": 3, "PSU:FG": 2, "STUD": 4, "U5:+Vo": 2, "U5:-Vo": 2, "PI:37": 2}
         used = {}
         for wire in self.wires:
             for end in (wire["from"], wire["to"]):
@@ -96,9 +97,17 @@ class WiringTest(unittest.TestCase):
             number = re.search(setting + r'": (\d+)', setup).group(1)
             self.assertEqual(f"GPIO{number}", J3[pin])
 
+    @unittest.skipUnless(CABLES.exists(), "the 3D model has no cable list")
+    def test_cable_names_match_the_3d_model(self):
+        table = CABLES.read_text(encoding="utf-8")
+        drawn = set(re.findall(r"^\| ([\w]+) \|", table, re.MULTILINE)) - {"Cable"}
+        named = {name for wire in self.wires for name in wire["cable"].split(" + ") if name}
+        self.assertEqual(named, drawn - {"network"})  # The network cable is a finished patch cable.
+
     def test_blocks_in_the_wire_list_are_in_the_parts_list(self):
         parts = {ref for part in rows("parts.csv") for ref in part["ref"].split("/")}
-        own = {"ODRIVE", "J3", "MOTOR", "ELBOW", "SHOULDER"}  # Parts that the owner already has.
+        own = {"ODRIVE", "J3", "MOTOR", "ELBOW", "SHOULDER",  # Parts that the owner already has.
+               "PANEL", "DOOR"}  # Metal parts of the box, listed with the 3D model.
         for wire in self.wires:
             for end in (wire["from"], wire["to"]):
                 self.assertIn(end.split(":")[0], parts | own)

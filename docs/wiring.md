@@ -33,12 +33,12 @@ counter-clockwise, seen from above.
 
 | Chip leg | Signal | Wire at the shoulder | Wire at the elbow |
 | --- | --- | --- | --- |
-| 11 and 12 | VDD5V and VDD3V, joined: 3.3 V | white | red |
-| 13 | Ground | brown and yellow | black |
-| 2 | CLK | green | yellow |
-| 3 | MISO | grey | blue |
+| 11 and 12 | VDD5V and VDD3V, joined: 3.3 V | red | red |
+| 13 | Ground | black and green | black |
+| 2 | CLK | yellow | yellow |
+| 3 | MISO | blue | blue |
 | 4 | MOSI | none. Join it to 3.3 V on the encoder board | green |
-| 1 | CSn | pink | white |
+| 1 | CSn | white | white |
 | 14 | PWM | none | none |
 
 Write the order down, and check for shorts between neighbours. **Never connect 5 V while VDD5V and
@@ -95,10 +95,11 @@ Work with the mains lead unplugged and out of reach.
 1. **Local voltage.** Measure the socket, or read the label of an appliance bought there. Set the
    supply's 115/230 V switch from the table under "Mains voltage", with nothing plugged in. **At 115 on a
    230 V socket the supply can be destroyed.** Write the setting on the housing beside the inlet.
-2. **Mains wires.** Put both fuses in the inlet. Fit wires M1 to M4 with insulated tabs and lugs. Earth
-   goes to the supply's case and to the aluminium plate. Cover the terminals.
-3. **Check the mains side.** Continuity from the plug's earth pin to the supply's case and the plate:
-   below 1 ohm. No continuity from live or neutral to earth, with the inlet's switch on.
+2. **Mains wires.** Put both fuses in the inlet. Fit wires M1 to M7 with insulated tabs and lugs. Earth
+   goes to the supply's case, and from there to one stud on the box, which also feeds the resistor
+   plate, the inlet panel and the door. Cover the terminals.
+3. **Check the mains side.** Continuity from the plug's earth pin to the supply's case, box, plate,
+   inlet panel and door: below 1 ohm each. No continuity from live or neutral to earth, with the inlet's switch on.
 4. **24 V alone.** Look at the 115/230 V switch once more. Connect only a multimeter, use a socket with
    earth-fault protection, and switch on. Adjust to 24.0 V. Switch off and unplug.
 5. **24 V wires.** Fit P1 to P6, P11 to P14 and S1 to S3. Solder the 1N4007 across
@@ -116,17 +117,31 @@ Work with the mains lead unplugged and out of reach.
 Pin 1 of J3 is 3.3 V. The pin numbers come from Makerbase's schematic; compare them with the print on
 your board, and measure pin 1 before you connect board B.
 
-## Routes
+## Routes and lengths
+
+Cut lengths are in [`cables.md`](../hardware/generated/cables.md), generated from the 3D model. The
+last column of `wires.csv` names the cable each wire belongs to. Cut the short links without a name on
+the spot.
+
+All motor and sensor cables enter the box through one 32 mm hole with a grommet, behind the motor. The
+mains inlet and the network socket are on the rear wall, the stop button on the right side.
 
 | Cable | Route | Rule |
 | --- | --- | --- |
-| Motor phases | Straight to the ODrive, twisted | 30 mm from every encoder wire. Cross at a right angle |
-| Shoulder encoder | Rear cover to board B | Shielded, under 0.5 m. Connect the shield to J3 pin 19 only, not at the encoder |
-| Elbow encoder | Upper tube, drum, plug, board A | Never cut or join it outside the drum |
-| Motor temperature | Beside the shoulder encoder cable | Twist the two wires |
-| Stop button | One shielded cable to the front | Six cores: white and brown carry 24 V, the others are signals |
-| CAN | One twisted pair and a ground core | Under 0.5 m. Do not use the shield as ground |
-| Mains | Inside its own compartment | Never beside signal cables |
+| Motor phases | Through the hole on the ODrive's side | Twisted. In the hole they pass 2 to 10 mm from the encoder wires; spread them apart straight after it |
+| Shoulder encoder | Through the hole to board B | Six wires in a copper braid with heat-shrink tube over it. Solder the braid to ground at board B only. Bare braid must not touch the encoder, the motor or the box |
+| Board B to J3 | Two shielded cables | One for the encoder (B1 to B5), one for the thermistor and the stop signal (B6 to B9). Shields to J3 pin 19, not at board B |
+| Elbow encoder | Upper tube, plug, drum, hole, board A | About 2.3 m and unshielded. Keep it on the far side of the hole from the motor wires |
+| Motor temperature | Beside the shoulder encoder | Twist the two wires |
+| Stop button | One shielded cable | Six cores: white and brown carry 24 V, the others are signals |
+| CAN | One twisted pair and a ground core | Do not use a shield as ground |
+| Network | Patch cable to the rear socket | Needed because the closed steel box blocks Wi-Fi. Use an unshielded cable, so that the Pi stays isolated from earth |
+| Mains | Under its own cover | Never beside signal cables |
+
+**Test the narrow hole before the links are fitted.** With the motor turning at stage 3 of the
+[bring-up](bring-up.md), run it for ten minutes. If the ODrive or the operator screen reports an encoder
+fault that is absent with the motor off, put the elbow wires in a grounded braid too, grounded at board
+A only.
 
 - Every cable has a clamp where it enters a box, so that a pull never reaches a joint.
 - Every stranded wire in a screw terminal gets a ferrule. Label both ends with the number from
