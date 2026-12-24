@@ -1,55 +1,103 @@
-# Pendulum hardware
+# Double pendulum hardware
 
-A single pendulum mounted straight on the motor shaft, with an AS5048A magnetic
-encoder behind the motor. Every size, mass and simulator value comes from one
-file, [`parameters.yaml`](parameters.yaml), which gives each number its unit,
-source and confidence.
+The motor turns the upper link. The lower link swings freely on ball bearings. Each
+joint has an AS5048A magnetic encoder. Every size, mass and simulator value comes
+from one file, [`parameters.yaml`](parameters.yaml), which gives each number its
+unit, source and confidence.
 
-The motor is a ReadyToSky 5010, 360 KV. No drawing of it was found, so some sizes
-are assumed. They are listed below and can be changed in the sheet.
+**Assumed, not confirmed:** one motor, on the shoulder; a free elbow; one encoder on
+each joint. No maker's 3D file of the ReadyToSky 5010 360 KV was found, so the silver
+motor is modelled from the sizes that sellers publish.
+
+| | Upper link | Lower link |
+|---|---|---|
+| Length | 150 mm, shoulder to elbow | 200 mm, elbow to end |
+| Mass | 66.5 g | 33.4 g |
+| Centre of mass from its joint | 69.6 mm | 77.9 mm |
+
+Holding the upper link level takes 0.095 N·m, under the 0.10 N·m torque limit. The
+guessed shoulder friction comes on top, so expect to swing the links up, not to lift
+them slowly.
 
 ## How it goes together
 
-The frame clamps to a table with its front face level with the table edge, so
-the 250 mm arm swings in front of the edge and can turn full circles. The motor
-bolts to a plate inside the frame, which surrounds most of the spinning bell. The
-arm clamps to the bell with the motor's own propeller adapter. This motor has no
-rear shaft, so the encoder magnet is glued to the end of the main shaft and turns
-inside a hole in the motor plate.
+The frame clamps to a table with its front face level with the table edge. The links
+swing in front of it, 350 mm at full reach. [`generated/parts.md`](generated/parts.md)
+lists every part with its mass.
 
-- **Print** (PETG): `frame` on its front face, `encoder_plate`, `carrier`,
-  `collar_lower`, `collar_upper`, `magnet_holder`, and the tool
-  `magnet_jig_tool`. Print the carrier, collars and holder solid, because the
-  masses assume it.
-- **Cut**: aluminium tube, 10 x 1 mm, 238 mm long, with four 3.2 mm cross holes.
-- **Buy**: motor with its propeller adapter and a locking nut, 3 plain M10 washers
-  (DIN 125), a 6 x 2.5 mm diametric magnet, AS5048A board, four M3 heat-set
-  inserts, four M3 x 8 and four M3 x 20 screws, M3 nuts, and epoxy.
+- **Print** (PETG, solid, because the masses assume it): everything in
+  `generated/print/`. `magnet_jig_tool` is a tool, not a part.
+- **Cut**: aluminium tube 8 x 1 mm, one 119 mm and one 191 mm long, the second with
+  two 3 mm cross holes 6 and 15.8 mm from its end; aluminium rod Ø5 x 35.5 mm, with a
+  small flat for the set screw.
+- **Buy**: motor with its propeller adapter and a locking nut, two AS5048A boards with
+  6 x 2.5 mm diametric magnets, two MR105 bearings (oiled, not greased), two M8
+  washers, M3 screws, nuts and heat-set inserts, M1.6 screws, epoxy, wire and
+  connectors. Use stainless (A2) screws for the motor, because they sit 2.3 mm from
+  a magnet.
 
-Fit the motor first. Then push the jig into the motor plate from behind, and use
-it to centre the magnet holder while the epoxy sets. Let the holder touch only
-the shaft, not the motor base.
+1. Fit the motor. Push the jig into the motor plate from behind and use it to centre
+   the shoulder's magnet holder while the epoxy sets. It may touch only the shaft.
+2. Fit the drum, wind the ribbon cable into it, and close the lid.
+3. Pull the inner end through the carrier and the upper tube, then clamp the carrier
+   on the propeller adapter.
+4. Press the bearings into the elbow housing, slide in the axle, and glue the magnet
+   holder to its rear end. Solder the board, place it against its ledge and fit the
+   cover.
+5. Fit the lower link. Push a 2.5 mm pin or drill through the hub and housing: the
+   elbow is now straight. Tighten the set screw on the flat and store this reading as
+   the elbow's zero. **Take the pin out.** Hanging still, both joints should read
+   within about 0.5° of zero.
 
-[`generated/parts.md`](generated/parts.md) lists every part with its mass.
+## Cables
 
-## Assumed values to check on the real motor
+No cable crosses the elbow: its board sits on the upper link, and only a magnet turns
+with the lower one. The cable crosses the shoulder as a flat ribbon wound in a drum.
+That allows **360° each way from hanging**, with a quarter of the calculated travel
+in reserve. A capsule slip ring would allow endless turning, but typical ones rub
+with about 0.05 N·m, half of the motor's torque.
+
+**The drum has no stop.** The software must limit the shoulder, and it cannot count
+turns while it is off. Before each run, check that the ribbon is at rest.
+
+| Cable | Route | Connector |
+|---|---|---|
+| Motor, 3 wires | Out of the frame's top slot, under the saddle | 3.5 mm bullets |
+| Elbow encoder, 6 x 30 AWG silicone, 0.58 m in the drum and about 0.95 m in all | Board, upper tube, carrier, drum, over the frame, saddle | 6-way, 2.5 mm |
+| Shoulder encoder, same wire | Out of the rear cover, held by a cable tie | 6-way, 2.5 mm |
+
+| Pin | Signal | Note |
+|---|---|---|
+| 1 | 3.3 V | Join VDD5V and VDD3V on the board, with 100 nF next to the chip |
+| 2 | Ground | |
+| 3 | Clock | Next to a ground, to keep noise down |
+| 4 | Ground | Second ground |
+| 5 | MISO | |
+| 6 | Chip select | One for each encoder |
+
+- Tie each board's MOSI to its own 3.3 V, as in [`../docs/bring-up.md`](../docs/bring-up.md),
+  which also says where the shoulder encoder plugs in. The elbow encoder's place on
+  the controller is not decided here.
+- Both plugs are alike, so label them.
+- Start at about 1 MHz on the elbow's cable, and check the parity bit.
+- Keep the encoder cables apart from the motor wires, and twist the motor wires.
+- Fix the ribbon with a drop of flexible glue where it leaves the drum and where it
+  enters the carrier, so the solder joints carry no pull.
+
+## Assumed values to check on the real parts
 
 Correct them in `parameters.yaml`, then generate again.
 
 | Check | Assumed | Why it matters |
 |---|---|---|
-| End of the shaft, seen from the mounting face | Bare and level with the face | The encoder magnet is glued there. If it is recessed, make the holder longer (`magnet_web`) |
-| Propeller adapter | 14 mm flange, 3 mm thick, M6 stud 14 mm long | The arm clamps on it |
+| Encoder board outline | Round, 28 mm, with a flat edge 8.8 mm from the chip | Pockets in `encoder_plate`, `board_ring`, `elbow_housing` and `elbow_cover` |
+| End of the motor shaft, seen from the mounting face | Bare and level with the face | The magnet is glued there; `magnet_web` sets the holder's length |
+| Propeller adapter | 14 mm flange, 3 mm thick, M6 stud 14 mm long | The upper link clamps on it |
 | Screw depth in the motor base | 3.2 mm of screw goes in | A longer screw can damage the windings |
-| Motor length | 26 mm (some sellers give only the 10 mm stator) | The bell should stand 6 mm out of the frame |
-| Mounting holes | 16 and 19 mm apart, M3 (every seller agrees) | The slots take both |
-| Winding resistance | 0.145 ohm per phase, scaled from sister motors | Heat; the ODrive measures it |
+| Motor length and holes | 26 mm; M3 at 16 and 19 mm | The slots take both hole spacings |
+| Winding resistance | 0.145 ohm per phase | Heat; the ODrive measures it |
 | Friction, cogging and rotor inertia | See the sheet | Controller tuning |
-| Moving weight | 74 g without the motor's bell | Weigh the finished arm |
-
-The arm needs at most 0.072 N·m to hold it level, about 3.2 A. That is 72% of the
-0.10 N·m torque limit. The 5 A current limit is a cautious choice, because no
-seller gives a rating without propeller airflow.
+| Weight of each link | See the table above | Weigh the finished links |
 
 ## Generate and test
 
@@ -73,12 +121,17 @@ GZ_SIM_RESOURCE_PATH=generated/gazebo/models gz sim generated/gazebo/world.sdf
 
 ## Conventions
 
-- Angle 0 hangs down. Positive is counter-clockwise seen from the front, which is
-  a right-handed turn about +X, the motor axis pointing out of the front.
-- `generated/plant_parameters.json` is in SI units, for the controller code.
-- In both simulators the rotor's inertia is included in the arm link. The JSON
-  gives it separately as well.
-- The simulators have no contacts, and no cogging torque.
+- Both angles are 0 hanging down. Positive is counter-clockwise seen from the front, a
+  right-handed turn about +X, the motor axis pointing out of the front.
+- In the simulators the joints are `shoulder` and `elbow`, and the elbow is measured
+  from the upper link. The motor is the actuator `motor`.
+- `generated/plant_parameters.json` is in SI units. `com_offset_angle` is the small
+  sideways lean of each link's centre of mass.
+- The simulators add the rotor's inertia to the upper link. The JSON gives it
+  separately, not inside `upper`.
+- The simulators have no contacts, cogging torque or cable stiffness.
+- MuJoCo follows the equations of motion much more closely than Gazebo, whose error
+  grows in large swings that last more than about a second.
 
 ## Safety
 
@@ -86,16 +139,14 @@ Nothing here has been built or tested on a motor. Have someone qualified check i
 before you use it.
 
 - The motor can reach about 8600 rpm at 24 V. Set the ODrive's current and velocity
-  limits and an emergency stop before fitting the arm.
-- The weight passes about 8 mm in front of the table edge, which can trap
-  fingers. Put a screen around the arm's 250 mm circle, and stay out of its plane.
-- The propeller nut can work loose, because the arm reverses direction and a
-  propeller does not. Use a locking nut with threadlocker, paint a line across the
-  nut and carrier, and check the line before each run.
-- Nothing detects a glued magnet that slips. Before each run, let the arm hang
-  still and check that the encoder reads zero.
-- By hand estimate, the bolt bearing on the printed collar reaches the plastic's
-  strength at roughly 370 rad/s. The 22 rad/s limit is far below that, but a
-  runaway motor is not.
-- PETG softens at about 70 to 80 °C. Feel or measure the motor's temperature
-  during the first long runs.
+  limits and an emergency stop before fitting the links.
+- The free link can whip round much faster than the shoulder. Put a screen around a
+  circle of at least 400 mm radius, and stay out of its plane.
+- The elbow passes about 4 mm in front of the table edge, which can trap fingers.
+- The propeller nut and the hub's set screw can work loose, because the links reverse
+  direction. Use a locking nut and threadlocker, paint a line across each joint, and
+  check the lines before each run.
+- Nothing detects a glued magnet that slips. Before each run, let the links hang still
+  and check that both encoders read zero.
+- PETG softens at about 70 to 80 °C. Measure the motor's temperature during the first
+  long runs.

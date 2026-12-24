@@ -70,12 +70,24 @@ def nut(x_back, flats, thickness, bore, y, z):
         cyl(x_back, x_back + thickness, bore, y, z))
 
 
-def cable(points, d):
-    """Round cable through the points, with rounded corners."""
-    path = cq.Workplane("XY").polyline(points).wire().val()
-    start, second = cq.Vector(*points[0]), cq.Vector(*points[1])
-    plane = cq.Plane(origin=start, normal=second - start)
-    return cq.Workplane(plane).circle(d / 2).sweep(cq.Workplane(path), transition="round")
+def cable(points, d, bend=4.0):
+    """Round cable through the points, with a smooth bend at each corner."""
+    v = [cq.Vector(*q) for q in points]
+    edges, start = [], v[0]
+    for a, b, c in zip(v, v[1:], v[2:]):
+        r = min(bend, 0.49 * (b - a).Length, 0.49 * (c - b).Length)
+        back, on = (a - b).normalized(), (c - b).normalized()
+        entry, leave = b + back * r, b + on * r
+        # The arc's middle, for a circle that touches both sides at entry and leave.
+        half = back.getAngle(on) / 2
+        toward = (back + on).normalized()
+        middle = b + toward * (r * (1 / math.cos(half) - math.tan(half)))
+        edges += [cq.Edge.makeLine(start, entry), cq.Edge.makeThreePointArc(entry, middle, leave)]
+        start = leave
+    edges.append(cq.Edge.makeLine(start, v[-1]))
+    plane = cq.Plane(origin=v[0], normal=v[1] - v[0])
+    path = cq.Workplane(cq.Wire.assembleEdges(edges))
+    return cq.Workplane(plane).circle(d / 2).sweep(path)
 
 
 # --- Positions -------------------------------------------------------------
@@ -458,8 +470,8 @@ def shoulder_encoder_cable(p, s):
 
 def motor_lead(p, s, i):
     y0, y = (-3.5, 0, 3.5)[i], (1, 6, 11)[i]
-    x = s["motor_rear"] + 4 + 1.6
-    return cable([(x, y0, 27.2), (x, y0, TOP), (x - 12, y, TOP), (-56, y, TOP)], 2.6)
+    x = s["motor_rear"] + 2.2  # between the motor plate and the bell
+    return cable([(x, y0, 14.5), (x, y0, TOP), (x - 7, y, TOP), (-56, y, TOP)], 2.6, 3)
 
 
 def plug(p, x, y, z):
