@@ -179,8 +179,8 @@ def cables(p, s, i):
          i.at(332, -48, 78), i.at(225, -48, 78), i.at(225, -8, 78), i.at(225, -8, 63)],
         3, BLACK)
     run("fuse_to_contactor", "Fuse F1", "Contactor", power,
-        [i.at(257, -46, 13), i.at(257, -47.5, 13), i.at(257, -47.5, 72), i.at(214, -47.5, 72),
-         i.at(214, -31, 72), i.at(214, -31, 69)], 3, RED)
+        [i.at(257, -47.5, 13), i.at(257, -47.5, 74), i.at(214, -47.5, 74),
+         i.at(214, -31, 74), i.at(214, -31, 69)], 3, RED)
     run("contactor_to_inrush", "Contactor", "Resistor 1 ohm", power,
         over(i, (158, -36, 69), (309, 70, 10), 84), 3, RED)
     run("inrush_to_drive", "Resistor 1 ohm", "ODrive, plus", power,
@@ -200,10 +200,12 @@ def cables(p, s, i):
         over(i, (142, 110, 16), (112, 110, 45), 52), 2.4, YELLOW)
     run("shoulder_to_drive", "Board B", "ODrive J3", "Lapp 0034306",
         over(i, (62, 32, 16), (48, -30, 39), 60), 4.9, GREY)
+    run("shoulder_to_drive_2", "Board B", "ODrive J3", "Lapp 0034306",
+        over(i, (62, 25, 16), (54, -30, 39), 60), 4.9, GREY)
     run("stop_button", "Stop button", "Contactor, Pi and ODrive", "Lapp 0034306",
         [i.at(230, 104.5, 72), i.at(230, 98, 72), i.at(230, 98, 90), i.at(196, 98, 90),
          i.at(196, -31, 90), i.at(196, -31, 69)], 4.9, GREY)
-    run("network", "Raspberry Pi, network", "Network socket, rear wall", "Cat 5e patch cable",
+    run("network", "Raspberry Pi, network", "Network socket, rear wall", "Cat 5e patch cable, unshielded",
         [i.at(70, 147, 20), i.at(70, 172, 20), i.at(270, 172, 20), i.at(270, 172, NET_H),
          i.at(270, NET_Y, NET_H), i.at(347, NET_Y, NET_H)], 5.5, BLUE)
     run("earth_box", "24 V supply, earth", "Earth stud of the box and resistor plate", mains,

@@ -5,11 +5,11 @@
     <joint name="fixed_to_world" type="fixed"><parent>world</parent><child>base</child></joint>
     <link name="base">
       <inertial>
-        <pose>-2.555752622e-01 -1.462791881e-04 -4.018417198e-02 0 0 0</pose>
-        <mass>1.285610610e+01</mass>
+        <pose>-2.555134023e-01 -1.444310371e-04 -4.018205465e-02 0 0 0</pose>
+        <mass>1.286217670e+01</mass>
         <inertia>
-          <ixx>2.790545007e-01</ixx><iyy>2.888672144e-01</iyy><izz>4.132030735e-01</izz>
-          <ixy>-1.510130230e-03</ixy><ixz>-8.517308150e-03</ixz><iyz>-2.490610428e-03</iyz>
+          <ixx>2.790588141e-01</ixx><iyy>2.889740476e-01</iyy><izz>4.133118229e-01</izz>
+          <ixy>-1.513179232e-03</ixy><ixz>-8.520301677e-03</ixz><iyz>-2.489884762e-03</iyz>
         </inertia>
       </inertial>
       <visual name="visual">
