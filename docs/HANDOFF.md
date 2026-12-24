@@ -13,7 +13,7 @@ tables of [assumptions.md](assumptions.md), then order from the
 | Model, observer, swing-up, three controllers | Work in simulation | `./build/pendulum_sim --controller all` |
 | Operator screen, safety layer | Work on the simulated rig | `./build/pendulum_rig` |
 | Faults | Every tested fault turns the motor off, except the known gaps in [safety.md](safety.md) | `./build/tests/fault_injection` |
-| MuJoCo comparison | Within 3.1 degrees of the C++ model | `./build/pendulum_mujoco` |
+| MuJoCo comparison | Within about 3 degrees of the C++ model | `./build/pendulum_mujoco` |
 | Gazebo model | Passes its tests with Gazebo Harmonic installed | `cd hardware && python -m pytest tests` |
 | ODrive and encoder drivers | Compiled, messages tested, **never connected** | |
 | Mechanism and electronics box | Designed with real parts, **not built** | [hardware/README.md](../hardware/README.md) |

@@ -118,5 +118,5 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | Memory, locks or files inside the control loop | None found by reading; a test covers memory in the controllers |
 | Data races | None reported by ThreadSanitizer while the operator screen ran a complete session |
 | Memory errors, undefined behaviour | None reported by AddressSanitizer and UBSan over all C++ tests |
-| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 3.1° of the C++ model |
+| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within about 3° of the C++ model |
 | Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |

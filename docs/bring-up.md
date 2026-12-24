@@ -4,9 +4,10 @@ Finish each stage before the next, and stop at the first surprise. From stage 3 
 stands beside the rig with a hand near the stop button. Read [safety.md](safety.md) first, and
 correct every value that you can now measure in [assumptions.md](assumptions.md).
 
-Build the rig as [hardware/README.md](../hardware/README.md) shows. Before the links run, pull the plug in the shoulder cable apart with a luggage scale. It should let
-go between 3 and 10 N, as [safety.md](safety.md) explains. Its sockets belong on the ribbon side and
-its bare pins on the hub. Stage 4 tests it again on the rig.
+Build the rig as [hardware/README.md](../hardware/README.md) shows. Before the links run, pull the
+plug in the shoulder cable apart with a luggage scale. It should let go between 3 and 10 N, as
+[safety.md](safety.md) explains. Its sockets belong on the ribbon side and its bare pins on the hub.
+Stage 4 tests it again on the rig.
 
 ## Wiring
 

@@ -8,5 +8,5 @@ s/\$`([^`]+)`\$/\\f$\1\\f$/g
 /^ *<\/?picture>$/d
 /^ *<source /d
 s/src="docs\/media\//src="/
-# This file is not part of the reference documentation.
-s/\(hardware\/README\.md\)/(https:\/\/github.com\/SrKastros\/PendulumControlProject\/blob\/main\/hardware\/README.md)/g
+# The hardware folder is not part of the reference documentation.
+s/\((\.\.\/)?hardware\/([^)]*)\)/(https:\/\/github.com\/SrKastros\/PendulumControlProject\/blob\/main\/hardware\/\2)/g
