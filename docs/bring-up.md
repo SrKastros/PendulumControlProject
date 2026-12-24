@@ -4,8 +4,8 @@ Finish each stage before the next, and stop at the first surprise. From stage 3 
 stands beside the rig with a hand near the stop button. Read [safety.md](safety.md) first, and
 correct every value that you can now measure in [assumptions.md](assumptions.md).
 
-**Open point:** settle the shoulder cable first, as the top of the safety page explains. Links that
-fall without power can wind it past its end. Stages 1 to 3 need no links.
+Before the links run, pull the plug in the shoulder cable apart with a luggage scale. It should let
+go between 3 and 10 N, as [safety.md](safety.md) explains.
 
 ## Wiring
 
@@ -126,9 +126,9 @@ Take the links off. Gravity spoils the calibration.
 
    Open the screen on the Pi, or from a laptop through `ssh -L 8080:localhost:8080 <pi>`.
    "Clear fault" is expected once, because the drive's watchdog ran out before the program started.
-   Confirm the cable, wait
-   for **Ready**, lift both links upright by hand from the side, start the motor, and let go gently.
-   Catch the links by hand from outside their plane before you stop the motor.
+   Confirm the cable,
+   wait for **Ready**, lift both links upright by hand from the side, start the motor, and let go
+   gently. Catch the links by hand from outside their plane before you stop the motor.
 
 - [ ] Trip each fault once on purpose: stop button, closed browser, program ended with `kill -9`,
   links pushed out of the window, elbow encoder unplugged. For a CAN fault use `sudo ip link set can0 down`, not the cable.

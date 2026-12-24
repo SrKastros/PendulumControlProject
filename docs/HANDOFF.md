@@ -3,7 +3,7 @@
 24 December 2026, version 2.0.0. Version 1 was a single pendulum; it is in the git history.
 
 **Goal:** balance the real double pendulum. **Next action:** check the motor and the board against the first two
-tables of [assumptions.md](assumptions.md), then print the parts. Decide on the shoulder cable (below) before the links run.
+tables of [assumptions.md](assumptions.md), then print the parts.
 
 ## State
 
@@ -12,7 +12,7 @@ tables of [assumptions.md](assumptions.md), then print the parts. Decide on the 
 | Model, observer, swing-up, three controllers | Work in simulation | `./build/pendulum_sim --controller all` |
 | Operator screen, safety layer | Work on the simulated rig | `./build/pendulum_rig` |
 | Faults | Every tested fault turns the motor off, except the known gaps in [safety.md](safety.md) | `./build/tests/fault_injection` |
-| MuJoCo comparison | Within 2.3 degrees of the C++ model | `./build/pendulum_mujoco` |
+| MuJoCo comparison | Within 2.8 degrees of the C++ model | `./build/pendulum_mujoco` |
 | Gazebo model | Passes its tests with Gazebo Harmonic installed | `cd hardware && python -m pytest tests` |
 | ODrive and encoder drivers | Compiled, messages tested, **never connected** | |
 | Mechanism | Designed, **not printed** | `hardware/generated/print` |
@@ -33,8 +33,8 @@ tables of [assumptions.md](assumptions.md), then print the parts. Decide on the 
 
 ## Open
 
-- **The shoulder cable can be torn by links that fall without power**, see [safety.md](safety.md). It
-  needs a connector that pulls apart or a slip ring with little friction.
+- **The plug that protects the shoulder cable is untested.** Measure its release force first, see
+  [safety.md](safety.md).
 - A slowly creeping magnet is not detected.
 - Loop timing was never measured on a Raspberry Pi.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.
