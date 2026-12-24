@@ -139,11 +139,12 @@ def cables(p, s, i):
                   i.at(8 + 4 * k, y, z - i.plate), i.at(8 + 4 * k, y, lane),
                   i.at(a, y, lane), i.at(a, yo, lane), i.at(a, yo, 39)]
         run(f"motor_{'ABC'[k]}", "Motor", "ODrive M0", motor, points, 2.6, BLACK)
-    x = s["board_front"] + 1.7
-    run("shoulder_encoder", "Shoulder encoder, SPI pads", "Board B, socket", "Lapp 0034306",
+    x = s["board_front"] + 1.55
+    run("shoulder_encoder", "Shoulder encoder, SPI pads", "Board B, socket",
+        "6 x 30 AWG silicone in a 3 mm copper braid",
         [(x, 1, 11.5), (x, 1, 15), (behind + 4.5, 1, 15), (behind + 4.5, 6.5, 2),
          i.at(20, 6.5, 2 - i.plate), i.at(20, 32, 2 - i.plate), i.at(20, 32, 16)],
-        2.4, GREY)
+        3.0, GREY)
     y, z = cable_tunnel(p)
     run("elbow_encoder", "Cable drum", "Board A, socket", "6 x 30 AWG silicone",
         fixed_encoder_cable(p, s)[:2] + [(behind + 10, y, z), (behind + 10, 3, -8),
@@ -163,45 +164,45 @@ def cables(p, s, i):
              i.at(296, term, 12)], 2.6, color)
     power = "1.5 mm2"
 
-    def from_supply(term, hole, end, lane, start_a=296):
-        return [i.at(start_a, term, 12), i.at(hole, term, 12), i.at(hole, term, 50),
-                i.at(hole, -43, 50), i.at(hole, -43, lane), i.at(end[0], -43, lane),
-                i.at(end[0], end[1], lane), i.at(*end)]
-
     run("supply_plus", "24 V supply, +V", "Fuse F1", power,
         [i.at(296, -78, 12), i.at(300, -78, 12), i.at(300, -78, 50), i.at(300, 30, 50),
          i.at(257, 30, 50), i.at(257, 30, 13), i.at(257, 16, 13)], 3, RED)
     run("supply_minus", "24 V supply, -V", "ODrive, minus", power,
-        from_supply(-94, 308, (62, -146, 39), 100), 3, BLACK)
+        [i.at(296, -94, 12), i.at(308, -94, 12), i.at(308, -94, 50), i.at(308, -52, 50),
+         i.at(308, -52, 23), i.at(124.5, -52, 23), i.at(124.5, -134, 23), i.at(124.5, -134, 45),
+         i.at(62, -134, 45), i.at(62, -134, 39)], 3, BLACK)
     run("supply_plus_2", "24 V supply, +V", "Fuse F2", power,
         [i.at(296, -70, 12), i.at(324, -70, 12), i.at(324, -70, 50), i.at(324, -40, 50),
          i.at(324, -40, 13), i.at(292, -46, 13), i.at(292, -41, 13)], 3, RED)
     run("converter_minus", "24 V supply, -V", "5 V converter", power,
         [i.at(296, -86, 12), i.at(332, -86, 12), i.at(332, -86, 50), i.at(332, -48, 50),
-         i.at(332, -48, 94), i.at(225, -48, 94), i.at(225, -8, 94), i.at(225, -8, 63)],
+         i.at(332, -48, 78), i.at(225, -48, 78), i.at(225, -8, 78), i.at(225, -8, 63)],
         3, BLACK)
     run("fuse_to_contactor", "Fuse F1", "Contactor", power,
-        [i.at(257, -46, 13), i.at(257, -52, 13), i.at(257, -52, 72), i.at(214, -52, 72),
+        [i.at(257, -46, 13), i.at(257, -47.5, 13), i.at(257, -47.5, 72), i.at(214, -47.5, 72),
          i.at(214, -31, 72), i.at(214, -31, 69)], 3, RED)
     run("contactor_to_inrush", "Contactor", "Resistor 1 ohm", power,
-        over(i, (158, -36, 69), (309, 70, 10), 106), 3, RED)
+        over(i, (158, -36, 69), (309, 70, 10), 84), 3, RED)
     run("inrush_to_drive", "Resistor 1 ohm", "ODrive, plus", power,
-        over(i, (309, 152, 10), (74, -146, 39), 112, "y"), 3, RED)
+        [i.at(309, 152, 10), i.at(309, 152, 18), i.at(329, 152, 18), i.at(329, 44, 18),
+         i.at(123, 44, 18), i.at(123, -146, 18), i.at(123, -146, 45), i.at(74, -146, 45),
+         i.at(74, -146, 39)], 3, RED)
     run("brake", "ODrive AUX", "Resistor 2 ohm", "2 x 1.5 mm2",
-        over(i, (84, -120, 39), (349, 70, 10), 119), 5, BROWN)
+        [i.at(84, -120, 39), i.at(84, -120, 45), i.at(129.5, -120, 45), i.at(129.5, -120, 12),
+         i.at(129.5, 50, 12), i.at(349, 50, 12), i.at(349, 72, 12)], 5, BROWN)
     run("converter_feed", "Fuse F2", "5 V converter", power,
         over(i, (292, 20, 13), (225, 8, 63), 68), 3, RED)
     run("pi_supply", "5 V converter", "Raspberry Pi, 5 V", "2 x 0.75 mm2",
         over(i, (145, 0, 63), (108, 70, 45), 71), 4, RED)
     run("can", "ODrive J3", "CAN board", "twisted pair",
-        over(i, (52, -40, 39), (60, 70, 63), 126, "y"), 3, YELLOW)
+        over(i, (52, -40, 39), (60, 70, 63), 67.5, "y"), 3, YELLOW)
     run("elbow_to_pi", "Board A", "Raspberry Pi, SPI", "6 x 0.14 mm2",
         over(i, (142, 110, 16), (112, 110, 45), 52), 2.4, YELLOW)
     run("shoulder_to_drive", "Board B", "ODrive J3", "Lapp 0034306",
         over(i, (62, 32, 16), (48, -30, 39), 60), 4.9, GREY)
     run("stop_button", "Stop button", "Contactor, Pi and ODrive", "Lapp 0034306",
-        [i.at(230, 104.5, 72), i.at(230, 98, 72), i.at(230, 98, 133), i.at(196, 98, 133),
-         i.at(196, -31, 133), i.at(196, -31, 69)], 4.9, GREY)
+        [i.at(230, 104.5, 72), i.at(230, 98, 72), i.at(230, 98, 90), i.at(196, 98, 90),
+         i.at(196, -31, 90), i.at(196, -31, 69)], 4.9, GREY)
     run("network", "Raspberry Pi, network", "Network socket, rear wall", "Cat 5e patch cable",
         [i.at(70, 147, 20), i.at(70, 172, 20), i.at(270, 172, 20), i.at(270, 172, NET_H),
          i.at(270, NET_Y, NET_H), i.at(347, NET_Y, NET_H)], 5.5, BLUE)
