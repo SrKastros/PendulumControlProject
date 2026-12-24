@@ -14,7 +14,9 @@ times below are simulated. Have a qualified person check the wiring and the guar
   330°, but it cannot stop links that are already falling. In simulated power cuts during swing-up
   and balance, the shoulder turned up to 524°, so the reserve is small. A plug in the cable drum is
   meant to pull apart before the wires tear, and the lost elbow signal then stops the motor.
-  **Measure the plug's release force before the links run. Never fit the cable without the plug.**
+  **Do not run the links until the plug is fitted and has passed the tests in
+  [bring-up.md](bring-up.md).** After a fall that parts it, unwind the cable and refit the plug
+  before you confirm the cable.
 - **The motor without the links** could reach about 8600 rpm at 24 V. Only the drive limits prevent it.
 - **The motor gets hot.** At 5 A it turns about 5 W into heat next to a plastic mount that softens
   at 70 to 80 °C.

@@ -5,7 +5,8 @@ stands beside the rig with a hand near the stop button. Read [safety.md](safety.
 correct every value that you can now measure in [assumptions.md](assumptions.md).
 
 Before the links run, pull the plug in the shoulder cable apart with a luggage scale. It should let
-go between 3 and 10 N, as [safety.md](safety.md) explains.
+go between 3 and 10 N, as [safety.md](safety.md) explains. Its sockets belong on the ribbon side and
+its bare pins on the hub. Stage 4 tests it again on the rig.
 
 ## Wiring
 
@@ -18,7 +19,8 @@ go between 3 and 10 N, as [safety.md](safety.md) explains.
 | Shoulder AS5048A chip select | ODrive GPIO4 | |
 | Shoulder AS5048A data input (MOSI) | Its own 3.3 V | One line less that can pick up noise |
 | Elbow AS5048A clock, MOSI, MISO, chip select | Pi pins 23 (SCLK), 19 (MOSI), 21 (MISO), 24 (CE0) | This one needs MOSI. Switch SPI on with `raspi-config` |
-| Elbow AS5048A 3.3 V, ground | Pi pins 17, 20 | Join VDD5V and VDD3V on the encoder |
+| Elbow AS5048A 3.3 V, ground | Pi pins 17, 20 | Join VDD5V and VDD3V on the encoder. Put a resettable fuse of about 100 mA in the 3.3 V wire at the Pi, for the case that a damaged cable shorts |
+| 10 kohm resistor | Between Pi pins 21 (MISO) and 17 (3.3 V) | A broken data line then reads as all ones, which the program always rejects |
 | ODrive J3 pin 3, pin 4 | CAN high, CAN low of the Pi's CAN board | Twisted pair, 120 ohm at both ends. Set the ODrive switch to "CAN 120R" |
 | Brake resistor | ODrive AUX | On the drive's side of the contactor |
 | Stop button, contact 1 | Coil of a DC contactor in the +24 V wire | Cuts the power without software |
@@ -130,6 +132,11 @@ Take the links off. Gravity spoils the calibration.
    wait for **Ready**, lift both links upright by hand from the side, start the motor, and let go
    gently. Catch the links by hand from outside their plane before you stop the motor.
 
+- [ ] Before the motor is started for the first time: with the motor off, pull the plug in the drum
+  apart by hand. The screen must show "The elbow encoder does not answer".
+- [ ] Refit the plug. With the motor's supply off, turn the shoulder slowly by hand past the end of
+  its cable. The plug must part before any wire is strained. Unwind the cable and refit the plug.
+
 - [ ] Trip each fault once on purpose: stop button, closed browser, program ended with `kill -9`,
   links pushed out of the window, elbow encoder unplugged. For a CAN fault use `sudo ip link set can0 down`, not the cable.
 - [ ] The log shows no gap between cycles above 3 ms.
@@ -162,5 +169,5 @@ stop tests and leave balancing for stage 5.
 | Encoder fault now and then | Firmware 0.5.1 stops at 0.5% bad readings. Shorten the cable, and move it away from the phases |
 | Motor pushes the links away from upright | Direction wrong. Repeat stage 2, step 3 |
 | The shoulder balances several degrees off upright | Zero of the elbow. Repeat stage 4, step 3 |
-| "The elbow encoder does not answer" | SPI not switched on, or a broken wire in the shoulder drum |
+| "The elbow encoder does not answer" | SPI not switched on, or the plug in the shoulder drum has come apart |
 | Undervoltage when starting | Supply limits its current below 5 A |
