@@ -1,0 +1,66 @@
+id,from,to,signal,wire,colour
+M1,INLET:L,PSU:L,230 V live,1.0 mm2 H05V-K,brown
+M2,INLET:N,PSU:N,230 V neutral,1.0 mm2 H05V-K,blue
+M3,INLET:PE,PSU:FG,earth,1.0 mm2 H05V-K,green-yellow
+M4,PSU:FG,PLATE:PE,earth,1.0 mm2 H05V-K,green-yellow
+P1,PSU:+V,W1,+24 V,1.5 mm2,red
+P2,PSU:-V,W2,0 V,1.5 mm2,black
+P3,W1,F1:in,+24 V,1.5 mm2,red
+P4,F1:out,K1:1,+24 V motor side,1.5 mm2,red
+P5,K1:2,K1:3,+24 V motor side,1.5 mm2,red
+P6,K1:4,R1:1,+24 V motor side,1.5 mm2,red
+P7,R1:2,ODRIVE:DC+,+24 V motor side,1.5 mm2,red
+P8,W2,ODRIVE:DC-,0 V,1.5 mm2,black
+P9,ODRIVE:AUX1,R2:1,brake,1.5 mm2,white
+P10,ODRIVE:AUX2,R2:2,brake,1.5 mm2,white
+P11,W1,F2:in,+24 V,1.0 mm2,red
+P12,F2:out,W3,+24 V control side,1.0 mm2,red
+P13,W3,U5:+Vin,+24 V control side,1.0 mm2,red
+P14,W2,U5:-Vin,0 V,1.0 mm2,black
+P15,U5:+Vo,PI:2,5 V,0.5 mm2,orange
+P16,U5:+Vo,PI:4,5 V,0.5 mm2,orange
+P17,U5:-Vo,PI:6,0 V Pi,0.5 mm2,black
+P18,U5:-Vo,PI:14,0 V Pi,0.5 mm2,black
+S1,W3,STOP:1a,+24 V control side,stop cable,white
+S2,STOP:1b,K1:A1,contactor coil,stop cable,brown
+S3,K1:A2,W2,0 V,0.5 mm2,black
+S4,B:GPIO6,STOP:2a,stop to drive,stop cable,green
+S5,B:GND,STOP:2b,0 V drive,stop cable,yellow
+S6,PI:37,STOP:3a,stop to Pi,stop cable,grey
+S7,PI:39,STOP:3b,0 V Pi,stop cable,pink
+S8,A:GPIO26,PI:37,pull-up,0.14 mm2,grey
+C1,HAT:CAN0_H,J3:3,CAN high,twisted pair,green
+C2,HAT:CAN0_L,J3:4,CAN low,twisted pair,green-white
+C3,HAT:CAN0_G,J3:5,CAN ground,same cable,brown
+B1,J3:1,B:3V3,3.3 V,0.14 mm2,red
+B2,J3:2,B:GND,0 V drive,0.14 mm2,black
+B3,J3:8,B:SCK,clock,0.14 mm2,yellow
+B4,J3:9,B:MISO,data out,0.14 mm2,blue
+B5,J3:14,B:CS,chip select,0.14 mm2,white
+B6,J3:16,B:GPIO6,stop to drive,0.14 mm2,green
+B7,J3:6,B:AVCC,3.3 V analog,0.14 mm2,orange
+B8,J3:7,B:AGND,analog ground,0.14 mm2,brown
+B9,J3:13,B:GPIO3,motor temperature,0.14 mm2,violet
+T1,B:AVCC,NTC:1,motor temperature,30 AWG twisted,red
+T2,B:GPIO3,NTC:2,motor temperature,30 AWG twisted,black
+A1,PI:17,A:3V3,3.3 V,0.14 mm2,red
+A2,PI:20,A:GND,0 V Pi,0.14 mm2,black
+A3,PI:23,A:SCK,clock,0.14 mm2,yellow
+A4,PI:19,A:MOSI,data in,0.14 mm2,green
+A5,PI:21,A:MISO,data out,0.14 mm2,blue
+A6,PI:24,A:CS,chip select,0.14 mm2,white
+E1,XA:1,ELBOW:3V3,3.3 V,30 AWG silicone,red
+E2,XA:2,ELBOW:GND,0 V Pi,30 AWG silicone,black
+E3,XA:3,ELBOW:CLK,clock,30 AWG silicone,yellow
+E4,XA:4,ELBOW:MOSI,data in,30 AWG silicone,green
+E5,XA:5,ELBOW:MISO,data out,30 AWG silicone,blue
+E6,XA:6,ELBOW:CS,chip select,30 AWG silicone,white
+H1,XB:1,SHOULDER:3V3,3.3 V,shielded cable,white
+H2,XB:2,SHOULDER:GND,0 V drive,shielded cable,brown
+H3,XB:3,SHOULDER:CLK,clock,shielded cable,green
+H4,XB:4,SHOULDER:GND,0 V drive,shielded cable,yellow
+H5,XB:5,SHOULDER:MISO,data out,shielded cable,grey
+H6,XB:6,SHOULDER:CS,chip select,shielded cable,pink
+Z1,ODRIVE:M0A,MOTOR:1,phase,"motor's own, 3.5 mm bullets",any
+Z2,ODRIVE:M0B,MOTOR:2,phase,"motor's own, 3.5 mm bullets",any
+Z3,ODRIVE:M0C,MOTOR:3,phase,"motor's own, 3.5 mm bullets",any

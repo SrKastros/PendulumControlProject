@@ -21,12 +21,19 @@ MOTOR_TYPE_HIGH_CURRENT = 0
 ENCODER_MODE_SPI_ABS_AMS = 257
 CONTROL_MODE_TORQUE = 1
 INPUT_MODE_PASSTHROUGH = 1
-GPIO_DIGITAL, GPIO_DIGITAL_PULL_UP = 0, 1
+GPIO_DIGITAL, GPIO_DIGITAL_PULL_UP, GPIO_ANALOG_IN = 0, 1, 3
 AXIS_IDLE = 1
 
 CAN_BAUD = 1_000_000
 STAGES = {"first": (3.0, 1.0), "final": (5.0, 4.0)}  # current [A], speed [turn/s]
 CURRENT_MARGIN = 3.0  # [A]
+
+# Vishay NTCALUG03A103H (10 kohm at 25 C, B = 3984 K) from AVCC to GPIO3, and 3.3 kohm from GPIO3 to
+# AGND. The numbers are the drive's cubic from voltage/3.3 V to temperature, fitted from 0 to 90 C
+# with an error below 1 C. test_setup_odrive.py checks them against the thermistor's own equation.
+THERMISTOR_POLYNOMIAL = (-17.23704, 229.54396, -295.58331, 226.20429)
+MOTOR_WARM, MOTOR_HOT = 50.0, 60.0  # Current falls from full to zero [C]; the drive trips 5 C later.
+ROOM = (5.0, 45.0)  # A broken wire reads about -17 C and a short about 143 C.
 
 
 class Refused(Exception):
@@ -53,6 +60,19 @@ def identify(odrv, meter_volts):
         if getattr(odrv, name).current_state != AXIS_IDLE:
             raise Refused(f"{name} is not idle")
     return firmware
+
+
+def thermistor_path(firmware):
+    return "axis0.motor_thermistor" if firmware == (0, 5, 1) else "axis0.motor.motor_thermistor"
+
+
+def check_thermistor(odrv, firmware):
+    """Refuses a reading that no resting motor has. The drive takes a broken wire for a cold motor."""
+    celsius = getattr(*resolve(odrv, thermistor_path(firmware) + ".temperature"))
+    print(f"Motor temperature {celsius:.0f} C")
+    if not ROOM[0] <= celsius <= ROOM[1]:
+        raise Refused("the motor's temperature sensor is not connected, shorted or wired wrongly, "
+                      "or the motor is still warm")
 
 
 def settings(firmware, brake_ohms, stage, watchdog):
@@ -103,6 +123,15 @@ def settings(firmware, brake_ohms, stage, watchdog):
         "axis0.config.watchdog_timeout": 0.02,
         "axis0.config.enable_watchdog": watchdog,
     }
+    thermistor = thermistor_path(firmware)
+    result.update({f"{thermistor}.config.poly_coefficient_{i}": value
+                   for i, value in enumerate(THERMISTOR_POLYNOMIAL)})
+    result.update({
+        f"{thermistor}.config.gpio_pin": 3,
+        f"{thermistor}.config.temp_limit_lower": MOTOR_WARM,
+        f"{thermistor}.config.temp_limit_upper": MOTOR_HOT,
+        f"{thermistor}.config.enabled": True,
+    })
     if old:
         result.update({
             "axis0.controller.config.enable_current_mode_vel_limit": True,
@@ -117,6 +146,7 @@ def settings(firmware, brake_ohms, stage, watchdog):
     else:
         result.update({
             "config.enable_brake_resistor": True,
+            "config.gpio3_mode": GPIO_ANALOG_IN,
             "config.gpio4_mode": GPIO_DIGITAL,
             "config.gpio6_mode": GPIO_DIGITAL_PULL_UP,
             "axis0.controller.config.enable_torque_mode_vel_limit": True,
@@ -203,6 +233,8 @@ def main():
             print("Saved. Run the same command without --apply to check it after the restart.")
             return 0
         left = differences(odrv, wanted)
+        if not left:
+            check_thermistor(odrv, firmware)
     except Refused as reason:
         print(f"REFUSED: {reason}")
         return 1

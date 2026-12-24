@@ -100,7 +100,8 @@ have been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 | Follow the maths from the Lagrangian to the controllers | [docs/model.md](docs/model.md) |
 | Find your way in the code | [docs/architecture.md](docs/architecture.md) |
 | Know what can go wrong and what stops it | [docs/safety.md](docs/safety.md) |
-| Wire and start the real rig | [docs/bring-up.md](docs/bring-up.md) |
+| Buy the electrical parts and wire them | [docs/wiring.md](docs/wiring.md) |
+| Start the real rig | [docs/bring-up.md](docs/bring-up.md) |
 | See which values are guesses | [docs/assumptions.md](docs/assumptions.md) |
 | Print and assemble the mechanism | [hardware/README.md](hardware/README.md) |
 | Take over the project | [docs/HANDOFF.md](docs/HANDOFF.md) |

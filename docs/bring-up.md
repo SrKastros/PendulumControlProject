@@ -12,26 +12,8 @@ its bare pins on the hub. Stage 4 tests it again on the rig.
 
 **Switch the supply off before you plug or unplug anything on the ODrive.**
 
-| From | To | Notes |
-| --- | --- | --- |
-| Motor, three phases | ODrive M0 | Any order; calibration finds the direction |
-| Shoulder AS5048A clock, MISO, 3.3 V, ground | SPI pins on ODrive J3 | Short shielded cable, away from the motor wires. Join VDD5V and VDD3V on the encoder |
-| Shoulder AS5048A chip select | ODrive GPIO4 | |
-| Shoulder AS5048A data input (MOSI) | Its own 3.3 V | One line less that can pick up noise |
-| Elbow AS5048A clock, MOSI, MISO, chip select | Pi pins 23 (SCLK), 19 (MOSI), 21 (MISO), 24 (CE0) | This one needs MOSI. Switch SPI on with `raspi-config` |
-| Elbow AS5048A 3.3 V, ground | Pi pins 17, 20 | Join VDD5V and VDD3V on the encoder. Put a resettable fuse of about 100 mA in the 3.3 V wire at the Pi, for the case that a damaged cable shorts |
-| 10 kohm resistor | Between Pi pins 21 (MISO) and 17 (3.3 V) | A broken data line then reads as all ones, which the program always rejects |
-| ODrive J3 pin 3, pin 4 | CAN high, CAN low of the Pi's CAN board | Twisted pair, 120 ohm at both ends. Set the ODrive switch to "CAN 120R" |
-| Brake resistor | ODrive AUX | On the drive's side of the contactor |
-| Stop button, contact 1 | Coil of a DC contactor in the +24 V wire | Cuts the power without software |
-| Stop button, contact 2 | ODrive GPIO6 to ground | |
-| Stop button, contact 3 | Pi GPIO26 (pin 37) to ground (pin 39) | GPIO17 belongs to the CAN board |
-
-All three contacts are closed while the button is released, so a broken wire also stops the rig. The
-Pi has its own supply. Use an isolated CAN board, or exactly one ground wire between Pi and ODrive.
-
-Pin numbers follow the published schematic of the Makerbase 3.6. Compare them with the labels on
-your board.
+Follow the [wiring guide](wiring.md). It has the diagram, the parts, every wire and the order in which
+to connect them. Stop after its step 7: the motor stays disconnected until stage 3.
 
 ## Stage 1: the ODrive on USB, motor not connected
 
@@ -55,7 +37,11 @@ your board.
    install other firmware to get past it. If it reports 0.5.6, set `"firmware": "0.5.6"` in
    `config/drive.json`.
 
+   The last check also reads the motor's temperature and refuses a value that no resting motor has.
+
 - [ ] The settings survive a restart.
+- [ ] Hold the temperature sensor between two fingers. `odrv0.axis0.motor_thermistor.temperature` in
+  `odrivetool` rises towards 30 °C.
 - [ ] The stop button opens all three contacts, and the contactor opens with the Pi switched off.
 
 ## Stage 2: the Pi and both encoders, motor not connected

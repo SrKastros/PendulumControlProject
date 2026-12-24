@@ -105,7 +105,7 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | The ODrive cannot see a weak magnet at the shoulder | Check the magnet distance during assembly |
 | Ten equal readings count as a frozen encoder | Relies on sensor noise. Confirm on the bench |
 | The board is a clone with unknown parts | Stay at 5 A, and watch its temperature |
-| Motor temperature is not measured | Feel the motor after each of the first runs |
+| The sensor on the motor's base lags behind the winding, and a broken wire looks like a cold motor | Run `setup_odrive.py` before each session; it refuses such a reading. Feel the motor after each of the first runs |
 | The simulator leaves out heating, cogging and the brake resistor | Bring-up tests them in small steps |
 
 ## Audit of this version

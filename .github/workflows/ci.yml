@@ -90,7 +90,9 @@ jobs:
           sudo apt-get update && sudo apt-get install -y $PACKAGES libgl1 libegl1
           pip install -r hardware/requirements.txt
       - name: Test the ODrive setup script
-        run: python -m unittest discover -s hardware/odrive
+        run: |
+          python -m unittest discover -s hardware/odrive
+          python -m unittest discover -s hardware/electrical
       - name: Test the 3D model
         working-directory: hardware
         run: python -m pytest tests
