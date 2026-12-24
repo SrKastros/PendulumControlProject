@@ -17,7 +17,7 @@ parameters:
   # --- Environment -----------------------------------------------------------
   gravity:              {value: 9.81,   unit: m/s^2, confidence: high,   source: standard value}
 
-  # --- Motor: ODrive D5065 270KV (assumed) -----------------------------------
+  # --- Motor: ODrive D5065 270KV or a 5065 clone (type confirmed, sizes not) ---
   motor_kv:             {value: 270,    unit: rpm/V, confidence: high,   source: ODrive motor docs}
   motor_kt:             {value: 0.031,  unit: N*m/A, confidence: high,   source: ODrive motor docs}
   motor_pole_pairs:     {value: 7,      unit: "1",   confidence: high,   source: ODrive motor docs}

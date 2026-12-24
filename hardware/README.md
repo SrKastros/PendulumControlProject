@@ -5,8 +5,8 @@ encoder behind the motor. Every size, mass and simulator value comes from one
 file, [`parameters.yaml`](parameters.yaml), which gives each number its unit,
 source and confidence.
 
-The mechanism and motor are assumptions until they are confirmed: direct drive,
-and an ODrive D5065 270KV.
+The motor is an ODrive D5065 270KV or a 5065 clone. Clones differ, so measure
+yours. The direct-drive mechanism is an assumption until it is confirmed.
 
 ## How it goes together
 
