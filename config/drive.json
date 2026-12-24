@@ -2,6 +2,6 @@
   "odrive": { "can_interface": "can0", "node_id": 0, "firmware": "0.5.1" },
   "motor_encoder": { "direction": 1, "zero_count": null },
   "elbow_encoder": { "spi_device": "/dev/spidev0.0", "direction": 1, "zero_count": null },
-  "stop_button": { "gpio_chip": "/dev/gpiochip0", "gpio_line": 17 },
+  "stop_button": { "gpio_chip": "/dev/gpiochip0", "gpio_line": 26 },
   "limits": { "balance_window_deg": 30, "bus_min_v": 20.0, "bus_max_v": 25.5 }
 }

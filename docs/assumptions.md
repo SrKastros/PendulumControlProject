@@ -36,7 +36,7 @@ These names are in `hardware/parameters.yaml`. Generate the files again after a 
 | Supply gives 24 V and at least 5 A | Its label | Keep the drive at 3 A |
 | Brake resistor is about 2 ohm | Multimeter | Pass the value to `setup_odrive.py` |
 | Raspberry Pi 4 or 5 with an isolated CAN board as `can0` | Look | `can_interface` in `config/drive.json` |
-| Stop button on GPIO17 | Wiring | `gpio_line` in `config/drive.json`. On some Pi 5 systems the pins are on `/dev/gpiochip4` |
+| Stop button on GPIO26 | Wiring | `gpio_line` in `config/drive.json`. On some Pi 5 systems the pins are on `/dev/gpiochip4` |
 
 ## During the first runs
 

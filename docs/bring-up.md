@@ -25,7 +25,7 @@ its bare pins on the hub. Stage 4 tests it again on the rig.
 | Brake resistor | ODrive AUX | On the drive's side of the contactor |
 | Stop button, contact 1 | Coil of a DC contactor in the +24 V wire | Cuts the power without software |
 | Stop button, contact 2 | ODrive GPIO6 to ground | |
-| Stop button, contact 3 | Pi GPIO17 to ground | |
+| Stop button, contact 3 | Pi GPIO26 (pin 37) to ground (pin 39) | GPIO17 belongs to the CAN board |
 
 All three contacts are closed while the button is released, so a broken wire also stops the rig. The
 Pi has its own supply. Use an isolated CAN board, or exactly one ground wire between Pi and ODrive.
@@ -60,7 +60,18 @@ your board.
 
 ## Stage 2: the Pi and both encoders, motor not connected
 
-1. Start CAN. The overlay for your CAN board is in its manual.
+1. Set up the CAN board, a Waveshare 2-CH CAN HAT+. Close its 120 ohm jumper for channel 0. Add
+   these lines to the end of `/boot/firmware/config.txt`, as in its
+   [manual](https://www.waveshare.com/wiki/2-CH_CAN_HAT+), and restart:
+
+   ```text
+   dtparam=spi=on
+   dtoverlay=spi1-3cs
+   dtoverlay=mcp2515,spi1-1,oscillator=16000000,interrupt=22
+   dtoverlay=mcp2515,spi1-2,oscillator=16000000,interrupt=13
+   ```
+
+   Then start CAN:
 
    ```sh
    sudo ip link set can0 up type can bitrate 1000000 restart-ms 100
