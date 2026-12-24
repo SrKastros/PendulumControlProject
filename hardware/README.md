@@ -63,7 +63,7 @@ turns while it is off. Before each run, check that the ribbon is at rest.
 | Cable | Route | Connector |
 |---|---|---|
 | Motor, 3 wires | Out of the frame's top slot, under the saddle | 3.5 mm bullets |
-| Elbow encoder, 6 x 30 AWG silicone, 0.58 m in the drum and about 0.95 m in all | Board, upper tube, carrier, drum, over the frame, saddle | 6-way, 2.5 mm |
+| Elbow encoder, 6 x 30 AWG silicone, 0.58 m in the drum and about 0.85 m in all | Board, upper tube, carrier, drum, over the frame, saddle | 6-way, 2.5 mm |
 | Shoulder encoder, same wire | Out of the rear cover, held by a cable tie | 6-way, 2.5 mm |
 
 | Pin | Signal | Note |
