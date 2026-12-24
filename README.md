@@ -29,7 +29,7 @@ the CAN cable or freeze the encoder, and watch how the rig reacts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/operator-screen-dark.png">
-  <img alt="Operator screen: arm angle, state, start and stop buttons, simulated faults and live charts" src="docs/media/operator-screen-light.png">
+  <img width="100%" alt="Operator screen: arm angle, state, start and stop buttons, simulated faults and live charts" src="docs/media/operator-screen-light.png">
 </picture>
 
 ## Status
@@ -55,7 +55,7 @@ All start with the arm hanging, on a motor that gives at most 0.10 N·m. Holding
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/controllers-dark.svg">
-  <img alt="Angle and torque over time for the four controllers, simulated in MuJoCo" src="docs/media/controllers-light.svg">
+  <img width="100%" alt="Angle and torque over time for the four controllers, simulated in MuJoCo" src="docs/media/controllers-light.svg">
 </picture>
 
 The times include encoder noise and one period of delay. Reproduce them with
