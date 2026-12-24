@@ -22,5 +22,5 @@
   "motor_phase_inductance": 1.6e-05,
   "arm_length": 0.25,
   "tip_radius": 0.2500499950009998,
-  "mechanism_status": "assumed until Andres confirms"
+  "mechanism_status": "confirmed"
 }

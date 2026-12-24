@@ -11,7 +11,7 @@
 
 mechanism:
   type: direct_drive_single_pendulum
-  status: "assumed until Andres confirms"
+  status: "confirmed"
 
 parameters:
   # --- Environment -----------------------------------------------------------
@@ -39,7 +39,7 @@ parameters:
   friction_coulomb:     {value: 0.02,   unit: N*m,   confidence: low,    source: "guess; cogging torque is not modelled"}
 
   # --- Supply and working limits ---------------------------------------------
-  supply_voltage:       {value: 24,     unit: V,     confidence: low,    source: "assumed; must match the ODrive 3.6 version (24 V or 56 V)"}
+  supply_voltage:       {value: 24,     unit: V,     confidence: high,   source: "confirmed: 24 V bench or mains supply; its current rating is not known"}
   current_limit:        {value: 10,     unit: A,     confidence: medium, source: "motor safety design: enough to hold the arm level"}
   torque_limit:         {value: 0.30,   unit: N*m,   confidence: medium, source: "motor safety design: clamp just below 10 A times the torque constant"}
   velocity_limit:       {value: 22,     unit: rad/s, confidence: medium, source: "motor safety design; the ODrive itself trips at 30 rad/s"}
