@@ -6,13 +6,14 @@ times below are simulated. Have a qualified person check the wiring and the guar
 ## What can hurt
 
 - **The links** reach 350 mm, and the lower one can whip round much faster than the motor turns.
-  The elbow passes 4 mm in front of the table edge and can trap fingers. Keep a screen around a
-  circle of 400 mm radius and stay out of its plane.
+  The elbow can trap fingers against the table edge and the box. Keep a screen around a circle of
+  400 mm radius and stay out of its plane. The stop button is on the right side of the box, so reach
+  it from behind that plane, never across it.
 - **After a stop the links fall.** Stopping means no torque, not a brake. To end a normal run, use
   **Lower the links**. The motor then brings them down and stops.
 - **The shoulder cable can wind up.** It has room for 540° each way. The software stops the motor at
   330°, but it cannot stop links that are already falling. In simulated power cuts during swing-up
-  and balance, the shoulder turned up to 524°, so the reserve is small. A plug in the cable drum is
+  and balance, the shoulder turned up to 498°, so the reserve is small. A plug in the cable drum is
   meant to pull apart before the wires tear, and the lost elbow signal then stops the motor.
   **Do not run the links until the plug is fitted and has passed the tests in
   [bring-up.md](bring-up.md).** After a fall that parts it, unwind the cable and refit the plug
@@ -39,8 +40,9 @@ one that counts.
 | --- | --- | --- |
 | Torque | 0.10 N·m, at most 10 N·m/s | Under 5 A; about what holds the upper link level |
 | Shoulder speed | 22 rad/s | The planned swing-up reaches 14.4 rad/s |
-| Elbow speed | 60 rad/s | The planned swing-up reaches 35 rad/s |
+| Elbow speed | 60 rad/s | The planned swing-up reaches 33 rad/s |
 | Shoulder travel | 330° each way from hanging | The cable ends at 540°. The rest is for falls without power |
+| Average angle of the balanced lower link | 3° | Nothing drives the elbow, so the link is upright on average unless an encoder is wrong |
 | Angle window | Both links upright ±30° by default on the real rig | A failed balance ends early. Swing-up needs `--window full` |
 | Supply | 20 to 25.5 V | Inside the drive's own limits |
 | Cycle gap | 6 ms | Three missed cycles |
@@ -75,7 +77,7 @@ Simulated with firmware 0.5.1. The worst of eight runs counts. Reproduce the tab
 | Elbow encoder unplugged | Supervisor, three bad readings | 6 ms | S6 |
 | Elbow encoder frozen but answering | Supervisor, ten equal readings | 22 ms | S7 |
 | Elbow magnet too weak or missing | Supervisor | 6 ms | S8 |
-| **A magnet creeps slowly** | **Nothing until the links fall** | **After about 11° of error** | S9 |
+| A magnet at either joint creeps slowly while the links balance | Supervisor: the lower link is off vertical on average | 7° of slip at most | S9, S11 |
 | CAN cable unplugged | ODrive watchdog and supervisor | 20 ms | C1 |
 | Drive restarts | Drive forgets its state | At once | C5, C6 |
 | Heartbeat lost | Supervisor | 38 ms | C7 |
@@ -85,7 +87,7 @@ Simulated with firmware 0.5.1. The worst of eight runs counts. Reproduce the tab
 | Controller returns an invalid number | Supervisor | 2 ms | P4 |
 | Controller demands full torque | Supervisor, angle window | 3° past the window | P5 |
 | Overspeed | Supervisor at 22 rad/s, then the ODrive | 25 rad/s | L1, L2 |
-| Shoulder turns too far | Supervisor at 330° | 333° | L3 |
+| Shoulder turns too far | Supervisor at 330° | 337° | L3 |
 | Supply too high, too low | ODrive, supervisor | 2 ms, 12 ms | E4, E5 |
 | Stop button | All three contacts | 2 ms | E1 |
 | Stop button with a dead Pi | ODrive input | 6 ms | E2 |
@@ -98,13 +100,13 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | Risk | What to do |
 | --- | --- |
 | Links that fall without power nearly use up the shoulder cable, and its plug is untested | Pull the plug apart with a luggage scale before the first run. After every fall, unwind the cable by hand |
-| A slowly creeping magnet is not seen, because each joint has only one encoder | Paint a line across each magnet holder and shaft, and look at it before each run |
+| A creeping magnet is only noticed while the links balance or hang, not during the swing-up of about 2.4 s | Paint a line across each magnet holder and shaft, and look at it before each run |
 | The propeller nut loosens, because the links reverse | Locking nut, threadlocker and a paint line across nut and link |
 | Another program on the CAN bus keeps the drive's watchdog fed after a crash (test P3) | Close `odrivetool`. The supervisor stops if it sees a foreign command, but not if it has crashed |
 | The ODrive cannot see a weak magnet at the shoulder | Check the magnet distance during assembly |
 | Ten equal readings count as a frozen encoder | Relies on sensor noise. Confirm on the bench |
 | The board is a clone with unknown parts | Stay at 5 A, and watch its temperature |
-| Motor temperature is not measured | Feel the motor after each of the first runs |
+| The sensor on the motor's base lags behind the winding, and a broken wire looks like a cold motor | Run `setup_odrive.py` before each session; it refuses such a reading. Feel the motor after each of the first runs |
 | The simulator leaves out heating, cogging and the brake resistor | Bring-up tests them in small steps |
 
 ## Audit of this version
@@ -116,5 +118,5 @@ The tests also show 80 s without a false stop, and 80 s with 1% of all CAN messa
 | Memory, locks or files inside the control loop | None found by reading; a test covers memory in the controllers |
 | Data races | None reported by ThreadSanitizer while the operator screen ran a complete session |
 | Memory errors, undefined behaviour | None reported by AddressSanitizer and UBSan over all C++ tests |
-| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within 2.8° of the C++ model |
+| Agreement between CAD, configuration and simulators | Tested, and MuJoCo stays within about 3° of the C++ model |
 | Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |

@@ -182,7 +182,6 @@ void SimRig::driveTick() {
     }
 
     // Motor encoder as the drive sees it.
-    faults.motor_magnet_slip += faults.motor_magnet_drift * kStep;
     const bool good = !faults.motor_encoder_open && !chance(faults.motor_encoder_loss);
     spi_error_rate_ += kStep * ((good ? 0.0 : 1.0) - spi_error_rate_);
     if (spi_error_rate_ > (v051 ? 0.005 : 0.05)) {

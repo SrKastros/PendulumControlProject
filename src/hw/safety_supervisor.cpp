@@ -9,6 +9,8 @@
 namespace pendulum::hw {
 namespace {
 
+double offUpright(double angle) { return wrapAngle(angle - kPi); }
+
 bool stale(Micros now, Micros stamp, Micros limit) { return stamp < 0 || now - stamp > limit; }
 
 }  // namespace
@@ -18,7 +20,8 @@ std::string faultNames(std::uint32_t faults) {
         "EstopOpen",        "HeartbeatLost", "MotorAngleLost",  "DriveError",       "DriveNotArmed",
         "ElbowEncoderLost", "Magnet",        "ElbowSpeedLimit", "AngleLimit",       "SpeedLimit",
         "BusVoltage",       "LoopOverrun",   "BadCommand",      "ArmTimeout",       "EncoderFrozen",
-        "OperatorStop",     "OperatorLost",  "ForeignSender",   "RestCheckMissing", "TurnsUnknown"};
+        "OperatorStop",     "OperatorLost",  "ForeignSender",   "RestCheckMissing", "TurnsUnknown",
+        "EncoderDrift"};
     std::string text;
     for (std::size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (faults & (1u << i)) {
@@ -31,7 +34,8 @@ std::string faultNames(std::uint32_t faults) {
 SafetySupervisor::SafetySupervisor(const SafetyConfig& config)
     : cfg_(config), rest_(config.rest_shoulder, config.rest_lower, config.rest_time) {
     if (!(cfg_.shoulder_travel > 0.0) || !(cfg_.balance_window >= 0.0) ||
-        !(cfg_.shoulder_speed > 0.0) || !(cfg_.elbow_speed > 0.0)) {
+        !(cfg_.shoulder_speed > 0.0) || !(cfg_.elbow_speed > 0.0) || !(cfg_.lean_filter > 0.0) ||
+        !(cfg_.lean_limit > 0.0)) {
         throw std::invalid_argument("SafetyConfig: limits must be positive");
     }
 }
@@ -87,6 +91,17 @@ void SafetySupervisor::updateAngles(const SupervisorInput& in) {
     }
 }
 
+void SafetySupervisor::updateLean() {
+    const double lower = offUpright(shoulder_.angle + elbow_.angle);
+    if (mode_ != Mode::Active || gap_ <= 0 ||
+        std::max(std::abs(offUpright(shoulder_.angle)), std::abs(lower)) > cfg_.lean_window) {
+        lean_ = 0.0;
+        return;
+    }
+    const double span = static_cast<double>(gap_) * 1e-6;
+    lean_ += (lower - lean_) * span / (cfg_.lean_filter + span);
+}
+
 std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
     std::uint32_t f = kNone;
     const DriveFeedback& d = in.drive;
@@ -119,11 +134,10 @@ std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
         f |= kEncoderFrozen;
     }
 
-    const auto offUpright = [](double angle) { return std::abs(wrapAngle(angle - kPi)); };
-    const double lower = shoulder_.angle + elbow_.angle;
+    const double off_upright = std::max(std::abs(offUpright(shoulder_.angle)),
+                                        std::abs(offUpright(shoulder_.angle + elbow_.angle)));
     if (std::abs(shoulder_.angle) > cfg_.shoulder_travel ||
-        (cfg_.balance_window > 0.0 &&
-         std::max(offUpright(shoulder_.angle), offUpright(lower)) > cfg_.balance_window)) {
+        (cfg_.balance_window > 0.0 && off_upright > cfg_.balance_window)) {
         f |= kAngleLimit;
     }
     if (std::abs(shoulder_.speed) > cfg_.shoulder_speed) {
@@ -131,6 +145,9 @@ std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
     }
     if (std::abs(elbow_.speed) > cfg_.elbow_speed) {
         f |= kElbowSpeedLimit;
+    }
+    if (std::abs(lean_) > cfg_.lean_limit) {
+        f |= kEncoderDrift;
     }
     if (stale(in.now, d.bus_time, cfg_.bus_timeout) ||
         !(d.bus_voltage >= cfg_.bus_min && d.bus_voltage <= cfg_.bus_max)) {
@@ -157,6 +174,7 @@ void SafetySupervisor::observe(const SupervisorInput& in) {
 
     input_ = in;
     updateAngles(in);
+    updateLean();
     now_bad_ = check(in);
 }
 

@@ -83,10 +83,10 @@ From `hardware/generated/plant_parameters.json`, for the links in the 3D model:
 
 | Quantity | Value |
 | --- | --- |
-| $`J_1, J_2, h`$ | 1.37, 0.403 and 0.390 g·m² |
-| $`G_1, G_2`$ | 0.0946 and 0.0255 N·m |
+| $`J_1, J_2, h`$ | 1.15, 0.318 and 0.294 g·m² |
+| $`G_1, G_2`$ | 0.0795 and 0.0192 N·m |
 | Torque limit | 0.10 N·m |
-| Unstable modes | 6.6 and 11.8 rad/s, so an error doubles in 0.06 s |
+| Unstable modes | 6.6 and 11.2 rad/s, so an error doubles in 0.06 s |
 | Dry friction, assumed | 0.008 N·m at the shoulder, 0.0002 N·m at the elbow |
 
 ## Integration
@@ -144,8 +144,9 @@ and $`R = 1/\tau_{max}^2`$. In these units, full torque costs as much as an erro
 for ever by a few degrees. So 80% of the expected friction, $`0.8\,c_1\tanh(\omega_1/0.1)`$, is added
 to every torque.
 
-**Reach.** In simulation both links can be caught if they lean up to about 5° to the same side at
-rest. The upper link alone may be off by 12°.
+**Reach.** From rest and without encoder noise, every controller catches both links up to 8° to the
+same side, or the upper link alone up to 22°. With a swing-up plan, balancing starts within 5.7° of
+upright. Farther away the links settle first and swing up.
 
 ### PID
 

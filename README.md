@@ -46,15 +46,15 @@ link, cut the CAN cable or unplug the elbow encoder, and watch how the rig react
 
 ## The three controllers
 
-The motor gives at most 0.10 N·m, and holding the upper link level already takes 0.095 N·m. So the
+The motor gives at most 0.10 N·m, and holding the upper link level already takes 0.08 N·m. So the
 links have to be swung up. All controllers follow the same planned swing-up, which takes 2.4 s and
-turns the shoulder 186° at most. Then they balance:
+turns the shoulder 187° at most. Then they balance:
 
 | Controller | Idea | Largest sway | With 1° error in the elbow's zero |
 | --- | --- | --- | --- |
-| `pid` | PID on the upper link and PD on the lower one | 0.6° | 0.8° |
-| `mpc` | Plans 50 steps ahead within the torque limit | 0.8° | 5.4° |
-| `neural` | Network of 1,248 weights trained to imitate the MPC | 1.1° | 6.2° |
+| `pid` | PID on the upper link and PD on the lower one | 1.6° | 1.5° |
+| `mpc` | Plans 50 steps ahead within the torque limit | 1.4° | 6.6° |
+| `neural` | Network of 1,248 weights trained to imitate the MPC | 1.4° | 6.1° |
 
 After a fall, each lets the links settle, turns the shoulder back so that its cable unwinds, and
 tries again.
@@ -72,14 +72,21 @@ the table with `./build/pendulum_sim --controller all`, and its last column by a
 
 | Part | Used here |
 | --- | --- |
-| Motor | ReadyToSky 5010, 360 KV, upper link fixed straight to it |
+| Motor | 5010, 360 KV (NEM TBL-5010KV360 or ReadyToSky), upper link fixed straight to it |
 | Drive | ODrive 3.6 clone, assumed to be Makerbase, 24 V, firmware 0.5.1 |
-| Links | 150 mm and 200 mm, 69 g and 33 g, with ball bearings at the elbow |
+| Links | Carbon tubes, 150 mm and 200 mm, 63 g and 28 g, with ball bearings at the elbow |
 | Encoders | One AS5048A magnetic encoder on each joint |
 | Computer | Raspberry Pi 4 or 5 with an isolated CAN board, 500 Hz loop |
-| Supply | 24 V, at least 5 A, with a brake resistor and a stop button that cuts the power |
+| Supply | Mean Well LRS-150-24, the type found in 3D printers, with a brake resistor and a stop button that cuts the power |
+| Housing | Steel box for all electronics, with the motor module on its front |
 
-The printable parts, STEP file and simulator models are in [hardware](hardware/README.md).
+<p align="center">
+  <img width="49%" alt="The rig: steel box on a baseboard, motor module at its front and two carbon links hanging" src="hardware/pictures/double-pendulum.png">
+  <img width="42%" alt="The open box from above: supply, drive, computer, contactor, resistors and every cable" src="hardware/pictures/electronics-box.png">
+</p>
+
+Every part has a link in the [parts list](hardware/parts.csv). The printable parts, STEP file and
+simulator models are in [hardware](hardware/README.md).
 
 ## Safety
 
@@ -100,7 +107,9 @@ have been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 | Follow the maths from the Lagrangian to the controllers | [docs/model.md](docs/model.md) |
 | Find your way in the code | [docs/architecture.md](docs/architecture.md) |
 | Know what can go wrong and what stops it | [docs/safety.md](docs/safety.md) |
-| Wire and start the real rig | [docs/bring-up.md](docs/bring-up.md) |
+| Buy the parts | [hardware/parts.csv](hardware/parts.csv) |
+| Wire the rig | [docs/wiring.md](docs/wiring.md) |
+| Start the real rig | [docs/bring-up.md](docs/bring-up.md) |
 | See which values are guesses | [docs/assumptions.md](docs/assumptions.md) |
 | Print and assemble the mechanism | [hardware/README.md](hardware/README.md) |
 | Take over the project | [docs/HANDOFF.md](docs/HANDOFF.md) |

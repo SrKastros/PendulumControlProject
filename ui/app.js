@@ -19,8 +19,10 @@ const FAULTS = {
   MotorAngleLost: "No motor angle arrives. Check the CAN cable and the drive settings.",
   DriveError: "The motor drive reports an error. Clear the fault once the cause is gone.",
   DriveNotArmed: "The motor drive switched itself off.",
-  ElbowEncoderLost: "The elbow encoder does not answer. Check its cable.",
+  ElbowEncoderLost: "The elbow encoder does not answer. Check its cable and the plug in the shoulder drum.",
   Magnet: "The elbow magnet is too weak, too close or missing.",
+  EncoderDrift: "The lower link reads off vertical while it balances, so an encoder magnet has " +
+    "probably moved. Check the paint lines and measure both zeros again.",
   ElbowSpeedLimit: "The lower link turned too fast.",
   SpeedLimit: "The upper link turned too fast.",
   BusVoltage: "The supply voltage is out of range.",

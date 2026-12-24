@@ -1,9 +1,10 @@
 # Handoff
 
-24 December 2026, version 2.0.0. Version 1 was a single pendulum; it is in the git history.
+24 December 2026, version 2.1.0. Version 1 was a single pendulum; it is in the git history.
 
 **Goal:** balance the real double pendulum. **Next action:** check the motor and the board against the first two
-tables of [assumptions.md](assumptions.md), then print the parts.
+tables of [assumptions.md](assumptions.md), then order from the
+[parts list](../hardware/parts.csv) and print the parts.
 
 ## State
 
@@ -12,14 +13,15 @@ tables of [assumptions.md](assumptions.md), then print the parts.
 | Model, observer, swing-up, three controllers | Work in simulation | `./build/pendulum_sim --controller all` |
 | Operator screen, safety layer | Work on the simulated rig | `./build/pendulum_rig` |
 | Faults | Every tested fault turns the motor off, except the known gaps in [safety.md](safety.md) | `./build/tests/fault_injection` |
-| MuJoCo comparison | Within 2.8 degrees of the C++ model | `./build/pendulum_mujoco` |
+| MuJoCo comparison | Within about 3 degrees of the C++ model | `./build/pendulum_mujoco` |
 | Gazebo model | Passes its tests with Gazebo Harmonic installed | `cd hardware && python -m pytest tests` |
 | ODrive and encoder drivers | Compiled, messages tested, **never connected** | |
-| Mechanism | Designed, **not printed** | `hardware/generated/print` |
+| Mechanism and electronics box | Designed with real parts, **not built** | [hardware/README.md](../hardware/README.md) |
+| Wiring | Designed and checked against the software, **not built** | `python3 -m unittest discover -s hardware/electrical` |
 
 ## Rig
 
-- Motor ReadyToSky 5010 360 KV, ODrive 3.6 clone. Neither was at hand, so nothing has been measured.
+- Motor 5010, 360 KV (ReadyToSky or NEM), ODrive 3.6 clone. Neither was at hand, so nothing has been measured.
 - `config/drive.json` has no encoder zeros, so the program refuses to use the real motor. This is
   intended. Stage 4 of [bring-up.md](bring-up.md) finds them.
 
@@ -35,6 +37,5 @@ tables of [assumptions.md](assumptions.md), then print the parts.
 
 - **The plug that protects the shoulder cable is untested.** Test it first, see
   [safety.md](safety.md).
-- A slowly creeping magnet is not detected.
 - Loop timing was never measured on a Raspberry Pi.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

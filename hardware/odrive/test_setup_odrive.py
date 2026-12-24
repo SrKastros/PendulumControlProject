@@ -1,7 +1,8 @@
 """Tests for setup_odrive.py with a stand-in board. No hardware and no odrive package needed.
 
-    python3 -m unittest discover -s firmware
+    python3 -m unittest discover -s hardware/odrive
 """
+import math
 import unittest
 
 import setup_odrive as s
@@ -32,6 +33,7 @@ def board(firmware=(0, 5, 1), variant=24, volts=24.0, minor=6):
         "hw_version_variant": variant, "vbus_voltage": volts,
         "axis0.current_state": 1, "axis1.current_state": 1, "can.config.baud_rate": 250000,
         "can.set_baud_rate": None, "save_configuration": None, "reboot": None,
+        s.thermistor_path(firmware) + ".temperature": 21.0,
     })
     node = Node(paths)
     calls = []
@@ -72,6 +74,23 @@ class SetupTest(unittest.TestCase):
             s.write(node, s.identify(node, 24.0), wanted)
             self.assertEqual(calls, expected)
             self.assertEqual(s.differences(node, wanted), [])
+
+    def test_thermistor_polynomial_matches_the_sensor(self):
+        for celsius in range(0, 91, 5):
+            ohms = 10e3 * math.exp(3984 * (1 / (celsius + 273.15) - 1 / 298.15))
+            x = 3300 / (3300 + ohms)
+            found = sum(c * x**i for i, c in enumerate(s.THERMISTOR_POLYNOMIAL))
+            self.assertAlmostEqual(found, celsius, delta=1.0)
+
+    def test_broken_or_shorted_thermistor_is_refused(self):
+        for firmware in ((0, 5, 1), (0, 5, 6)):
+            node, _ = board(firmware)
+            s.check_thermistor(node, firmware)
+            parent, leaf = s.resolve(node, s.thermistor_path(firmware) + ".temperature")
+            for celsius in (s.THERMISTOR_POLYNOMIAL[0], sum(s.THERMISTOR_POLYNOMIAL), math.nan):
+                setattr(parent, leaf, celsius)
+                with self.assertRaises(s.Refused):
+                    s.check_thermistor(node, firmware)
 
     def test_nothing_starts_the_motor(self):
         for firmware in ((0, 5, 1), (0, 5, 6)):

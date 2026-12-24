@@ -1,0 +1,69 @@
+id,from,to,signal,wire,colour,cable
+M1,INLET:L,PSU:L,mains live,1.0 mm2 H05V-K or 18 AWG,brown (black at 120 V),mains_L
+M2,INLET:N,PSU:N,mains neutral,1.0 mm2 H05V-K or 18 AWG,blue (white at 120 V),mains_N
+M3,INLET:PE,PSU:FG,earth,1.0 mm2 H05V-K,green-yellow,mains_earth
+M4,PSU:FG,STUD,earth,1.0 mm2 H05V-K,green-yellow,earth_box
+M5,STUD,PLATE:PE,earth,1.0 mm2 H05V-K,green-yellow,
+M6,STUD,PANEL:PE,earth,1.0 mm2 H05V-K,green-yellow,
+M7,STUD,DOOR:PE,earth,1.0 mm2 H05V-K,green-yellow,
+P1,PSU:+V,W1,+24 V,1.5 mm2,red,supply_plus
+P2,PSU:-V,W2,0 V,1.5 mm2,black,supply_minus
+P3,W1,F1:in,+24 V,1.5 mm2,red,supply_plus
+P4,F1:out,K1:1,+24 V motor side,1.5 mm2,red,fuse_to_contactor
+P5,K1:2,K1:3,+24 V motor side,1.5 mm2,red,
+P6,K1:4,R1:1,+24 V motor side,1.5 mm2,red,contactor_to_inrush
+P7,R1:2,ODRIVE:DC+,+24 V motor side,1.5 mm2,red,inrush_to_drive
+P8,W2,ODRIVE:DC-,0 V,1.5 mm2,black,supply_minus
+P9,ODRIVE:AUX1,R2:1,brake,1.5 mm2,white,brake
+P10,ODRIVE:AUX2,R2:2,brake,1.5 mm2,white,brake
+P11,W1,F2:in,+24 V,1.5 mm2,red,supply_plus_2
+P12,F2:out,W3,+24 V control side,1.5 mm2,red,converter_feed
+P13,W3,U5:+Vin,+24 V control side,1.5 mm2,red,converter_feed
+P14,W2,U5:-Vin,0 V,1.5 mm2,black,converter_minus
+P15,U5:+Vo,PI:2,5 V,0.75 mm2,orange,pi_supply
+P16,U5:+Vo,PI:4,5 V,0.75 mm2,orange,pi_supply
+P17,U5:-Vo,PI:6,0 V Pi,0.75 mm2,black,pi_supply
+P18,U5:-Vo,PI:14,0 V Pi,0.75 mm2,black,pi_supply
+S1,W3,STOP:1a,+24 V control side,stop cable,white,stop_button
+S2,STOP:1b,K1:A1,contactor coil,stop cable,brown,stop_button
+S3,K1:A2,W2,0 V,0.5 mm2,black,
+S4,B:GPIO6,STOP:2a,stop to drive,stop cable,green,stop_button
+S5,B:GND,STOP:2b,0 V drive,stop cable,yellow,stop_button
+S6,PI:37,STOP:3a,stop to Pi,stop cable,grey,stop_button
+S7,PI:39,STOP:3b,0 V Pi,stop cable,pink,stop_button
+S8,A:GPIO26,PI:37,pull-up,0.14 mm2,grey,
+C1,HAT:CAN0_H,J3:3,CAN high,twisted pair,green,can
+C2,HAT:CAN0_L,J3:4,CAN low,twisted pair,green-white,can
+C3,HAT:CAN0_G,J3:5,CAN ground,same cable,brown,can
+B1,J3:1,B:3V3,3.3 V,shielded cable 1,white,shoulder_to_drive
+B2,J3:2,B:GND,0 V drive,shielded cable 1,brown,shoulder_to_drive
+B3,J3:8,B:SCK,clock,shielded cable 1,green,shoulder_to_drive
+B4,J3:9,B:MISO,data out,shielded cable 1,grey,shoulder_to_drive
+B5,J3:14,B:CS,chip select,shielded cable 1,pink,shoulder_to_drive
+B6,J3:16,B:GPIO6,stop to drive,shielded cable 2,white,shoulder_to_drive_2
+B7,J3:6,B:AVCC,3.3 V analog,shielded cable 2,brown,shoulder_to_drive_2
+B8,J3:7,B:AGND,analog ground,shielded cable 2,green,shoulder_to_drive_2
+B9,J3:13,B:GPIO3,motor temperature,shielded cable 2,grey,shoulder_to_drive_2
+T1,B:AVCC,NTC:1,motor temperature,0.14 mm2 twisted,red,thermistor
+T2,B:GPIO3,NTC:2,motor temperature,0.14 mm2 twisted,black,thermistor
+A1,PI:17,A:3V3,3.3 V,0.14 mm2,red,elbow_to_pi
+A2,PI:20,A:GND,0 V Pi,0.14 mm2,black,elbow_to_pi
+A3,PI:23,A:SCK,clock,0.14 mm2,yellow,elbow_to_pi
+A4,PI:19,A:MOSI,data in,0.14 mm2,green,elbow_to_pi
+A5,PI:21,A:MISO,data out,0.14 mm2,blue,elbow_to_pi
+A6,PI:24,A:CS,chip select,0.14 mm2,white,elbow_to_pi
+E1,XA:1,ELBOW:3V3,3.3 V,30 AWG silicone,red,elbow_encoder + spiral + upper_link
+E2,XA:2,ELBOW:GND,0 V Pi,30 AWG silicone,black,elbow_encoder + spiral + upper_link
+E3,XA:3,ELBOW:CLK,clock,30 AWG silicone,yellow,elbow_encoder + spiral + upper_link
+E4,XA:4,ELBOW:MOSI,data in,30 AWG silicone,green,elbow_encoder + spiral + upper_link
+E5,XA:5,ELBOW:MISO,data out,30 AWG silicone,blue,elbow_encoder + spiral + upper_link
+E6,XA:6,ELBOW:CS,chip select,30 AWG silicone,white,elbow_encoder + spiral + upper_link
+H1,XB:1,SHOULDER:3V3,3.3 V,30 AWG silicone in a braid,red,shoulder_encoder
+H2,XB:2,SHOULDER:GND,0 V drive,30 AWG silicone in a braid,black,shoulder_encoder
+H3,XB:3,SHOULDER:CLK,clock,30 AWG silicone in a braid,yellow,shoulder_encoder
+H4,XB:4,SHOULDER:GND,0 V drive,30 AWG silicone in a braid,green,shoulder_encoder
+H5,XB:5,SHOULDER:MISO,data out,30 AWG silicone in a braid,blue,shoulder_encoder
+H6,XB:6,SHOULDER:CS,chip select,30 AWG silicone in a braid,white,shoulder_encoder
+Z1,ODRIVE:M0A,MOTOR:1,phase,"motor's own, cut to length",any,motor_A
+Z2,ODRIVE:M0B,MOTOR:2,phase,"motor's own, cut to length",any,motor_B
+Z3,ODRIVE:M0C,MOTOR:3,phase,"motor's own, cut to length",any,motor_C

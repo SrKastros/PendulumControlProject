@@ -19,11 +19,13 @@ or connect anything. The last column says what to change.
 | The motor shaft ends bare and level with the mounting face | Look at the motor from below | Change `magnet_web`; without a visible shaft end the encoder needs another place |
 | Motor is 26 mm long and 50 mm wide | Caliper | `motor_length`, `motor_diameter` |
 | Holes 16 and 19 mm apart, M3, and 3.2 mm of screw is safe | Caliper; feel the depth with a toothpick | `motor_hole_spacing_*`, `motor_screw_l`. A long screw destroys the winding |
-| Encoder boards are round, 28 mm, with one flat edge | Compare with the drawing in the 3D model | See the table in `hardware/README.md` |
+| Encoder boards are 15 x 17 mm with holes 12.6 mm apart, scaled from the photo of one | Caliper | `board_*` |
+| ODrive board is about 140 x 50 mm | Ruler | `hardware/pendulum_cad/enclosure.py`. The tray has slots for other sizes |
 | Shaft is 4 mm | Caliper | `motor_shaft_d` |
 | Propeller adapter: 14 mm flange, 3 mm thick, M6 stud 14 mm long | Caliper | `adapter_*` |
 
-These names are in `hardware/parameters.yaml`. Generate the files again after a change.
+These names are in `hardware/parameters.yaml`. Generate the files again after a change. The last
+column of the [parts list](../hardware/parts.csv) names what is still open for every other part.
 
 ## Before connecting the motor
 
@@ -33,10 +35,11 @@ These names are in `hardware/parameters.yaml`. Generate the files again after a 
 | Board is a Makerbase ODrive 3.6 with two motor outputs | Label and logo | A one-motor ODrive-S has other connectors and does not fit this wiring |
 | Board is the 24 V version | Label; `setup_odrive.py` compares it with your multimeter | The 56 V version works with the same settings |
 | Firmware is 0.5.1 | `setup_odrive.py` prints it | `firmware` in `config/drive.json`; only 0.5.1 and 0.5.6 are supported |
-| Supply gives 24 V and at least 5 A | Its label | Keep the drive at 3 A |
-| Brake resistor is about 2 ohm | Multimeter | Pass the value to `setup_odrive.py` |
+| Mains voltage where the rig is used is not known: 120 V or 230 V | Measure it | Set the switch on the supply first, see [wiring.md](wiring.md) |
+| Supply is a Mean Well LRS-150-24 (24 V, 6.5 A) | Its label | Any 24 V supply of 5 A or more works, if its over-voltage trip lies above 25.7 V |
+| Brake resistor is 2 ohm and 50 W | Multimeter | Pass the value to `setup_odrive.py` |
 | Raspberry Pi 4 or 5 with an isolated CAN board as `can0` | Look | `can_interface` in `config/drive.json` |
-| Stop button on GPIO17 | Wiring | `gpio_line` in `config/drive.json`. On some Pi 5 systems the pins are on `/dev/gpiochip4` |
+| Stop button on GPIO26 | Wiring | `gpio_line` in `config/drive.json`. On some Pi 5 systems the pins are on `/dev/gpiochip4` |
 
 ## During the first runs
 
@@ -48,7 +51,7 @@ These names are in `hardware/parameters.yaml`. Generate the files again after a 
 | 5 A is safe without a propeller's airflow | Motor temperature after ten minutes | Lower `current_limit` and `torque_limit` |
 | Dry friction 0.008 N·m at the shoulder and 0.0002 N·m at the elbow, viscous 0.00001 N·m·s | Let the links swing freely and fit the log | `friction_coulomb`, `friction_viscous` |
 | Rotor inertia 2.5·10⁻⁵ kg·m² | Same log | `rotor_inertia`. It is 2% of the total |
-| The links weigh 69 g and 33 g | Kitchen scale | Sizes in `parameters.yaml`, or the printed parts are not solid |
+| The links weigh 63 g and 28 g | Kitchen scale. The tip collar alone is calculated as 5.2 g | Sizes in `parameters.yaml`, or the printed parts are not solid |
 | The plug in the shoulder cable lets go at 3 to 10 N | Pull it with a luggage scale | Leave pins out, or use a looser strip |
 | The shoulder cable needs no torque | Turn the upper link by hand | Not modelled |
 | No noticeable cogging | Turn the shaft by hand | Not modelled. The controllers may shake near upright |
