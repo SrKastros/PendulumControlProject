@@ -1,17 +1,29 @@
 {
   "note": "Generated from hardware/parameters.yaml. Do not edit by hand.",
-  "convention": "SI units. Angle 0 hangs down; positive is counter-clockwise seen from the front, a right-handed rotation about +X.",
+  "convention": "SI units. Both angles are 0 hanging down; positive is counter-clockwise seen from the front, a right-handed rotation about +X. The simulators' elbow angle is measured from the upper link.",
   "gravity": 9.81,
-  "moving_mass": 0.07393480446193544,
-  "pivot_to_com": 0.09976090669193133,
-  "com_offset_angle": -6.270059211388627e-08,
-  "inertia_about_com": 0.0007069934976048875,
-  "arm_inertia_about_pivot": 0.0014428103053563935,
+  "upper": {
+    "mass": 0.06649222971616771,
+    "joint_to_com": 0.0696208299343567,
+    "com_offset_angle": 0.007296910416121426,
+    "inertia_about_com": 0.0002697631264661581,
+    "friction_viscous": 1e-05,
+    "friction_coulomb": 0.008
+  },
+  "lower": {
+    "mass": 0.033392627966395576,
+    "joint_to_com": 0.07793275332968863,
+    "com_offset_angle": 0.006654945642292023,
+    "inertia_about_com": 0.00020055565863854187,
+    "friction_viscous": 1e-05,
+    "friction_coulomb": 0.0002
+  },
+  "upper_length": 0.15,
+  "lower_length": 0.2,
   "rotor_inertia": 2.5e-05,
-  "total_inertia_about_pivot": 0.0014678103053563935,
-  "gravity_torque_max": 0.07235662869758278,
-  "friction_viscous": 1e-05,
-  "friction_coulomb": 0.008,
+  "shoulder_travel_deg": 360.0,
+  "shoulder_gravity_torque": 0.09455013782157115,
+  "elbow_gravity_torque": 0.025529342290068004,
   "torque_constant": 0.02297,
   "torque_limit": 0.1,
   "current_limit": 5.0,
@@ -20,7 +32,6 @@
   "motor_pole_pairs": 7,
   "motor_phase_resistance": 0.145,
   "motor_phase_inductance": 5e-05,
-  "arm_length": 0.25,
-  "tip_radius": 0.2500499950009998,
-  "mechanism_status": "confirmed: direct drive, ReadyToSky 5010 360KV"
+  "tip_radius": 0.35003999600079977,
+  "mechanism_status": "double pendulum confirmed; assumed: one motor on the shoulder, free elbow, an encoder on each joint"
 }

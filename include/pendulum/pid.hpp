@@ -1,69 +1,61 @@
 /**
  * @file pid.hpp
- * @brief PID angle controller for the single pendulum, and its gain design.
+ * @brief PID control of the shoulder with a second PD loop on the elbow.
  */
 #pragma once
 
 #include "pendulum/controller.hpp"
-#include "pendulum/single_pendulum.hpp"
+#include "pendulum/linear_model.hpp"
 
 namespace pendulum {
 
-/// Gains of the PID controller.
+/// Gains of the two loops. Both act on the one motor.
 struct PidGains {
-    double proportional;  ///< Torque per angle error [N m/rad].
-    double integral;      ///< Torque per accumulated angle error [N m/(rad s)].
-    double derivative;    ///< Torque per rate [N m s/rad].
-};
-
-/// Closed-loop poles requested from designPid().
-struct PidPoles {
-    double natural_frequency;  ///< Frequency of the complex pair [rad/s].
-    double damping_ratio;      ///< Damping of the complex pair.
-    double integral_pole;      ///< Magnitude of the real pole of the integral action [rad/s].
+    double shoulder_proportional;  ///< [N m/rad]
+    double shoulder_integral;      ///< [N m/(rad s)]
+    double shoulder_derivative;    ///< [N m s/rad]
+    double elbow_proportional;     ///< [N m/rad]
+    double elbow_derivative;       ///< [N m s/rad]
 };
 
 /**
- * @brief Chooses the PID gains that place the three closed-loop poles.
+ * @brief Chooses the gains for a linear model and a cost.
  *
- * Matches \f$s^3 + \ldots\f$ of the linearised loop with
- * \f$(s^2 + 2\zeta\omega_n s + \omega_n^2)(s + p)\f$.
+ * One PID loop cannot hold two links with one motor, and tuning five gains by hand is hopeless.
+ * They come from the linear-quadratic regulator of the model with the integral of the shoulder
+ * angle added as a fifth state.
  *
- * @throws std::invalid_argument if a requested pole is not stable.
+ * @param model         Continuous-time model about upright.
+ * @param cost          Weights of the four states and of the torque.
+ * @param integral_cost Weight of the integral of the shoulder angle.
+ * @param period        Control period [s].
  */
-PidGains designPid(const LinearModel<2, 1>& continuous, const PidPoles& poles);
+PidGains designPid(const LinearModel<4, 1>& model, const QuadraticCost<4, 1>& cost,
+                   double integral_cost, double period);
 
-/**
- * @brief PID control of the pendulum angle around an equilibrium.
- *
- * - The equilibrium torque is fed forward, so the integral only handles model errors.
- * - The derivative acts on the measured rate, so a change of target causes no torque spike.
- * - The integral stops growing while the torque is saturated in the same direction.
- */
-class PidController final : public Controller<2, 1> {
+/// PID on the shoulder angle plus PD on the angle of the lower link.
+class PidController final : public Controller<4, 1> {
   public:
     /**
-     * @param gains  Controller gains.
+     * @param gains  Gains.
      * @param target Equilibrium to hold.
      * @param limits Torque limits.
-     * @param period Time between calls to compute() [s].
-     * @throws std::invalid_argument if a gain, the limits or the period is invalid.
+     * @param period Control period [s].
+     * @throws std::invalid_argument if a gain, limit or the period is invalid.
      */
-    PidController(const PidGains& gains, const Equilibrium<2, 1>& target,
+    PidController(const PidGains& gains, const Equilibrium<4, 1>& target,
                   const TorqueLimits<1>& limits, double period);
 
-    /// Computes the torque for the measured angle and rate [N m].
-    Vector<1> compute(const Vector<2>& state) override;
-
-    /// Clears the integral.
-    void reset() override;
+    /// Computes the torque [N m] and advances the integral, unless the torque is at its limit.
+    Vector<1> compute(const Vector<4>& state) override;
+    void reset() override { integral_ = 0.0; }
 
   private:
     PidGains gains_;
-    Equilibrium<2, 1> target_;
+    Equilibrium<4, 1> target_;
     TorqueLimits<1> limits_;
     double period_;
-    double integral_torque_ = 0.0;
+    double integral_ = 0.0;  ///< Integral of the shoulder error [rad s].
 };
 
 }  // namespace pendulum

@@ -1,10 +1,12 @@
 /**
  * @file pendulum_rig.cpp
- * @brief Runs the pendulum with its safety supervisor and operator screen, simulated or real.
+ * @brief Runs the double pendulum with its safety supervisor and operator screen, simulated or
+ * real.
  */
 #include <pthread.h>
 #include <sys/mman.h>
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -35,9 +37,9 @@ using namespace pendulum::rig;
 constexpr hw::Micros kPeriod = 2000;
 constexpr const char* kUsage =
     "Usage: pendulum_rig [options]\n"
-    "Runs the pendulum and serves its operator screen on this computer.\n\n"
+    "Runs the double pendulum and serves its operator screen on this computer.\n\n"
     "  --backend NAME     sim or odrive (default sim; odrive can move a real motor)\n"
-    "  --controller NAME  First controller: pid, mpc, neural or swingup (default mpc)\n"
+    "  --controller NAME  First controller: pid, mpc or neural (default mpc)\n"
     "  --window NAME      balance or full (default: full in sim, balance on odrive)\n"
     "  --port N           Port of the operator screen (default 8080)\n"
     "  --log FILE         Write every control cycle as CSV\n"
@@ -45,6 +47,7 @@ constexpr const char* kUsage =
     "  --monitor          Print the encoder count and drive state; sends no command\n"
     "  --drive FILE       Wiring and calibration (default config/drive.json)\n"
     "  --rig FILE         Rig parameters (default hardware/generated/plant_parameters.json)\n"
+    "  --plan FILE        Swing-up plan (default config/swing_up.json)\n"
     "  --policy FILE      Neural network weights (default config/policy.json)\n"
     "  --help             Show this text\n";
 
@@ -59,6 +62,7 @@ struct Arguments {
     std::optional<double> headless;
     std::string drive = PENDULUM_DRIVE_FILE;
     std::string rig = PENDULUM_RIG_FILE;
+    std::string plan = PENDULUM_SWING_UP_FILE;
     std::string policy = PENDULUM_POLICY_FILE;
 };
 
@@ -124,6 +128,8 @@ Arguments parse(const std::vector<std::string>& words) {
             a.drive = value;
         } else if (name == "--rig") {
             a.rig = value;
+        } else if (name == "--plan") {
+            a.plan = value;
         } else if (name == "--policy") {
             a.policy = value;
         } else {
@@ -200,32 +206,43 @@ int runHeadless(double seconds, hw::Window window, hw::ControlLoop& loop, Backen
             std::this_thread::sleep_for(std::chrono::milliseconds(25));  // Lets the log catch up.
         }
     }
-    const double error = std::abs(wrapAngle(last.angle - kPi)) * 180.0 / kPi;
-    const bool upright = last.mode == hw::Mode::Active && error < 1.5;
+    const double error = std::max(std::abs(wrapAngle(last.state[0] - kPi)),
+                                  std::abs(wrapAngle(last.state[1] - kPi))) *
+                         180.0 / kPi;
+    const bool upright = last.mode == hw::Mode::Active && error < 5.0;
     std::cout << "Mode " << hw::modeName(last.mode) << ", faults " << hw::faultNames(last.faults)
-              << ", angle error " << error << " deg: " << (upright ? "balanced" : "not balanced")
-              << "\n";
+              << ", links within " << error
+              << " deg of upright: " << (upright ? "balanced" : "not balanced") << "\n";
     return upright ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
-/// Shows what the drive reports, for finding the zero and direction of the encoder.
+/// Shows what the drive and both encoders report, for finding their zeros and directions.
 int runMonitor(const hw::RigConfig& config) {
     hw::CanDrive drive(config.drive);
+    hw::SpiElbowEncoder elbow(config.elbow_encoder.device, config.elbow_encoder.mounting);
     std::cout << "Listening on "
-              << config.drive.interface << ". Turn the arm by hand; press Ctrl+C to end.\n";
+              << config.drive.interface << ". Turn the links by hand; press Ctrl+C to end.\n";
     while (!quit) {
         drive.requestReports();
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
         const hw::DriveFeedback f = drive.feedback();
-        std::cout << "\rcount ";
+        std::cout << "\rshoulder count ";
         if (const auto count = drive.count()) {
             std::cout << *count;
         } else {
             std::cout << "none";
         }
-        std::cout << "  angle " << f.motor_angle * 180.0 / kPi << " deg  bus " << f.bus_voltage
-                  << " V  state " << static_cast<int>(f.state) << "  error 0x" << std::hex
-                  << f.axis_error << std::dec << "        " << std::flush;
+        std::cout << "  angle " << f.motor_angle * 180.0 / kPi << " deg  elbow count ";
+        const hw::ElbowSample e = elbow.read();
+        if (const auto count = elbow.count()) {
+            std::cout << *count << "  angle " << e.angle * 180.0 / kPi << " deg"
+                      << (e.magnet_ok ? "" : " (check the magnet)");
+        } else {
+            std::cout << "none";
+        }
+        std::cout << "  bus " << f.bus_voltage << " V  state " << static_cast<int>(f.state)
+                  << "  error 0x" << std::hex << f.axis_error << std::dec << "        "
+                  << std::flush;
     }
     std::cout << "\n";
     return EXIT_SUCCESS;
@@ -236,12 +253,13 @@ std::vector<hw::NamedController> makeControllers(const Arguments& a, const Rig& 
     ControllerOptions options;
     options.period = static_cast<double>(kPeriod) * 1e-6;
     options.policy_file = a.policy;
+    // Swinging up leaves the balance window, so there the controllers only balance.
+    if (window == hw::Window::Full) {
+        options.swing_up_file = a.plan;
+    }
     std::vector<hw::NamedController> result;
     for (const std::string& name : controllerNames()) {
-        // Swinging up leaves the balance window, so it is not offered there.
-        if (name != "swingup" || window == hw::Window::Full) {
-            result.push_back({name, makeController(name, rig, options)});
-        }
+        result.push_back({name, makeController(name, rig, options)});
     }
     return result;
 }
@@ -256,25 +274,29 @@ int run(const Arguments& a) {
         return runMonitor(config);
     }
     if (a.real && !config.calibrated) {
-        throw std::runtime_error("the encoder zero in " + a.drive +
+        throw std::runtime_error("an encoder zero in " + a.drive +
                                  " is not set. Find it with --monitor, as docs/bring-up.md shows");
     }
 
     const hw::Window window = a.window.value_or(a.real ? hw::Window::Balance : hw::Window::Full);
     const hw::SafetyConfig limits = hw::safetyLimits(rig, config, window);
     const auto backend = a.real ? makeHardware(config) : makeSimulation(rig, config);
-    hw::ControlLoop loop(backend->drive(), backend->armEncoder(), backend->estop(), limits,
-                         makeControllers(a, rig, window));
+    hw::ControlLoop loop(DoublePendulum(rig.pendulum), backend->drive(), backend->elbowEncoder(),
+                         backend->estop(), limits, makeControllers(a, rig, window));
     if (!loop.selectController(a.controller)) {
-        throw std::invalid_argument("controller '" + a.controller +
-                                    "' does not exist or needs --window full");
+        throw std::invalid_argument("controller '" + a.controller + "' does not exist");
+    }
+    if (!a.real) {
+        loop.confirmCable();  // The simulated links start hanging, with a straight cable.
     }
     Telemetry telemetry(a.log);
     if (a.headless) {
         return runHeadless(*a.headless, window, loop, *backend, telemetry);
     }
 
-    const Server server(loop, *backend, telemetry, {limits, PENDULUM_UI_DIR, a.port});
+    const Server server(
+        loop, *backend, telemetry,
+        {limits, rig.pendulum.upper_length, rig.lower_length, PENDULUM_UI_DIR, a.port});
     std::cout << (a.real ? "REAL MOTOR. Keep the stop button within reach.\n" : "Simulation.\n")
               << "Open http://localhost:" << a.port << " (Ctrl+C ends the program)\n"
               << std::flush;

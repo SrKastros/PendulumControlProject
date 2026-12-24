@@ -15,10 +15,10 @@ bool stale(Micros now, Micros stamp, Micros limit) { return stamp < 0 || now - s
 
 std::string faultNames(std::uint32_t faults) {
     static const char* const names[] = {
-        "EstopOpen",      "HeartbeatLost", "MotorAngleLost",   "DriveError",      "DriveNotArmed",
-        "ArmEncoderLost", "Magnet",        "EncodersDisagree", "AngleLimit",      "SpeedLimit",
-        "BusVoltage",     "LoopOverrun",   "BadCommand",       "ArmTimeout",      "EncoderFrozen",
-        "OperatorStop",   "OperatorLost",  "ForeignSender",    "RestCheckMissing"};
+        "EstopOpen",        "HeartbeatLost", "MotorAngleLost",  "DriveError",       "DriveNotArmed",
+        "ElbowEncoderLost", "Magnet",        "ElbowSpeedLimit", "AngleLimit",       "SpeedLimit",
+        "BusVoltage",       "LoopOverrun",   "BadCommand",      "ArmTimeout",       "EncoderFrozen",
+        "OperatorStop",     "OperatorLost",  "ForeignSender",   "RestCheckMissing", "TurnsUnknown"};
     std::string text;
     for (std::size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
         if (faults & (1u << i)) {
@@ -29,65 +29,62 @@ std::string faultNames(std::uint32_t faults) {
 }
 
 SafetySupervisor::SafetySupervisor(const SafetyConfig& config)
-    : cfg_(config), rest_(config.rest_tolerance, config.rest_time) {
-    if (!(cfg_.angle_min < cfg_.angle_max)) {
-        throw std::invalid_argument("SafetyConfig: set angle_min below angle_max");
+    : cfg_(config), rest_(config.rest_shoulder, config.rest_lower, config.rest_time) {
+    if (!(cfg_.shoulder_travel > 0.0) || !(cfg_.balance_window >= 0.0) ||
+        !(cfg_.shoulder_speed > 0.0) || !(cfg_.elbow_speed > 0.0)) {
+        throw std::invalid_argument("SafetyConfig: limits must be positive");
     }
 }
 
-void SafetySupervisor::FrozenCheck::add(double reading, Micros time) {
+void SafetySupervisor::Joint::add(double wrapped, Micros time, double filter) {
     if (time == stamp) {
         return;
     }
-    repeats = stamp >= 0 && reading == value ? repeats + 1 : 0;
-    value = reading;
+    if (stamp < 0) {
+        angle = wrapped;
+    } else {
+        const double delta = wrapAngle(wrapped - angle);
+        const double span = static_cast<double>(time - stamp) * 1e-6;
+        angle += delta;
+        speed += (delta / span - speed) * span / (filter + span);
+        repeats = wrapped == reading ? repeats + 1 : 0;
+    }
+    reading = wrapped;
     stamp = time;
 }
 
-double SafetySupervisor::nearestTurn(double angle) const {
-    const double middle = 0.5 * (cfg_.angle_min + cfg_.angle_max);
-    return middle + wrapAngle(angle - middle);
-}
-
-void SafetySupervisor::track(double angle, Micros stamp) {
-    if (!have_angle_) {
-        angle_ = angle;
-        have_angle_ = true;
-    } else if (stamp > angle_time_) {
-        const double delta = wrapAngle(angle - angle_);
-        const double span = static_cast<double>(stamp - angle_time_) * 1e-6;
-        angle_ += delta;
-        speed_ += (delta / span - speed_) * span / (cfg_.speed_filter + span);
-        if (mode_ == Mode::Disarmed) {
-            rest_.add(wrapAngle(angle), stamp);
-        }
+void SafetySupervisor::updateAngles(const SupervisorInput& in) {
+    if (stale(in.now, in.drive.angle_time, cfg_.turns_timeout)) {
+        turns_known_ = false;
     }
-    angle_time_ = stamp;
-    if (mode_ != Mode::Arming && mode_ != Mode::Active) {
-        // Upright can be reached from either side and reads +180 or -180 degrees. Until a run
-        // starts, count the turn closest to the middle of the allowed window.
-        angle_ = nearestTurn(angle_);
-    }
-}
-
-void SafetySupervisor::updateAngle(const SupervisorInput& in) {
     if (in.drive.angle_time >= 0) {
-        motor_frozen_.add(in.drive.motor_angle, in.drive.angle_time);
+        turns_known_ = turns_known_ && in.drive.angle_time - shoulder_.stamp <= cfg_.turns_timeout;
+        shoulder_.add(in.drive.motor_angle, in.drive.angle_time, cfg_.speed_filter);
     }
-    if (!cfg_.has_arm_encoder) {
-        if (in.drive.angle_time >= 0) {
-            track(in.drive.motor_angle, in.drive.angle_time);
-        }
-        return;
+    if (in.cable_checked) {
+        cable_checked_ = in.now;
     }
-    const bool good = in.arm.valid && std::isfinite(in.arm.angle);
-    bad_arm_ = good ? 0 : bad_arm_ + 1;
-    bad_magnet_ = good && !in.arm.magnet_ok ? bad_magnet_ + 1 : 0;
-    if (!good) {
-        return;
+    // The first angle may arrive some cycles after the operator's answer.
+    if (mode_ == Mode::Disarmed && !stale(in.now, cable_checked_, cfg_.turns_timeout) &&
+        !stale(in.now, in.drive.angle_time, cfg_.angle_timeout)) {
+        cable_checked_ = -1;
+        turns_known_ = true;
+        shoulder_.angle = wrapAngle(shoulder_.angle);
     }
-    arm_frozen_.add(in.arm.angle, in.now);
-    track(in.arm.angle, in.now);
+    bool good = in.elbow.valid && std::isfinite(in.elbow.angle);
+    if (good) {
+        const double before = last_elbow_.value_or(in.elbow.angle);
+        last_elbow_ = in.elbow.angle;
+        good = std::abs(wrapAngle(in.elbow.angle - before)) <= cfg_.elbow_jump;
+    }
+    bad_elbow_ = good ? 0 : bad_elbow_ + 1;
+    bad_magnet_ = good && !in.elbow.magnet_ok ? bad_magnet_ + 1 : 0;
+    if (good) {
+        elbow_.add(in.elbow.angle, in.now, cfg_.speed_filter);
+    }
+    if (mode_ == Mode::Disarmed && good && shoulder_.stamp >= 0) {
+        rest_.add(shoulder_.angle, elbow_.angle, in.now);
+    }
 }
 
 std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
@@ -112,33 +109,28 @@ std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
     if (d.foreign_sender) {
         f |= kForeignSender;
     }
-    if (cfg_.has_arm_encoder && (!have_angle_ || bad_arm_ >= cfg_.bad_samples)) {
-        f |= kArmEncoderLost;
+    if (elbow_.stamp < 0 || bad_elbow_ >= cfg_.bad_samples) {
+        f |= kElbowEncoderLost;
     }
     if (bad_magnet_ >= cfg_.bad_samples) {
         f |= kMagnet;
     }
-
-    if (motor_frozen_.repeats >= cfg_.frozen_samples ||
-        arm_frozen_.repeats >= cfg_.frozen_samples) {
+    if (shoulder_.repeats >= cfg_.frozen_samples || elbow_.repeats >= cfg_.frozen_samples) {
         f |= kEncoderFrozen;
     }
 
-    const bool comparable =
-        cfg_.has_arm_encoder && have_angle_ && bad_arm_ == 0 && d.angle_time >= 0;
-    if (comparable) {
-        const bool apart = std::abs(wrapAngle(angle_ - d.motor_angle)) > cfg_.max_disagreement;
-        disagree_ = apart ? disagree_ + 1 : 0;
-    }
-    if (disagree_ >= cfg_.bad_samples) {
-        f |= kEncodersDisagree;
-    }
-
-    if (angle_ < cfg_.angle_min || angle_ > cfg_.angle_max) {
+    const auto offUpright = [](double angle) { return std::abs(wrapAngle(angle - kPi)); };
+    const double lower = shoulder_.angle + elbow_.angle;
+    if (std::abs(shoulder_.angle) > cfg_.shoulder_travel ||
+        (cfg_.balance_window > 0.0 &&
+         std::max(offUpright(shoulder_.angle), offUpright(lower)) > cfg_.balance_window)) {
         f |= kAngleLimit;
     }
-    if (std::abs(speed_) > cfg_.speed_limit) {
+    if (std::abs(shoulder_.speed) > cfg_.shoulder_speed) {
         f |= kSpeedLimit;
+    }
+    if (std::abs(elbow_.speed) > cfg_.elbow_speed) {
+        f |= kElbowSpeedLimit;
     }
     if (stale(in.now, d.bus_time, cfg_.bus_timeout) ||
         !(d.bus_voltage >= cfg_.bus_min && d.bus_voltage <= cfg_.bus_max)) {
@@ -164,7 +156,7 @@ void SafetySupervisor::observe(const SupervisorInput& in) {
     last_reset_request_ = in.reset_request;
 
     input_ = in;
-    updateAngle(in);
+    updateAngles(in);
     now_bad_ = check(in);
 }
 
@@ -179,14 +171,16 @@ SupervisorOutput SafetySupervisor::decide(double requested_torque) {
     switch (mode_) {
         case Mode::Disarmed:
             // Faults are only shown here. They block arming and clear by themselves.
-            faults_ = now_bad | (rest_.passed() ? kNone : kRestCheckMissing);
+            faults_ = now_bad | (rest_.passed() ? kNone : kRestCheckMissing) |
+                      (turns_known_ ? kNone : kTurnsUnknown);
             // A drive whose watchdog ran out before this program started needs this to recover.
             if (reset_edge_ && in.estop_closed && now_bad != kNone) {
                 mode_ = Mode::Recovering;
                 mode_since_ = in.now;
                 return {DriveAction::ClearErrors, 0.0};
             }
-            if (arm_edge_ && faults_ == kNone && std::abs(speed_) < cfg_.arming_speed) {
+            if (arm_edge_ && faults_ == kNone && std::abs(shoulder_.speed) < cfg_.arming_speed &&
+                std::abs(elbow_.speed) < cfg_.arming_speed) {
                 mode_ = Mode::Arming;
                 mode_since_ = in.now;
                 zero_sent_ = 0;
@@ -250,8 +244,8 @@ SupervisorOutput SafetySupervisor::decide(double requested_torque) {
             return {DriveAction::Silent, 0.0};
 
         case Mode::Recovering:
-            // A fallen arm lies outside a balance window. That blocks arming but not the reset,
-            // because the arm has to hang for the next rest check anyway.
+            // Fallen links lie outside a balance window. That blocks arming but not the reset,
+            // because they have to hang for the next rest check anyway.
             if ((now_bad & ~static_cast<std::uint32_t>(kAngleLimit)) == kNone) {
                 faults_ = kNone;
                 mode_ = Mode::Disarmed;

@@ -13,7 +13,6 @@
 #include <iostream>
 #include <random>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "pendulum/controllers.hpp"
@@ -29,32 +28,42 @@ constexpr int kFirstExamples = 40000;
 constexpr int kRounds = 5;
 constexpr int kRunsPerRound = 200;
 constexpr int kPeriodsPerRun = 1000;
-constexpr int kKeepEvery = 10;  // Neighbouring samples are nearly equal, so most are skipped.
+constexpr int kKeepEvery = 10;   // Neighbouring samples are nearly equal, so most are skipped.
+constexpr double kFallen = 0.8;  // A link this far from upright cannot be caught [rad].
 
 /// The expert without memory, so that one state always gives one torque.
 class Expert {
   public:
     explicit Expert(const Rig& rig) : mpc_(makeMpc(rig, kPeriod, 0.0)) {}
 
-    PolicyExample label(const Vector<2>& error) {
+    PolicyExample label(const Vector<4>& error) {
         mpc_->reset();
-        return {error, mpc_->compute(Vector<2>(kPi + error(0), error(1)))(0)};
+        return {error, mpc_->compute(DoublePendulum::upright().state + error)(0)};
     }
 
   private:
-    std::unique_ptr<Controller<2, 1>> mpc_;
+    std::unique_ptr<Controller<4, 1>> mpc_;
 };
 
+/// Errors from upright, in the proportions that occur while balancing.
+Vector<4> randomError(std::mt19937_64& generator, double size) {
+    std::normal_distribution<double> normal(0.0, size);
+    return {normal(generator), 0.5 * normal(generator), 5.0 * normal(generator),
+            4.0 * normal(generator)};
+}
+
 /// A rig with up to 20% more or less mass and friction, so the network does not rely on exact ones.
-SinglePendulum randomPlant(const Rig& rig, std::mt19937_64& generator) {
+DoublePendulum randomPlant(const Rig& rig, std::mt19937_64& generator) {
     std::uniform_real_distribution<double> factor(0.8, 1.2);
-    SinglePendulumParameters p = rig.pendulum;
-    const double mass = factor(generator);
-    p.mass *= mass;
-    p.com_inertia *= mass;
-    p.viscous_friction *= factor(generator);
-    p.coulomb_friction *= factor(generator);
-    return SinglePendulum(p);
+    DoublePendulumParameters p = rig.pendulum;
+    for (LinkParameters* link : {&p.upper, &p.lower}) {
+        const double mass = factor(generator);
+        link->mass *= mass;
+        link->com_inertia *= mass;
+        link->viscous_friction *= factor(generator);
+        link->coulomb_friction *= factor(generator);
+    }
+    return DoublePendulum(p);
 }
 
 int run(const std::string& rig_file, const std::string& output) {
@@ -63,28 +72,28 @@ int run(const std::string& rig_file, const std::string& output) {
     const double limit = rig.torque_limits.max(0);
     Expert expert(rig);
     std::mt19937_64 generator(1);
-    std::uniform_real_distribution<double> any_angle(-kPi, kPi);
-    std::normal_distribution<double> rate(0.0, 5.0);
-    std::normal_distribution<double> near(0.0, 0.15);
 
     std::vector<PolicyExample> examples;
+    examples.reserve(kFirstExamples);
     for (int i = 0; i < kFirstExamples; ++i) {
         // Half of the examples are close to upright, where accuracy matters most.
-        const Vector<2> error = i % 2 == 0 ? Vector<2>(any_angle(generator), rate(generator))
-                                           : Vector<2>(near(generator), 5.0 * near(generator));
-        examples.push_back(expert.label(error));
+        examples.push_back(expert.label(randomError(generator, i % 2 == 0 ? 0.25 : 0.04)));
     }
 
     TrainingOptions options;
     NeuralPolicy policy = trainPolicy(examples, limit, options);
     for (int round = 1; round <= kRounds; ++round) {
         std::cout << "Round " << round << ": " << examples.size() << " examples, torque error "
-                  << policyError(policy, examples) << " N m\n";
+                  << policyError(policy, examples) << " N m\n"
+                  << std::flush;
         for (int i = 0; i < kRunsPerRound; ++i) {
-            const SinglePendulum plant = randomPlant(rig, generator);
-            Vector<2> state(kPi + any_angle(generator), 0.4 * rate(generator));
+            const DoublePendulum plant = randomPlant(rig, generator);
+            Vector<4> state = DoublePendulum::upright().state + randomError(generator, 0.12);
             for (int k = 0; k < kPeriodsPerRun; ++k) {
-                const Vector<2> error(wrapAngle(state(0) - kPi), state(1));
+                const Vector<4> error = stateError<4>(state, DoublePendulum::upright().state);
+                if (error.head<2>().cwiseAbs().maxCoeff() > kFallen) {
+                    break;
+                }
                 if (k % kKeepEvery == 0) {
                     examples.push_back(expert.label(error));
                 }

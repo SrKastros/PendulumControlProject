@@ -16,10 +16,14 @@ namespace {
 using Weights = NeuralPolicy::Weights;
 using Batch = Eigen::MatrixXd;
 
-constexpr double kRateScale = 10.0;  // Rate that counts as one unit at the network input [rad/s].
-constexpr const char* kFormat = "pendulum-policy-2-32-32-1";
+constexpr const char* kFormat = "pendulum-policy-4-32-32-1";
 
-Vector<2> scale(const Vector<2>& error) { return {error(0) / kPi, error(1) / kRateScale}; }
+/// Makes the inputs that occur while balancing about one unit large.
+Vector<4> scale(const Vector<4>& error) {
+    constexpr double kAngle = 0.3;  // [rad]
+    constexpr double kRate = 2.5;   // [rad/s]
+    return {error(0) / kAngle, error(1) / kAngle, error(2) / kRate, error(3) / kRate};
+}
 
 /// Calls a function on each weight matrix, for one or several sets of weights at once.
 template <typename Function, typename... Sets>
@@ -67,7 +71,6 @@ Weights randomWeights(std::mt19937_64& generator) {
         matrix = matrix.unaryExpr([&](double) { return normal(generator); }).eval();
     };
     fill(w.input);
-    w.input *= 3.0;  // The inputs stay below one, so steeper neurons are needed to divide them up.
     fill(w.input_bias);
     fill(w.hidden);
     fill(w.hidden_bias);
@@ -124,7 +127,7 @@ double NeuralPolicy::evaluate(const Vector<kInputs>& scaled) const {
     return std::tanh((weights_.output * second).value());
 }
 
-Vector<1> NeuralPolicy::operator()(const Vector<2>& error) const {
+Vector<1> NeuralPolicy::operator()(const Vector<4>& error) const {
     const Vector<kInputs> scaled = scale(error);
     return Vector<1>(0.5 * max_torque_ * (evaluate(scaled) - evaluate(-scaled)));
 }
@@ -196,7 +199,7 @@ NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples, double max_
              first += static_cast<std::size_t>(options.batch)) {
             const auto count = static_cast<Eigen::Index>(
                 std::min(order.size() - first, static_cast<std::size_t>(options.batch)));
-            Batch inputs(2, count);
+            Batch inputs(NeuralPolicy::kInputs, count);
             Batch wanted(1, count);
             for (Eigen::Index i = 0; i < count; ++i) {
                 const PolicyExample& example = examples[order[first + static_cast<std::size_t>(i)]];

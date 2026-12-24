@@ -10,68 +10,42 @@
 namespace pendulum {
 namespace {
 
-using test::doubleLinks;
-using test::frictionless;
-using test::frictionlessDoubleLinks;
-using test::rigParameters;
-
-constexpr double kStep = 0.0005;  // The simulator's default integration step.
-
-/// Largest energy change during a free swing, relative to the starting energy.
-template <typename Model>
-double energyDrift(const Model& model, typename Model::State state, double duration) {
-    const double start = model.energy(state);
-    double drift = 0.0;
-    for (int i = 0; i < static_cast<int>(duration / kStep); ++i) {
-        state = rk4Step(model, state, Model::Input::Zero(), kStep);
-        drift = std::max(drift, std::abs(model.energy(state) - start));
-    }
-    return drift / start;
-}
-
-TEST(SinglePendulum, ConservesEnergyWithoutFriction) {
-    // The old Python simulator gained enough energy from this start to go over the top.
-    EXPECT_LT(energyDrift(SinglePendulum(frictionless()), {3.0, 0.0}, 60.0), 1e-8);
-}
+using Input = DoublePendulum::Input;
+using State = DoublePendulum::State;
 
 TEST(DoublePendulum, ConservesEnergyWithoutFriction) {
-    EXPECT_LT(energyDrift(DoublePendulum(frictionlessDoubleLinks()), {2.0, 2.6, 0.0, 0.0}, 60.0),
-              1e-6);
-}
-
-TEST(SinglePendulum, SmallSwingHasTheAnalyticPeriod) {
-    const SinglePendulum model(frictionless());
-    const double period = 2.0 * kPi * std::sqrt(model.inertia() / model.gravityTorque());
-    const int steps = 10000;
-    SinglePendulum::State state(1e-4, 0.0);
-    for (int i = 0; i < steps; ++i) {
-        state = rk4Step(model, state, SinglePendulum::Input::Zero(), period / steps);
+    constexpr double kStep = 0.0005;  // The simulator's default integration step.
+    const DoublePendulum model(test::frictionless());
+    State state(2.0, 2.6, 0.0, 0.0);
+    const double start = model.energy(state);
+    double drift = 0.0;
+    for (int i = 0; i < static_cast<int>(60.0 / kStep); ++i) {
+        state = rk4Step(model, state, Input::Zero(), kStep);
+        drift = std::max(drift, std::abs(model.energy(state) - start));
     }
-    EXPECT_NEAR(state(0), 1e-4, 1e-11);
-    EXPECT_NEAR(state(1), 0.0, 1e-9);
+    EXPECT_LT(drift / start, 1e-6);
 }
 
 TEST(Integrator, ErrorFallsWithTheFourthPowerOfTheStep) {
-    const SinglePendulum model(frictionless());
+    const DoublePendulum model(test::frictionless());
     const auto run = [&](int steps) {
-        SinglePendulum::State state(2.0, 0.0);
+        State state(2.0, 1.0, 0.0, 0.0);
         for (int i = 0; i < steps; ++i) {
-            state = rk4Step(model, state, SinglePendulum::Input::Zero(), 1.0 / steps);
+            state = rk4Step(model, state, Input::Zero(), 0.5 / steps);
         }
         return state;
     };
-    const SinglePendulum::State exact = run(20000);
+    const State exact = run(20000);
     const double ratio = (run(400) - exact).norm() / (run(800) - exact).norm();
     EXPECT_NEAR(std::log2(ratio), 4.0, 0.2);
 }
 
-/// Energy must change exactly as fast as the motors and friction exchange it.
-template <typename Model>
-void expectPowerBalance(const Model& model) {
+TEST(DoublePendulum, EnergyMatchesMotorAndFrictionPower) {
+    const DoublePendulum model(test::links());
     for (int i = 0; i < 100; ++i) {
-        const typename Model::State state = 3.0 * Model::State::Random();
-        const typename Model::Input torque = Model::Input::Random();
-        const typename Model::State rate = model.derivative(state, torque);
+        const State state = 3.0 * State::Random();
+        const Input torque = Input::Random();
+        const State rate = model.derivative(state, torque);
         const double h = 1e-6;
         const double change =
             (model.energy(state + h * rate) - model.energy(state - h * rate)) / (2.0 * h);
@@ -79,18 +53,10 @@ void expectPowerBalance(const Model& model) {
     }
 }
 
-TEST(SinglePendulum, EnergyMatchesMotorAndFrictionPower) {
-    expectPowerBalance(SinglePendulum(rigParameters()));
-}
-
-TEST(DoublePendulum, EnergyMatchesMotorAndFrictionPower) {
-    expectPowerBalance(DoublePendulum(doubleLinks()));
-}
-
-TEST(SinglePendulum, FrictionOnlyRemovesEnergy) {
-    const SinglePendulum model(rigParameters());
-    for (const double rate : {-5.0, -0.01, 0.01, 5.0}) {
-        EXPECT_LT(model.power({0.3, rate}, SinglePendulum::Input::Zero()), 0.0);
+TEST(DoublePendulum, FrictionOnlyRemovesEnergy) {
+    const DoublePendulum model(test::links());
+    for (int i = 0; i < 100; ++i) {
+        EXPECT_LT(model.power(5.0 * State::Random(), Input::Zero()), 0.0);
     }
 }
 
@@ -109,15 +75,16 @@ double lagrangian(const DoublePendulumParameters& p, const Vector<2>& q, const V
 }
 
 TEST(DoublePendulum, SatisfiesTheEulerLagrangeEquations) {
-    const DoublePendulumParameters p = doubleLinks();
+    const DoublePendulumParameters p = test::withoutDryFriction();
     const DoublePendulum model(p);
     const double h = 1e-4;
     for (int trial = 0; trial < 50; ++trial) {
-        const DoublePendulum::State state = 3.0 * DoublePendulum::State::Random();
-        const DoublePendulum::Input torque = DoublePendulum::Input::Random();
+        const State state = 3.0 * State::Random();
+        const Input torque = Input::Random();
+        const Vector<2> push = Vector<2>::Random();
         const Vector<2> q = state.head<2>();
         const Vector<2> w = state.tail<2>();
-        const Vector<2> acceleration = model.derivative(state, torque).tail<2>();
+        const Vector<2> acceleration = model.derivative(state, torque, push).tail<2>();
 
         const auto momentum = [&](const Vector<2>& angle, const Vector<2>& rate) {
             Vector<2> result;
@@ -136,37 +103,29 @@ TEST(DoublePendulum, SatisfiesTheEulerLagrangeEquations) {
             const Vector<2> d = h * Vector<2>::Unit(i);
             slope(i) = (lagrangian(p, q + d, w) - lagrangian(p, q - d, w)) / (2 * h);
         }
-        // Joint 2 acts between the links, so it pushes them in opposite directions.
-        const double joint1 = torque(0) - p.upper.viscous_friction * w(0);
-        const double joint2 = torque(1) - p.lower.viscous_friction * (w(1) - w(0));
-        const Vector<2> force(joint1 - joint2, joint2);
-        EXPECT_LT((momentum_rate - slope - force).norm(), 1e-5);
+        // The motor turns only the upper link. Elbow friction pushes the links in opposite
+        // directions.
+        const double elbow = p.lower.viscous_friction * (w(1) - w(0));
+        const Vector<2> force(torque(0) - p.upper.viscous_friction * w(0) + elbow, -elbow);
+        EXPECT_LT((momentum_rate - slope - force - push).norm(), 1e-5);
     }
 }
 
-TEST(SinglePendulum, EquilibriumTorqueHoldsAnyAngle) {
-    const SinglePendulum model(rigParameters());
-    for (const double angle : {0.0, 0.7, kPi / 2.0, kPi}) {
-        const auto point = model.equilibriumAt(angle);
-        EXPECT_LT(model.derivative(point.state, point.input).norm(), 1e-12);
-    }
-}
-
-TEST(DoublePendulum, EquilibriumTorquesHoldAnyAngles) {
-    const DoublePendulum model(doubleLinks());
-    const auto point = model.equilibriumAt(0.7, 2.1);
-    EXPECT_LT(model.derivative(point.state, point.input).norm(), 1e-12);
+TEST(DoublePendulum, StandsUprightAndHangsWithoutTorque) {
+    const DoublePendulum model(test::links());
+    const auto upright = DoublePendulum::upright();
+    EXPECT_LT(model.derivative(upright.state, upright.input).norm(), 1e-12);
+    EXPECT_EQ(model.derivative(State::Zero(), Input::Zero()).norm(), 0.0);
 }
 
 TEST(Parameters, RejectsUnphysicalValues) {
-    SinglePendulumParameters single = rigParameters();
-    single.mass = 0.0;
-    EXPECT_THROW(SinglePendulum{single}, std::invalid_argument);
-    single.mass = std::numeric_limits<double>::quiet_NaN();
-    EXPECT_THROW(SinglePendulum{single}, std::invalid_argument);
-
-    DoublePendulumParameters links = doubleLinks();
+    DoublePendulumParameters links = test::links();
     links.lower.viscous_friction = -1.0;
+    EXPECT_THROW(DoublePendulum{links}, std::invalid_argument);
+    links = test::links();
+    links.upper.mass = 0.0;
+    EXPECT_THROW(DoublePendulum{links}, std::invalid_argument);
+    links.upper.mass = std::numeric_limits<double>::quiet_NaN();
     EXPECT_THROW(DoublePendulum{links}, std::invalid_argument);
 }
 

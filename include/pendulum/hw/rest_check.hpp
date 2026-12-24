@@ -1,32 +1,49 @@
 /// @file rest_check.hpp
-/// @brief Before each run, checks that the encoder reads about zero with the arm hanging still.
+/// @brief Before each run, checks that both encoders read right while the links hang still.
 ///
-/// On the ReadyToSky 5010 the magnet is only glued to the shaft, and the arm is held by a nut
-/// that reversing torque can loosen. Either slip shows up as a wrong angle at rest.
-/// Friction can hold the arm several degrees off the bottom, so small slips stay hidden.
+/// The magnets are glued and the upper link is held by a nut that reversing torque can loosen.
+/// Any slip shows up as a wrong angle at rest. The motor's friction can hold the upper link several
+/// degrees off, but the lower link hangs from ball bearings and points straight down. It works as a
+/// plumb line: the sum of both readings must be close to zero.
 #pragma once
 
 #include <cmath>
 
 #include "pendulum/hw/types.hpp"
+#include "pendulum/types.hpp"
 
 namespace pendulum::hw {
 
-/// Watches the hanging arm and passes once it has been still near zero for long enough.
+/// Watches the hanging links and passes once they have been still for long enough.
 class RestCheck {
   public:
-    /// @param tolerance [rad] accepted reading at rest. Friction alone explains about 6 degrees.
-    /// @param hold_time How long the arm must stay still.
-    RestCheck(double tolerance, Micros hold_time) : tolerance_(tolerance), hold_time_(hold_time) {}
+    /**
+     * @param shoulder_tolerance Accepted reading of the shoulder [rad]. Friction explains about 5
+     *                           degrees.
+     * @param lower_tolerance    Accepted angle of the lower link from vertical [rad].
+     * @param hold_time          How long both must stay still.
+     */
+    RestCheck(double shoulder_tolerance, double lower_tolerance, Micros hold_time)
+        : shoulder_tolerance_(shoulder_tolerance),
+          lower_tolerance_(lower_tolerance),
+          hold_time_(hold_time) {}
 
-    /// @brief Adds one reading.
-    /// @param angle [rad] wrapped to one turn, zero hanging down.
-    /// @param now   Time of the reading.
-    void add(double angle, Micros now) {
-        const bool near_zero = std::abs(angle) <= tolerance_;
-        if (!near_zero || since_ < 0 || std::abs(angle - reference_) > kStill) {
-            since_ = near_zero ? now : -1;
-            reference_ = angle;
+    /**
+     * @brief Adds one reading.
+     * @param shoulder Shoulder angle [rad] with its full turns, because the cables wind up.
+     * @param elbow    Angle between the links [rad].
+     * @param now      Time of the reading.
+     */
+    void add(double shoulder, double elbow, Micros now) {
+        const double lower = wrapAngle(shoulder + elbow);
+        const bool hanging =
+            std::abs(shoulder) <= shoulder_tolerance_ && std::abs(lower) <= lower_tolerance_;
+        const bool still =
+            std::abs(shoulder - shoulder_) <= kStill && std::abs(lower - lower_) <= kStill;
+        if (!hanging || since_ < 0 || !still) {
+            since_ = hanging ? now : -1;
+            shoulder_ = shoulder;
+            lower_ = lower;
         } else if (now - since_ >= hold_time_) {
             passed_ = true;
         }
@@ -43,9 +60,11 @@ class RestCheck {
 
   private:
     static constexpr double kStill = 0.0175;  ///< [rad] 1 degree, well above encoder noise.
-    double tolerance_;
+    double shoulder_tolerance_;
+    double lower_tolerance_;
     Micros hold_time_;
-    double reference_ = 0.0;
+    double shoulder_ = 0.0;
+    double lower_ = 0.0;
     Micros since_ = -1;
     bool passed_ = false;
 };

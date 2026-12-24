@@ -4,6 +4,9 @@ Finish each stage before the next, and stop at the first surprise. From stage 3 
 stands beside the rig with a hand near the stop button. Read [safety.md](safety.md) first, and
 correct every value that you can now measure in [assumptions.md](assumptions.md).
 
+**Open point:** settle the shoulder cable first, as the top of the safety page explains. Links that
+fall without power can wind it past its end. Stages 1 to 3 need no links.
+
 ## Wiring
 
 **Switch the supply off before you plug or unplug anything on the ODrive.**
@@ -11,9 +14,11 @@ correct every value that you can now measure in [assumptions.md](assumptions.md)
 | From | To | Notes |
 | --- | --- | --- |
 | Motor, three phases | ODrive M0 | Any order; calibration finds the direction |
-| AS5048A clock, MISO, 3.3 V, ground | SPI pins on ODrive J3 | Short shielded cable, away from the motor wires. Join VDD5V and VDD3V on the encoder |
-| AS5048A chip select | ODrive GPIO4 | |
-| AS5048A data input (MOSI) | Its own 3.3 V | One line less that can pick up noise |
+| Shoulder AS5048A clock, MISO, 3.3 V, ground | SPI pins on ODrive J3 | Short shielded cable, away from the motor wires. Join VDD5V and VDD3V on the encoder |
+| Shoulder AS5048A chip select | ODrive GPIO4 | |
+| Shoulder AS5048A data input (MOSI) | Its own 3.3 V | One line less that can pick up noise |
+| Elbow AS5048A clock, MOSI, MISO, chip select | Pi pins 23 (SCLK), 19 (MOSI), 21 (MISO), 24 (CE0) | This one needs MOSI. Switch SPI on with `raspi-config` |
+| Elbow AS5048A 3.3 V, ground | Pi pins 17, 20 | Join VDD5V and VDD3V on the encoder |
 | ODrive J3 pin 3, pin 4 | CAN high, CAN low of the Pi's CAN board | Twisted pair, 120 ohm at both ends. Set the ODrive switch to "CAN 120R" |
 | Brake resistor | ODrive AUX | On the drive's side of the contactor |
 | Stop button, contact 1 | Coil of a DC contactor in the +24 V wire | Cuts the power without software |
@@ -51,7 +56,7 @@ your board.
 - [ ] The settings survive a restart.
 - [ ] The stop button opens all three contacts, and the contactor opens with the Pi switched off.
 
-## Stage 2: the Pi and the encoder, motor not connected
+## Stage 2: the Pi and both encoders, motor not connected
 
 1. Start CAN. The overlay for your CAN board is in its manual.
 
@@ -59,21 +64,21 @@ your board.
    sudo ip link set can0 up type can bitrate 1000000 restart-ms 100
    ```
 
-2. Build the project on the Pi as the README shows, then watch the encoder:
+2. Build the project on the Pi as the README shows, then watch the encoders:
 
    ```sh
    ./build/pendulum_rig --backend odrive --monitor
    ```
 
-3. Turn the shaft counter-clockwise, seen from the front. If the count falls, set `"direction": -1`
-   in `config/drive.json`.
+3. Turn the motor shaft counter-clockwise, seen from the front, then the elbow. If a count falls,
+   set `"direction": -1` for that encoder in `config/drive.json`.
 
-- [ ] The count passes smoothly through a full turn, and flickers by a few counts at rest.
+- [ ] Each count passes smoothly through a full turn, and flickers by a few counts at rest.
 - [ ] CAN runs for ten minutes without errors: `ip -details -statistics link show can0`.
 
-## Stage 3: the motor, without the arm
+## Stage 3: the motor, without the links
 
-Take the arm off. Gravity spoils the calibration.
+Take the links off. Gravity spoils the calibration.
 
 1. In `odrivetool`, calibrate and save. The shaft beeps and turns slowly:
 
@@ -100,15 +105,20 @@ Take the arm off. Gravity spoils the calibration.
 
 - [ ] The stop button stops the turning motor.
 
-## Stage 4: the arm, with little current
+## Stage 4: the links, with little current
 
-1. Mount the arm, tighten the nut, and paint a line across nut and arm.
-2. Find the zero. Let the arm settle from the left and note the count, then from the right. Write
-   the middle of both in `"zero_count"` in `config/drive.json`. Friction can hold the arm up to 6°
-   away from the true zero, so one reading is not enough.
-3. Give the program real-time priority, for example by adding `<user> - rtprio 90` and
+1. Mount the links, tighten the nut, and paint a line across nut and link. Check that the shoulder
+   cable is unwound.
+2. Find the shoulder's zero with `--monitor`. Let the links settle from the left and note the count,
+   then from the right. Write the middle of both as the `"zero_count"` of `motor_encoder` in
+   `config/drive.json`. Friction can hold the upper link up to 5° off, so one reading is not enough.
+3. Find the elbow's zero. With the shoulder now reading 0°, held there by hand, let the lower link
+   hang still. Its count is the `"zero_count"` of `elbow_encoder`. Repeat ten times and use the
+   average: an error of 1° moves the balancing position of the shoulder by about 5°. The 2.5 mm pin
+   of the mechanism should give the same count within 0.5°. **Take the pin out.**
+4. Give the program real-time priority, for example by adding `<user> - rtprio 90` and
    `<user> - memlock unlimited` to `/etc/security/limits.conf`, then sign in again.
-4. Start with the arm guarded, at 3 A and 1 turn/s in the drive:
+5. Start with the links guarded, at 3 A and 1 turn/s in the drive:
 
    ```sh
    ./build/pendulum_rig --backend odrive --log first-run.csv
@@ -116,34 +126,41 @@ Take the arm off. Gravity spoils the calibration.
 
    Open the screen on the Pi, or from a laptop through `ssh -L 8080:localhost:8080 <pi>`.
    "Clear fault" is expected once, because the drive's watchdog ran out before the program started.
-   Wait for **Ready**, lift the arm upright by hand, start the motor, and let go gently.
+   Confirm the cable, wait
+   for **Ready**, lift both links upright by hand from the side, start the motor, and let go gently.
+   Catch the links by hand from outside their plane before you stop the motor.
 
 - [ ] Trip each fault once on purpose: stop button, closed browser, program ended with `kill -9`,
-  arm pushed out of its window. For a CAN fault use `sudo ip link set can0 down`, not the cable.
+  links pushed out of the window, elbow encoder unplugged. For a CAN fault use `sudo ip link set can0 down`, not the cable.
 - [ ] The log shows no gap between cycles above 3 ms.
 
 At this stage the motor gives at most 0.069 N·m, and less while moving. The controllers expect
-0.10 N·m, so the arm falls sooner than in simulation.
+0.10 N·m, so the links fall sooner than in simulation. If they cannot be caught here, go on with the
+stop tests and leave balancing for stage 5.
 
 ## Stage 5: full limits
 
-1. Weigh the arm, and measure the torque constant with a known weight on a lever. Correct
-   `hardware/parameters.yaml`, generate the files, and train the network again.
+1. Weigh both links, and measure the torque constant with a known weight on a lever. Correct
+   `hardware/parameters.yaml`, generate the files, then run `plan_swing_up` and `train_policy`.
 2. Run the setup script with `--stage final --watchdog --apply`, which allows 5 A and 4 turn/s.
 3. Repeat the stop tests. Balance within the ±30° window for ten minutes, and check the temperature
    of the motor and the drive.
 4. Only then swing up from hanging:
 
    ```sh
-   ./build/pendulum_rig --backend odrive --window full --controller swingup
+   ./build/pendulum_rig --backend odrive --window full
    ```
+
+   End each run with **Lower the links**.
 
 ## If something fails
 
 | Symptom | Likely cause |
 | --- | --- |
 | "The motor drive is silent" | CAN not started, wrong bit rate, missing 120 ohm, or CAN high and low swapped |
-| "Let the arm hang down" never clears | Zero or direction wrong, or the magnet has slipped |
+| "Let both links hang down" never clears | Zero or direction wrong, or the magnet has slipped |
 | Encoder fault now and then | Firmware 0.5.1 stops at 0.5% bad readings. Shorten the cable, and move it away from the phases |
-| Motor pushes the arm away from upright | Direction wrong. Repeat stage 2, step 3 |
+| Motor pushes the links away from upright | Direction wrong. Repeat stage 2, step 3 |
+| The shoulder balances several degrees off upright | Zero of the elbow. Repeat stage 4, step 3 |
+| "The elbow encoder does not answer" | SPI not switched on, or a broken wire in the shoulder drum |
 | Undervoltage when starting | Supply limits its current below 5 A |

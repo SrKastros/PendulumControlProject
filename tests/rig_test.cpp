@@ -41,27 +41,32 @@ TEST(Rig, AcceptsTheShippedFile) { EXPECT_NO_THROW(loadRig(PENDULUM_SHIPPED_RIG_
 
 TEST(Rig, ReadsEveryValue) {
     const Rig rig = loadRig(PENDULUM_RIG_FILE);
-    EXPECT_NEAR(SinglePendulum(rig.pendulum).inertia(), 0.00598942, 1e-8);
-    EXPECT_NEAR(SinglePendulum(rig.pendulum).gravityTorque(), 0.25827, 1e-5);
-    EXPECT_DOUBLE_EQ(rig.torque_limits.max(0), 0.30);
+    EXPECT_DOUBLE_EQ(rig.pendulum.upper.mass, 0.066);
+    EXPECT_DOUBLE_EQ(rig.pendulum.upper.com_inertia, 2.7e-4 + 2.5e-5);  // With the rotor.
+    EXPECT_DOUBLE_EQ(rig.pendulum.lower.com_distance, 0.078);
+    EXPECT_DOUBLE_EQ(rig.pendulum.lower.coulomb_friction, 0.0002);
+    EXPECT_DOUBLE_EQ(rig.pendulum.upper_length, 0.15);
+    EXPECT_DOUBLE_EQ(rig.lower_length, 0.2);
+    EXPECT_DOUBLE_EQ(rig.torque_limits.max(0), 0.1);
     EXPECT_DOUBLE_EQ(rig.velocity_limit, 22.0);
+    EXPECT_DOUBLE_EQ(rig.shoulder_travel, 2.0 * kPi);
 }
 
 TEST(Rig, RejectsAMissingFile) { EXPECT_THROW(loadRig("no-such-file.json"), std::runtime_error); }
 
 TEST(Rig, RejectsAMissingValue) {
-    const EditedRig rig("moving_mass", "renamed_mass");
+    const EditedRig rig("upper_length", "renamed_length");
     EXPECT_THROW(loadRig(rig.path()), std::runtime_error);
 }
 
-TEST(Rig, RejectsAnInertiaThatDoesNotMatchItsParts) {
-    const EditedRig rig("\"rotor_inertia\": 0.0001", "\"rotor_inertia\": 0.0002");
-    EXPECT_THROW(loadRig(rig.path()), std::runtime_error);
-}
-
-TEST(Rig, RejectsAnUnphysicalLimit) {
-    const EditedRig rig("\"torque_limit\": 0.3", "\"torque_limit\": -1.0");
+TEST(Rig, RejectsUnphysicalValues) {
+    const EditedRig rig("\"torque_limit\": 0.1", "\"torque_limit\": -1.0");
     EXPECT_THROW(loadRig(rig.path()), std::invalid_argument);
+}
+
+TEST(Rig, RejectsACableTooShortForUpright) {
+    const EditedRig rig("\"shoulder_travel_deg\": 360.0", "\"shoulder_travel_deg\": 170.0");
+    EXPECT_ANY_THROW(loadRig(rig.path()));
 }
 
 }  // namespace

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
-project(PendulumControl VERSION 1.0.0 LANGUAGES CXX
-        DESCRIPTION "Model, control and safe operation of a motor-driven pendulum")
+project(PendulumControl VERSION 2.0.0 LANGUAGES CXX
+        DESCRIPTION "Model, control and safe operation of a double pendulum with one motor")
 
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(PENDULUM_BUILD_RIG "Build pendulum_rig, the operator program (needs cpp-httplib)" ON)
@@ -28,13 +28,18 @@ if(PENDULUM_SANITIZE)
   target_link_options(pendulum_options INTERFACE -fsanitize=address,undefined)
 endif()
 
-add_library(pendulum src/single_pendulum.cpp src/double_pendulum.cpp src/pid.cpp src/rig.cpp
-            src/swing_up.cpp src/neural_policy.cpp src/controllers.cpp)
+add_library(
+  pendulum
+  src/double_pendulum.cpp src/rig.cpp src/state_observer.cpp src/pid.cpp src/neural_policy.cpp
+  src/swing_up.cpp src/controllers.cpp)
 add_library(pendulum::pendulum ALIAS pendulum)
 target_include_directories(pendulum PUBLIC include)
 target_compile_features(pendulum PUBLIC cxx_std_20)
 target_link_libraries(pendulum PUBLIC Eigen3::Eigen
                       PRIVATE nlohmann_json::nlohmann_json pendulum_options)
+
+find_package(Threads REQUIRED)
+target_link_libraries(pendulum PRIVATE Threads::Threads)
 
 # Motor drive, encoders, safety supervisor and the simulated rig.
 add_library(
@@ -50,16 +55,16 @@ target_compile_definitions(
   pendulum_paths
   INTERFACE PENDULUM_RIG_FILE="${PROJECT_SOURCE_DIR}/hardware/generated/plant_parameters.json"
             PENDULUM_POLICY_FILE="${PROJECT_SOURCE_DIR}/config/policy.json"
+            PENDULUM_SWING_UP_FILE="${PROJECT_SOURCE_DIR}/config/swing_up.json"
             PENDULUM_DRIVE_FILE="${PROJECT_SOURCE_DIR}/config/drive.json"
             PENDULUM_UI_DIR="${PROJECT_SOURCE_DIR}/ui")
 
-foreach(program IN ITEMS pendulum_sim train_policy)
+foreach(program IN ITEMS pendulum_sim plan_swing_up train_policy)
   add_executable(${program} apps/${program}.cpp)
   target_link_libraries(${program} PRIVATE pendulum pendulum_options pendulum_paths)
 endforeach()
 
 if(PENDULUM_BUILD_RIG)
-  find_package(Threads REQUIRED)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(HTTPLIB REQUIRED IMPORTED_TARGET cpp-httplib)
   add_executable(pendulum_rig apps/pendulum_rig.cpp apps/rig/backend.cpp apps/rig/server.cpp

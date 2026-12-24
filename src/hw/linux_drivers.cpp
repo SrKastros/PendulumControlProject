@@ -203,14 +203,14 @@ bool GpioEstop::closed() {
            (values.bits & 1U) == 0;
 }
 
-SpiArmEncoder::SpiArmEncoder(const std::string& device, const EncoderMounting& mounting)
+SpiElbowEncoder::SpiElbowEncoder(const std::string& device, const EncoderMounting& mounting)
     : mounting_(mounting), device_(::open(device.c_str(), O_RDWR | O_CLOEXEC)) {
     if (device_.get() < 0) {
         throwErrno("cannot open " + device);
     }
     const std::uint8_t mode = SPI_MODE_1;
     const std::uint8_t bits = 8;
-    const std::uint32_t speed = 2'000'000;
+    const std::uint32_t speed = 500'000;  // Slow, because the cable is long and moves.
     if (::ioctl(device_.get(), SPI_IOC_WR_MODE, &mode) < 0 ||
         ::ioctl(device_.get(), SPI_IOC_WR_BITS_PER_WORD, &bits) < 0 ||
         ::ioctl(device_.get(), SPI_IOC_WR_MAX_SPEED_HZ, &speed) < 0) {
@@ -218,7 +218,8 @@ SpiArmEncoder::SpiArmEncoder(const std::string& device, const EncoderMounting& m
     }
 }
 
-ArmSample SpiArmEncoder::read() {
+ElbowSample SpiElbowEncoder::read() {
+    count_.reset();
     // Each reply comes with the next word: clear old errors, then angle, then diagnostics.
     constexpr std::array<std::uint16_t, 4> kCommands = {
         as5048a::readCommand(as5048a::kClearError), as5048a::readCommand(as5048a::kAngle),
@@ -247,6 +248,7 @@ ArmSample SpiArmEncoder::read() {
     if (!angle || !diagnostics) {
         return {};
     }
+    count_ = *angle;
     return {true, as5048a::magnetGood(*diagnostics), countToAngle(*angle, mounting_)};
 }
 

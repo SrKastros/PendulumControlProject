@@ -2,15 +2,18 @@
 
 [![CI](https://github.com/SrKastros/PendulumControlProject/actions/workflows/ci.yml/badge.svg)](https://github.com/SrKastros/PendulumControlProject/actions/workflows/ci.yml)
 
-A small motor swings a 250 mm arm upright and balances it there. This repository holds all of it:
-the 3D-printed mechanism, the physics, four controllers in C++20, the safety layer, the ODrive
-driver and the operator screen.
+One small motor swings a double pendulum upright and balances it there. The motor turns the upper
+link; the lower link swings freely. This repository holds all of it: the 3D-printed mechanism, the
+physics, three controllers in C++20, the safety layer, the ODrive driver and the operator screen.
 
-![Two controllers bring the arm upright in MuJoCo: MPC in 0.6 s with full torque, energy swing-up in 1.4 s with 40% torque](docs/media/balance.gif)
+<p align="center">
+  <img width="480" alt="A double pendulum swings up from hanging and balances in MuJoCo" src="docs/media/balance.gif">
+</p>
 
-> **Nothing here has run on a real motor yet.** Every result below comes from simulation. Several
-> motor and mechanism values are assumed. They are listed in one place, with how to check each:
-> [docs/assumptions.md](docs/assumptions.md).
+> **Nothing here has run on a real motor yet.** Every result below comes from simulation. That one
+> motor drives the shoulder, that the elbow is free and that each joint has an encoder are
+> assumptions, and so are several motor values. [docs/assumptions.md](docs/assumptions.md) lists
+> them, with how to check each.
 
 ## Try it
 
@@ -24,12 +27,12 @@ cmake --build build
 ./build/pendulum_rig
 ```
 
-Open <http://localhost:8080>, wait for **Ready**, and press **Start motor**. Then push the arm, cut
-the CAN cable or freeze the encoder, and watch how the rig reacts.
+Open <http://localhost:8080>, wait for **Ready**, and press **Start motor**. Then push the lower
+link, cut the CAN cable or unplug the elbow encoder, and watch how the rig reacts.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/operator-screen-dark.png">
-  <img width="100%" alt="Operator screen: arm angle, state, start and stop buttons, simulated faults and live charts" src="docs/media/operator-screen-light.png">
+  <img width="100%" alt="Operator screen: angles of both links, state, start and stop buttons, simulated faults and live charts" src="docs/media/operator-screen-light.png">
 </picture>
 
 ## Status
@@ -37,39 +40,42 @@ the CAN cable or freeze the encoder, and watch how the rig reacts.
 | Part | Simulation | Real rig |
 | --- | --- | --- |
 | Model, controllers | Tested, and compared with MuJoCo | Not run |
-| Safety layer | About 40 fault and recovery tests, for each firmware version | Not run |
+| Safety layer | More than 40 fault and recovery tests, for each firmware version | Not run |
 | ODrive, encoder and stop button drivers | Messages tested against the protocol | Not run |
 | Mechanism | Fits, clearances and masses tested in CAD, MuJoCo and Gazebo | Not built |
 
-## The four controllers
+## The three controllers
 
-All start with the arm hanging, on a motor that gives at most 0.10 N·m. Holding the arm level takes
-0.072 N·m.
+The motor gives at most 0.10 N·m, and holding the upper link level already takes 0.095 N·m. So the
+links have to be swung up. All controllers follow the same planned swing-up, which takes 2.4 s and
+turns the shoulder 185° at most. Then they balance:
 
-| Controller | Idea | Settles in | Good for |
+| Controller | Idea | Largest sway | With 1° error in the elbow's zero |
 | --- | --- | --- | --- |
-| `pid` | Three gains from pole placement | 1.97 s | The simplest baseline |
-| `mpc` | Plans 50 steps ahead within the torque limit | 0.65 s | Default choice |
-| `neural` | Network of 1,184 weights trained to imitate the MPC | 0.77 s | Trying learned control |
-| `swingup` | Pumps energy with 40% torque, then the MPC catches the arm | 1.35 s | Weak motors |
+| `pid` | PID on the upper link and PD on the lower one | 0.9° | 0.9° |
+| `mpc` | Plans 50 steps ahead within the torque limit | 1.2° | 5.7° |
+| `neural` | Network of 1,248 weights trained to imitate the MPC | 1.2° | 6.2° |
+
+After a fall, each lets the links settle, turns the shoulder back so that its cable unwinds, and
+tries again.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/controllers-dark.svg">
-  <img width="100%" alt="Angle and torque over time for the four controllers, simulated in MuJoCo" src="docs/media/controllers-light.svg">
+  <img width="100%" alt="Angles of both links and motor torque over time for the three controllers, simulated in MuJoCo" src="docs/media/controllers-light.svg">
 </picture>
 
-The times include encoder noise and one period of delay. Reproduce them with
-`./build/pendulum_sim --controller all --start 180`. The curves come from the MuJoCo runs, which
-have neither. The network has no memory, so dry friction can hold it up to about 1° off upright.
-The others remove that error.
+These runs include encoder noise and resolution, and the table also one period of delay. Reproduce
+the table with `./build/pendulum_sim --controller all`, and its last column by adding
+`--elbow-zero 1`.
 
 ## Hardware
 
 | Part | Used here |
 | --- | --- |
-| Motor | ReadyToSky 5010, 360 KV, arm fixed straight to it |
+| Motor | ReadyToSky 5010, 360 KV, upper link fixed straight to it |
 | Drive | ODrive 3.6 clone, assumed to be Makerbase, 24 V, firmware 0.5.1 |
-| Encoder | AS5048A magnetic encoder behind the motor; a second one on the arm is supported |
+| Links | 150 mm and 200 mm, 66 g and 33 g, with ball bearings at the elbow |
+| Encoders | One AS5048A magnetic encoder on each joint |
 | Computer | Raspberry Pi 4 or 5 with an isolated CAN board, 500 Hz loop |
 | Supply | 24 V, at least 5 A, with a brake resistor and a stop button that cuts the power |
 
@@ -79,11 +85,12 @@ The printable parts, STEP file and simulator models are in [hardware](hardware/R
 
 Read [docs/safety.md](docs/safety.md) before connecting a motor. In short: the program never starts
 the motor by itself, one class checks every torque before it is sent, and any fault turns the motor
-off until a person clears it. The stop button must cut the motor power without help from software.
+off until a person clears it. The shoulder cable must not wind up, so the program counts turns and
+asks a person to look at the cable before the first run. The stop button must cut the motor power without help from software.
 This is a laboratory rig, not a certified machine.
 
-`pendulum_rig --backend odrive` moves a real motor. It refuses to start until the encoder zero has
-been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
+`pendulum_rig --backend odrive` moves a real motor. It refuses to start until both encoder zeros
+have been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 
 ## Guides
 
@@ -105,6 +112,7 @@ been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 | Strict build, sanitizers | configure with `-DPENDULUM_WARNINGS_AS_ERRORS=ON`, `-DPENDULUM_SANITIZE=ON` |
 | Reference documentation | install `doxygen`, configure with `-DPENDULUM_BUILD_DOCS=ON`, build `docs`, open `build/docs/html/index.html` |
 | MuJoCo comparison | configure with `-DPENDULUM_MUJOCO_DIR=<folder of the mujoco Python package>`, run `./build/pendulum_mujoco` |
+| Plan the swing-up again | `./build/plan_swing_up` (about ten seconds) |
 | Train the network again | `./build/train_policy` (about one minute) |
 | 3D model and its tests | see [hardware/README.md](hardware/README.md) |
 | Pictures on this page | `./build/pendulum_mujoco runs && python tools/make_media.py runs` |

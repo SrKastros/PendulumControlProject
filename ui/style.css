@@ -1,4 +1,5 @@
-/* Drawing-office blue on pale steel. Orange is the arm and red is stop, everywhere. */
+/* Drawing-office blue on pale steel. The links have the colours of the printed parts, orange above and
+   blue below, and red is stop, everywhere. */
 :root {
   color-scheme: light dark;
   --page: #e6ecf0;
@@ -6,8 +7,8 @@
   --ink: #17324d;
   --quiet: #526a7f;
   --line: #c3cfd8;
-  --arm: #c2410c;
-  --drive: #0077a3;
+  --upper: #c2410c;
+  --lower: #0077a3;
   --safe: #dbe8ec;
   --stop: #b3141d;
   --on-stop: #ffffff;
@@ -21,8 +22,8 @@
     --ink: #e8eff4;
     --quiet: #a5b9c9;
     --line: #35516b;
-    --arm: #e0702c;
-    --drive: #2f9fc0;
+    --upper: #e0702c;
+    --lower: #2f9fc0;
     --safe: #20405c;
     --stop: #d3323b;
   }
@@ -67,7 +68,7 @@ select, button {
 button { cursor: pointer; }
 button:hover:enabled { border-color: var(--ink); }
 button:disabled, select:disabled { opacity: 0.55; cursor: not-allowed; }
-:focus-visible { outline: 3px solid var(--drive); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--lower); outline-offset: 2px; }
 
 main {
   display: grid;
@@ -84,15 +85,20 @@ main {
 .tick.major { stroke: var(--quiet); stroke-width: 1.5; }
 .tick-label { fill: var(--quiet); font-size: 9px; text-anchor: middle; dominant-baseline: central; }
 .window { fill: var(--safe); }
-.trail { fill: none; stroke: var(--arm); stroke-opacity: 0.35; stroke-width: 3; }
-.arm rect { fill: var(--quiet); }
-.arm .weight, .arm circle { fill: var(--arm); }
-.shaft { fill: var(--panel); }
-.torque-arc { fill: none; stroke: var(--drive); stroke-width: 5; }
-.torque-head { fill: var(--drive); }
+.trail { fill: none; stroke: var(--lower); stroke-opacity: 0.35; stroke-width: 3; }
+.link { stroke-linecap: round; }
+.link.upper { stroke: var(--upper); stroke-width: 13; }
+.link.lower { stroke: var(--lower); stroke-width: 9; }
+.motor { fill: var(--quiet); }
+.pin, .elbow { fill: var(--panel); }
+.torque-arc { fill: none; stroke: var(--ink); stroke-width: 5; }
+.torque-head { fill: var(--ink); }
 
 .readings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 0.75rem 0 0; }
 .readings dt { color: var(--quiet); font-size: 0.85rem; }
+.key::before { content: ""; display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.4rem; border-radius: 50%; }
+.key.upper::before { background: var(--upper); }
+.key.lower::before { background: var(--lower); }
 .readings dd { margin: 0; font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
 .stale .readings dd, .stale #dial { opacity: 0.35; }
 
@@ -101,7 +107,7 @@ main {
 .status h2 { margin: 0; font-size: 2.1rem; font-weight: 650; line-height: 1.2; }
 .status p { margin: 0.35rem 0 0; max-width: 46ch; }
 .status ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
-.status[data-mode="active"] { border-color: var(--arm); }
+.status[data-mode="active"] { border-color: var(--upper); }
 .status[data-mode="fault"], .status[data-mode="offline"] { border-color: var(--stop); }
 
 .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem; }

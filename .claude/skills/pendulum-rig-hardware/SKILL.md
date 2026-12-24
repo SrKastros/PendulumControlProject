@@ -1,6 +1,6 @@
 ---
 name: pendulum-rig-hardware
-description: Wire, configure, calibrate, bring up or debug the real pendulum rig with its ODrive 3.6 clone, AS5048A encoder and Raspberry Pi.
+description: Wire, configure, calibrate, bring up or debug the real pendulum rig with its ODrive 3.6 clone, AS5048A encoders and Raspberry Pi.
 ---
 
 # Pendulum rig hardware
@@ -12,7 +12,9 @@ Follow `docs/bring-up.md` stage by stage, and `docs/safety.md` for limits and fa
 Ask the person beside the rig for a yes to each new motion. State the torque limit, the expected movement and how it stops. Never raise a limit or disable a check to make a run pass.
 
 - The stop button cuts motor power and is within reach.
-- The arm's full circle is clear or guarded. Calibration runs without the arm.
+- The full circle of both links, 400 mm radius, is guarded. Calibration runs without the links.
+- The shoulder cable is unwound. A person has to look: the encoders cannot tell a full turn from none.
+- The open point about the cable in `docs/safety.md` is settled before the links run.
 - Power is off before anything on the ODrive is plugged or unplugged.
 
 ## Facts that are easy to get wrong
@@ -37,6 +39,7 @@ Ask the person beside the rig for a yes to each new motion. State the torque lim
 
 - 14 bits, SPI mode 1, at most 10 MHz. The answer comes in the next frame.
 - An all-zero answer passes parity and error checks, so a shorted wire reads as a valid angle of zero.
+- The shoulder encoder belongs to the ODrive and has MOSI tied high. The elbow encoder belongs to the Pi and needs MOSI.
 - Two-pole magnet, magnetised across, centred within 0.25 mm, 0.5 to 2.5 mm from the chip.
 - About 0.8 degrees accurate at best, far coarser than its 0.022 degree step.
 - Its zero register can be written only once. Keep the zero in `config/drive.json`.

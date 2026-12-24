@@ -4,7 +4,6 @@
 #include <array>
 #include <atomic>
 #include <cmath>
-#include <optional>
 #include <string_view>
 
 #include "pendulum/hw/sim_rig.hpp"
@@ -22,13 +21,12 @@ hw::sim::DriveConfig driveFor(const hw::RigConfig& config) {
 class Simulation final : public Backend {
   public:
     Simulation(const Rig& rig, const hw::RigConfig& config)
-        : rig_(hw::sim::plantFrom(rig), driveFor(config), 0.0, 1),
-          two_encoders_(config.arm_encoder.has_value()) {
+        : rig_(DoublePendulum(rig.pendulum), driveFor(config), Vector<4>::Zero(), 1) {
         rig_.run(10000);  // Lets the first frames arrive, before the drive's watchdog runs out.
     }
 
     hw::MotorDrive& drive() override { return rig_; }
-    hw::ArmEncoder* armEncoder() override { return two_encoders_ ? &rig_ : nullptr; }
+    hw::ElbowEncoder& elbowEncoder() override { return rig_; }
     hw::EstopContact& estop() override { return rig_; }
     hw::Micros now() override { return rig_.now(); }
     bool real() const override { return false; }
@@ -41,7 +39,7 @@ class Simulation final : public Backend {
         if (push_left_ > 0) {
             push_left_ -= period;
             if (push_left_ <= 0) {
-                rig_.faults.push = 0.0;
+                rig_.faults.push.setZero();
             }
         }
         moveHand();
@@ -58,15 +56,15 @@ class Simulation final : public Backend {
     }
 
   private:
-    static constexpr std::array<std::string_view, 8> kActions = {
-        "push",           "lift",         "lower",       "cut_can",
-        "freeze_encoder", "slip_encoder", "press_estop", "repair"};
+    static constexpr std::array<std::string_view, 9> kActions = {
+        "push",         "lift",       "lower",       "cut_can", "freeze_shoulder",
+        "unplug_elbow", "slip_elbow", "press_estop", "repair"};
 
     void apply(std::string_view name) {
-        constexpr double kPush = 0.04;             // [N m]
-        constexpr hw::Micros kPushTime = 150'000;  // [us]
+        constexpr double kPush = 0.004;            // On the lower link [N m].
+        constexpr hw::Micros kPushTime = 100'000;  // [us]
         if (name == "push") {
-            rig_.faults.push = kPush;
+            rig_.faults.push = Vector<2>(0.0, kPush);
             push_left_ = kPushTime;
         } else if (name == "lift" || name == "lower") {
             rig_.held = !rig_.armed();
@@ -74,10 +72,12 @@ class Simulation final : public Backend {
         } else if (name == "cut_can") {
             rig_.faults.to_drive_cut = true;
             rig_.faults.from_drive_cut = true;
-        } else if (name == "freeze_encoder") {
+        } else if (name == "freeze_shoulder") {
             rig_.faults.motor_encoder_frozen = true;
-        } else if (name == "slip_encoder") {
-            rig_.faults.motor_magnet_slip += 10.0 * kPi / 180.0;
+        } else if (name == "unplug_elbow") {
+            rig_.faults.elbow_encoder_open = true;
+        } else if (name == "slip_elbow") {
+            rig_.faults.elbow_magnet_slip += 10.0 * kPi / 180.0;
         } else if (name == "press_estop") {
             rig_.faults.estop_pressed = true;
         } else if (name == "repair") {
@@ -86,10 +86,13 @@ class Simulation final : public Backend {
         }
     }
 
-    /// A hand moves the arm at half a turn per second. It holds the arm upright until the motor
-    /// takes over, and lets go of a lowered arm once it has stopped.
+    /// A hand turns both links at half a turn per second. It holds them upright until the motor
+    /// takes over, and lets go once they hang still. It lowers them the way they came, so the
+    /// cables unwind.
     void moveHand() {
-        const double left = wrapAngle(hand_target_ - rig_.angle());
+        // Hanging is at zero turns; upright is the nearest half turn.
+        const double shoulder = rig_.state()(0);
+        const double left = hand_target_ == 0.0 ? -shoulder : wrapAngle(hand_target_ - shoulder);
         const bool there = std::abs(left) < 0.01;
         const bool stopped = there && rig_.hand_speed == 0.0;
         rig_.hand_speed = there ? 0.0 : std::copysign(kPi, left);
@@ -99,7 +102,6 @@ class Simulation final : public Backend {
     }
 
     hw::sim::SimRig rig_;
-    bool two_encoders_;
     std::atomic<int> action_{-1};
     double hand_target_ = 0.0;
     hw::Micros push_left_ = 0;
@@ -108,14 +110,12 @@ class Simulation final : public Backend {
 class Hardware final : public Backend {
   public:
     explicit Hardware(const hw::RigConfig& config)
-        : drive_(config.drive), estop_(config.estop_chip, config.estop_line) {
-        if (config.arm_encoder) {
-            arm_.emplace(config.arm_encoder->device, config.arm_encoder->mounting);
-        }
-    }
+        : drive_(config.drive),
+          estop_(config.estop_chip, config.estop_line),
+          elbow_(config.elbow_encoder.device, config.elbow_encoder.mounting) {}
 
     hw::MotorDrive& drive() override { return drive_; }
-    hw::ArmEncoder* armEncoder() override { return arm_ ? &*arm_ : nullptr; }
+    hw::ElbowEncoder& elbowEncoder() override { return elbow_; }
     hw::EstopContact& estop() override { return estop_; }
     hw::Micros now() override { return hw::monotonicMicros(); }
     void afterCycle(hw::Micros /*period*/) override {}
@@ -125,7 +125,7 @@ class Hardware final : public Backend {
   private:
     hw::CanDrive drive_;
     hw::GpioEstop estop_;
-    std::optional<hw::SpiArmEncoder> arm_;
+    hw::SpiElbowEncoder elbow_;
 };
 
 }  // namespace

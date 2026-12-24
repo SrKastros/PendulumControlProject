@@ -1,6 +1,6 @@
 /**
  * @file linux_drivers.hpp
- * @brief Drivers for the real rig on a Raspberry Pi: ODrive over CAN, stop button, arm encoder.
+ * @brief Drivers for the real rig on a Raspberry Pi: ODrive over CAN, stop button, elbow encoder.
  */
 #pragma once
 
@@ -21,7 +21,7 @@ Micros monotonicMicros();
 
 /// How a magnetic encoder sits on its shaft.
 struct EncoderMounting {
-    int zero_count = 0;  ///< Raw count with the arm hanging down.
+    int zero_count = 0;  ///< Raw count with both links hanging down.
     int direction = 1;   ///< +1 if the count rises counter-clockwise, otherwise -1.
 };
 
@@ -96,18 +96,22 @@ class GpioEstop final : public EstopContact {
     FileDescriptor line_;
 };
 
-/// AS5048A on the arm, on an SPI bus of the Raspberry Pi.
-class SpiArmEncoder final : public ArmEncoder {
+/// AS5048A of the elbow, on an SPI bus of the Raspberry Pi.
+class SpiElbowEncoder final : public ElbowEncoder {
   public:
     /// @throws std::system_error if the SPI device cannot be opened.
-    SpiArmEncoder(const std::string& device, const EncoderMounting& mounting);
+    SpiElbowEncoder(const std::string& device, const EncoderMounting& mounting);
 
     /// Reads the angle and the magnet state in one SPI message.
-    ArmSample read() override;
+    ElbowSample read() override;
+
+    /// Raw count of the last reading; empty if it failed.
+    std::optional<int> count() const { return count_; }
 
   private:
     EncoderMounting mounting_;
     FileDescriptor device_;
+    std::optional<int> count_;
 };
 
 }  // namespace pendulum::hw

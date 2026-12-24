@@ -1,7 +1,7 @@
 /// @file types.hpp
 /// @brief Data exchanged between the controller, the safety supervisor and the hardware.
 ///
-/// All values are SI. Angle zero is the arm hanging down, positive is counter-clockwise.
+/// All values are SI. Angle zero is hanging down, positive is counter-clockwise.
 #pragma once
 
 #include <cstdint>
@@ -23,16 +23,16 @@ struct DriveFeedback {
     std::uint32_t axis_error = 0;            ///< Error bits of the axis; zero is healthy.
     AxisState state = AxisState::Undefined;  ///< What the axis is doing.
     bool subsystem_error = false;  ///< Motor, encoder or controller flag in the heartbeat.
-    double motor_angle = 0.0;      ///< [rad], wrapped, from the raw single-turn count.
+    double motor_angle = 0.0;      ///< Shoulder [rad], wrapped, from the single-turn count.
     double bus_voltage = 0.0;      ///< [V]
     bool foreign_sender = false;   ///< Another program sent a command to the drive.
 };
 
-/// One reading of the arm encoder, taken by the Raspberry Pi.
-struct ArmSample {
+/// One reading of the elbow encoder, taken by the Raspberry Pi.
+struct ElbowSample {
     bool valid = false;      ///< Parity correct and error flag clear.
     bool magnet_ok = false;  ///< OCF set; COF, COMP High and COMP Low clear.
-    double angle = 0.0;      ///< [rad], wrapped to one turn.
+    double angle = 0.0;      ///< Lower link relative to the upper one [rad], wrapped.
 };
 
 /// What the supervisor wants sent to the drive this cycle.
@@ -52,9 +52,9 @@ enum Fault : std::uint32_t {
     kMotorAngleLost = 1u << 2,
     kDriveError = 1u << 3,
     kDriveNotArmed = 1u << 4,
-    kArmEncoderLost = 1u << 5,
+    kElbowEncoderLost = 1u << 5,
     kMagnet = 1u << 6,
-    kEncodersDisagree = 1u << 7,
+    kElbowSpeedLimit = 1u << 7,
     kAngleLimit = 1u << 8,
     kSpeedLimit = 1u << 9,
     kBusVoltage = 1u << 10,
@@ -65,7 +65,8 @@ enum Fault : std::uint32_t {
     kOperatorStop = 1u << 15,
     kOperatorLost = 1u << 16,
     kForeignSender = 1u << 17,
-    kRestCheckMissing = 1u << 18  ///< Blocks arming only: let the arm hang still first.
+    kRestCheckMissing = 1u << 18,  ///< Blocks arming only: let both links hang still first.
+    kTurnsUnknown = 1u << 19       ///< The operator has to look at the shoulder cable first.
 };
 
 /// @brief Lists the names of the set fault bits, separated by "+".

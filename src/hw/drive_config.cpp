@@ -52,12 +52,9 @@ RigConfig loadRigConfig(const std::string& path) {
         config.drive.mounting = readMounting(encoder);
         config.calibrated = !encoder.at("zero_count").is_null();
 
-        const auto& arm = json.at("arm_encoder");
-        if (!arm.is_null()) {
-            config.arm_encoder =
-                ArmEncoderConfig{arm.at("spi_device").get<std::string>(), readMounting(arm)};
-            config.calibrated = config.calibrated && !arm.at("zero_count").is_null();
-        }
+        const auto& elbow = json.at("elbow_encoder");
+        config.elbow_encoder = {elbow.at("spi_device").get<std::string>(), readMounting(elbow)};
+        config.calibrated = config.calibrated && !elbow.at("zero_count").is_null();
 
         const auto& estop = json.at("stop_button");
         config.estop_chip = estop.at("gpio_chip").get<std::string>();
@@ -79,20 +76,16 @@ RigConfig loadRigConfig(const std::string& path) {
 
 SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config, Window window) {
     SafetyConfig limits;
-    limits.has_arm_encoder = config.arm_encoder.has_value();
     limits.torque_limit = rig.torque_limits.max(0);
     // Zero to full torque takes 10 ms on every rig.
     limits.torque_rate = 100.0 * limits.torque_limit;
-    limits.speed_limit = rig.velocity_limit;
+    limits.shoulder_speed = rig.velocity_limit;
+    // The motor stops this far before the end of the cable.
+    constexpr double kTravelMargin = 30.0 * kPi / 180.0;
+    limits.shoulder_travel = rig.shoulder_travel - kTravelMargin;
     limits.bus_min = config.bus_min;
     limits.bus_max = config.bus_max;
-    if (window == Window::Balance) {
-        limits.angle_min = kPi - config.balance_window;
-        limits.angle_max = kPi + config.balance_window;
-    } else {
-        limits.angle_min = -2.0 * kPi;
-        limits.angle_max = 2.0 * kPi;
-    }
+    limits.balance_window = window == Window::Balance ? config.balance_window : 0.0;
     return limits;
 }
 

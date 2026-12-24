@@ -51,7 +51,7 @@ jobs:
       - name: Test
         run: ctest --test-dir build --output-on-failure -j 4
       - name: Compare the controllers
-        run: ./build/pendulum_sim --controller all --start 180
+        run: ./build/pendulum_sim --controller all
 
   quality:
     name: Format, lint and docs

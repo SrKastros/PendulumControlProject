@@ -7,13 +7,16 @@
 
 namespace pendulum::hw {
 
-ControlLoop::ControlLoop(MotorDrive& drive, ArmEncoder* arm, EstopContact& estop,
-                         const SafetyConfig& limits, std::vector<NamedController> controllers,
-                         Micros operator_timeout)
+ControlLoop::ControlLoop(const DoublePendulum& model, MotorDrive& drive, ElbowEncoder& elbow,
+                         EstopContact& estop, const SafetyConfig& limits,
+                         std::vector<NamedController> controllers, Micros operator_timeout)
     : drive_(drive),
-      arm_encoder_(arm),
+      elbow_encoder_(elbow),
       estop_(estop),
       supervisor_(limits),
+      observer_(model, static_cast<double>(limits.period) * 1e-6),
+      settle_(model, TorqueLimits<1>{Vector<1>(limits.torque_limit)},
+              static_cast<double>(limits.period) * 1e-6),
       controllers_(std::move(controllers)),
       operator_timeout_(operator_timeout) {
     if (controllers_.empty() ||
@@ -21,29 +24,48 @@ ControlLoop::ControlLoop(MotorDrive& drive, ArmEncoder* arm, EstopContact& estop
                     [](const NamedController& c) { return c.controller == nullptr; })) {
         throw std::invalid_argument("the control loop needs controllers");
     }
-    if (limits.has_arm_encoder != (arm != nullptr)) {
-        throw std::invalid_argument("the arm encoder does not match the supervisor limits");
+}
+
+void ControlLoop::estimate(const DriveFeedback& drive, Micros now) {
+    // The shoulder angle travels over CAN, so it is older than the elbow's. Move it to now.
+    const double age = drive.angle_time < 0 ? 0.0 : static_cast<double>(now - drive.angle_time);
+    constexpr double kOldest = 4000.0;  // [us]
+    const double shoulder =
+        supervisor_.shoulder() + observer_.state()(2) * std::min(age, kOldest) * 1e-6;
+    const Vector<2> angles(shoulder, shoulder + supervisor_.elbow());
+    if (started_) {
+        observer_.update(angles, torque_);
+    } else if (drive.angle_time >= 0) {
+        observer_.reset(angles);
+        started_ = true;
     }
 }
 
 CycleReport ControlLoop::cycle(Micros now) {
     SupervisorInput in;
     in.drive = drive_.feedback();
-    if (arm_encoder_ != nullptr) {
-        in.arm = arm_encoder_->read();
-    }
+    in.elbow = elbow_encoder_.read();
     in.now = now;
     in.estop_closed = estop_.closed();
     in.arm_request = arm_.exchange(false);
     in.reset_request = reset_.exchange(false);
-    in.stop_request = stop_.exchange(false);
+    in.stop_request = stop_.exchange(false) || (lowering_ && settle_.settled());
+    in.cable_checked = cable_.exchange(false);
     if (alive_.exchange(false)) {
         last_alive_ = now;
     }
     in.operator_present = last_alive_ >= 0 && now - last_alive_ <= operator_timeout_;
     supervisor_.observe(in);
+    estimate(in.drive, now);
 
     const Mode before = supervisor_.mode();
+    const bool lower = lower_.exchange(false);
+    if (before != Mode::Active) {
+        lowering_ = false;
+    } else if (lower && !lowering_) {
+        lowering_ = true;
+        settle_.reset();
+    }
     if (before == Mode::Active || before == Mode::Arming) {
         wanted_ = active_;  // A change asked for while running is dropped.
     } else {
@@ -53,26 +75,29 @@ CycleReport ControlLoop::cycle(Micros now) {
     CycleReport report;
     if (before == Mode::Active) {
         const auto begin = std::chrono::steady_clock::now();
-        const Vector<2> state(supervisor_.angle(), supervisor_.speed());
-        report.requested = controllers_[active_].controller->compute(state)(0);
+        Controller<4, 1>& controller =
+            lowering_ ? static_cast<Controller<4, 1>&>(settle_) : *controllers_[active_].controller;
+        report.requested = controller.compute(observer_.state())(0);
         const std::chrono::duration<double, std::micro> elapsed =
             std::chrono::steady_clock::now() - begin;
         report.compute_time = elapsed.count();
     }
     const SupervisorOutput out = supervisor_.decide(report.requested);
     drive_.send(out.action, out.torque);
+    torque_ = out.torque;
     if (before != Mode::Active && supervisor_.mode() == Mode::Active) {
         controllers_[active_].controller->reset();
     }
 
     report.time = now;
-    report.angle = supervisor_.angle();
-    report.speed = supervisor_.speed();
+    const Vector<4>& state = observer_.state();
+    report.state = {state(0), state(1), state(2), state(3)};
     report.torque = out.torque;
     report.bus_voltage = in.drive.bus_voltage;
     report.mode = supervisor_.mode();
     report.faults = supervisor_.faults();
     report.controller = active_;
+    report.lowering = lowering_;
     return report;
 }
 

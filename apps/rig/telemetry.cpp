@@ -8,8 +8,8 @@ namespace pendulum::rig {
 Telemetry::Telemetry(const std::string& log_path) {
     if (!log_path.empty()) {
         log_.open(log_path);
-        log_ << "time_us,angle_rad,speed_rad_s,requested_nm,torque_nm,bus_v,compute_us,mode,faults,"
-                "controller\n";
+        log_ << "time_us,upper_rad,lower_rad,upper_rad_s,lower_rad_s,requested_nm,torque_nm,bus_v,"
+                "compute_us,mode,faults,controller\n";
         if (!log_) {
             throw std::runtime_error("cannot write log file " + log_path);
         }
@@ -25,9 +25,10 @@ void Telemetry::collect(const std::stop_token& stop) {
         std::vector<hw::CycleReport> kept;
         while (const auto report = queue_.pop()) {
             if (log_.is_open()) {
-                log_ << report->time << ',' << report->angle << ',' << report->speed << ','
-                     << report->requested << ',' << report->torque << ',' << report->bus_voltage
-                     << ',' << report->compute_time << ',' << hw::modeName(report->mode) << ','
+                log_ << report->time << ',' << report->state[0] << ',' << report->state[1] << ','
+                     << report->state[2] << ',' << report->state[3] << ',' << report->requested
+                     << ',' << report->torque << ',' << report->bus_voltage << ','
+                     << report->compute_time << ',' << hw::modeName(report->mode) << ','
                      << hw::faultNames(report->faults) << ',' << report->controller << '\n';
             }
             if (++skipped >= kKeepEvery) {

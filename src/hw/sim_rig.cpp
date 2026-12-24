@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "pendulum/integrator.hpp"
+
 namespace pendulum::hw::sim {
 namespace {
 
@@ -16,33 +18,34 @@ constexpr double kBusTimeConstant = 0.050;  // Guess: bus decay after the supply
 constexpr Micros kFrameDelay = 250;         // Guess: bus time plus both drivers.
 constexpr Micros kFrameTime = 125;          // One frame at 1 Mbit/s, rounded up.
 
+/// The pendulum with an outside torque on its links.
+struct Pushed {
+    using State = DoublePendulum::State;
+    using Input = DoublePendulum::Input;
+    const DoublePendulum& pendulum;
+    const Vector<2>& push;
+    State derivative(const State& state, const Input& torque) const {
+        return pendulum.derivative(state, torque, push);
+    }
+};
+
 double quantise(double angle) { return std::floor(angle / kCount) * kCount; }
 
 }  // namespace
 
-SimRig::SimRig(const PlantConfig& plant, const DriveConfig& drive, double start_angle,
+SimRig::SimRig(const DoublePendulum& pendulum, const DriveConfig& drive, const Vector<4>& start,
                unsigned seed)
-    : plant_(plant),
+    : pendulum_(pendulum),
       cfg_(drive),
       rng_(seed),
-      angle_(start_angle),
-      drive_angle_(start_angle),
-      tracked_angle_(start_angle) {
+      state_(start),
+      drive_angle_(start(0)),
+      tracked_angle_(start(0)) {
     rebootDrive();
 }
 
 bool SimRig::chance(double probability) {
     return probability > 0.0 && std::uniform_real_distribution<>(0.0, 1.0)(rng_) < probability;
-}
-
-PlantConfig plantFrom(const Rig& rig) {
-    const SinglePendulum model(rig.pendulum);
-    PlantConfig plant;
-    plant.inertia = model.inertia();
-    plant.gravity_torque = model.gravityTorque();
-    plant.damping = rig.pendulum.viscous_friction;
-    plant.coulomb = rig.pendulum.coulomb_friction;
-    return plant;
 }
 
 void SimRig::rebootDrive() {
@@ -104,17 +107,18 @@ void SimRig::receive(const Command& c) {
     input_torque_ = c.torque;
 }
 
-ArmSample SimRig::read() {
-    if (faults.arm_encoder_open) {
+ElbowSample SimRig::read() {
+    if (faults.elbow_encoder_open) {
         return {};
     }
-    if (faults.arm_encoder_frozen && !was_frozen_arm_) {
-        frozen_arm_ = angle_;
+    const double angle = state_(1) - state_(0) + faults.elbow_magnet_slip;
+    if (faults.elbow_encoder_frozen && !was_frozen_elbow_) {
+        frozen_elbow_ = angle;
     }
-    was_frozen_arm_ = faults.arm_encoder_frozen;
+    was_frozen_elbow_ = faults.elbow_encoder_frozen;
     const double noise = std::normal_distribution<>(0.0, kNoise)(rng_);
-    const double source = faults.arm_encoder_frozen ? frozen_arm_ : angle_ + noise;
-    return {true, !faults.arm_magnet_weak, wrapAngle(quantise(source))};
+    const double source = faults.elbow_encoder_frozen ? frozen_elbow_ : angle + noise;
+    return {true, !faults.elbow_magnet_weak, wrapAngle(quantise(source))};
 }
 
 void SimRig::run(Micros duration) {
@@ -138,13 +142,16 @@ void SimRig::tick() {
 
     driveTick();
 
-    const double load = plant_.gravity_torque * std::sin(angle_) + plant_.damping * speed_ +
-                        plant_.coulomb * std::tanh(speed_ / 0.05) - faults.push;
-    speed_ += (motor_torque_ - load) / plant_.inertia * kStep;
     if (held) {
-        speed_ = hand_speed;
+        // The hand also brings the lower link in line with the upper one.
+        constexpr double kStraighten = 5.0;  // [1/s]
+        const double bend = wrapAngle(state_(1) - state_(0));
+        state_(2) = hand_speed;
+        state_(3) = hand_speed - kStraighten * bend;
+        state_.head<2>() += state_.tail<2>() * kStep;
+    } else {
+        state_ = rk4Step(Pushed{pendulum_, faults.push}, state_, Vector<1>(motor_torque_), kStep);
     }
-    angle_ += speed_ * kStep;
     publish();
 }
 
@@ -182,12 +189,12 @@ void SimRig::driveTick() {
         axis_error_ |= kEncoderFailed;
     }
     if (faults.motor_encoder_frozen && !was_frozen_motor_) {
-        frozen_motor_ = angle_;
+        frozen_motor_ = state_(0);
     }
     was_frozen_motor_ = faults.motor_encoder_frozen;
     if (good) {
         double seen =
-            angle_ + faults.motor_magnet_slip + std::normal_distribution<>(0.0, kNoise)(rng_);
+            state_(0) + faults.motor_magnet_slip + std::normal_distribution<>(0.0, kNoise)(rng_);
         if (faults.motor_encoder_frozen) {
             seen = frozen_motor_;
         }
@@ -216,10 +223,10 @@ void SimRig::driveTick() {
     }
     double torque = std::clamp(input_torque_, (-cfg_.speed_limit - turns) * cfg_.speed_gain,
                                (cfg_.speed_limit - turns) * cfg_.speed_gain);
-    const double limit = cfg_.current_limit * plant_.torque_constant;
+    const double limit = cfg_.current_limit * motor_.torque_constant;
     torque = std::clamp(torque, -limit, limit);
     // A wrong rotor angle turns torque current into field current, or reverses the torque.
-    motor_torque_ = torque * std::cos(plant_.pole_pairs * (angle_ - drive_angle_));
+    motor_torque_ = torque * std::cos(motor_.pole_pairs * (state_(0) - drive_angle_));
 }
 
 void SimRig::publish() {
