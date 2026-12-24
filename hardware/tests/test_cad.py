@@ -3,12 +3,13 @@
 import itertools
 import json
 import math
+import re
 
 import numpy as np
 import pytest
 import trimesh
 
-from pendulum_cad.generate import compound
+from pendulum_cad.generate import HARDWARE, compound
 from pendulum_cad.massprops import group_props, part_props
 from pendulum_cad.model import stations, weight_stations
 
@@ -141,3 +142,14 @@ def test_inertias_are_physical(parts):
         _, _, inertia = group_props(parts, moving)
         a, b, c = np.linalg.eigvalsh(inertia)
         assert a > 0 and a + b >= c
+
+
+@pytest.mark.parametrize("name", ["plant_parameters.json", "parts.md", "mujoco/pendulum.xml",
+                                  "gazebo/world.sdf"])
+def test_committed_files_are_up_to_date(out, name):
+    """Fails if parameters.yaml or the model changed without generating again."""
+    number = r"-?\d+(?:\.\d+)?(?:e[-+]?\d+)?"
+    fresh, kept = ((folder / name).read_text() for folder in (out, HARDWARE / "generated"))
+    assert re.sub(number, "#", fresh) == re.sub(number, "#", kept)
+    values = [[float(x) for x in re.findall(number, text)] for text in (fresh, kept)]
+    assert values[0] == pytest.approx(values[1], rel=1e-3, abs=1e-9)

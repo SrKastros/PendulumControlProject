@@ -38,9 +38,6 @@ class Telemetry {
      */
     std::vector<hw::CycleReport> waitFor(std::uint64_t& next, std::chrono::milliseconds timeout);
 
-    /// Newest report.
-    hw::CycleReport latest() const;
-
     /// Reports lost because the disk or the computer was too slow.
     std::size_t dropped() const { return queue_.dropped(); }
 
@@ -49,12 +46,11 @@ class Telemetry {
 
     hw::RingBuffer<hw::CycleReport, 2048> queue_;
     std::ofstream log_;
-    mutable std::mutex mutex_;
+    std::mutex mutex_;
     std::condition_variable arrived_;
     std::deque<hw::CycleReport> history_;
     std::uint64_t end_ = 0;  // Stream position after the newest report in the history.
-    hw::CycleReport latest_;
-    std::jthread thread_;  // Last, so that it stops before the rest is destroyed.
+    std::jthread thread_;    // Last, so that it stops before the rest is destroyed.
 };
 
 }  // namespace pendulum::rig

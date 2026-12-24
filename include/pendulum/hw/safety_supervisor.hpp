@@ -44,10 +44,10 @@ enum class Mode : std::uint8_t { Disarmed, Arming, Active, Fault, Recovering };
 
 /// Everything the supervisor looks at in one cycle.
 struct SupervisorInput {
-    Micros now = 0;
-    DriveFeedback drive;
-    ArmSample arm;
-    bool estop_closed = false;
+    Micros now = 0;                ///< Start of the cycle.
+    DriveFeedback drive;           ///< Newest feedback of the drive.
+    ArmSample arm;                 ///< Reading of the arm encoder, if there is one.
+    bool estop_closed = false;     ///< Stop button released and its wire intact.
     bool arm_request = false;      ///< Operator button; acts on the rising edge.
     bool reset_request = false;    ///< Operator button; acts on the rising edge.
     bool stop_request = false;     ///< Operator stop; latches a fault in every mode.
@@ -56,8 +56,8 @@ struct SupervisorInput {
 
 /// Decision for one cycle.
 struct SupervisorOutput {
-    DriveAction action = DriveAction::Silent;
-    double torque = 0.0;  ///< [N m]
+    DriveAction action = DriveAction::Silent;  ///< What to send to the drive.
+    double torque = 0.0;                       ///< [N m]
 };
 
 /**
@@ -69,6 +69,7 @@ struct SupervisorOutput {
  */
 class SafetySupervisor {
   public:
+    /// @throws std::invalid_argument if the angle window is empty.
     explicit SafetySupervisor(const SafetyConfig& config);
 
     /// Takes in the readings of one cycle: updates angle() and speed() and checks every limit.
@@ -80,6 +81,7 @@ class SafetySupervisor {
      */
     SupervisorOutput decide(double requested_torque);
 
+    /// Current mode; torque is possible only in Mode::Active.
     Mode mode() const { return mode_; }
     /// Latched faults, or while disarmed the reasons that block arming.
     std::uint32_t faults() const { return faults_; }

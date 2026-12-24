@@ -23,11 +23,7 @@ void Telemetry::collect(const std::stop_token& stop) {
     while (!last_round) {
         last_round = stop.stop_requested();  // One more pass empties the queue.
         std::vector<hw::CycleReport> kept;
-        hw::CycleReport newest;
-        bool any = false;
         while (const auto report = queue_.pop()) {
-            newest = *report;
-            any = true;
             if (log_.is_open()) {
                 log_ << report->time << ',' << report->angle << ',' << report->speed << ','
                      << report->requested << ',' << report->torque << ',' << report->bus_voltage
@@ -39,9 +35,8 @@ void Telemetry::collect(const std::stop_token& stop) {
                 kept.push_back(*report);
             }
         }
-        if (any) {
+        if (!kept.empty()) {
             const std::scoped_lock lock(mutex_);
-            latest_ = newest;
             for (const hw::CycleReport& report : kept) {
                 history_.push_back(report);
                 ++end_;
@@ -50,9 +45,7 @@ void Telemetry::collect(const std::stop_token& stop) {
                 history_.pop_front();
             }
         }
-        if (!kept.empty()) {
-            arrived_.notify_all();
-        }
+        arrived_.notify_all();
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }
@@ -69,11 +62,6 @@ std::vector<hw::CycleReport> Telemetry::waitFor(std::uint64_t& next,
     }
     next = end_;
     return result;
-}
-
-hw::CycleReport Telemetry::latest() const {
-    const std::scoped_lock lock(mutex_);
-    return latest_;
 }
 
 }  // namespace pendulum::rig

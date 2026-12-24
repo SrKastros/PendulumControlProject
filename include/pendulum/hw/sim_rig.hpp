@@ -17,15 +17,15 @@
 
 namespace pendulum::hw::sim {
 
-/// ReadyToSky 5010 360 KV motor and a small arm. The defaults are
-/// fixed for the tests; plantFrom() reads a rig. None of these values has been measured.
+/// ReadyToSky 5010 360 KV motor and a small arm. The defaults are fixed for the tests;
+/// plantFrom() reads a rig. None of these values has been measured.
 struct PlantConfig {
     double inertia = 0.0014678;        ///< [kg m^2]
     double gravity_torque = 0.07236;   ///< [N m] m*g*l
     double damping = 0.00001;          ///< [N m s/rad]
     double coulomb = 0.008;            ///< [N m]
     double torque_constant = 0.02297;  ///< [N m/A]
-    int pole_pairs = 7;
+    int pole_pairs = 7;                ///< Magnet pole pairs.
 };
 
 /// Simulated plant with the values of a rig file.
@@ -33,15 +33,15 @@ PlantConfig plantFrom(const Rig& rig);
 
 /// ODrive settings used by the model, in ODrive units.
 struct DriveConfig {
-    Firmware firmware = Firmware::V0_5_6;
-    double watchdog_timeout = 0.020;  ///< [s]
-    double current_limit = 5.0;       ///< [A]
-    double speed_limit = 4.0;         ///< [turn/s]
-    double speed_tolerance = 1.2;
-    double speed_gain = 0.10;         ///< [N m/(turn/s)]
-    double endstop_debounce = 0.005;  ///< [s]
-    double overvoltage = 25.68;       ///< [V]
-    double undervoltage = 18.0;       ///< [V]
+    Firmware firmware = Firmware::V0_5_6;  ///< Whose behaviour to copy.
+    double watchdog_timeout = 0.020;       ///< [s]
+    double current_limit = 5.0;            ///< [A]
+    double speed_limit = 4.0;              ///< [turn/s]
+    double speed_tolerance = 1.2;          ///< Overspeed error above this multiple of the limit.
+    double speed_gain = 0.10;              ///< [N m/(turn/s)]
+    double endstop_debounce = 0.005;       ///< [s]
+    double overvoltage = 25.68;            ///< [V]
+    double undervoltage = 18.0;            ///< [V]
 };
 
 /// Switches a test can flip at any time.
@@ -52,25 +52,29 @@ struct Faults {
     double motor_encoder_loss = 0.0;    ///< Chance that one sample is corrupted.
     double motor_magnet_slip = 0.0;     ///< [rad]
     double motor_magnet_drift = 0.0;    ///< [rad/s] slowly growing slip.
-    bool arm_encoder_open = false;
-    bool arm_encoder_frozen = false;
-    bool arm_magnet_weak = false;
-    bool to_drive_cut = false;      ///< Frames from the Pi do not arrive.
-    bool from_drive_cut = false;    ///< Frames from the drive do not arrive.
-    bool heartbeat_cut = false;     ///< Only the heartbeat frames are missing.
-    bool stop_frames_lost = false;  ///< Only the emergency stop frames are lost.
-    double frame_loss = 0.0;        ///< Chance that one frame is lost.
-    bool foreign_polling = false;   ///< Another program polls the drive on the bus.
-    bool estop_pressed = false;
-    bool estop_aux_to_drive = true;  ///< Auxiliary contact wired to the drive.
-    bool supply_cut_by_estop = true;
-    double bus_voltage_offset = 0.0;  ///< [V]
-    double push = 0.0;                ///< External torque on the arm, such as a hand [N m].
+    bool arm_encoder_open = false;      ///< Data line of the arm encoder open.
+    bool arm_encoder_frozen = false;    ///< Arm encoder angle no longer changes.
+    bool arm_magnet_weak = false;       ///< Arm encoder reports a weak magnet.
+    bool to_drive_cut = false;          ///< Frames from the Pi do not arrive.
+    bool from_drive_cut = false;        ///< Frames from the drive do not arrive.
+    bool heartbeat_cut = false;         ///< Only the heartbeat frames are missing.
+    bool stop_frames_lost = false;      ///< Only the emergency stop frames are lost.
+    double frame_loss = 0.0;            ///< Chance that one frame is lost.
+    bool foreign_polling = false;       ///< Another program polls the drive on the bus.
+    bool estop_pressed = false;         ///< Stop button pressed.
+    bool estop_aux_to_drive = true;     ///< Auxiliary contact wired to the drive.
+    bool supply_cut_by_estop = true;    ///< The button also cuts the motor supply.
+    double bus_voltage_offset = 0.0;    ///< [V]
+    double push = 0.0;                  ///< External torque on the arm, such as a hand [N m].
 };
 
 /// @brief The complete simulated rig. Advance it with run().
 class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
   public:
+    /// @param plant       Motor and arm.
+    /// @param drive       Drive settings.
+    /// @param start_angle [rad] arm angle at the start, zero hanging down.
+    /// @param seed        Seed of the noise and of the random faults.
     SimRig(const PlantConfig& plant, const DriveConfig& drive, double start_angle, unsigned seed);
 
     /// Advances plant, drive and bus by the given time in 125 us steps.
@@ -78,31 +82,33 @@ class SimRig final : public MotorDrive, public ArmEncoder, public EstopContact {
 
     DriveFeedback feedback() override { return received_; }
     void send(DriveAction action, double torque) override;
+    /// Reads the simulated encoder on the arm.
     ArmSample read() override;
     bool closed() override { return !faults.estop_pressed; }
 
     /// Restarts the drive processor, as a brown-out would.
     void rebootDrive();
 
-    Micros now() const { return now_; }
-    double angle() const { return angle_; }  ///< [rad] true arm angle, unwrapped.
-    double speed() const { return speed_; }  ///< [rad/s]
-    bool armed() const { return armed_; }
+    Micros now() const { return now_; }                   ///< Simulated time.
+    double angle() const { return angle_; }               ///< [rad] true arm angle, unwrapped.
+    double speed() const { return speed_; }               ///< [rad/s]
+    bool armed() const { return armed_; }                 ///< True while the motor carries current.
     double motorTorque() const { return motor_torque_; }  ///< [N m] real shaft torque.
-    std::uint32_t driveError() const { return axis_error_; }
-    double keptTorqueInput() const { return input_torque_; }
+    std::uint32_t driveError() const { return axis_error_; }  ///< Axis error bits.
+    double keptTorqueInput() const { return input_torque_; }  ///< [N m] last command.
 
-    Faults faults;
+    Faults faults;  ///< Faults to inject now.
 
     bool held = false;        ///< Someone holds the arm and moves it at hand_speed.
     double hand_speed = 0.0;  ///< [rad/s]
 
-    static constexpr std::uint32_t kEncoderFailed = 0x100;
-    static constexpr std::uint32_t kControllerFailed = 0x200;
-    static constexpr std::uint32_t kMotorFailed = 0x40;
-    static constexpr std::uint32_t kWatchdog = 0x800;
-    static constexpr std::uint32_t kEndstop = 0x1000;
-    static constexpr std::uint32_t kEstop = 0x4000;
+    static constexpr std::uint32_t kEncoderFailed = 0x100;  ///< Axis error: encoder.
+    static constexpr std::uint32_t kControllerFailed =
+        0x200;  ///< Axis error: controller, such as overspeed.
+    static constexpr std::uint32_t kMotorFailed = 0x40;  ///< Axis error: motor or supply.
+    static constexpr std::uint32_t kWatchdog = 0x800;    ///< Axis error: no command in time.
+    static constexpr std::uint32_t kEndstop = 0x1000;    ///< Axis error: stop input.
+    static constexpr std::uint32_t kEstop = 0x4000;      ///< Axis error: stop frame received.
 
   private:
     enum class Frame : std::uint8_t { Action, AngleRequest, BusRequest };

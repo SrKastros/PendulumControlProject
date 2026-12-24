@@ -102,6 +102,7 @@ class SpiArmEncoder final : public ArmEncoder {
     /// @throws std::system_error if the SPI device cannot be opened.
     SpiArmEncoder(const std::string& device, const EncoderMounting& mounting);
 
+    /// Reads the angle and the magnet state in one SPI message.
     ArmSample read() override;
 
   private:

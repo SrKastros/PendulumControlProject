@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.22)
 project(PendulumControl VERSION 1.0.0 LANGUAGES CXX
-        DESCRIPTION "Modelling and control of motor-driven pendulums")
+        DESCRIPTION "Model, control and safe operation of a motor-driven pendulum")
 
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(PENDULUM_BUILD_RIG "Build pendulum_rig, the operator program (needs cpp-httplib)" ON)
@@ -63,17 +63,18 @@ if(PENDULUM_BUILD_RIG)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(HTTPLIB REQUIRED IMPORTED_TARGET cpp-httplib)
   add_executable(pendulum_rig apps/pendulum_rig.cpp apps/rig/backend.cpp apps/rig/server.cpp
-                            apps/rig/telemetry.cpp)
-target_include_directories(pendulum_rig PRIVATE apps)
-target_link_libraries(
-  pendulum_rig PRIVATE pendulum_hw nlohmann_json::nlohmann_json PkgConfig::HTTPLIB Threads::Threads pendulum_options
-                       pendulum_paths)
+                              apps/rig/telemetry.cpp)
+  target_include_directories(pendulum_rig PRIVATE apps)
+  target_link_libraries(
+    pendulum_rig PRIVATE pendulum_hw nlohmann_json::nlohmann_json PkgConfig::HTTPLIB
+                         Threads::Threads pendulum_options pendulum_paths)
 endif()
 
 if(PENDULUM_MUJOCO_DIR)
   find_path(MUJOCO_INCLUDE_DIR mujoco/mujoco.h PATHS ${PENDULUM_MUJOCO_DIR}/include
             NO_DEFAULT_PATH)
-  file(GLOB MUJOCO_LIBRARY ${PENDULUM_MUJOCO_DIR}/libmujoco.so.* ${PENDULUM_MUJOCO_DIR}/lib/libmujoco.so)
+  file(GLOB MUJOCO_LIBRARY ${PENDULUM_MUJOCO_DIR}/libmujoco.so.*
+       ${PENDULUM_MUJOCO_DIR}/lib/libmujoco.so)
   if(NOT MUJOCO_INCLUDE_DIR OR NOT MUJOCO_LIBRARY)
     message(FATAL_ERROR "No MuJoCo in PENDULUM_MUJOCO_DIR=${PENDULUM_MUJOCO_DIR}")
   endif()
@@ -99,6 +100,9 @@ if(PENDULUM_BUILD_DOCS)
   set(DOXYGEN_EXTRACT_STATIC YES)
   set(DOXYGEN_WARN_AS_ERROR FAIL_ON_WARNINGS)
   set(DOXYGEN_STRIP_FROM_PATH ${PROJECT_SOURCE_DIR})
-  set(DOXYGEN_FILTER_PATTERNS "*.md=sed -E -f ${PROJECT_SOURCE_DIR}/docs/doxygen-math.sed")
+  set(DOXYGEN_FILTER_PATTERNS "*.md=sed -E -f ${PROJECT_SOURCE_DIR}/docs/doxygen-markdown.sed")
+  set(DOXYGEN_IMAGE_PATH ${PROJECT_SOURCE_DIR})
+  set(DOXYGEN_HTML_EXTRA_FILES ${PROJECT_SOURCE_DIR}/docs/media/operator-screen-light.png
+                               ${PROJECT_SOURCE_DIR}/docs/media/controllers-light.svg)
   doxygen_add_docs(docs README.md docs include WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()

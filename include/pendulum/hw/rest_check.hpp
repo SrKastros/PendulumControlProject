@@ -12,13 +12,16 @@
 
 namespace pendulum::hw {
 
+/// Watches the hanging arm and passes once it has been still near zero for long enough.
 class RestCheck {
   public:
     /// @param tolerance [rad] accepted reading at rest. Friction alone explains about 6 degrees.
     /// @param hold_time How long the arm must stay still.
     RestCheck(double tolerance, Micros hold_time) : tolerance_(tolerance), hold_time_(hold_time) {}
 
+    /// @brief Adds one reading.
     /// @param angle [rad] wrapped to one turn, zero hanging down.
+    /// @param now   Time of the reading.
     void add(double angle, Micros now) {
         const bool near_zero = std::abs(angle) <= tolerance_;
         if (!near_zero || since_ < 0 || std::abs(angle - reference_) > kStill) {
@@ -35,6 +38,7 @@ class RestCheck {
         since_ = -1;
     }
 
+    /// True from a passed check until the next run starts.
     bool passed() const { return passed_; }
 
   private:

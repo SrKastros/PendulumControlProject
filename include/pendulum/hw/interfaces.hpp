@@ -20,6 +20,7 @@ class MotorDrive {
 class ArmEncoder {
   public:
     virtual ~ArmEncoder() = default;
+    /// Takes one reading; ArmSample::valid tells whether it can be used.
     virtual ArmSample read() = 0;
 };
 

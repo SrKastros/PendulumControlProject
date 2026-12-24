@@ -12,16 +12,16 @@ namespace pendulum::hw {
 /// Monotonic time in microseconds.
 using Micros = std::int64_t;
 
-/// ODrive 0.5.6 axis states used here (Firmware/odrive-interface.yaml).
+/// ODrive axis states used here, the same in firmware 0.5.1 and 0.5.6.
 enum class AxisState : std::uint8_t { Undefined = 0, Idle = 1, ClosedLoop = 8 };
 
 /// Latest feedback received from the drive. Each part keeps its own arrival time.
 struct DriveFeedback {
-    Micros heartbeat_time = -1;  ///< Arrival of frame 0x001, or -1 if never seen.
-    Micros angle_time = -1;      ///< Arrival of frame 0x00A, or -1 if never seen.
-    Micros bus_time = -1;        ///< Arrival of frame 0x017, or -1 if never seen.
-    std::uint32_t axis_error = 0;
-    AxisState state = AxisState::Undefined;
+    Micros heartbeat_time = -1;              ///< Arrival of frame 0x001, or -1 if never seen.
+    Micros angle_time = -1;                  ///< Arrival of frame 0x00A, or -1 if never seen.
+    Micros bus_time = -1;                    ///< Arrival of frame 0x017, or -1 if never seen.
+    std::uint32_t axis_error = 0;            ///< Error bits of the axis; zero is healthy.
+    AxisState state = AxisState::Undefined;  ///< What the axis is doing.
     bool subsystem_error = false;  ///< Motor, encoder or controller flag in the heartbeat.
     double motor_angle = 0.0;      ///< [rad], wrapped, from the raw single-turn count.
     double bus_voltage = 0.0;      ///< [V]

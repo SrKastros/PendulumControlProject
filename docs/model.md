@@ -100,6 +100,19 @@ M(\theta_e)\,\delta\ddot\theta = -\begin{bmatrix}G_1\cos\theta_{1e} & 0\\
 
 Upright, **both** gravity terms change sign.
 
+## Values of the rig
+
+From `hardware/generated/plant_parameters.json`, for the arm in the 3D model:
+
+| Quantity | Value |
+| --- | --- |
+| Moving mass, pivot to its centre | 0.0739 kg, 0.0998 m |
+| Total inertia $`J`$ | 0.001468 kg·m² |
+| Largest gravity torque $`m g l_c`$ | 0.0724 N·m |
+| Torque limit | 0.10 N·m |
+| Fall rate $`\lambda`$ | 7.0 rad/s, so an error doubles in 0.1 s |
+| Dry friction, assumed | 0.008 N·m |
+
 ## Integration
 
 The simulator uses fourth-order Runge-Kutta with a fixed step of 0.5 ms and constant torque over
@@ -116,7 +129,8 @@ s^3 + (K_d\beta - a_{22})s^2 + (K_p\beta - a_{21})s + K_i\beta, \qquad \beta = 1
 ```
 
 `designPid()` matches it to $`(s^2 + 2\zeta\omega_n s + \omega_n^2)(s + p)`$. Here
-$`a_{21}, a_{22}`$ are the entries of the linear model above.
+$`a_{21}, a_{22}`$ are the entries of the linear model above. The rig uses
+$`\omega_n = 12`$ rad/s, $`\zeta = 0.9`$ and $`p = 2`$ rad/s.
 
 ## MPC
 
@@ -135,11 +149,62 @@ solves
 - **The disturbance estimate** $`\hat d`$ adds up a small share of each prediction error. It
   removes the steady error of a constant unknown torque.
 
+The rig uses $`N = 50`$ periods of 2 ms, $`Q = \mathrm{diag}(33, 0.22)`$ and
+$`R = 1/\tau_{max}^2`$. In these units, full torque costs as much as an error of 10 degrees or
+2 rad/s. Heavier weights would turn encoder noise into torque noise.
+
+The model is linear about upright, but this motor is strong enough to lift the arm directly. While
+the arm is far away the best plan is full torque, so the wrong model does no harm there.
+
+## Energy swing-up
+
+Without friction, the energy $`E = \tfrac12 J\dot\theta^2 + m g l_c(1 - \cos\theta)`$ changes only
+through the motor: $`\dot E = \tau\dot\theta`$. At rest upright it is $`E_{up} = 2 m g l_c`$. So
+
+```math
+\tau = \tau_s\,\mathrm{sat}\!\left(\frac{E_{up} - E}{0.05\,E_{up}}\right)\mathrm{sign}(\dot\theta)
+```
+
+adds energy until the arm has just enough to arrive upright. The torque $`\tau_s`$ is 40% of the
+limit. It only has to exceed the dry friction, however heavy the arm is.
+
+**The catch.** Near upright and without friction, $`e = \theta - \pi`$ follows
+$`\ddot e = \lambda^2 e + \tau/J`$ with $`\lambda = \sqrt{m g l_c/J}`$. Its growing part is
+
+```math
+z = e + \dot e/\lambda, \qquad \dot z = \lambda\left(z + \frac{\tau}{m g l_c}\right).
+```
+
+The motor can bring $`z`$ back to zero only while $`|z| < \tau_{max}/(m g l_c)`$. The controller
+hands over to the MPC at 70% of that range, or of 0.6 rad if the range is larger, because the linear
+model holds up to about there. It swings again if the whole range is left.
+
+## Neural network
+
+The network is a function of angle error and speed, with two hidden layers of 32 tanh neurons:
+
+```math
+g(x) = \tanh\!\left(w_3^\top\tanh\!\left(W_2\tanh(W_1 x + b_1) + b_2\right)\right), \qquad
+\tau(x) = \tfrac12\tau_{max}\left(g(x) - g(-x)\right).
+```
+
+The second formula makes left and right behave alike, and gives exactly zero torque upright.
+
+`train_policy` teaches it to copy the MPC. Copying only the states that the MPC visits fails,
+because small errors lead to states without examples. So the network drives the simulated arm, the
+MPC says what it would have done in each state reached, and the network is fitted again to all
+examples (DAgger, [Ross et al. 2011](https://arxiv.org/abs/1011.0686)). Mass and friction vary by
+20% in these runs. The error function is the mean squared torque error, minimised with Adam.
+
+The network has no memory, so it cannot estimate a disturbance. Dry friction can then hold the arm
+off upright wherever $`|\tau(x) + m g l_c\sin e| < \tau_c`$. In MuJoCo it stops 0.8 degrees off.
+
 ## Limits of this model
 
+- Several values are assumed, see [assumptions.md](assumptions.md).
 - The torque is applied instantly. The current loop, back-EMF, cogging and torque ripple are left
   out.
-- Neither controller limits speed, and the MPC only limits torque.
+- No controller limits speed. The safety supervisor and the drive do.
 - No controller can see a constant encoder offset: it holds the link at the wrong angle by that
   amount. Calibrate the zero.
 - Stability is shown in simulation from the tested starts, not proved for every start.

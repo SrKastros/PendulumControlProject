@@ -28,9 +28,9 @@ enum class Command : std::uint8_t {
 
 /// One classic CAN frame with a standard 11-bit identifier.
 struct Frame {
-    std::uint32_t id = 0;
-    std::uint8_t size = 0;
-    std::array<std::uint8_t, 8> data{};
+    std::uint32_t id = 0;                ///< Node and command, see frameId().
+    std::uint8_t size = 0;               ///< Bytes used in data.
+    std::array<std::uint8_t, 8> data{};  ///< Payload.
     bool remote = false;  ///< Request without data; the drive answers with the same identifier.
 };
 
@@ -44,9 +44,9 @@ bool sentByDrive(std::uint32_t id);
 
 /// Content of the cyclic heartbeat.
 struct Heartbeat {
-    std::uint32_t axis_error = 0;
-    AxisState state = AxisState::Undefined;
-    bool subsystem_error = false;  ///< Motor, encoder or controller error flag.
+    std::uint32_t axis_error = 0;            ///< Error bits of the axis.
+    AxisState state = AxisState::Undefined;  ///< What the axis is doing.
+    bool subsystem_error = false;            ///< Motor, encoder or controller error flag.
 };
 
 /// Reads a heartbeat; empty if the frame is too short.

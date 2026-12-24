@@ -1,102 +1,113 @@
 # Pendulum Control
 
-C++17 library that models motor-driven pendulums and balances them upright with PID or model
-predictive control (MPC). It includes a simulator, and the same controllers are meant to run later
-on a Raspberry Pi with an ODrive 3.6.
+[![CI](https://github.com/SrKastros/PendulumControlProject/actions/workflows/ci.yml/badge.svg)](https://github.com/SrKastros/PendulumControlProject/actions/workflows/ci.yml)
 
-> **Simulation only.** Some rig values are guesses until the real pendulum is measured, and there is
-> no hardware safety layer yet. Do not drive a motor with this code.
+A small motor swings a 250 mm arm upright and balances it there. This repository holds all of it:
+the 3D-printed mechanism, the physics, four controllers in C++20, the safety layer, the ODrive
+driver and the operator screen.
 
-## Quick start
+![Two controllers bring the arm upright in MuJoCo: MPC in 0.6 s with full torque, energy swing-up in 1.4 s with 40% torque](docs/media/balance.gif)
 
-On Ubuntu 24.04:
+> **Nothing here has run on a real motor yet.** Every result below comes from simulation. Several
+> motor and mechanism values are assumed. They are listed in one place, with how to check each:
+> [docs/assumptions.md](docs/assumptions.md).
+
+## Try it
+
+You need Ubuntu 24.04, or another Linux with the same packages. No hardware is involved.
 
 ```sh
-sudo apt install g++ cmake ninja-build libeigen3-dev nlohmann-json3-dev libgtest-dev
+sudo apt install g++ cmake ninja-build pkg-config \
+    libeigen3-dev nlohmann-json3-dev libgtest-dev libcpp-httplib-dev
 cmake -S . -B build -G Ninja
 cmake --build build
-ctest --test-dir build --output-on-failure
-./build/pendulum_sim --controller mpc --start 20 --csv run.csv
+./build/pendulum_rig
 ```
 
-`pendulum_sim` starts the link 20 degrees from upright and reports whether it is held, how long it
-takes to settle, and the peak torque and speed. `--help` lists the options.
+Open <http://localhost:8080>, wait for **Ready**, and press **Start motor**. Then push the arm, cut
+the CAN cable or freeze the encoder, and watch how the rig reacts.
 
-## What is included
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/operator-screen-dark.png">
+  <img alt="Operator screen: arm angle, state, start and stop buttons, simulated faults and live charts" src="docs/media/operator-screen-light.png">
+</picture>
 
-| Part | Header | Notes |
+## Status
+
+| Part | Simulation | Real rig |
 | --- | --- | --- |
-| Single pendulum | `single_pendulum.hpp` | Rigid link, rotor inertia, viscous and Coulomb friction |
-| Double pendulum | `double_pendulum.hpp` | A motor and viscous friction on each joint |
-| Rig file | `rig.hpp` | Reads the parameters that the 3D model generates |
-| Integrator | `integrator.hpp` | Fourth-order Runge-Kutta, fixed step |
-| Linear models | `linear_model.hpp` | Exact discretisation, numerical Jacobians, Riccati solver |
-| PID | `pid.hpp` | Pole placement, gravity feedforward, anti-windup |
-| MPC | `mpc.hpp`, `box_qp.hpp` | Torque limits, disturbance estimate, no memory allocation |
-| Learned control | `controller.hpp` | `PolicyController` runs any function as a controller |
-| Simulation | `simulation.hpp` | Sampled control, delay, disturbance and sensor models |
+| Model, controllers | Tested, and compared with MuJoCo | Not run |
+| Safety layer | About 40 fault and recovery tests, for each firmware version | Not run |
+| ODrive, encoder and stop button drivers | Messages tested against the protocol | Not run |
+| Mechanism | Fits, clearances and masses tested in CAD, MuJoCo and Gazebo | Not built |
 
-The equations and the control design are derived in [docs/model.md](docs/model.md).
+## The four controllers
 
-## Use it in code
+All start with the arm hanging, on a motor that gives at most 0.10 N·m. Holding the arm level takes
+0.072 N·m.
 
-```cpp
-#include "pendulum/mpc.hpp"
-#include "pendulum/rig.hpp"
-#include "pendulum/simulation.hpp"
-#include "pendulum/single_pendulum.hpp"
+| Controller | Idea | Settles in | Good for |
+| --- | --- | --- | --- |
+| `pid` | Three gains from pole placement | 1.97 s | The simplest baseline |
+| `mpc` | Plans 50 steps ahead within the torque limit | 0.65 s | Default choice |
+| `neural` | Network of 1,184 weights trained to imitate the MPC | 0.77 s | Trying learned control |
+| `swingup` | Pumps energy with 40% torque, then the MPC catches the arm | 1.35 s | Weak motors |
 
-using namespace pendulum;
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/media/controllers-dark.svg">
+  <img alt="Angle and torque over time for the four controllers, simulated in MuJoCo" src="docs/media/controllers-light.svg">
+</picture>
 
-int main() {
-    const Rig rig = loadRig("config/plant_parameters.json");
-    const SinglePendulum model(rig.pendulum);
-    const auto upright = model.equilibriumAt(kPi);
+The times include encoder noise and one period of delay. Reproduce them with
+`./build/pendulum_sim --controller all --start 180`. The curves come from the MuJoCo runs, which
+have neither. The network has no memory, so dry friction can hold it up to about 1° off upright.
+The others remove that error.
 
-    SimulationOptions<2, 1> options;
-    options.limits = rig.torque_limits;
+## Hardware
 
-    QuadraticCost<2, 1> cost;
-    cost.q = Vector<2>(10.0, 0.1).asDiagonal();
-    cost.r << 1.0;
+| Part | Used here |
+| --- | --- |
+| Motor | ReadyToSky 5010, 360 KV, arm fixed straight to it |
+| Drive | ODrive 3.6 clone, assumed to be Makerbase, 24 V, firmware 0.5.1 |
+| Encoder | AS5048A magnetic encoder behind the motor; a second one on the arm is supported |
+| Computer | Raspberry Pi 4 or 5 with an isolated CAN board, 500 Hz loop |
+| Supply | 24 V, at least 5 A, with a brake resistor and a stop button that cuts the power |
 
-    MpcController<2, 1, 50> mpc(discretize(model.linearize(upright), options.period), cost, upright,
-                                options.limits);
-    const auto samples = simulate(model, mpc, {kPi + 0.3, 0.0}, options);
-}
-```
+The printable parts, STEP file and simulator models are in [hardware](hardware/README.md).
 
-A new controller derives from `Controller` and implements `compute()` and `reset()`. For a trained
-network, pass its inference function to `PolicyController`, which clamps the torque and stops on
-invalid output.
+## Safety
 
-## Conventions
+Read [docs/safety.md](docs/safety.md) before connecting a motor. In short: the program never starts
+the motor by itself, one class checks every torque before it is sent, and any fault turns the motor
+off until a person clears it. The stop button must cut the motor power without help from software.
+This is a laboratory rig, not a certified machine.
 
-- SI units everywhere.
-- Angles are absolute: zero hangs down, pi is upright, counter-clockwise is positive.
-- A state lists all the angles, then all the rates.
+`pendulum_rig --backend odrive` moves a real motor. It refuses to start until the encoder zero has
+been measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 
-## Rig values
+## Guides
 
-`config/plant_parameters.json` is generated by the 3D model, so do not edit it by hand. It describes
-a pendulum mounted directly on an ODrive D5065 270KV motor, with a 250 mm arm. The masses and inertia
-come from the CAD. The friction and rotor inertia are guesses until the rig is built and measured.
+| To | Read |
+| --- | --- |
+| Follow the maths from the Lagrangian to the controllers | [docs/model.md](docs/model.md) |
+| Find your way in the code | [docs/architecture.md](docs/architecture.md) |
+| Know what can go wrong and what stops it | [docs/safety.md](docs/safety.md) |
+| Wire and start the real rig | [docs/bring-up.md](docs/bring-up.md) |
+| See which values are guesses | [docs/assumptions.md](docs/assumptions.md) |
+| Print and assemble the mechanism | [hardware/README.md](hardware/README.md) |
+| Take over the project | [docs/HANDOFF.md](docs/HANDOFF.md) |
 
 ## Development
 
 | Task | Command |
 | --- | --- |
-| Strict build | add `-DPENDULUM_WARNINGS_AS_ERRORS=ON` when configuring |
-| Sanitizers | add `-DPENDULUM_SANITIZE=ON` when configuring |
-| API documentation | install `doxygen`, add `-DPENDULUM_BUILD_DOCS=ON`, build target `docs`, open `build/docs/html/index.html` |
-| Format | `clang-format -i` (version 18) on the changed files |
+| All C++ tests | `ctest --test-dir build --output-on-failure` |
+| Strict build, sanitizers | configure with `-DPENDULUM_WARNINGS_AS_ERRORS=ON`, `-DPENDULUM_SANITIZE=ON` |
+| Reference documentation | install `doxygen`, configure with `-DPENDULUM_BUILD_DOCS=ON`, build `docs`, open `build/docs/html/index.html` |
+| MuJoCo comparison | configure with `-DPENDULUM_MUJOCO_DIR=<folder of the mujoco Python package>`, run `./build/pendulum_mujoco` |
+| Train the network again | `./build/train_policy` (about one minute) |
+| 3D model and its tests | see [hardware/README.md](hardware/README.md) |
+| Pictures on this page | `./build/pendulum_mujoco runs && python tools/make_media.py runs` |
 
-CI builds with GCC and Clang, runs the tests with sanitizers and on 64-bit Arm, and checks the
-formatting, lint and documentation.
-
-## Next steps
-
-- The 3D model with its MuJoCo and Gazebo models, then measured parameters
-- ODrive and AS5048A interface with a safety layer
-- Swing-up for motors that cannot lift the link directly
-- A trained policy
+CI runs all of this except the training and the pictures, with GCC, with Clang and sanitizers, and
+on 64-bit Arm. The Gazebo tests need Gazebo Harmonic and are skipped there.

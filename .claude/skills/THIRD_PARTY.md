@@ -20,5 +20,6 @@ Unmodified copies, taken on 24 December 2026. Where the original folder had no l
 
 ## Notes
 
+- The three `pendulum-*` skills were written for this project and are not third-party.
 - `cad` and `robot-simulation` install a separate `cad` program. By default it sends anonymous usage statistics and crash reports, and updates itself. `.claude/settings.json` turns the statistics off for Claude Code sessions in this repository. To turn off both everywhere, run `cad telemetry off` and `cad update auto off`.
 - `kicad` was added without its companion `datasheets` skill, so its deep review step that reads datasheet manifests will not run.

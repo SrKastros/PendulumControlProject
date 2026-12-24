@@ -17,8 +17,8 @@ parameters:
   # --- Environment -----------------------------------------------------------
   gravity:              {value: 9.81,   unit: m/s^2, confidence: high,   source: standard value}
 
-  # --- Motor: ReadyToSky 5010, 360 KV (motor and KV given by Andres) ----------
-  motor_kv:             {value: 360,    unit: rpm/V, confidence: high,   source: given by Andres}
+  # --- Motor: ReadyToSky 5010, 360 KV (motor and KV given by the owner) ----------
+  motor_kv:             {value: 360,    unit: rpm/V, confidence: high,   source: given by the owner}
   motor_kt:             {value: 0.02297, unit: N*m/A, confidence: medium, source: "8.27 / KV, the ODrive convention"}
   motor_pole_pairs:     {value: 7,      unit: "1",   confidence: high,   source: "12N14P, listings of the 5010 360KV"}
   motor_phase_r:        {value: 0.145,  unit: ohm,   confidence: low,    source: "scaled by 1/KV^2 from RCTimer 5010 260, 530 and 620 KV figures, halved for phase to neutral"}

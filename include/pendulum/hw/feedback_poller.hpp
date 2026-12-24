@@ -30,6 +30,7 @@ class FeedbackPoller {
     /// @param stop_silence Pause after a stop. Must exceed the drive watchdog timeout.
     explicit FeedbackPoller(Micros stop_silence = 60000) : stop_silence_(stop_silence) {}
 
+    /// Returns the requests to send after an action.
     FeedbackRequests next(DriveAction action, Micros now) {
         const bool stopping = action == DriveAction::Estop || action == DriveAction::Silent;
         if (!stopping) {

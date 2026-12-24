@@ -290,6 +290,9 @@ int run(const Arguments& a) {
     while (!quit) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
+    if (telemetry.dropped() > 0) {
+        std::cerr << "Warning: " << telemetry.dropped() << " cycles are missing from the log.\n";
+    }
     return EXIT_SUCCESS;
 }
 
