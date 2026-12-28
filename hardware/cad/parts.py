@@ -249,7 +249,8 @@ def p03_cradle():
     for sy in (-1, 1):
         s -= cx(1.7, xe - 1, xe + 6, sy * p.AS5048["hole"] / 2, 0)
     s -= bx(xe - 1, xe + 6, -4, 4, -8, -3.2)              # solder joints of the board
-    s -= bx(-1.8, 1, -4.5, 4.5, -30, -12.6)                # motor leads
+    leads = bx(-1.8, 1, -4.5, 4.5, -30, -12.6)             # groove of the motor leads; its end is round, for the plate bends there
+    s -= fillet([e for e in leads.edges().filter_by(Axis.Y) if e.center().X < -1 and e.center().Z > -13], 1.7)
     return one(s)
 
 
@@ -324,7 +325,7 @@ def p07_link1():
     s = stadium(r1, p.TUB0, p.LID0)
     s = chamfer(s.faces().sort_by(X)[0].edges(), .8)
     room = stadium(r0, f1, 40)
-    s -= fillet(room.faces().sort_by(X)[0].edges(), 4.5)     # a pull at the elbow bends the walls where they meet the floor
+    s -= fillet(room.faces().sort_by(X)[0].edges(), 6)     # a pull at the elbow bends the walls where they meet the floor
     s += stadium(r0 + 1.2, p.LID0 - 2, p.LID0 + 1.2) - stadium(r0, f1, 40)                    # tongue in the lid's groove
     s -= slotx(7, f1, 20, p.IDLER["y0"], IDLER_Z, p.IDLER["y1"], IDLER_Z)                                  # flat seat for the idler's spacer
     s += cx(31, f1 - 1, p.PAD_TOP) + cx(22, f1 - 1, 9.5, 0, -p.L1)

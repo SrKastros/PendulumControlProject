@@ -9,7 +9,7 @@ Step by step, from an empty table to the first cautious movement. Spanish versio
 ![All parts in their order](media/build/exploded_en.jpg)
 
 You need: a printer of 220 x 220 x 250 mm, a soldering iron with a tip for inserts, hex keys 1.3 to
-3 mm, a small saw or cutting disc, a caliper, a multimeter, a luggage scale and epoxy. Allow about a
+3 mm, a small saw or cutting disc, a caliper, a multimeter, a luggage scale, safety glasses and epoxy. Allow about a
 week of printing and two days of work. The parts have the numbers of the [parts
 list](../hardware/parts.csv). In the pictures, new parts have colours and earlier ones are grey.
 
@@ -54,7 +54,7 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P04 pulley, 32 teeth | 2 | 4, 100 % | none; 0.12 mm layers | 7 g each |
 | P05 quill with 120 teeth | 1 | 6, 100 % | inside the pulley | 60 g |
 | P06 pulley, 120 teeth | 1 | 6, 100 % | none | 43 g |
-| P07 case of link 1 | 1 | 6, 100 % | under the bearing seat | 109 g |
+| P07 case of link 1 | 1 | 6, 100 % | under the bearing seat | 113 g |
 | P08 lid of link 1 | 1 | 6, 100 % | under the two bosses | 38 g |
 | P09 link 2 | 1 | 6, 100 % | none | 31 g |
 | P10 base housing | 1 | 4, 20 % | in the openings | 450 g |
@@ -248,8 +248,9 @@ If something smells, smokes or gets hot, pull the plug first and think afterward
    other two (8 x M5x8, T-nuts).
 2. Screw the polycarbonate on with 8 x M5x10, washers and T-nuts. Do not overtighten.
 
-The sheet is meant to stop a broken piece that flies forwards. **The sides, the top and the rear are open:**
-keep people and objects 0.5 m away, and do not lean on the frame.
+The sheet is meant to keep hands out and to stop a piece that bounces forwards. **The sides, the top and the rear
+are open, and a broken link would fly sideways or up:** wear safety glasses, stand behind the robot beside the stop
+button, and keep everybody 2.5 m away at the sides. Do not lean on the frame.
 
 ## 16. First movement
 

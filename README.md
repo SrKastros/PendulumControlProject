@@ -67,7 +67,7 @@ differ in how they correct errors:
 | --- | --- | --- |
 | `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.31° |
 | `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.46° |
-| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.39° / 0.50° |
+| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.38° / 0.54° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
 turning in opposite ways at 5 rad/s. The numbers leave out belt stretch and encoder error, which add a
@@ -94,7 +94,8 @@ Read [docs/safety.md](docs/safety.md) before you connect a motor.
 
 - The program never starts the motors by itself, and one class checks every torque before it is sent.
 - A stop takes the torque away. It does not brake: **the arm falls.**
-- The sheet covers only the front. Keep 0.5 m clear at the sides, above and behind.
+- The sheet covers only the front, but a broken link would fly sideways or up. Wear safety glasses, stand behind the
+  robot beside the stop button, and keep everybody 2.5 m away at the sides.
 - This is a laboratory robot, not a certified machine.
 
 `pendulum_rig --backend odrive` moves real motors. It refuses to start until both encoder zeros have been

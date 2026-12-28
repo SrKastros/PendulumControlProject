@@ -4,24 +4,24 @@
   "case": "hand, 20 N sideways at the tip",
   "kind": "rare",
   "size": 2.3,
-  "elements": 38767,
-  "displacement": 3.079385559239461,
-  "tension": 11.616865060691794,
+  "elements": 55996,
+  "displacement": 3.078354962665441,
+  "tension": 11.866626875120893,
   "at": [
    35.2,
-   -0.6,
-   -145.5
+   -2.5,
+   -144.6
   ],
-  "across": 5.304877539153511,
+  "across": 5.21957420517875,
   "across_at": [
    35.2,
-   -0.6,
-   -145.5
+   -2.5,
+   -144.6
   ],
   "change": {
-   "displacement": 0.5,
-   "tension": 26.2,
-   "across": 188.4
+   "displacement": 0.4,
+   "tension": 21.1,
+   "across": 19.3
   },
   "limit": {
    "along": 15.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N across the tip in the plane",
   "kind": "rare",
   "size": 2.3,
-  "elements": 38767,
-  "displacement": 0.5752040637501634,
-  "tension": 2.1618454151784627,
+  "elements": 55996,
+  "displacement": 0.5754160672634335,
+  "tension": 3.0812461000246483,
   "at": [
-   35.2,
+   35.9,
    -5.2,
-   -227.0
+   -226.7
   ],
-  "across": 0.5445148891604611,
+  "across": 0.9550832191370359,
   "across_at": [
-   38.7,
+   37.3,
    -5.2,
-   -227.0
+   -226.7
   ],
   "change": {
    "displacement": 0.4,
-   "tension": 3.5,
-   "across": 39.2
+   "tension": 8.4,
+   "across": 14.6
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "5 A, link blocked at the tip",
   "kind": "constant",
   "size": 2.3,
-  "elements": 38767,
-  "displacement": 0.11242624882386452,
-  "tension": 0.4225425129660214,
+  "elements": 55996,
+  "displacement": 0.11246768587418932,
+  "tension": 0.6022435559151413,
   "at": [
-   35.2,
+   35.9,
    -5.2,
-   -227.0
+   -226.7
   ],
-  "across": 0.10642791015386738,
+  "across": 0.18667535646796085,
   "across_at": [
-   38.7,
+   37.3,
    -5.2,
-   -227.0
+   -226.7
   ],
   "change": {
    "displacement": 0.4,
-   "tension": 3.5,
-   "across": 39.2
+   "tension": 8.4,
+   "across": 14.6
   },
   "limit": {
    "along": 6.0,

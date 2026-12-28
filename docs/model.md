@@ -151,8 +151,8 @@ used in training go far beyond those seen in motion.
 | Controller | Largest error, link 1 / link 2 | With 20 % more mass and friction |
 | --- | --- | --- |
 | `pid` | 0.33° / 0.31° | 0.80° / 0.46° |
-| `mpc` | 0.39° / 0.46° | 0.81° / 0.90° |
-| `neural` | 0.39° / 0.50° | 0.82° / 0.96° |
+| `mpc` | 0.39° / 0.46° | 0.81° / 0.91° |
+| `neural` | 0.38° / 0.54° | 0.79° / 1.04° |
 
 `./build/pendulum_mujoco` repeats this on a MuJoCo model of the same masses. The accelerations differ by less than 1 % and the motion by
 less than 0.2°.

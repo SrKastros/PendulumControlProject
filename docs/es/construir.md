@@ -10,8 +10,8 @@ Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versi�
 ![Todas las piezas en su orden](../media/build/exploded_es.jpg)
 
 Necesitas: impresora de 220 x 220 x 250 mm, soldador con punta para insertos, llaves Allen de 1,3 a 3 mm,
-sierra pequeña o disco de corte, calibre, multímetro, balanza de equipaje y epoxi. Calcula una semana de
-impresión y dos días de trabajo. Las piezas llevan los números de la [lista de
+sierra pequeña o disco de corte, calibre, multímetro, balanza de equipaje, gafas de seguridad y epoxi.
+Calcula una semana de impresión y dos días de trabajo. Las piezas llevan los números de la [lista de
 piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo ya montado es gris.
 
 ## 1. Comprar y medir
@@ -56,7 +56,7 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 7 g cada una |
 | P05 eje hueco con 120 dientes | 1 | 6, 100 % | dentro de la polea | 60 g |
 | P06 polea de 120 dientes | 1 | 6, 100 % | no | 43 g |
-| P07 caja del eslabón 1 | 1 | 6, 100 % | bajo el asiento del rodamiento | 109 g |
+| P07 caja del eslabón 1 | 1 | 6, 100 % | bajo el asiento del rodamiento | 113 g |
 | P08 tapa del eslabón 1 | 1 | 6, 100 % | bajo los dos salientes | 38 g |
 | P09 eslabón 2 | 1 | 6, 100 % | no | 31 g |
 | P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 450 g |
@@ -291,8 +291,10 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
    dos (8 x M5x8 y tuercas en T).
 2. Atornilla el policarbonato con 8 x M5x10, arandelas y tuercas en T, sin apretar de más.
 
-La plancha está pensada para detener un trozo que salga hacia delante. **Los lados, el techo y la parte
-trasera están abiertos:** deja 0,5 m libres y no te apoyes en el marco.
+La plancha está pensada para apartar las manos y detener un trozo que rebote hacia delante. **Los lados, el
+techo y la parte trasera están abiertos, y un eslabón roto saldría hacia un lado o hacia arriba:** usa gafas de
+seguridad, ponte detrás del robot, junto al botón de paro, y que nadie esté a menos de 2,5 m por los lados. No
+te apoyes en el marco.
 
 ## 16. Primer movimiento
 

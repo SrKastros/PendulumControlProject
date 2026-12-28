@@ -14,7 +14,7 @@ Calculated, never measured. Written by `hardware/analysis/report.py` from the re
 the robot.
 
 **Answer:** every loaded printed part stays below its limit in the cases below. If something stops the arm at full
-speed, link 2 is meant to break first, and the front sheet is meant to keep the pieces in. Nobody has tested either.
+speed, link 2 is meant to break first, and its piece can fly 2 m to the side. Nobody has tested it.
 
 ## How
 
@@ -47,7 +47,8 @@ blocked link.
 | The motor cradle reached 10.4 MPa along and 4.6 MPa across the layers under constant load, against limits of 6 and 3 | Reinforced at that place and studied again: the table above |
 | The case of link 1 reached 19.2 and 11.8 MPa when pulled by hand, against 15 and 7.5 | Reinforced at that place and studied again: the table above |
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
-| The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 4.5 mm. Same fine study: 6.9 to 7.2 |
+| The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
+| The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
@@ -56,7 +57,8 @@ At 16 rad/s the arm holds 0.52 J. Stopped by a rigid object at the tip, it would
 stiffness of the arm. That is about ten times the hand load, so **link 2 breaks** close to the elbow shaft. The
 supervisor stops the motors, but it cannot take the energy out. So:
 
-- Keep the sheet in front mounted, and keep 0.5 m clear at the sides, above and behind.
+- Wear safety glasses, stand behind the robot and keep everybody 2.5 m away at the sides: a piece flies in the plane of
+  the arm, past the sheet in front.
 - After any crash, throw link 2 away and look at link 1 with a lamp, even if they look intact.
 
 ## What to look at

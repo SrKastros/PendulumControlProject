@@ -115,7 +115,8 @@ Pull the plug, put the belts back and tension them.
    the tower's middle.
 3. Give the program real-time priority: add `<user> - rtprio 90` and `<user> - memlock unlimited` to
    `/etc/security/limits.conf`, then sign in again.
-4. Mount the front sheet, clear 0.5 m on every open side, and start the program:
+4. Mount the front sheet, put safety glasses on, clear 2.5 m at both sides, stand behind the robot, and start the
+   program:
 
    ```sh
    ./build/pendulum_rig --backend odrive --log first-run.csv
@@ -129,7 +130,8 @@ Pull the plug, put the belts back and tension them.
 
 - [ ] The arm goes the way the screen shows. If a link runs the wrong way, press stop and repeat step 3 of stage 2.
 - [ ] Trip each fault once on purpose, with the arm near hanging: stop button, closed browser, program ended with
-  `kill -9`, CAN off with `sudo ip link set can0 down`, and a link held by hand through a soft cloth.
+  `kill -9`, CAN off with `sudo ip link set can0 down`, and a link held back with a padded stick, never with the
+  hand.
 - [ ] The log shows no gap between cycles above 8 ms.
 - [ ] Draw a pencil line over each belt and pulley. After ten movements the lines still meet.
 

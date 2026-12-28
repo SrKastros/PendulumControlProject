@@ -13,6 +13,7 @@
 #include <cmath>
 #include <cstdlib>
 #include <exception>
+#include <filesystem>
 #include <fstream>
 #include <iomanip>
 #include <iostream>
@@ -108,7 +109,11 @@ int run(const std::string& csv_folder) {
         feedback.reset();
         std::ofstream csv;
         if (!csv_folder.empty()) {
-            csv.open(csv_folder + "/" + name + ".csv");
+            std::filesystem::create_directories(csv_folder);
+            csv.open(std::filesystem::path(csv_folder) / (name + ".csv"));
+            if (!csv) {
+                throw std::runtime_error("Cannot write to " + csv_folder);
+            }
             csv << "time_s,shoulder_rad,elbow_rad,upper_rad,lower_rad,upper_nm,lower_nm\n";
         }
         double difference = 0.0;

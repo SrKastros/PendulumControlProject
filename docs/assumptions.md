@@ -40,7 +40,7 @@ Generate everything again after a change: see [hardware/README.md](../hardware/R
 | 0.0230 N·m per ampere | Known weight on a lever | `setup_odrive.py`, `config` |
 | 5 A is safe for the motors | Their temperature after ten minutes | Lower the current |
 | Dry friction 0.019 N·m at each joint, viscous 0.00014 N·m·s | Turn slowly and read the torque in the log | `plant.py` |
-| Links weigh 234 g and 87 g with their shafts and pulleys | Scale | Prints are not solid |
+| Links weigh 236 g and 87 g with their shafts and pulleys | Scale | Prints are not solid |
 | The belts do not slip at 10 and 15 N of tension | Step tests with paint marks | More tension |
 
 ## How much this matters
