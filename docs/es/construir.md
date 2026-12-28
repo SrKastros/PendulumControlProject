@@ -4,7 +4,7 @@ Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versi�
 [../build.md](../build.md).
 
 > **Nadie lo ha construido todavía.** Cada ajuste, tornillo y recorrido se comprobó en el modelo 3D, y
-> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y la sujeción a la mesa
+> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y la sujeción al tablero
 > antes de usarlo.
 
 ![Todas las piezas en su orden](../media/build/exploded_es.jpg)
@@ -17,14 +17,14 @@ piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo y
 ## 1. Comprar y medir
 
 Pide lo de la [lista de piezas](../../hardware/parts.csv). Mide esto antes de imprimir, porque las piezas
-impresas dependen de ello:
+impresas dependen de ello. La [auditoría](auditoria.md) dice de dónde sale cada medida:
 
 | Pieza | Mide | El modelo usa | Si es distinto |
 | --- | --- | --- | --- |
 | Motor | Los dos círculos de agujeros de la base y los cuatro agujeros de la campana | 16 y 19 mm; 12 mm | `MOTOR` en `hardware/cad/params.py` |
 | Motor | Profundidad de las roscas, con un palillo | entran 3 mm de tornillo | Más o menos arandelas. **Un tornillo más largo destruye el bobinado** |
 | Motor | Largo desde la base hasta la cara de la campana | 21,3 mm | `MOTOR["face"]` |
-| Placa del encóder | Contorno; el chip está en el centro y dice AS5048**A** | 15 x 17 mm, chip a menos de 0,25 mm del centro | `AS5048` |
+| Placa del encóder | Contorno; el chip está en el centro y dice AS5048**A** | Disco de 17,0 mm con dos lados planos a 14,0 mm; chip a menos de 0,25 mm del centro entre los dos agujeros | `AS5048` |
 | Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Polea de 60 dientes | Brida y altura | 44 mm como máximo, 16 mm | `PULLEY60` |
 | ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
@@ -42,6 +42,8 @@ Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
 - Un rodamiento 6705 entra igual en el asiento de 32,05 mm.
 - Mete un inserto M3 y uno M4 con el soldador y tira fuerte de un tornillo: deben aguantar.
 - La varilla de 8 mm con su plano pasa por el agujero en forma de D.
+- La placa del encóder entra en el hueco redondo con dos lados planos y no se mueve de lado más de 0,2 mm. Si no entra,
+  mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto.
 
 Si un ajuste no va bien, cambia `FIT`, `INSERT3` o `INSERT4` en `params.py` y repite la pieza.
 
@@ -79,11 +81,11 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 3. Lima planos de 0,7 mm de profundidad (quedan 7,3 mm), todos los de un eje en el mismo lado. Medidas
    desde el extremo trasero: eje largo de 0 a 18 mm y de 96,5 a 102,5 mm; eje corto de 15,5 a 21,5 mm y
    desde 27 mm hasta el extremo delantero.
-4. Corta el perfil de 600 mm en dos rieles de 300 mm y quita las rebabas.
+4. Quita las rebabas de dos rieles de 200 mm. Se compran con ese largo y no hay que cortarlos.
 5. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
    Suelda los dos hilos del termistor al mismo cable.
 
-![Dónde limar los ejes y cortar el perfil](../media/build/cuts_es.svg)
+![Dónde limar los ejes](../media/build/cuts_es.svg)
 
 ## 5. Dos módulos de motor
 
@@ -99,8 +101,11 @@ Hazlo dos veces. Los módulos son iguales.
 4. **Pon ahora una correa de 300 mm en la polea.** Después no cabe entre la polea y el encóder.
 5. Mete el motor en la cuna de lado, entre la placa y el brazo del encóder, con los cables en la muesca.
    Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
-6. Deja caer la placa del encóder desde atrás en el hueco del brazo, con el chip hacia el imán. El hueco la
-   centra por los bordes, así que no importan los agujeros de tu placa.
+   Mira por el hueco vacío: el imán debe quedar en medio de sus dos lados planos. Mueve el motor dentro del juego de sus
+   tornillos hasta medir con el calibre lo mismo a izquierda y derecha, con 0,2 mm de diferencia como máximo, y aprieta.
+6. Deja caer la placa del encóder desde atrás en el hueco del brazo, con el chip hacia el imán y la fila de contactos hacia
+   abajo. El hueco tiene la forma de tu placa, redonda con dos lados planos, y la centra por el borde. Sus dos agujeros
+   quedan vacíos.
 7. Pon encima el puente P13 y fíjalo con 2 x M3x8 de cabeza redonda. Para cuando el puente toque el brazo.
    Pasa el cable por la ranura y átalo con dos bridas: los tirones los aguantan las bridas, no la soldadura.
 8. Pega el termistor a la parte fija del motor, lejos de la campana.
@@ -199,8 +204,8 @@ sujeta el rozamiento de las correas, y es normal.
 ![Suelo y rieles](../media/build/s10_floor_es.jpg)
 
 3. Atornilla los dos separadores de latón con 2 x M3x5 desde abajo. Hazlo primero.
-4. Atornilla los dos rieles atravesados bajo P11 con 5 x M5x10, arandelas y tuercas en T. Cada uno sobresale
-   43 mm por los dos lados. Comprueba que cada tuerca en T ha girado dentro de la ranura.
+4. Atornilla los dos rieles atravesados bajo P11 con 5 x M5x10, arandelas y tuercas en T. Terminan debajo
+   de la base, 7 mm antes de sus lados. Comprueba que cada tuerca en T ha girado dentro de la ranura.
 
 ## 12. Electrónica
 
@@ -288,19 +293,24 @@ desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avella
 
 Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
 
-## 15. Prensarlo a la mesa
+## 15. Atornillarlo al tablero
 
-![Prensas](../media/build/s14_clamps_es.jpg)
+![Tablero](../media/build/s14_board_es.jpg)
 
-1. Usa una mesa firme, de 15 a 50 mm de grosor. Pon el robot en su **borde lateral**, de modo que los extremos de
-   los dos rieles lleguen al borde. El brazo necesita 0,3 m libres a cada lado.
-2. Pon una prensa en C de 75 mm en el extremo de cada riel, en ese borde: la mordaza sobre el riel y el tornillo
-   bajo la mesa, con un trozo de madera en medio. Nunca la pongas delante: por ahí pasa el brazo.
-3. Aprieta fuerte a mano y empuja lo alto de la torre con 2 kg en todas las direcciones. Nada debe levantarse ni
-   deslizarse.
-4. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a ninguna prensa.
+1. Usa el tablero de 600 x 500 x 18 mm. Marca cuatro puntos: 110 mm entre izquierda y derecha, y 128 mm entre delante y
+   detrás. Los dos de delante quedan a **272 mm** del borde delantero, y los cuatro centrados en el lado de 600 mm.
+2. Taladra ahí agujeros de 6 mm. Atornilla una pata de goma cerca de cada esquina, con tornillos más cortos que el
+   grosor del tablero.
+3. Mete dos tuercas en T de M5 en la ranura inferior de cada riel, por su extremo. Pon el robot sobre el tablero, con el
+   brazo hacia el borde delantero, y deja que el tablero sobresalga de la mesa para trabajar desde abajo.
+4. Pon 4 x M5x25, cada uno con una arandela ancha. Deben entrar en el riel de 5 a 6 mm. Si un tornillo toca el fondo de la
+   ranura antes de apretar, añade una arandela.
+5. Pon todo en una mesa seca y nivelada. Tira con la balanza de equipaje de lo alto de la torre: con 2,5 kg hacia
+   delante, hacia atrás y hacia los lados ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
+6. Da una vuelta completa a mano a los dos eslabones. No deben acercarse al tablero ni a nada que esté en la mesa.
 
-**Usa siempre las dos prensas.** Sin ellas, 4 N (0,4 kg) en la punta del brazo levantado vuelcan el robot.
+**Usa siempre el tablero.** Sin él, 4 N (0,4 kg) en la punta del brazo levantado vuelcan el robot. Con él, los valores
+calculados son 32 N hacia delante, 23 N hacia atrás y 33 N hacia los lados.
 
 **No hay nada entre el brazo y tú.** Esta versión no lleva pantalla. Usa gafas de seguridad, ponte detrás del robot,
 junto al botón de paro, y que nadie esté a menos de 2,5 m por delante ni por los lados. Un eslabón roto saldría

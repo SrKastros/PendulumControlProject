@@ -27,7 +27,7 @@ The reader has hand tools, a printer and a multimeter, and has never seen the de
 - The likely mistake, if there is one, and how to undo it.
 - A warning goes before the action, never after.
 
-Stop the builder where going on would damage something: magnet polarity and gap, bearing seat, belt path, supply polarity, resistance between plus and minus, table clamps and stop button.
+Stop the builder where going on would damage something: magnet polarity and gap, bearing seat, belt path, supply polarity, resistance between plus and minus, the board under the rails and the stop button.
 
 ## Check before publishing
 
@@ -36,7 +36,7 @@ Use the 3D model for these. Reading the text is not enough:
 1. Every part can reach its place in a straight or stated path, with the parts already mounted. This found four impossible orders in an earlier revision.
 2. Every screw has room for its driver, 8 mm wide and 55 mm long, and enough thread. It does not reach the bottom of the hole.
 3. The screws and parts used in all steps add up to the parts list, with nothing left over.
-4. Both links turn a full circle by hand without touching belts, wires, screws or clamps.
+4. Both links turn a full circle by hand without touching belts, wires, screws or the board.
 5. Wires in the text match the wiring table and the pin names in the code.
 6. Every link, picture and file in the guide exists.
 

@@ -51,7 +51,7 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails across the base and two table clamps. The floor was studied again with 20 N in four directions |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails across the base, screwed to a board of 600 x 500 mm on rubber feet: 23 N or more. The floor was studied again with 20 N in four directions |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 

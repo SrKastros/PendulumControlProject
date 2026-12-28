@@ -44,7 +44,7 @@ def material(cache, i, colour, ghost):
     elif c == "#1b1d20" and i["mat"] == "alu": met, rough = 0.6, 0.42
     elif i["mat"] == "steel" and c != "#1b1d20": met, rough = 1.0, 0.28
     elif i["mat"] == "alu" and c != "#f2f2ef": met, rough = 1.0, 0.36
-    elif i["mat"] in ("ply", "petg"): rough = 0.42 if c == "#f2f2ef" else 0.5
+    elif i["mat"] in ("ply", "wood", "petg"): rough = 0.42 if c == "#f2f2ef" else 0.5
     elif i["mat"] == "rubber": rough = 0.75
     if c == "#d22222": rough = 0.3
     b.inputs["Metallic"].default_value = met; b.inputs["Roughness"].default_value = rough; b.inputs["Coat Weight"].default_value = coat

@@ -12,9 +12,9 @@ simulated. Have a qualified person check the design, the wiring and the mount be
   you also reach the stop button without crossing the path of the arm.
 - **There is no screen.** Its owner chose a version without one, so distance, safety glasses and the stop button are the
   only protection. Keep everybody 2.5 m away in front as well. Where children or visitors can come near, add an enclosure.
-- **The robot can tip over** if it is not clamped: 4 N at the tip of the raised arm are enough. Use both clamps at the side
-  edge of the table, on the ends of the rails, and never at the front edge, where the arm passes. Check them before each
-  session.
+- **The robot can tip over** without its board: 4 N at the tip of the raised arm are enough. On the board of 600 x 500 mm
+  the calculated value is 23 N or more. Use the board always, with its feet on a dry, level table, and check its four
+  screws before each session.
 - **After a stop the arm falls.** Stopping means no torque, not a brake. To end a normal run, use **Lower and switch
   off**.
 - **A printed part can break.** The loads are calculated in [strength.md](strength.md), not tested. After a crash,

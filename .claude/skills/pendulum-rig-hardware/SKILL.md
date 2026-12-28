@@ -12,7 +12,7 @@ Follow `docs/bring-up.md` stage by stage, and `docs/safety.md` for limits and fa
 Ask the person beside the rig for a yes to each new motion. State the torque limit, the expected movement and how it stops. Never raise a limit or disable a check to make a run pass.
 
 - The stop button cuts motor power and is within reach.
-- Both C-clamps hold the rails at the side edge of the table. There is no screen, and a broken link flies sideways or up, so people wear safety glasses, stand behind the robot and keep 2.5 m away in front and at the sides. The links sweep 250 mm.
+- The rails are screwed to the wooden board, and its rubber feet stand on a dry, level table. There is no screen, and a broken link flies sideways or up, so people wear safety glasses, stand behind the robot and keep 2.5 m away in front and at the sides. The links sweep 250 mm.
 - Motor calibration runs with the belts off the motor pulleys.
 - Each link has been turned by hand through several turns, both ways, without touching anything.
 - Both links hang straight before that is confirmed on the screen, see below.

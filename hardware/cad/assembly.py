@@ -12,7 +12,7 @@ from pathlib import Path
 
 from bd_warehouse.open_builds import VSlotLinearRail
 from build123d import (Axis, Box, Circle, Compound, Cone, Cylinder, Edge, Location, Plane, Pos, RegularPolygon, Rot, Torus,
-                       Transition, Vector, Wire, extrude, fillet, import_step, sweep)
+                       Transition, Vector, Wire, chamfer, extrude, fillet, import_step, sweep)
 
 import params as p
 import parts as P
@@ -20,7 +20,7 @@ from parts import bx, cx, cy, cz, motor_loc, pol, ring
 
 VENDOR = Path(__file__).resolve().parent / "vendor"
 COL = dict(petg="#2b2e33", accent="#f26a1b", black="#1b1d20", alu="#b9c0c7", steel="#7f868d", belt="#1b1b1b", motor="#4a4f55",
-           pcb="#1f6f43", mag="#c8b04a", rubber="#3a3a3a", wire="#23262b", brass="#c9a227", red="#d22222",
+           pcb="#1f6f43", mag="#c8b04a", rubber="#3a3a3a", wood="#c9a877", wire="#23262b", brass="#c9a227", red="#d22222",
            yellow="#f2c200", blue="#2f6fb5", grey="#8a9097", orange="#d9822b")
 
 
@@ -297,23 +297,28 @@ def build_cables():
 
 
 def build_mount():
-    """Two foot rails across the robot. A table clamp presses on the end of each, on either side of the robot."""
+    """The base stands on two rails, and these on a board that is wide enough to keep the robot upright without clamps."""
     k = dict(kind="mount")
     T = p.TABLE
     rail = VSlotLinearRail("20x20", p.RAIL_L)
     rb = rail.bounding_box()
     r0 = Pos(0, 0, -(rb.min.Z + rb.max.Z) / 2) * rail
     for n, x in enumerate(p.RAIL_X, 1):
-        add(f"G01.{n}", "Foot rail 2020, 300 mm (one 600 cut in half)", "base", Pos(x, 0, T + 10) * Rot(90, 0, 0) * r0, "alu", "black", **k)
+        add(f"G01.{n}", "Rail 2020, 200 mm", "base", Pos(x, 0, T + 10) * Rot(90, 0, 0) * r0, "alu", "black", **k)
         for y in [b for a, b in p.RAIL_BOLTS if a == x]:
             screw(5, 10, (x, y, p.FLOOR_Z), (0, 0, -1), "base", "floor to rail", "M5 T-nut", "button", washer=True)
-        add(f"G02.{n}", "Table clamp, 75 mm", "base", Pos(x, p.CLAMP_Y, T) * table_clamp(), "steel", "blue", mass=0, basis="not part of the robot's mass", **k)
-
-
-def table_clamp(table=25.0):
-    """A common 3 inch C-clamp on a 25 mm table top; origin on the table, under the rail."""
-    s = bx(-7, 7, -9, 44, 20, 32) + bx(-7, 7, 32, 44, -76, 32) + bx(-7, 7, -9, 44, -76, -64)
-    return s + cz(18, -table - 6, -table) + cz(9, -112, -table - 5) + cy(5, -30, 30, 0, -108)
+        for y in (-p.BOARD_BOLT_Y, p.BOARD_BOLT_Y):
+            screw(5, 25, (x, y, T - p.BOARD["t"]), (0, 0, 1), "base", "board to rail, from below", "M5 T-nut", "button", washer=True)
+    b = p.BOARD
+    w = bx(b["x0"], b["x1"], -b["y"], b["y"], T - b["t"], T)
+    w = chamfer(fillet(w.edges().filter_by(Axis.Z), 25).faces().sort_by(Axis.Z)[-1].edges(), 1.5)
+    for x in p.RAIL_X:
+        for y in (-p.BOARD_BOLT_Y, p.BOARD_BOLT_Y):
+            w -= cz(6, T - 50, T + 1, x, y)
+    add("G02", "Board 600 x 500 x 18 mm", "base", w, "wood", "wood", mass=b["t"] * 600 * 500 * 650e-6, basis="plywood of 650 kg/m3, estimate", **k)
+    corners = [(x, y) for x in (b["x0"] + b["foot"], b["x1"] - b["foot"]) for y in (-b["y"] + b["foot"], b["y"] - b["foot"])]
+    for n, (x, y) in enumerate(corners, 1):
+        add(f"G03.{n}", "Rubber foot", "base", cz(30, T - b["t"] - b["foot_h"], T - b["t"], x, y) - cz(12, T - 99, T - b["t"] - 5, x, y), "rubber", "black", mass=8, basis="estimate", **k)
 
 
 def build_all():

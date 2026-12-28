@@ -23,7 +23,7 @@ depend on them:
 | Motor | Both hole circles of the base, and the four holes in the bell | 16 and 19 mm; 12 mm | `MOTOR` in `hardware/cad/params.py` |
 | Motor | Depth of the threads. Feel it with a toothpick | 3 mm of screw goes in | More or fewer washers. **A longer screw destroys the winding** |
 | Motor | Length from base to bell face | 21.3 mm | `MOTOR["face"]` |
-| Encoder board | Outline; the chip sits in the middle and says AS5048**A** | 15 x 17 mm, chip within 0.25 mm of the middle | `AS5048` |
+| Encoder board | Outline; the chip sits in the middle and says AS5048**A** | Disc of 17.0 mm with flat sides 14.0 mm apart; chip within 0.25 mm of the middle between the two holes | `AS5048` |
 | Magnet | Diameter, thickness | 6.0 x 2.5 mm | `MAG` |
 | 60-tooth pulley | Flange, height | 44 mm at most, 16 mm | `PULLEY60` |
 | ODrive | Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
@@ -40,6 +40,8 @@ Print `P00_test_piece.stl` in the PETG and with the settings of the real parts.
 - A 6705 bearing goes into the 32.05 mm seat in the same way.
 - Melt in one M3 and one M4 insert. Hang 25 kg on neither, but pull hard by a screw: they must hold.
 - The 8 mm rod with a flat goes through the D-shaped hole.
+- Your encoder board drops into the round pocket with two flat sides and does not move sideways by more than 0.2 mm. If it
+  does not fit, measure it and change `AS5048`: this is the part whose size comes from a photo.
 
 If a fit is wrong, change `FIT`, `INSERT3` or `INSERT4` in `params.py` and print the piece again.
 
@@ -78,11 +80,11 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 3. File flats 0.7 mm deep (7.3 mm left), all flats of a shaft on the same side. Distances from the rear
    end: long shaft 0 to 18 mm and 96.5 to 102.5 mm; short shaft 15.5 to 21.5 mm and 27 mm to the front
    end.
-4. Cut the 600 mm profile in two rails of 300 mm and remove the burrs.
+4. Remove the burrs from two rails of 200 mm. They come in that length, so nothing has to be cut.
 5. Solder 320 mm of shielded cable to encoder 1 and 300 mm to encoder 2, as the [wiring
    guide](wiring.md#the-encoder-boards) shows. Solder the two thermistor wires to the same cable.
 
-![Where to file the shafts and cut the profile](media/build/cuts_en.svg)
+![Where to file the shafts](media/build/cuts_en.svg)
 
 ## 5. Two motor modules
 
@@ -96,9 +98,11 @@ Do this twice. The modules are equal.
 3. Put P04 on the bell and P12 on P04, its closed side with the lip outwards. One set of 4 x M3x20
    countersunk holds both. Tighten crosswise by hand. Turn the motor: neither may wobble visibly.
 4. **Lay a 300 mm belt round the pulley now.** Later it does not fit between pulley and encoder.
-5. Slide the motor sideways into the cradle, between plate and encoder arm, its wires in the notch. Fix it with 4 x M3x12 and **two washers each**. Turn the motor by hand. **If it scrapes or gets harder to turn, take the screws out at once.**
-6. Drop the encoder board from behind into the pocket of the arm, chip towards the magnet. The pocket
-   holds it by its edges, so the holes of your board do not matter.
+5. Slide the motor sideways into the cradle, between plate and encoder arm, its wires in the notch. Fix it with 4 x M3x12 and **two washers each**. Turn the motor by hand. **If it scrapes or gets harder to turn, take the screws out at once.** Look
+   through the empty pocket: the magnet must sit in the middle between its two flat sides. Move the motor within the play
+   of its screws until the caliper shows the same distance left and right, within 0.2 mm, and tighten again.
+6. Drop the encoder board from behind into the pocket of the arm, chip towards the magnet and its row of pads down. The
+   pocket has the shape of the board, round with two flat sides, and holds it by its edge. Its two holes stay empty.
 7. Lay the clip P13 over it and fix it with 2 x M3x8 button. Stop when the clip touches the arm. Lead the cable
    through the groove and tie it with two cable ties: the ties take every pull, not the solder.
 8. Glue the thermistor to the fixed part of the motor, away from the bell.
@@ -197,7 +201,7 @@ belts holds it, and that is normal.
 ![Floor and rails](media/build/s10_floor_en.jpg)
 
 3. Screw the two brass spacers on with 2 x M3x5 from below. Do it first.
-4. Screw the two rails across under P11 with 5 x M5x10, washers and T-nuts. Each stands out 43 mm on both
+4. Screw the two rails across under P11 with 5 x M5x10, washers and T-nuts. They end under the base, 7 mm inside its
    sides. Check with a screwdriver that every T-nut has turned in its slot.
 
 ## 12. Electronics
@@ -245,18 +249,23 @@ above, between tower and stop button, and fix it with 4 x M3x10 countersunk.
 
 If something smells, smokes or gets hot, pull the plug first and think afterwards.
 
-## 15. Clamp it to the table
+## 15. Screw it to its board
 
-![Clamps](media/build/s14_clamps_en.jpg)
+![Board](media/build/s14_board_en.jpg)
 
-1. Use a firm table, 15 to 50 mm thick. Put the robot at its **side edge**, so that the ends of both rails
-   reach the edge. The arm needs 0.3 m of free space at both sides.
-2. Put one 75 mm C-clamp on each rail end at that edge: jaw on the rail, screw under the table with a piece of wood
-   between. Never clamp at the front: the arm passes there.
-3. Tighten firmly by hand, then push the top of the tower with 2 kg in every direction. Nothing may lift or slide.
-4. Turn both links a full circle by hand. They must not come near a clamp.
+1. Take the board of 600 x 500 x 18 mm. Draw four points 110 mm apart from side to side and 128 mm apart from front to
+   back. The front pair lies **272 mm** from the front edge, and all four lie evenly about the middle of the long side.
+2. Drill 6 mm holes there. Screw a rubber foot near each corner, with screws shorter than the board is thick.
+3. Push two M5 T-nuts into the lower slot of each rail from its end. Set the robot on the board with
+   the arm towards the front edge, and let the board stand out over the table edge while you work from below.
+4. Put in 4 x M5x25 with a wide washer each. They should enter the rail 5 to 6 mm. If a screw touches the bottom of the
+   slot before it is tight, add a washer.
+5. Set everything on a dry, level table. Pull with a luggage scale at the top of the tower: at 2.5 kg to the front, to
+   the back and to both sides no foot may lift or slide. Hold the robot with the other hand.
+6. Turn both links a full circle by hand. They must not come near the board or anything on the table.
 
-**Always use both clamps.** Without them 4 N (0.4 kg) at the tip of the raised arm tip the robot over.
+**Always use the board.** Without it 4 N (0.4 kg) at the tip of the raised arm tip the robot over. With it the calculated
+values are 32 N to the front, 23 N to the back and 33 N to the side.
 
 **Nothing stands between the arm and you.** This version has no screen. Wear safety glasses, stand behind the
 robot beside the stop button, and keep everybody 2.5 m away in front and at the sides. A broken link would fly

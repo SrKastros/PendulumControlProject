@@ -1,7 +1,8 @@
 # Assumptions
 
 The model uses datasheets, sellers' pages and estimates. Check these on your own parts. The last column says what to
-change. The column "confidence" of the [parts list](../hardware/parts.csv) shows it for every part.
+change. The column "confidence" of the [parts list](../hardware/parts.csv) shows it for every part. The [audit in Spanish](es/auditoria.md)
+lists every bought part with its source.
 
 ## Before printing
 
@@ -10,9 +11,9 @@ change. The column "confidence" of the [parts list](../hardware/parts.csv) shows
 | Motor: 50 mm wide, 21.3 mm from the base to the face of the bell | Caliper | `MOTOR` in `hardware/cad/params.py` |
 | Base holes on circles of 16 and 19 mm, bell holes on 12 mm, all M3 | Caliper | `MOTOR` |
 | 3 mm of screw is safe in the motor's threads | Feel the depth with a toothpick | Washers, or other screws. **A long screw destroys the winding** |
-| Encoder board: chip AS5048A in the middle of a board of 15 x 17 mm | Caliper; read the chip | `AS5048` |
+| Encoder board: a disc of 17.0 mm with flat sides 14.0 mm apart, chip AS5048A in the middle between its two holes | Caliper; read the chip | `AS5048` |
 | Magnet: cylinder of 6.0 x 2.5 mm, magnetised across | Caliper; a second magnet held flat over it turns | `MAG` |
-| Table: 15 to 50 mm thick, with a free side edge | Tape measure | Longer clamps |
+| Board: 18 mm thick, flat | Caliper | Screws from below that enter the rail 5 to 6 mm |
 | 60-tooth pulleys: flange 44 mm at most, 16 mm high, 8 mm bore | Caliper | `PULLEY60` |
 | ODrive clone: 140.5 x 51.5 mm, holes 135.5 x 43.5 mm apart | Caliper | `ODRIVE_HOLES` in `parts.py` |
 | Supply: 167 x 67 x 35 mm | Caliper | `PSU` |

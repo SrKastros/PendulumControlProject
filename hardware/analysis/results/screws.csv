@@ -21,9 +21,9 @@ F019,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.
 F020,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.0 + B03.2s 3.0,,0.0,,P01@12
 F021,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.0 + B03.2s 3.0,,0.0,,P01@12 P07@21 P08@46
 F022,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.0 + B03.2s 3.0,,0.0,,P01@12
-F023,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@8
+F023,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@3
 F024,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@8
-F025,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@8
+F025,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@3
 F026,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 B05.2@2
 F027,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.2 2.5,,5.5,,P02@0
 F028,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.2 2.5,,5.5,,P02@0
@@ -42,10 +42,10 @@ F040,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,
 F041,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E10@60
 F042,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E07@44
 F043,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E01@32
-F044,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F045,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F046,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F047,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
+F044,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,G02@20
+F045,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,G02@20
+F046,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,G02@20
+F047,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,G02@20
 F048,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@60
 F049,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@50
 F050,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@60
@@ -54,13 +54,17 @@ F052,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2
 F053,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,
 F054,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E04@19
 F055,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E09@33
-F056,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H01 2.9,2.9,,
+F056,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H01 2.9,2.9,,G02@18
 F057,M3,6,button,brake resistor to spacer,M3 brass spacer,E05 2.5,H01 3.5,3.5,,
-F058,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H02 2.9,2.9,,
+F058,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H02 2.9,2.9,,G02@18
 F059,M3,6,button,brake resistor to spacer,M3 brass spacer,E05 2.5,H02 3.5,3.5,,
 F060,M4,10,button,relay to floor,M4 insert in P11,,,9.2,,
 F061,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
 F062,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F063,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E01@0 E01c@38
-F064,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F065,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E03@0 E09@31
+F063,M5,25,button,"board to rail, from below",M5 T-nut,,,24.0,,
+F064,M5,25,button,"board to rail, from below",M5 T-nut,,,24.0,,
+F065,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E01@0 E01c@38
+F066,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
+F067,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E03@0 E09@31
+F068,M5,25,button,"board to rail, from below",M5 T-nut,,,24.0,,
+F069,M5,25,button,"board to rail, from below",M5 T-nut,,,24.0,,

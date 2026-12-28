@@ -60,7 +60,9 @@ MOTOR = dict(d=50.0, l=26.0, face=21.3, shaft=4.0, base_d=24.8, base_l=3.0, bell
              hub_d=26.0, hole_a=16.0, hole_b=19.0, bell_pcd=12.0)
 MAG = (6.0, 2.5)
 MAG_LIP = 0.6                    # plastic in front of the magnet that keeps it from coming out
-AS5048 = dict(w=15.0, up=8.35, down=8.65, t=1.6, chip_h=1.1)
+# Encoder board: a disc with two flat sides and a flat bottom. The seller gives 14 and 17 mm; the rest is scaled from the owner's photo,
+# where a circle fits the edge within 0.04 mm and its centre lies between the two holes.
+AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=5.55, hole_z=0.13)
 AIR_GAP = 1.1                    # magnet cap to chip; the magnet itself is MAG_LIP further away
 ORING = (25.0, 1.0)
 SHIM = (8.0, 12.0, 1.0)
@@ -105,10 +107,11 @@ ELBOW = (5.0, 44.5)              # elbow shaft
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0
 BASE_H, BASE_W, DECK_T, FLOOR_T = 85.0, 2.4, 4.0, 4.0
 FLOOR_Z = DECK_Z - BASE_H        # top of the floor plate, underside of the housing
-RAIL_X, RAIL_L = (-32.0, -160.0), 300.0      # two foot rails across the robot; their ends stick out for the clamps
+RAIL_X, RAIL_L = (-32.0, -160.0), 200.0      # two rails hidden under the base; they lift it so that the arm clears the board
 RAIL_BOLTS = [(-32.0, -80.0), (-32.0, 80.0), (-160.0, -90.0), (-160.0, -32.0), (-160.0, 80.0)]     # the third rear one holds the floor near its inner screw
 TABLE = FLOOR_Z - FLOOR_T - 20.0
-CLAMP_Y = 130.0                  # where a table clamp presses on a rail
+BOARD = dict(x0=-260.0, x1=240.0, y=300.0, t=18.0, foot=25.0, foot_h=15.0)      # wooden board under everything, with a rubber foot in each corner
+BOARD_BOLT_Y = 55.0              # screws from below the board into the lower slot of each rail
 
 DENSITY = dict(petg=1.27e-3, alu=2.70e-3, steel=7.85e-3, ndfeb=7.5e-3, fr4=1.85e-3,
                rubber=1.2e-3)    # g/mm3

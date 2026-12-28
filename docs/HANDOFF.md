@@ -1,7 +1,8 @@
 # Handoff
 
-28 December 2026, version 3.1.0, called revision D in the drawings. Revision C had a clear sheet in front, glued magnets and
-encoder boards on M2 screws; its owner asked for clamps to the table and firmer sensors instead. Version 2 was a one-motor rig with carbon tubes, and
+28 December 2026, version 3.2.0, called revision E in the drawings. Revision D had two C-clamps and a pocket for an encoder
+board of 15 x 17 mm. The owner's photo showed a disc of 17 mm with flat sides 14 mm apart, and the owner did not want clamps:
+revision E has a pocket for that disc and stands on a wooden board. Revision C had a clear sheet in front and glued magnets. Version 2 was a one-motor rig with carbon tubes, and
 version 1 a single pendulum. Both are in the git history.
 
 **Goal:** build a small double pendulum robot whose two joints turn without end under control. **Next action:** order
@@ -29,6 +30,7 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 | Machined parts, carbon tubes | Cost and waiting time. The printed parts stay below their limits, see [strength.md](strength.md) |
 | Open 24 V supply inside the base | Mains wiring by hand. The closed supply costs little more |
 | Hall sensor or index mark at each joint | The operator hangs the links straight instead. The motor then has four possible places, 24° apart, and the nearest is right |
+| Clamps on the table | The owner did not want them. A wooden board of 600 x 500 mm does the same without holding the table |
 | Flashing firmware 0.5.6 | Clones can hang at the start. The program works with 0.5.1 |
 
 ## Open
@@ -38,5 +40,6 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 - Friction, the torque constant and the current that the motors stand are estimates.
 - Loop timing was never measured on a Raspberry Pi.
 - Nothing protects people but distance and glasses. An enclosure would be the next safety step.
-- The clamps were calculated, not tried.
+- The outline of the encoder board was scaled from a photo with one printed size on it. Its chip side was not seen.
+- Board and rubber feet were calculated, not tried. The friction of the feet is an estimate.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

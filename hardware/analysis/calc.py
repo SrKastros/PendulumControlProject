@@ -107,15 +107,19 @@ base = M["base"]
 Mb = base["mass_kg"] + m1 + m2 + q["mass_kg"] + .113
 xc = base["com_mm"][0]
 R(s, "Mass of the whole robot", Mb, "kg", "CAD, solid prints; the real prints are lighter")
-W, lever = Mb * g, (L1 + L2) - p.TABLE / 1e3
-end, grip = p.RAIL_L / 2e3, p.CLAMP_Y / 1e3
-R(s, "Push at the tip, arm up, that tips it forwards without clamps", W * (p.RAIL_X[0] - xc) / 1e3 / lever, "N", "about the front rail", f"a person pulls with {HAND:.0f} N, so it needs the clamps")
-need = (HAND * lever - W * end) / (2 * (end - grip))
-R(s, "Force of each clamp for a pull towards the clamps", need, "N", f"{HAND:.0f} N at the tip, arm up; about the clamped ends of the rails", "below 400 N, a C-clamp closed firmly by hand (estimate)", need < 400)
-need = max(HAND * 2, 0) / (2 * .2)
-R(s, "Force of each clamp against sliding", need, "N", f"2 x {HAND:.0f} N in any direction, friction 0.2, weight ignored", "below 400 N", need < 400)
+bd = p.BOARD
+W, lever = Mb * g, (L1 + L2) - (p.TABLE - bd["t"] - bd["foot_h"]) / 1e3
+yc = base["com_mm"][1]
+edges = {"forwards": bd["x1"] - bd["foot"] - xc, "backwards": xc - bd["x0"] - bd["foot"], "sideways": bd["y"] - bd["foot"] - abs(yc)}
+for way, d in edges.items():
+    tip = W * d / 1e3 / lever
+    R(s, f"Push at the tip, arm up, that tips it {way}", tip, "N", "about the middle of the rubber feet, nothing holds the board", f"above {HAND:.0f} N, a person's pull", tip > HAND)
+R(s, "Friction coefficient that the feet need for that pull", HAND / W, "", f"{HAND:.0f} N sideways, whole weight on the feet", "below 0.5, rubber on a dry table (estimate)", HAND / W < .5)
 Fc = ((m1 * lc1 + m2 * L1) + m2 * lc2) * V_TRIP ** 2
-R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s; two clamps of 400 N hold 160 N by friction", "below 160 N", Fc < 160)
+R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s")
+h = -(p.TABLE - bd["t"] - bd["foot_h"]) / 1e3
+hold = (W - Fc) * min(edges["sideways"], edges["backwards"]) / 1e3 / (Fc * h)
+R(s, "Weight against that force, tipping sideways", hold, "", "full force sideways at the shoulder and full force upwards at once", "above 2", hold > 2)
 
 s = "Electricity"
 Pm = 2 * (1.5 * I_LIM ** 2 * R_PH + KT * I_LIM * V_J * N)

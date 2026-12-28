@@ -345,7 +345,7 @@
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 3.566452560361165,
+   "value": 7.037315872822643,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -353,29 +353,38 @@
   },
   {
    "section": "Standing",
-   "quantity": "Push at the tip, arm up, that tips it forwards without clamps",
-   "value": 3.941254863496638,
+   "quantity": "Push at the tip, arm up, that tips it forwards",
+   "value": 32.70486408472269,
    "unit": "N",
-   "basis": "about the front rail",
-   "limit": "a person pulls with 20 N, so it needs the clamps",
-   "verdict": ""
-  },
-  {
-   "section": "Standing",
-   "quantity": "Force of each clamp for a pull towards the clamps",
-   "value": 128.14912643571367,
-   "unit": "N",
-   "basis": "20 N at the tip, arm up; about the clamped ends of the rails",
-   "limit": "below 400 N, a C-clamp closed firmly by hand (estimate)",
+   "basis": "about the middle of the rubber feet, nothing holds the board",
+   "limit": "above 20 N, a person's pull",
    "verdict": "ok"
   },
   {
    "section": "Standing",
-   "quantity": "Force of each clamp against sliding",
-   "value": 100.0,
+   "quantity": "Push at the tip, arm up, that tips it backwards",
+   "value": 23.605143021631417,
    "unit": "N",
-   "basis": "2 x 20 N in any direction, friction 0.2, weight ignored",
-   "limit": "below 400 N",
+   "basis": "about the middle of the rubber feet, nothing holds the board",
+   "limit": "above 20 N, a person's pull",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Push at the tip, arm up, that tips it sideways",
+   "value": 33.86844655829776,
+   "unit": "N",
+   "basis": "about the middle of the rubber feet, nothing holds the board",
+   "limit": "above 20 N, a person's pull",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Friction coefficient that the feet need for that pull",
+   "value": 0.2897036342454786,
+   "unit": "",
+   "basis": "20 N sideways, whole weight on the feet",
+   "limit": "below 0.5, rubber on a dry table (estimate)",
    "verdict": "ok"
   },
   {
@@ -383,8 +392,17 @@
    "quantity": "Largest centrifugal force at the trip speed",
    "value": 6.491592841545955,
    "unit": "N",
-   "basis": "both links in line at 16 rad/s; two clamps of 400 N hold 160 N by friction",
-   "limit": "below 160 N",
+   "basis": "both links in line at 16 rad/s",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Standing",
+   "quantity": "Weight against that force, tipping sideways",
+   "value": 6.018168034022022,
+   "unit": "",
+   "basis": "full force sideways at the shoulder and full force upwards at once",
+   "limit": "above 2",
    "verdict": "ok"
   },
   {
@@ -487,7 +505,7 @@
   "I2": 7.977008248774155e-05,
   "J1": 0.0033652247439825093,
   "J2": 0.00036307537192488204,
-  "h": 0.0001621004271043855,
+  "h": 0.302,
   "G1": 0.23737686566732497,
   "G2": 0.011383000643479042,
   "KT": 0.02297222222222222,

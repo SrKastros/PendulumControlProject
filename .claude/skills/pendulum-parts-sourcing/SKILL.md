@@ -44,7 +44,8 @@ Use, in order: the maker's STEP; a model by the maker of an equal standard part;
 
 - ODrive 3.6 copies: board version, 24 V or 56 V, firmware, brake resistor terminals.
 - Motors "5010 360KV": length, shaft, hole circles and wire side differ between sellers.
-- AS5048A boards: size, hole spacing and pad order differ. The printed pocket holds the board by its 15 x 17 mm outline, so only the outline and the middle of the chip matter. Magnets must be magnetised across the diameter. Many cheap ones are not.
+- The owner lives in Spain: 230 V, Schuko plugs, prices in euros with VAT. Shops: amazon.es, es.aliexpress.com, filament2print, Leroy Merlin, RS.
+- AS5048A boards: size, hole spacing and pad order differ. The owner's board is a disc of 17 mm with flat sides 14 mm apart. The printed pocket holds it by that edge, so the outline and the middle of the chip matter. Magnets must be magnetised across the diameter. Many cheap ones are not.
 - Belts: closed length and tooth count, GT2 profile, glass or steel cord.
 - Printed-part screws: heat-set insert outside diameter and length differ by brand. Set the hole from the bought insert.
 

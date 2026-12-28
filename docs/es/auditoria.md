@@ -1,0 +1,62 @@
+# Auditoría de componentes
+
+Revisión E, 28 de diciembre de 2026. Compara cada pieza comprada con su fuente y dice cuáles debes medir.
+**Ninguna pieza se ha medido en la mano.** «Alta» es una hoja del fabricante o una norma; «media» es un dibujo o anuncio de
+vendedor, o una foto con una medida.
+
+## Mide esto antes de imprimir
+
+| Pieza | El modelo usa | De dónde sale | Confianza | Afecta a |
+| --- | --- | --- | --- | --- |
+| Encóder | Disco de 17,0 mm, lados planos a 14,0 mm, plano inferior a 7,65 mm del centro | Foto del vendedor con la medida de 14 mm; el resto, a escala | media | P03, P13 |
+| Encóder, chip | En el centro, entre los dos agujeros, a menos de 0,25 mm | Supuesto: la foto no muestra esa cara | sin confirmar | P03 |
+| Motor 5010, base | M3 en círculos de 16 y 19 mm | Dibujo de un vendedor. La página de uavrc no lo dice | media | P03 |
+| Motor 5010, campana | 4 x M3 en un círculo de 12 mm | Dibujo de un vendedor. La página de uavrc no lo dice | media | P04, P12 |
+| Motor 5010, largo | 21,3 mm de la base a la cara de la campana; 50 mm de ancho | Dibujo de un vendedor; los 50 mm también en uavrc | media | P03 |
+| ODrive 3.6, copia | 140,5 x 51,5 mm; agujeros a 135,5 x 43,5 mm | Modelo oficial de la placa 3.5 y fotos de la copia | media | P11 |
+| Polea de 60 dientes | Brida de 44 mm como máximo, 16 mm de alto, cubo de 25 mm | Dibujo de un vendedor | media | P07, P08 |
+| Convertidor de 5 V | 63 x 32 x 18 mm | Anuncio | media | P11 |
+| Fuente, si no es la Mean Well | Hasta 167 x 67 x 35 mm | Hoja de la GST120A24 | alta para ese modelo | P11 |
+
+## Mecánica
+
+| Pieza | Medida usada | Fuente | Resultado |
+| --- | --- | --- | --- |
+| Rodamiento 6705 | 25 x 32 x 4 mm | Medida normalizada | Correcto |
+| Rodamiento 688 | 8 x 16 x 5 mm | Medida normalizada | Correcto |
+| Correas GT2 de 300 y 400 mm | 150 y 200 dientes, paso de 2 mm | Norma GT2 | Correcto; las distancias entre ejes salen de ahí |
+| Varilla | 8 mm, tolerancia h6 | Anuncio | Prueba que entra en el 688 sin fuerza |
+| Imán | Cilindro de 6 x 2,5 mm, magnetizado por el diámetro | Hoja del AS5048: de 6 a 8 mm y 2,5 mm de alto como mínimo | Correcto en el mínimo de altura |
+| Aire entre chip y tapa del imán | 1,1 mm; hasta el imán, dentro de 0,5 a 2,5 mm | Hoja del AS5048 | Correcto |
+| Imán centrado con el chip | Límite de 0,25 mm; suma estadística 0,23 mm, peor caso 0,55 mm | Cadena de tolerancias calculada | **Hay que alinear** al montar: paso 5 |
+| Tornillos | Largo, rosca y paso de llave de cada uno | Comprobados en el modelo 3D | Correcto si las roscas del motor tienen 3 mm |
+| Rieles 2020 | 200 mm, ranura de 6 mm | Medida común de vendedores | Correcto; no se cortan |
+| Tablero | 600 x 500 x 18 mm | Página de Leroy Merlin España | Correcto |
+| Tablero y vuelco | 23 N o más en la punta para volcar; se pide 20 N | Calculado, con 3,5 kg de tablero supuestos | Correcto en cálculo, sin probar |
+
+## Electrónica
+
+| Pieza | Dato usado | Fuente | Resultado |
+| --- | --- | --- | --- |
+| Encóder AS5048A | 3,3 V con VDD5V y VDD3V unidos; patas 1, 2, 3, 4, 11, 12, 13 | Hoja del fabricante | Correcto. **El orden de los contactos de tu placa no está publicado: mídelo** |
+| ODrive 3.6, copia | 24 V, firmware 0.5.1, conector J3 | Documentación oficial de la v3 | Correcto; comprueba 3,3 V en J3 antes de conectar |
+| Fuente | 24 V, 5 A, entrada de 100 a 240 V | Hoja de la GST120A24 | Sirve para los 230 V de España. Lleva cable Schuko a C13 con tierra |
+| Resistencia de freno | 2 ohmios, 50 W | Anuncio y medida normalizada | Mide de 1,9 a 2,1 ohmios |
+| Relé | Bobina de 24 V, contacto de 40 A | Anuncio | Que no sea el de 12 V |
+| Corte térmico | 80 °C, cerrado en frío | Anuncio | Compruébalo con el multímetro |
+| Botón de paro LAY37-11ZS | Agujero de 22 mm, un contacto que abre y uno que cierra | Página de nafcom.es | Correcto; mide 11-12 y 13-14 |
+| Placa CAN | 65 x 30 mm, agujeros de 3 mm | Waveshare y welectron | Correcto; lee si el cristal es de 12 u 8 MHz |
+| Raspberry Pi | 85 x 56 mm, agujeros a 58 x 49 mm | Fabricante | Correcto |
+| Termistor | 10 kohmios a 25 °C | Anuncio | Que no sea el de 100 kohmios |
+| Fusible | 7,5 A | Calculado para 24 V y 5 A | Correcto |
+
+## Qué cambió con esta revisión
+
+- El alojamiento del encóder era para una placa de 15 x 17 mm. Tu placa tiene 14 mm de ancho y habría podido moverse hasta
+  0,65 mm. Ahora el hueco tiene su forma, con 0,1 mm de holgura, y la pieza de prueba lo incluye.
+- Los agujeros que fijan el motor a la cuna bajan de 3,4 a 3,2 mm, para que el imán quede mejor centrado. En la simulación
+  de tolerancias, los casos fuera del límite bajan del 13 al 4 % por eje.
+- Las prensas se sustituyen por un tablero de 600 x 500 mm con patas de goma.
+- Los rieles se compran ya a 200 mm y no hay que cortar perfil.
+- Los precios están en euros. Casi todas las tiendas son de España o venden en ella; en welectron y amazon.de, confirma el
+  envío. Mira siempre el IVA y los gastos de envío en la cesta.

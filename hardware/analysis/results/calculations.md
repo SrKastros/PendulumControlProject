@@ -70,11 +70,13 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 3.57 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| Push at the tip, arm up, that tips it forwards without clamps | 3.94 | N | about the front rail | a person pulls with 20 N, so it needs the clamps |  |
-| Force of each clamp for a pull towards the clamps | 128 | N | 20 N at the tip, arm up; about the clamped ends of the rails | below 400 N, a C-clamp closed firmly by hand (estimate) | ok |
-| Force of each clamp against sliding | 100 | N | 2 x 20 N in any direction, friction 0.2, weight ignored | below 400 N | ok |
-| Largest centrifugal force at the trip speed | 6.49 | N | both links in line at 16 rad/s; two clamps of 400 N hold 160 N by friction | below 160 N | ok |
+| Mass of the whole robot | 7.04 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| Push at the tip, arm up, that tips it forwards | 32.7 | N | about the middle of the rubber feet, nothing holds the board | above 20 N, a person's pull | ok |
+| Push at the tip, arm up, that tips it backwards | 23.6 | N | about the middle of the rubber feet, nothing holds the board | above 20 N, a person's pull | ok |
+| Push at the tip, arm up, that tips it sideways | 33.9 | N | about the middle of the rubber feet, nothing holds the board | above 20 N, a person's pull | ok |
+| Friction coefficient that the feet need for that pull | 0.29 |  | 20 N sideways, whole weight on the feet | below 0.5, rubber on a dry table (estimate) | ok |
+| Largest centrifugal force at the trip speed | 6.49 | N | both links in line at 16 rad/s |  |  |
+| Weight against that force, tipping sideways | 6.02 |  | full force sideways at the shoulder and full force upwards at once | above 2 | ok |
 
 ## Electricity
 

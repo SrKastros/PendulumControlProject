@@ -93,7 +93,7 @@ def export_assembly(out):
         body.label = f"{item.id} {item.name}"
         body.color = Color(0.66, 0.83, 0.93, 0.3) if item.mat == "pc" else Color(item.color)
         groups.setdefault(item.group, []).append(body)
-    top = Compound(label="Double pendulum, revision D", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
+    top = Compound(label="Double pendulum, revision E", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
     file = out / "double_pendulum.step"
     export_step(top, str(file))
     print("assembly:", sum(map(len, groups.values())), "bodies,", file.stat().st_size // 10**6, "MB")

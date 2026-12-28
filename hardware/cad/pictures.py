@@ -35,7 +35,7 @@ NAME = {  # id: English, Spanish
     "E07": ("relay", "relé"), "E08": ("5 V converter", "convertidor 5 V"), "E09": ("stop button", "botón de paro"), "E10": ("fuse", "fusible"),
     "E11": ("DC socket", "conector DC"), "E12": ("NTC 5D-20", "NTC 5D-20"), "E13": ("stacking header", "conector alto"),
     "H01": ("brass spacer", "separador de latón"), "H11": ("strap", "cinta"), "H12": ("strap", "cinta"),
-    "G01.1": ("foot rail", "riel"), "G01.2": ("foot rail", "riel"), "G02.1": ("table clamp", "prensa de mesa"), "G02.2": ("table clamp", "prensa de mesa")}
+    "G01.1": ("rail", "riel"), "G01.2": ("rail", "riel"), "G02": ("board", "tablero"), "G03.1": ("rubber foot", "pata de goma")}
 CABLE = {"W1": ("motor 1", "motor 1", "#e4572e"), "W2": ("motor 2", "motor 2", "#f2a541"), "W3": ("encoder 1", "encóder 1", "#2e6fdb"),
          "W4": ("encoder 2", "encóder 2", "#4fa3e3"), "W5": ("24 V in", "entrada 24 V", "#b8860b"), "W6": ("24 V fused", "24 V con fusible", "#d62728"),
          "W7a": ("24 V switched", "24 V conmutados", "#c2185b"), "W7b": ("24 V switched", "24 V conmutados", "#c2185b"), "W8": ("0 V", "0 V", "#222222"),
@@ -62,11 +62,12 @@ def draw(name, items, d, labels=(), lens=70, size=(1700, 1150), margin=1.06, sam
 
 # --- the whole robot ---------------------------------------------------------------------------------------------------------
 def table_top():
-    """A 25 mm table whose edge lies beside the robot, so that the clamps have something to hold."""
+    """The table on which the board stands."""
     v, t = [], []
-    for x in (-520, 420):
-        for y in (-620, p.RAIL_L / 2 + 3):
-            v += [(x, y, p.TABLE - 25), (x, y, p.TABLE)]
+    z = p.TABLE - p.BOARD["t"] - p.BOARD["foot_h"]
+    for x in (-900, 700):
+        for y in (-900, 900):
+            v += [(x, y, z - 25), (x, y, z)]
     for a, b, c, d in ((0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (1, 5, 7, 3), (0, 2, 6, 4)):
         t += [(a, b, c), (a, c, d)]
     return dict(id="table", name="table", group="base", mat="petg", color="#c9b79c", kind="mount", where="", flat=True,
@@ -78,7 +79,7 @@ def product(direction, q1, a2, size=(1800, 1350), samples=30):
 
 
 def rear(name):
-    draw(name, [i for i in BODIES if not i["id"].startswith("G02")], (-1, -.62, .42), q1=35, a2=130, floor="base", samples=26)
+    draw(name, BODIES, (-1, -.62, .42), q1=35, a2=130, floor="base", samples=26)
 
 
 def exploded(name):
@@ -91,7 +92,7 @@ def exploded(name):
         if k.startswith("G01") or "rail" in i["where"]: return (0, 0, -260)
         if k == "P11" or i["kind"] in ("elec",) or k.startswith("H") or re.search("floor|ODrive|Pi|relay|resistor", i["where"]): return (0, 0, -220)
         return None
-    s = [i for i in BODIES if i["kind"] != "wire" and not i["id"].startswith("G02")]
+    s = [i for i in BODIES if i["kind"] != "wire" and not i["id"].startswith(("G02", "G03")) and "board to rail" not in i["where"]]
     draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12.1", "P13.1", "G01.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
 
 
@@ -123,12 +124,11 @@ STEPS = {  # new bodies, new screws, earlier steps, view, how far the new parts 
     "s10_floor": (r"P11 G01\.. H0.", "floor to rail|floor to brass", "", (.6, -.8, .8), lambda i: None),
     "s11_boards": (r"E0[1-8]c? E1. H1.", "ODrive to|Pi to|relay to|resistor to", "s10_floor", (.25, -.6, 1), lambda i: None),
     "s12_base": ("P10 E09", "base to tower", "", (-1, -.8, .6), None),
-    "s14_clamps": (r"G02\..", "", "all", (-.75, 1, .45), None),
+    "s14_board": (r"G02 G03\..", "board to rail", "", (.6, -.8, -.7), lambda i: (0, 0, -60) if i["id"][:3] != "G01" else None),
 }
 
 
 def there(name):
-    if name == "all": return [i for i in BODIES if i["kind"] != "wire" and not i["id"].startswith("G02")] + [table_top()]
     ids, screws, before, _, _ = STEPS[name]
     out = [i for b in before.split() for i in there(b)]
     return out + rx(*ids.split(), where=screws or None)
@@ -150,7 +150,7 @@ def step(name):
             seen.add((text, k[:3]))
             names.append(k)
     k = dict(offset=lambda i: off(i) if i["id"] in key else None) if off else {}
-    if name == "s14_clamps": k = dict(frame=[*new, *rx(r"G01\..", "P10")])       # the table is far wider than the robot
+    if name == "s14_board": old = rx(r"G01\..", "P10", "P01")
     draw(name, list({i["id"]: i for i in [*old, *new]}.values()), d, lab(*names), ghost=(lambda i: i["id"] not in key) if old else None, samples=16, **k)
 
 

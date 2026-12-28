@@ -169,9 +169,9 @@ def encoder_board(x_chip):
     """AS5048A board in the motor frame; the chip's face looks back at the magnet from x_chip. The two holes are not used."""
     b = p.AS5048
     x0 = x_chip + b["chip_h"]
-    s = bx(x0, x0 + b["t"], -b["w"] / 2, b["w"] / 2, -b["down"], b["up"])
+    s = cx(b["d"], x0, x0 + b["t"]) & bx(x0, x0 + b["t"], -b["w"] / 2, b["w"] / 2, -b["down"], 20)
     for sy in (-1, 1):
-        s -= cx(2.2, x0 - 1, x0 + 3, sy * 6.3, 0)
+        s -= cx(b["hole_d"], x0 - 1, x0 + 3, sy * b["hole_y"], b["hole_z"])
     return s + bx(x_chip, x0, -2.5, 2.5, -2.2, 2.2)
 
 
@@ -247,14 +247,15 @@ def p03_cradle():
     s = fillet([e for e in s.edges().filter_by(Axis.Y) if (e.center().X < -t + .1 and abs(e.center().Z + 13.6) > .1) or e.center().X > a1 - .1], 1.5)
     s -= cx(6, -t - 5, 1)                                # rear end of the shaft
     for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):   # base holes of the motor: two at 16 mm, two at 19 mm
-        s -= cx(p.D3, -t - 5, 1, y, z) + cx(7.4, -t - 5, -t, y, z)
+        s -= cx(3.2, -t - 5, 1, y, z) + cx(7.4, -t - 5, -t, y, z)        # narrow, because these screws set the motor against the encoder
     a, b = CRADLE_SCREW
     for sy in (-1, 1):
         s -= slotx(p.D4, -t - 1, 1, sy * a, b - p.TRAVEL_IN + .5, sy * a, b + p.TRAVEL_OUT + .5)
         s -= slotx(10, 0, 12, sy * a, b - 2, sy * a, b + .3)              # seat of the washer
-    e = p.AS5048                                          # pocket for the board from behind; its edges centre the chip
-    s -= bx(ENC_FRONT, a1 + 1, -e["w"] / 2 - .15, e["w"] / 2 + .15, -e["down"] - .15, e["up"] + .15)
-    s -= bx(a0 - 1, ENC_FRONT + 1, -4.9, 4.9, -e["down"] - .15, 6.4)          # window for the chip and the parts beside it
+    s -= encoder_pocket(ENC_FRONT, a1 + 1)                 # for the board, from behind; its round edge centres the chip
+    s -= bx(a0 - 1, ENC_FRONT + 1, -4.9, 4.9, -6, 6.4)     # window for the chip and the parts beside it
+    s -= bx(a0 - 1, ENC_FRONT + 1, -6.6, 6.6, -8, -2.6)    # and for the solder pads along the lower edge
+    s -= bx(a0 - 1, a1 + 1, -4.5, 4.5, -11, -5)            # the wires pass below the board to its rear
     s -= bx(ENC_REAR + .4, a1 + 1, -2.6, 2.6, -40, 0)      # the cable leaves in this groove, tied through two slots
     for sy in (-1, 1):
         s -= bx(a0 - 1, a1 + 1, sy * 4.2, sy * 5.9, -22.0, -18.6)
@@ -265,13 +266,19 @@ def p03_cradle():
     return one(s)
 
 
+def encoder_pocket(x0, x1, fit=.1):
+    """Room for the encoder board: its circle and its two flat sides, each `fit` mm larger."""
+    e = p.AS5048
+    return cx(e["d"] + 2 * fit, x0, x1) & bx(x0, x1, -e["w"] / 2 - fit, e["w"] / 2 + fit, -20, 20)
+
+
 def p13_encoder_clip():
     """Bridge behind the encoder board: two feet press the board's edges into the pocket. Printed on its back. Motor frame."""
     x = ARM_X[1]
     s = bx(x, x + 2.5, -16.4, 16.4, -2.2, 8.2)
     s = fillet(s.edges().filter_by(X), 2)
     for sy in (-1, 1):
-        s += bx(ENC_REAR - .1, x + 1, sy * 5.5, sy * 7.3, -1.8, 7.8)      # 0.1 mm too long, so the bridge bends and holds
+        s += bx(ENC_REAR - .1, x + 1, sy * 4.6, sy * 6.8, -2.4, 4.6)      # 0.1 mm too long, so the bridge bends and holds
     for y, z in CLIP_SCREWS:
         s -= cx(p.D3, x - 1, x + 4, y, z)
     return one(s)
@@ -596,10 +603,11 @@ def cable_routes():
 
 # --- test print -------------------------------------------------------------------------------------------------------------------
 def coupon():
-    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes and the D-shaped bore."""
-    s = bx(0, 7, 0, 92, 0, 40)
+    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes, the D-shaped bore and the pocket of the encoder board."""
+    s = bx(0, 7, 0, 112, 0, 40)
     for y, d in ((14, 16.0), (34, 16.1)):
         s -= cx(d, 2, 9, y, 12) + cx(12, -1, 9, y, 12)
     s -= cx(32.05, 2.5, 9, 68, 20) + cx(28, -1, 9, 68, 20)
     s -= cx(p.INSERT3, -1, 9, 8, 32) + cx(p.INSERT4, -1, 9, 20, 32) + Pos(0, 34, 31) * dbore(-1, 9)
+    s -= Pos(0, 101, 20) * (encoder_pocket(3, 9) + bx(-1, 9, -4.9, 4.9, -6, 6.4))
     return one(s)

@@ -173,7 +173,7 @@ study("P10", P.p10_base, (0, 0, 1), (7.0, 5.0), [(housing_feet, ALL), (both(plan
        ("stop button pressed with 60 N", "rare", [(ring_stop, (0, 0, -60), (0, 0, 0))])],
       refine=[(-80, -4, -64, 64, -175, -159, 4.5)])
 
-# the rails are clamped to the table; the tower pulls at the four screws of the floor or presses on its edge
+# the rails are screwed to the board; the tower pulls at the four screws of the floor or presses on its edge
 bolts = any_of(*[both(plane(2, p.FLOOR_Z), lambda q, x=x, y=y: np.hypot(q[0] - x, q[1] - y) < 5) for x, y in p.RAIL_BOLTS])
 cone = [both(lambda x: x[2] < p.FLOOR_Z - .5, lambda x, q=q: np.hypot(x[0] - q[0], x[1] - q[1]) < 4.5, lambda x: x[2] > p.FLOOR_Z - 3.9) for q in P.FEET]
 top = plane(2, p.FLOOR_Z)

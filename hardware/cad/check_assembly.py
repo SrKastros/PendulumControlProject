@@ -69,6 +69,7 @@ KEY_ORDER = {
     "clamp of link 2": FULL_ARM,
     "base to tower, from below": FULL_ARM | {"P10"},
     "floor to brass spacer": {"P11", "H01", "H02"},
+    "board to rail, from below": RAILS | {"G02"},
     "floor to rail": {"P11", "H01", "H02"} | RAILS,
     "ODrive to floor": FLOOR, "Raspberry Pi to floor": FLOOR - {"E04", "E13"}, "relay to floor": FLOOR,
     "brake resistor to spacer": FLOOR,
