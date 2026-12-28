@@ -1,11 +1,11 @@
 ---
 name: pendulum-model-and-control
-description: Derive, check or simulate a single, double or rotary pendulum model, and design or review its PID, LQR, MPC, swing-up or learned controller.
+description: Derive, check or simulate a single, double or rotary pendulum model, and design or review its PID, computed torque, LQR, MPC, swing-up or learned controller.
 ---
 
 # Pendulum model and control
 
-In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The rig is a double pendulum with one motor on the shoulder and a free elbow. The other layouts below are for new mechanisms.
+In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. Two rigs exist: the first has one motor on the shoulder and a free elbow, and the later design drives both joints, which turn without end. Read `docs/architecture.md` to see which one this checkout holds. The equations below cover both.
 
 One model feeds everything: the C++ plant, the MuJoCo and Gazebo files and the controller design. A sign or unit mistake here reaches the motor, so every result below ends with a check that can fail.
 
@@ -13,14 +13,16 @@ One model feeds everything: the C++ plant, the MuJoCo and Gazebo files and the c
 
 Write these down first, and ask if any is unknown. They change the equations.
 
-- **Layout:** motor at the pivot; rotary (Furuta) arm with a passive link; cart; or a double pendulum with the motor at the shoulder and a passive elbow.
+- **Layout:** motor at the pivot; rotary (Furuta) arm with a passive link; cart; a double pendulum with the motor at the shoulder and a passive elbow; or a double pendulum with both joints driven.
+- **Where motor 2 stands:** on the base, through a belt or hollow shaft, or on link 1. This changes the torque terms, see section 2.
+- **Travel:** endless or limited, and what limits it: a cable, a stop or nothing.
 - **Actuated and measured joints:** list both. Count inputs against degrees of freedom.
 - **Parameters:** mass, distance to the centre of mass, inertia about the centre of mass, link length, viscous and Coulomb friction, reflected rotor inertia, torque limit, sample time.
 
 Conventions, used in every file:
 
 - SI units, radians. Zero is hanging straight down, positive is counter-clockwise, upright is pi.
-- Double pendulum angles are **absolute**, measured from down. The elbow encoder reads the relative angle `q2 - q1`; convert in one place only.
+- Double pendulum angles are **absolute**, measured from down. A sensor on the elbow reads the relative angle `q2 - q1`, and one on the base that follows the belt of link 2 reads `q2`. Convert in one place only.
 - State order is `[q1, q2, w1, w2]`.
 
 ## 2. Models
@@ -47,6 +49,13 @@ With joint torques and viscous friction at the joints, the generalised forces fo
 
 Friction at the elbow depends on the **relative** speed and acts on both links. Using `-b2 w2` alone is a common mistake.
 
+**Both joints driven.** `tau1` and `tau2` are joint torques after the reduction, motor torque times `N`:
+
+- Motor 2 on link 1: the equations above hold, with `Q1 = tau1 - tau2` and `Q2 = tau2`.
+- Motor 2 on the base: it turns the absolute angle of link 2, so `Q1 = tau1` and `Q2 = tau2`. The shoulder feels no reaction. The bearing friction between the links stays relative.
+- For motors on the base with ratio `N`, add `N^2 J_rotor` to `M11` and to `M22`. A motor carried by link 1 also adds its mass to link 1.
+- In MuJoCo the elbow joint is relative. For a base motor use a fixed tendon with coefficients 1 and 1 over both joints, and put the motor and the rotor `armature` on the tendon.
+
 For any other layout, derive with the Lagrangian in SymPy, print `M`, `h` and `G`, and keep the script in the repository.
 
 ## 3. Linearise from the model, not by hand
@@ -68,7 +77,7 @@ Add each as an automated test.
 4. **Small swings:** simulated frequency matches the linear one. For a single link it is `sqrt(m g l / J)`.
 5. **Dissipation:** with friction and no torque, energy never rises.
 6. **Units:** check every term of every equation by hand once, and write units in the parameter names or comments.
-7. **MuJoCo:** `qacc` from `mj_forward` agrees with the model at several states, including one with torque. Set joint `damping`, `armature` and `frictionloss` to the same parameters.
+7. **MuJoCo:** `qacc` from `mj_forward` agrees with the model at several states, including one with torque. Set joint `damping`, `armature` and `frictionloss` to the same parameters. For two motors, test each torque alone and both together: this catches a swapped `Q1`.
 
 ## 5. Controller order
 
@@ -81,10 +90,32 @@ Move to the next step only after the current one works in simulation with sampli
 5. **MPC.** Use the discrete model, torque limits as hard constraints, soft angle limits, and the LQR cost matrix `P` as terminal cost. Measure worst-case solve time on the Pi, not on a laptop. Define what happens when the solver is late.
 6. **Learning.** Only after LQR sets a baseline. Randomise parameters and delay, keep the same torque clamp and safety supervisor outside the policy, and compare on the same starting states.
 
-## 6. Saturation decides feasibility
+### With both joints driven
 
-The holding torque at horizontal is `m g l`. Compare it with the torque limit before tuning anything. If the limit is lower, a swing-up is required and the region LQR can recover from is small: report that region, measured by simulation over a grid.
+The mechanism is fully actuated, so the order changes:
 
-## 7. Report
+1. **Gravity compensation with PD** on both joints, torque clamped. `G(q)` alone must hold every pose within the torque limit.
+2. **Computed torque:** `Q = M(q) (a_ref - Kd e_w - Kp e_q) + h + G + friction`. Start slow and keep the bandwidth below a quarter of the first belt resonance.
+3. **LQR or MPC** where torque limits matter. Swing-up is needed only if a joint cannot lift its link.
+4. **Free elbow as an experiment:** take the belt of link 2 off, or the rotor keeps loading it. Then use the order above. If the link 2 sensor sits on the belt side, it no longer sees the link, so the elbow needs its own sensor first.
+
+**Endless rotation.** Keep two numbers for each joint: the count of turns, for logs and moves of several turns, and the wrapped angle for the error. Compute the error as `atan2(sin(q - ref), cos(q - ref))` when only the pose matters. Test the passage through +180° and after many turns, in both directions. With no stop, a speed limit is the only bound on energy.
+
+## 6. Identify the real parameters
+
+The model is linear in its parameters, so fit them by least squares: `Y(q, w, a) p = Q`, with `p = [M11, M22, m2 L1 l2, G1/sin, G2/sin, b1, b2, tau_c1, tau_c2]`.
+
+1. Move both joints together with several sine waves, inside the torque limit, after the person beside the rig says yes.
+2. Filter angle, `Y` and torque with the same zero-phase filter, then differentiate.
+3. Look at the condition number of the scaled `Y`. If it is high, move more, do not trust the fit.
+4. Test on a second run that was not used in the fit, and compare with CAD values.
+
+On simulated logs with 14-bit motor encoders behind 3.75:1 and torque noise, 30 seconds gave every parameter within 4 %. Real belts and cogging will be worse.
+
+## 7. Saturation decides feasibility
+
+The holding torque at horizontal is `m g l`; for link 1 of a double pendulum it is `(m1 l1 + m2 L1) g`. Compare it with the torque limit before tuning anything. If the limit is lower, a swing-up is required and the region LQR can recover from is small: report that region, measured by simulation over a grid.
+
+## 8. Report
 
 Give the parameters with their source (CAD, weighed, identified or assumed), `A`, `B`, gains, closed-loop eigenvalues, peak torque, region of attraction, and which checks ran. Never call a controller stable on hardware from simulation alone.

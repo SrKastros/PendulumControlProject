@@ -13,10 +13,15 @@ Read `docs/architecture.md` first. It has the folders, the control cycle and whe
 - `SafetySupervisor` decides every torque. `MotorDrive::send()` is called with its decision, or with a stop. Nothing else may transmit on CAN: on firmware 0.5.1 even a request feeds the drive's watchdog.
 - No allocation, lock, file or network access in the control loop. Pass data out through `RingBuffer`.
 - SI units, zero hanging down, counter-clockwise positive. Convert only in the driver.
-- The shoulder angle keeps its full turns, because the cable winds up. Never wrap it in the supervisor or a controller.
+- Joint angles keep their full turns in the state, logs and supervisor. On a rig where a cable crosses a joint, the turn limit depends on it. On an endless joint, only the controller's error may be wrapped.
+- With two motors, one fault stops both. Check limits for each joint, and the supply and brake for the sum of both.
 - `hardware/parameters.yaml` is the only source of sizes and motor data. Never edit files in `hardware/generated`.
 - Never use `-ffast-math`: it breaks the checks for NaN.
 - The operator screen shows state, faults and limits in words, never by colour alone. Stop always works and asks nothing.
+
+## Changing the mechanism
+
+When the design moves to other motors, links or sensors, change in this order and keep the tests passing at each step: `hardware/parameters.yaml`, the equations in `docs/model.md`, the plant and its energy and MuJoCo tests, the driver and its axes, limits and fault cases, controllers, screen, then documents. Remove code and files of the old design instead of leaving both, unless the owner wants both.
 
 ## After a change
 
