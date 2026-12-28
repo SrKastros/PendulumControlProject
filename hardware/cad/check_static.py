@@ -4,6 +4,9 @@ import sys
 import assembly as A
 import collide as C
 
+# Drawn overlapping on purpose, up to this volume in mm3: the ribs hold the magnet, the feet of the clip press on the board.
+PRESSED = {("P12", "B04"): 0.3, ("B05", "P13"): 3.5}
+
 share, shares, only = int(sys.argv[1]), int(sys.argv[2]), set(sys.argv[3:])
 items = A.build_all()
 S = [(i.id, i.shape, C.bb(i.shape)) for i in items]
@@ -21,7 +24,7 @@ for a in range(len(S)):
             if m % shares == share:
                 n += 1
                 v = C.common(S[a][1], S[b][1])
-                if isinstance(v, str) or v > 0.05:
+                if isinstance(v, str) or v > PRESSED.get((S[a][0][:3], S[b][0][:3]), 0.05):
                     hits.append((S[a][0], S[b][0], v if isinstance(v, str) else round(v, 2)))
 print("share", share, "pairs measured", n)
 for a, b, v in hits:

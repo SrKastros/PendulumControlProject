@@ -20,7 +20,7 @@ WAY = [2, 5, 10, 20, 35, 55, 80, 120]
 
 
 def motor(i):
-    return [f"P03.{i}", f"B03.{i}s", f"B03.{i}r", f"P04.{i}", f"B04.{i}", f"B05.{i}"]
+    return [f"P03.{i}", f"B03.{i}s", f"B03.{i}r", f"P04.{i}", f"P12.{i}", f"B04.{i}", f"B05.{i}", f"P13.{i}"]
 
 
 FASTENERS = {f["where"]: [] for f in A.FASTENERS}
@@ -29,8 +29,11 @@ for item, f in zip([i for i in A.ITEMS if i.kind == "fastener"], A.FASTENERS, st
 
 IDLER = ["B14", "B15", "B16", "N02", *FASTENERS["idler of the elbow belt"]]
 
+ENCODER = {i: [f"P03.{i}", f"B03.{i}s", f"B03.{i}r", f"P04.{i}", f"P12.{i}", f"B04.{i}"] for i in (1, 2)}
+
 STEPS = [  # name, what moves, direction it comes from, what is already there
     ("quill into the tower, from behind", ["P05", "B07.1"], (-1, 0, 0), ["P01", "B01.1", "B01.2"]),
+    ("encoder board into the cradle, from behind", ["B05.1", "P13.1"], (-1, 0, 0), ENCODER[1]),
     ("motor 1 into the tower, from behind", motor(1), (-1, 0, 0), ["P01", "B01.1", "B01.2", "P05", "B07.1"]),
     ("inner shaft with its pulley, from behind", ["B08", "P06", "N01", "B10.1", *FASTENERS["clamp of the 120-tooth pulley"]], (-1, 0, 0),
      ["P01", "P05", "B07.1", "B02.1", *motor(1)]),
@@ -51,13 +54,12 @@ MODULE = {k: {*motor(k)} for k in (1, 2)}
 TOWER = {"P01", "B01.1", "B01.2", "P05", "B07.1"}
 ARM = TOWER | MODULE[1] | MODULE[2] | {"P06", "N01", "B08", "B10.1", "P07", "B07.3", "N02", "B14", "B15", "B16", "B06"}
 FULL_ARM = ARM | {"B11", "B10.3", "B09.1", "B09.2", "B12", "B13", "P08", "B07.2", "B07.4", "B10.2", "B10.4", "P09", "N03"}
-SKIDS = {"G03.1", "G03.2"}
-FLOOR = {"P11", "H01", "H02"} | SKIDS | {k for k in S if k[0] in "EH" and k != "E09"}
+RAILS = {"G01.1", "G01.2"}
+FLOOR = {"P11", "H01", "H02"} | RAILS | {k for k in S if k[0] in "EH" and k != "E09"}
 CLOSED = FULL_ARM | {"P10", "E09"} | FLOOR
-GUARD = CLOSED | {"P02"} | {k for k in S if k[0] == "G"}
 KEY_ORDER = {
-    "encoder board to cradle": {"P03.1", "P03.2", "B05.1", "B05.2"},
-    "pulley to motor bell": {"B03.1s", "B03.1r", "P04.1", "B04.1", "B03.2s", "B03.2r", "P04.2", "B04.2"},
+    "encoder clip to cradle": MODULE[1] | MODULE[2],
+    "pulley and magnet cap to motor bell": {f"{k}.{i}{s}" for i in (1, 2) for k, s in (("B03", "s"), ("B03", "r"), ("P04", ""), ("P12", ""), ("B04", ""))},
     "motor to cradle, two washers": MODULE[1] | MODULE[2],
     "cradle to tower, through the belt slot": TOWER | MODULE[1] | MODULE[2] | {"P06", "N01", "B08", "B10.1"},
     "clamp of the 120-tooth pulley": {"P06", "N01", "B08"},
@@ -67,13 +69,11 @@ KEY_ORDER = {
     "clamp of link 2": FULL_ARM,
     "base to tower, from below": FULL_ARM | {"P10"},
     "floor to brass spacer": {"P11", "H01", "H02"},
-    "floor to skid": {"P11", "H01", "H02"} | SKIDS,
+    "floor to rail": {"P11", "H01", "H02"} | RAILS,
     "ODrive to floor": FLOOR, "Raspberry Pi to floor": FLOOR - {"E04", "E13"}, "relay to floor": FLOOR,
     "brake resistor to spacer": FLOOR,
     "floor to housing": CLOSED,
     "rear cover to tower": CLOSED | {"P02"},
-    "corner bracket of the skid": GUARD - {"G04"}, "corner bracket of the post": GUARD - {"G04"},
-    "sheet to profile": GUARD,
 }
 
 

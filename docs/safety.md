@@ -1,17 +1,20 @@
 # Safety
 
 This is a laboratory design, not a certified safety function, and it has never run on hardware. All times below are
-simulated. Have a qualified person check the design, the wiring and the guard before first use.
+simulated. Have a qualified person check the design, the wiring and the mount before first use.
 
 ## What can hurt
 
 - **The links** sweep a circle of 250 mm radius, and their tip can reach 4 m/s. Two links that turn opposite ways can
   trap fingers between them and against the tower. Keep hands, hair and cables 0.5 m away.
-- **A broken link flies in the plane of the arm:** to the sides and up, past the sheet. From a tip at 4 m/s it can land
+- **A broken link flies in the plane of the arm:** to the sides and up. From a tip at 4 m/s it can land
   about 2.3 m away. Wear safety glasses, keep the space at both sides clear for 2.5 m, and stand behind the robot, where
   you also reach the stop button without crossing the path of the arm.
-- **The sheet in front** is 3 mm polycarbonate. It is meant to keep hands out and to stop a piece that bounces forwards,
-  but it was never tested. **Sides, top and rear are open.** Do not lean on it: the frame carries only itself.
+- **There is no screen.** Its owner chose a version without one, so distance, safety glasses and the stop button are the
+  only protection. Keep everybody 2.5 m away in front as well. Where children or visitors can come near, add an enclosure.
+- **The robot can tip over** if it is not clamped: 4 N at the tip of the raised arm are enough. Use both clamps at the side
+  edge of the table, on the ends of the rails, and never at the front edge, where the arm passes. Check them before each
+  session.
 - **After a stop the arm falls.** Stopping means no torque, not a brake. To end a normal run, use **Lower and switch
   off**.
 - **A printed part can break.** The loads are calculated in [strength.md](strength.md), not tested. After a crash,

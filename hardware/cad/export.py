@@ -31,10 +31,12 @@ PRINTS = {
     "P09": ("link2", P.p09_link2, "-x", 1, 100, 6),
     "P10": ("base_housing", P.p10_base, "-z", 1, 20, 4),
     "P11": ("base_floor", P.p11_floor, "+z", 1, 30, 4),
+    "P12": ("magnet_cap", P.p12_magnet_cap, "-x", 2, 100, 4),
+    "P13": ("encoder_clip", P.p13_encoder_clip, "-x", 2, 100, 4),
 }
 TURN = {"+x": Rot(0, -90, 0), "-x": Rot(0, 90, 0), "+y": Rot(90, 0, 0), "+z": Rot(), "-z": Rot(180, 0, 0)}
 BED = (220.0, 220.0, 250.0)
-GROUPS = dict(base="Base, tower and guard", link1="Link 1 with quill", inner="Inner shaft", link2="Link 2",
+GROUPS = dict(base="Base and tower", link1="Link 1 with quill", inner="Inner shaft", link2="Link 2",
               rotor1="Rotor of motor 1", rotor2="Rotor of motor 2")
 
 
@@ -91,7 +93,7 @@ def export_assembly(out):
         body.label = f"{item.id} {item.name}"
         body.color = Color(0.66, 0.83, 0.93, 0.3) if item.mat == "pc" else Color(item.color)
         groups.setdefault(item.group, []).append(body)
-    top = Compound(label="Double pendulum, revision C", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
+    top = Compound(label="Double pendulum, revision D", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
     file = out / "double_pendulum.step"
     export_step(top, str(file))
     print("assembly:", sum(map(len, groups.values())), "bodies,", file.stat().st_size // 10**6, "MB")

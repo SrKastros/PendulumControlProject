@@ -1,27 +1,117 @@
 [
  {
   "part": "P11",
-  "case": "lifted by the base, guard hanging in front",
+  "case": "hand, 20 N forward at the tip, arm up",
   "kind": "rare",
   "size": 4.3,
-  "elements": 61340,
-  "displacement": 1.7690953466713306,
-  "tension": 10.366605174530765,
+  "elements": 85927,
+  "displacement": 1.674445552424294,
+  "tension": 9.929389099459648,
   "at": [
-   -14.4,
-   92.3,
+   -165.9,
+   82.1,
+   -249.0
+  ],
+  "across": 3.631373498236877,
+  "across_at": [
+   -162.7,
+   79.3,
+   -247.1
+  ],
+  "change": {
+   "displacement": 4.6,
+   "tension": -0.4,
+   "across": 76.9
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P11",
+  "case": "hand, 20 N backward at the tip, arm up",
+  "kind": "rare",
+  "size": 4.3,
+  "elements": 85927,
+  "displacement": 1.5507783600207397,
+  "tension": 9.251677013985725,
+  "at": [
+   -161.0,
+   -74.5,
    -245.0
   ],
-  "across": 6.9696328588816785,
+  "across": 5.756922945619912,
   "across_at": [
-   -4.1,
-   -95.9,
+   -161.0,
+   -74.5,
    -245.0
   ],
   "change": {
-   "displacement": 0.8,
-   "tension": -3.3,
-   "across": 11.6
+   "displacement": 4.6,
+   "tension": 30.2,
+   "across": 27.3
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P11",
+  "case": "hand, 20 N to the right at the tip, arm up",
+  "kind": "rare",
+  "size": 4.3,
+  "elements": 85927,
+  "displacement": 1.1152643336704482,
+  "tension": 7.944986544638869,
+  "at": [
+   -166.6,
+   -31.9,
+   -249.0
+  ],
+  "across": 3.6288660280435585,
+  "across_at": [
+   -212.3,
+   -28.2,
+   -245.0
+  ],
+  "change": {
+   "displacement": -0.5,
+   "tension": 9.6,
+   "across": -4.3
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P11",
+  "case": "hand, 20 N to the left at the tip, arm up",
+  "kind": "rare",
+  "size": 4.3,
+  "elements": 85927,
+  "displacement": 1.5987540802179327,
+  "tension": 9.106543489242553,
+  "at": [
+   -165.9,
+   82.1,
+   -249.0
+  ],
+  "across": 3.196601332973261,
+  "across_at": [
+   -162.7,
+   79.3,
+   -247.1
+  ],
+  "change": {
+   "displacement": 4.7,
+   "tension": 0.6,
+   "across": 50.6
   },
   "limit": {
    "along": 15.0,

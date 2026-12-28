@@ -7,7 +7,7 @@
     "mass": 0.23614355315198926,
     "joint_to_com": 0.05123915852650352,
     "inertia_about_com": 0.0008210892090891775,
-    "drive_inertia": 0.00023412630507982862,
+    "drive_inertia": 0.00023409954384014632,
     "friction_viscous": 0.00014062500000000002,
     "friction_coulomb": 0.01875
   },
@@ -15,7 +15,7 @@
     "mass": 0.08659728655412226,
     "joint_to_com": 0.013399341906472075,
     "inertia_about_com": 7.977008248774155e-05,
-    "drive_inertia": 0.0002677839778540569,
+    "drive_inertia": 0.00026775721661437464,
     "friction_viscous": 0.00014062500000000002,
     "friction_coulomb": 0.01875
   },

@@ -33,7 +33,7 @@ It gives the largest force at each joint over all angles. Then:
 
 - Bending in a link and its clamp is force times distance. Add the twist and side bending from the gap between the planes of the links: the forces do not pass through the clamp.
 - Belt tension often exceeds the motion loads, and it never goes away. Check it for creep.
-- For a hit, `F = sqrt(2 E k)`, with `E` the energy of both links and `k` the stiffness from the study. If no printed part can take it, say which part breaks first and what keeps the pieces in: that is the guard's job.
+- For a hit, `F = sqrt(2 E k)`, with `E` the energy of both links and `k` the stiffness from the study. If no printed part can take it, say which part breaks first and where the pieces go. The robot has no screen, so people keep their distance.
 
 ## 2. What a print can take
 

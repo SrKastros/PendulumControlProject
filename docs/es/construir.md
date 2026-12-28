@@ -4,8 +4,8 @@ Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versi�
 [../build.md](../build.md).
 
 > **Nadie lo ha construido todavía.** Cada ajuste, tornillo y recorrido se comprobó en el modelo 3D, y
-> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y la protección antes de
-> usarlo.
+> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y la sujeción a la mesa
+> antes de usarlo.
 
 ![Todas las piezas en su orden](../media/build/exploded_es.jpg)
 
@@ -24,7 +24,8 @@ impresas dependen de ello:
 | Motor | Los dos círculos de agujeros de la base y los cuatro agujeros de la campana | 16 y 19 mm; 12 mm | `MOTOR` en `hardware/cad/params.py` |
 | Motor | Profundidad de las roscas, con un palillo | entran 3 mm de tornillo | Más o menos arandelas. **Un tornillo más largo destruye el bobinado** |
 | Motor | Largo desde la base hasta la cara de la campana | 21,3 mm | `MOTOR["face"]` |
-| Placa del encóder | Distancia de los dos agujeros; el chip dice AS5048**A** | 12,6 mm | `AS5048["hole"]` |
+| Placa del encóder | Contorno; el chip está en el centro y dice AS5048**A** | 15 x 17 mm, chip a menos de 0,25 mm del centro | `AS5048` |
+| Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Polea de 60 dientes | Brida y altura | 44 mm como máximo, 16 mm | `PULLEY60` |
 | ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
 | Fuente | Tamaño; el positivo está en el centro del conector | 167 x 67 x 35 mm | `PSU` |
@@ -53,7 +54,7 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P01 torre | 1 | 5, 30 % | bajo los apoyos y las orejas | 440 g |
 | P02 tapa trasera | 1 | 3, 20 % | no | 80 g |
 | P03 cuna del motor | 2 | 6, 100 % | sí | 48 g cada una |
-| P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 7 g cada una |
+| P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 6 g cada una |
 | P05 eje hueco con 120 dientes | 1 | 6, 100 % | dentro de la polea | 60 g |
 | P06 polea de 120 dientes | 1 | 6, 100 % | no | 43 g |
 | P07 caja del eslabón 1 | 1 | 6, 100 % | bajo el asiento del rodamiento | 113 g |
@@ -61,8 +62,10 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P09 eslabón 2 | 1 | 6, 100 % | no | 31 g |
 | P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 450 g |
 | P11 suelo | 1 | 4, 30 % | no | 230 g |
+| P12 tapa del imán | 2 | 4, 100 % | no; capas de 0,12 mm | 1 g cada una |
+| P13 puente del encóder | 2 | 4, 100 % | no | 1 g cada uno |
 
-- Son once diseños y 13 piezas, unos 1,6 kg. La base llena una cama de 220 mm: imprímela sin borde.
+- Son trece diseños y 17 piezas, unos 1,6 kg. La base llena una cama de 220 mm: imprímela sin borde.
 - **El brazo debe ser macizo** (P05 a P09): su peso está en el programa y su resistencia se calculó así.
 - Quita todos los hilos de plástico de los dientes. Prueba una correa en cada polea: debe asentar en toda
   la vuelta.
@@ -70,19 +73,17 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 ## 4. Preparar
 
 1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en el extremo de
-   P05, cuatro en los postes de P07 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
+   P05, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
    interiores de P01, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
 2. Corta la varilla de 8 mm: **108 mm** y **39,5 mm**. Usa gafas. Mata los cantos.
 3. Lima planos de 0,7 mm de profundidad (quedan 7,3 mm), todos los de un eje en el mismo lado. Medidas
    desde el extremo trasero: eje largo de 0 a 18 mm y de 96,5 a 102,5 mm; eje corto de 15,5 a 21,5 mm y
    desde 27 mm hasta el extremo delantero.
-4. Corta uno de los cuatro perfiles en dos trozos de 300 mm. Taladra el policarbonato con 5,5 mm: a 15 mm
-   de los lados y a 58, 308 y 558 mm de altura, y a 8 mm del borde inferior, 100 mm a cada lado del
-   centro. Taladra despacio, sobre madera.
+4. Corta el perfil de 600 mm en dos rieles de 300 mm y quita las rebabas.
 5. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
    Suelda los dos hilos del termistor al mismo cable.
 
-![Dónde limar los ejes y taladrar el policarbonato](../media/build/cuts_es.svg)
+![Dónde limar los ejes y cortar el perfil](../media/build/cuts_es.svg)
 
 ## 5. Dos módulos de motor
 
@@ -90,18 +91,22 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 
 Hazlo dos veces. Los módulos son iguales.
 
-1. Pega un imán en el hueco de cada P04 con una gota de epoxi, a ras del extremo. Antes compruébalo: pon
-   otro imán plano encima. Debe hacerlo girar, no solo atraerlo.
-2. Atornilla P04 a la campana del motor con 4 x M3x20 avellanados. Aprieta en cruz, a mano. Gira el motor:
-   la polea no debe bailar a la vista.
-3. Atornilla la placa del encóder al brazo de P03 con 2 x M2x6, el chip hacia el motor. Hay 39 mm para la
-   llave: usa una en L, con el lado corto en el tornillo.
+1. Comprueba el imán: pon otro imán plano encima. Debe hacerlo girar, no solo atraerlo.
+2. Mete el imán a presión en P12 por el lado **sin** labio, hasta que apoye en el labio. Tres nervios pequeños
+   lo sujetan y no necesita pegamento. El labio y la polea lo encierran por los dos lados.
+3. Pon P04 en la campana y P12 sobre P04, con el lado del labio hacia fuera. Los mismos 4 x M3x20 avellanados
+   sujetan las dos piezas. Aprieta en cruz, a mano. Gira el motor: ninguna debe bailar a la vista.
 4. **Pon ahora una correa de 300 mm en la polea.** Después no cabe entre la polea y el encóder.
 5. Mete el motor en la cuna de lado, entre la placa y el brazo del encóder, con los cables en la muesca.
-   Que el imán no toque el chip. Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
-6. Pega el termistor a la parte fija del motor, lejos de la campana.
+   Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
+6. Deja caer la placa del encóder desde atrás en el hueco del brazo, con el chip hacia el imán. El hueco la
+   centra por los bordes, así que no importan los agujeros de tu placa.
+7. Pon encima el puente P13 y fíjalo con 2 x M3x8 de cabeza redonda. Para cuando el puente toque el brazo.
+   Pasa el cable por la ranura y átalo con dos bridas: los tirones los aguantan las bridas, no la soldadura.
+8. Pega el termistor a la parte fija del motor, lejos de la campana.
 
-**Comprueba:** 1,5 mm entre chip e imán (de 1 a 2 mm vale). La campana gira libre. Ningún tornillo toca el
+**Comprueba:** alrededor de 1,1 mm de aire entre el chip y la tapa (de 0,8 a 1,6 mm vale; una tarjeta de banco
+pasa, tres juntas no). La placa no se mueve al empujarla con un dedo. La campana gira libre. Ningún tornillo toca el
 cobre: más de 1 megaohmio entre cualquier fase y los tornillos.
 
 ## 6. Torre y eje hueco
@@ -191,11 +196,11 @@ sujeta el rozamiento de las correas, y es normal.
 2. Quita el bloque de contactos del botón de paro. Mete la cabeza en el agujero de 22 mm desde arriba y pon
    desde abajo la tuerca y el bloque de contactos.
 
-![Suelo y patines](../media/build/s10_floor_es.jpg)
+![Suelo y rieles](../media/build/s10_floor_es.jpg)
 
-3. Atornilla los dos separadores de latón con 2 x M3x5 desde abajo. Hazlo primero: un patín tapa uno de
-   estos tornillos.
-4. Atornilla los dos patines bajo P11 con 4 x M5x10 y tuercas en T; sobresalen 76 mm por delante del suelo.
+3. Atornilla los dos separadores de latón con 2 x M3x5 desde abajo. Hazlo primero.
+4. Atornilla los dos rieles atravesados bajo P11 con 5 x M5x10, arandelas y tuercas en T. Cada uno sobresale
+   43 mm por los dos lados. Comprueba que cada tuerca en T ha girado dentro de la ranura.
 
 ## 12. Electrónica
 
@@ -283,18 +288,23 @@ desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avella
 
 Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
 
-## 15. Protección
+## 15. Prensarlo a la mesa
 
-![Protección](../media/build/s14_guard_es.jpg)
+![Prensas](../media/build/s14_clamps_es.jpg)
 
-1. Une el perfil transversal y los postes con dos escuadras, y el transversal a los patines con las otras
-   dos (8 x M5x8 y tuercas en T).
-2. Atornilla el policarbonato con 8 x M5x10, arandelas y tuercas en T, sin apretar de más.
+1. Usa una mesa firme, de 15 a 50 mm de grosor. Pon el robot en su **borde lateral**, de modo que los extremos de
+   los dos rieles lleguen al borde. El brazo necesita 0,3 m libres a cada lado.
+2. Pon una prensa en C de 75 mm en el extremo de cada riel, en ese borde: la mordaza sobre el riel y el tornillo
+   bajo la mesa, con un trozo de madera en medio. Nunca la pongas delante: por ahí pasa el brazo.
+3. Aprieta fuerte a mano y empuja lo alto de la torre con 2 kg en todas las direcciones. Nada debe levantarse ni
+   deslizarse.
+4. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a ninguna prensa.
 
-La plancha está pensada para apartar las manos y detener un trozo que rebote hacia delante. **Los lados, el
-techo y la parte trasera están abiertos, y un eslabón roto saldría hacia un lado o hacia arriba:** usa gafas de
-seguridad, ponte detrás del robot, junto al botón de paro, y que nadie esté a menos de 2,5 m por los lados. No
-te apoyes en el marco.
+**Usa siempre las dos prensas.** Sin ellas, 4 N (0,4 kg) en la punta del brazo levantado vuelcan el robot.
+
+**No hay nada entre el brazo y tú.** Esta versión no lleva pantalla. Usa gafas de seguridad, ponte detrás del robot,
+junto al botón de paro, y que nadie esté a menos de 2,5 m por delante ni por los lados. Un eslabón roto saldría
+hacia un lado o hacia arriba.
 
 ## 16. Primer movimiento
 
@@ -317,4 +327,4 @@ que seguir completo:
 | El motor mueve el eslabón a saltos | Correa floja o un tornillo de polea suelto |
 | La correa del codo sigue floja con el tensor al máximo | Correa más larga de 400 mm o distancia impresa corta. Mídela: 139,7 mm |
 | La correa del codo está tensa con el tensor hacia fuera | La distancia impresa es larga. Corrige la escala o agranda la ranura |
-| El encóder salta | Imán no magnetizado por el diámetro, más de 2 mm de hueco, o el cable va junto a las fases |
+| El encóder salta | Imán no magnetizado por el diámetro, más de 1,6 mm de aire hasta la tapa, o el cable va junto a las fases |

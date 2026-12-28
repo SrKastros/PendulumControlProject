@@ -25,9 +25,9 @@ speed, link 2 is meant to break first, and its piece can fly 2 m to the side. No
 | P01 Tower | belt tension and 5 A, both motors | 2.2 | 6 | 1.3 | 3 | 0.26 | -4 % / -18 % |
 | P01 Tower | hand, 20 N forward at the tip, arm up | 4.4 | 15 | 2.4 | 7.5 | 0.36 | +19 % / +14 % |
 | P01 Tower | hand, 20 N to the side at the shoulder | 0.2 | 15 | 0.2 | 7.5 | 0.04 | very low stress |
-| P03 Motor cradle | belt tension | 3.0 | 6 | 1.3 | 3 | 0.12 | +10 % / +3 % |
-| P03 Motor cradle | belt tension and 5 A | 4.7 | 6 | 2.1 | 3 | 0.18 | +11 % / +3 % |
-| P04 Motor pulley | belt tension and 5 A | 0.7 | 6 | 0.5 | 3 | 0.01 | +20 % / +26 % |
+| P03 Motor cradle | belt tension | 3.0 | 6 | 1.3 | 3 | 0.12 | +5 % / +2 % |
+| P03 Motor cradle | belt tension and 5 A | 4.6 | 6 | 2.1 | 3 | 0.18 | +6 % / +2 % |
+| P04 Motor pulley | belt tension and 5 A | 0.7 | 6 | 0.6 | 3 | 0.01 | +15 % / +17 % |
 | P05 Quill | belt tension and 5 A | 0.3 | 6 | 0.1 | 3 | 0.02 | very low stress |
 | P05 Quill | hand, 20 N sideways at the tip | 1.9 | 15 | 1.6 | 7.5 | 0.04 | +7 % / +20 % |
 | P06 Pulley of motor 2 | belt tension and 5 A | 0.2 | 6 | 0.1 | 3 | 0.02 | very low stress |
@@ -44,11 +44,16 @@ speed, link 2 is meant to break first, and its piece can fly 2 m to the side. No
 | P09 Link 2 | 5 A, link blocked at the tip | 0.6 | 6 | 0.2 | 3 | 0.11 | very low stress |
 | P10 Base housing | hand, 20 N forward at the tip, arm up | 8.7 | 15 | 3.6 | 7.5 | 1.33 | +1 % / -1 % |
 | P10 Base housing | stop button pressed with 60 N | 4.6 | 15 | 1.9 | 7.5 | 0.65 | +10 % / +10 % |
-| P11 Base floor | lifted by the base, guard hanging in front | 10.4 | 15 | 7.0 | 7.5 | 1.77 | -3 % / +12 % |
+| P11 Base floor | hand, 20 N forward at the tip, arm up | 9.9 | 15 | 3.6 | 7.5 | 1.67 | -0 % / +77 % |
+| P11 Base floor | hand, 20 N backward at the tip, arm up | 9.3 | 15 | 5.8 | 7.5 | 1.55 | +30 % / +27 % |
+| P11 Base floor | hand, 20 N to the right at the tip, arm up | 7.9 | 15 | 3.6 | 7.5 | 1.12 | +10 % / -4 % |
+| P11 Base floor | hand, 20 N to the left at the tip, arm up | 9.1 | 15 | 3.2 | 7.5 | 1.60 | +1 % / +51 % |
 
 A change above about 20 % means that the number is a guide, not a result. Look at those places first when you inspect
 the arm. The case of link 1 alone is the worst case, as if its lid did not help at all. The real part lies between it and
 the case with a bonded lid.
+
+The magnet cap (P12) and the encoder clip (P13) were not studied: they carry only a magnet of half a gram and a board.
 
 "Hand" is a person who pulls the tip of link 2 with 20 N (2 kg). "5 A" is the full current of a motor against a
 blocked link.
@@ -62,6 +67,8 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails across the base and two table clamps. The floor was studied again with 20 N in four directions |
+| A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
@@ -71,7 +78,7 @@ stiffness of the arm. That is about ten times the hand load, so **link 2 breaks*
 supervisor stops the motors, but it cannot take the energy out. So:
 
 - Wear safety glasses, stand behind the robot and keep everybody 2.5 m away at the sides: a piece flies in the plane of
-  the arm, past the sheet in front.
+  the arm, and no screen stops it.
 - After any crash, throw link 2 away and look at link 1 with a lamp, even if they look intact.
 
 ## What to look at

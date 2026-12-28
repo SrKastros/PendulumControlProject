@@ -59,17 +59,15 @@ PULLEY60 = dict(bore=8.0, flange=44.0, hub=25.0, hub_l=6.0, h=16.0, drum=37.5)  
 MOTOR = dict(d=50.0, l=26.0, face=21.3, shaft=4.0, base_d=24.8, base_l=3.0, bell_0=7.7, cone_0=17.0,
              hub_d=26.0, hole_a=16.0, hole_b=19.0, bell_pcd=12.0)
 MAG = (6.0, 2.5)
-AS5048 = dict(w=15.0, up=8.35, down=8.65, t=1.6, chip_h=1.1, hole=12.6)
-AIR_GAP = 1.5
+MAG_LIP = 0.6                    # plastic in front of the magnet that keeps it from coming out
+AS5048 = dict(w=15.0, up=8.35, down=8.65, t=1.6, chip_h=1.1)
+AIR_GAP = 1.1                    # magnet cap to chip; the magnet itself is MAG_LIP further away
 ORING = (25.0, 1.0)
 SHIM = (8.0, 12.0, 1.0)
 PSU = (167.0, 67.0, 35.0)
 BUCK = (63.0, 32.0, 18.0)
 RESISTOR = (50.0, 30.0, 16.0)
 RELAY = (28.5, 28.5, 25.5)
-PC_T, PC_SIDE = 3.0, 610.0
-SHEET_HOLES = (8.0, 58.0, 308.0, 558.0)      # heights above the lower edge: two holes near the middle, then both sides
-PROFILE = 600.0
 
 # --- fits and holes for printing ----------------------------------------------------------------------
 FIT = 0.05                       # added to a bearing's outside diameter; tune with the coupon
@@ -86,7 +84,8 @@ CRADLE_T = 8.0
 PAD = {1: 4.0, 2: 17.0}           # pads in the tower behind the two cradles, so both cradles are equal
 MOTOR_X = {i: -PLATE - t - CRADLE_T for i, t in PAD.items()}    # base face of each motor
 BELT_X = {i: x - MOTOR["face"] - 10.7 for i, x in MOTOR_X.items()}
-PULLEY_L = 17.2                  # motor pulley, bell face to end
+PULLEY_L = 17.2                  # motor pulley with its magnet cap, bell face to end
+CAP_T = 3.2                      # magnet cap: also the rear flange of the motor pulley
 
 # --- link 1, stations along x ------------------------------------------------------------------------------
 TUB0, TUB_FLOOR = 2.25, 5.0
@@ -106,11 +105,10 @@ ELBOW = (5.0, 44.5)              # elbow shaft
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0
 BASE_H, BASE_W, DECK_T, FLOOR_T = 85.0, 2.4, 4.0, 4.0
 FLOOR_Z = DECK_Z - BASE_H        # top of the floor plate, underside of the housing
-SKID_Y = 80.0                    # clear of the screws that close the floor, at y = 97
-SKID_TOP = FLOOR_Z - FLOOR_T
-TABLE = SKID_TOP - 20.0
-SKID_X = (-225.0, 75.0)
-GUARD_X, POST_Y = 85.0, 290.0    # centre lines of the guard profiles
+RAIL_X, RAIL_L = (-32.0, -160.0), 300.0      # two foot rails across the robot; their ends stick out for the clamps
+RAIL_BOLTS = [(-32.0, -80.0), (-32.0, 80.0), (-160.0, -90.0), (-160.0, -32.0), (-160.0, 80.0)]     # the third rear one holds the floor near its inner screw
+TABLE = FLOOR_Z - FLOOR_T - 20.0
+CLAMP_Y = 130.0                  # where a table clamp presses on a rail
 
-DENSITY = dict(petg=1.27e-3, alu=2.70e-3, steel=7.85e-3, pc=1.20e-3, ndfeb=7.5e-3, fr4=1.85e-3,
+DENSITY = dict(petg=1.27e-3, alu=2.70e-3, steel=7.85e-3, ndfeb=7.5e-3, fr4=1.85e-3,
                rubber=1.2e-3)    # g/mm3

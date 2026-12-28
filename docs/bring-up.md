@@ -67,8 +67,10 @@ The motor cables stay off the ODrive. The thermistors are connected.
 
 ## Stage 3: the motors, without their belts
 
-The load of the arm spoils the calibration, and a wrong setting could throw the arm. So loosen both cradles and take
-the belts off the motor pulleys. Then connect the motors.
+The load of the arm spoils the calibration, and a wrong setting could throw the arm. So loosen both cradles,
+push the motors up, and walk each belt backwards off its large pulley. It cannot leave the small pulley, because the
+encoder stands behind it. Tie it aside so that it touches nothing. If a belt does not come off, take out the module.
+Then connect the motors.
 
 1. In `odrivetool`, calibrate motor 1 and save. It beeps and turns slowly:
 
@@ -115,7 +117,7 @@ Pull the plug, put the belts back and tension them.
    the tower's middle.
 3. Give the program real-time priority: add `<user> - rtprio 90` and `<user> - memlock unlimited` to
    `/etc/security/limits.conf`, then sign in again.
-4. Mount the front sheet, put safety glasses on, clear 2.5 m at both sides, stand behind the robot, and start the
+4. Check both table clamps, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
    program:
 
    ```sh

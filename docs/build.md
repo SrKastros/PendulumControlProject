@@ -4,7 +4,7 @@ Step by step, from an empty table to the first cautious movement. Spanish versio
 [es/construir.md](es/construir.md).
 
 > **Nobody has built this yet.** Every fit, screw and path was checked in the 3D model, and every load
-> was calculated. Have someone qualified check the design, the wiring and the guard before you use it.
+> was calculated. Have someone qualified check the design, the wiring and the mount before you use it.
 
 ![All parts in their order](media/build/exploded_en.jpg)
 
@@ -23,7 +23,8 @@ depend on them:
 | Motor | Both hole circles of the base, and the four holes in the bell | 16 and 19 mm; 12 mm | `MOTOR` in `hardware/cad/params.py` |
 | Motor | Depth of the threads. Feel it with a toothpick | 3 mm of screw goes in | More or fewer washers. **A longer screw destroys the winding** |
 | Motor | Length from base to bell face | 21.3 mm | `MOTOR["face"]` |
-| Encoder board | Distance of the two holes; chip says AS5048**A** | 12.6 mm | `AS5048["hole"]` |
+| Encoder board | Outline; the chip sits in the middle and says AS5048**A** | 15 x 17 mm, chip within 0.25 mm of the middle | `AS5048` |
+| Magnet | Diameter, thickness | 6.0 x 2.5 mm | `MAG` |
 | 60-tooth pulley | Flange, height | 44 mm at most, 16 mm | `PULLEY60` |
 | ODrive | Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
 | Supply | Size; plus is in the middle of the plug | 167 x 67 x 35 mm | `PSU` |
@@ -51,7 +52,7 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P01 tower | 1 | 5, 30 % | under the pads and ears | 440 g |
 | P02 rear cover | 1 | 3, 20 % | none | 80 g |
 | P03 motor cradle | 2 | 6, 100 % | yes | 48 g each |
-| P04 pulley, 32 teeth | 2 | 4, 100 % | none; 0.12 mm layers | 7 g each |
+| P04 pulley, 32 teeth | 2 | 4, 100 % | none; 0.12 mm layers | 6 g each |
 | P05 quill with 120 teeth | 1 | 6, 100 % | inside the pulley | 60 g |
 | P06 pulley, 120 teeth | 1 | 6, 100 % | none | 43 g |
 | P07 case of link 1 | 1 | 6, 100 % | under the bearing seat | 113 g |
@@ -59,8 +60,10 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P09 link 2 | 1 | 6, 100 % | none | 31 g |
 | P10 base housing | 1 | 4, 20 % | in the openings | 450 g |
 | P11 floor | 1 | 4, 30 % | none | 230 g |
+| P12 magnet cap | 2 | 4, 100 % | none; 0.12 mm layers | 1 g each |
+| P13 encoder clip | 2 | 4, 100 % | none | 1 g each |
 
-- Eleven designs, 13 pieces, about 1.6 kg. The base fills a 220 mm bed, so print it without a brim.
+- Thirteen designs, 17 pieces, about 1.6 kg. The base fills a 220 mm bed, so print it without a brim.
 - **The arm must be solid** (P05 to P09): its weight is in the control program and its strength was
   calculated for solid parts.
 - Remove every thread of plastic from the pulley teeth. Try a belt on each pulley: it lies flat all
@@ -69,19 +72,17 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 ## 4. Prepare
 
 1. Melt in the inserts, straight and level with the surface: **M3:** four in the rear edge of P01, four
-   in the end of P05, four in the posts of P07, four on the drive's posts of P11. **M4:** four in the
+   in the end of P05, four in the posts of P07, two in the encoder arm of each P03, four on the drive's posts of P11. **M4:** four in the
    pads inside P01, four in its feet, four in the corners of P10, one in the relay's post of P11.
 2. Cut the 8 mm rod: **108 mm** and **39.5 mm**. Wear eye protection. Break the edges.
 3. File flats 0.7 mm deep (7.3 mm left), all flats of a shaft on the same side. Distances from the rear
    end: long shaft 0 to 18 mm and 96.5 to 102.5 mm; short shaft 15.5 to 21.5 mm and 27 mm to the front
    end.
-4. Cut one of the four profiles in two pieces of 300 mm. Drill the polycarbonate with 5.5 mm: 15 mm from
-   the sides at 58, 308 and 558 mm height, and 8 mm above the lower edge at 100 mm left and right of the
-   middle. Drill slowly on wood.
+4. Cut the 600 mm profile in two rails of 300 mm and remove the burrs.
 5. Solder 320 mm of shielded cable to encoder 1 and 300 mm to encoder 2, as the [wiring
    guide](wiring.md#the-encoder-boards) shows. Solder the two thermistor wires to the same cable.
 
-![Where to file the shafts and drill the polycarbonate](media/build/cuts_en.svg)
+![Where to file the shafts and cut the profile](media/build/cuts_en.svg)
 
 ## 5. Two motor modules
 
@@ -89,18 +90,21 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 
 Do this twice. The modules are equal.
 
-1. Glue a magnet into the pocket of each P04 with a drop of epoxy, level with the end. First check it:
-   hold another magnet flat over it. It must turn it, not only attract it.
-2. Screw P04 to the bell of the motor with 4 x M3x20 countersunk. Tighten crosswise by hand. Turn the
-   motor: the pulley must not wobble visibly.
-3. Screw the encoder board to the arm of P03 with 2 x M2x6, chip towards the motor. There are 39 mm for
-   the key, so use an L-shaped one with its short leg in the screw.
+1. Check the magnet: hold another magnet flat over it. It must turn it, not only attract it.
+2. Press the magnet into P12 from the side **without** the lip, until it rests on the lip. Three small ribs
+   hold it, so it needs no glue. The lip and the pulley keep it in place from both sides.
+3. Put P04 on the bell and P12 on P04, its closed side with the lip outwards. One set of 4 x M3x20
+   countersunk holds both. Tighten crosswise by hand. Turn the motor: neither may wobble visibly.
 4. **Lay a 300 mm belt round the pulley now.** Later it does not fit between pulley and encoder.
-5. Slide the motor sideways into the cradle, between plate and encoder arm, its wires in the notch. Do not
-   let the magnet touch the chip. Fix it with 4 x M3x12 and **two washers each**. Turn the motor by hand. **If it scrapes or gets harder to turn, take the screws out at once.**
-6. Glue the thermistor to the fixed part of the motor, away from the bell.
+5. Slide the motor sideways into the cradle, between plate and encoder arm, its wires in the notch. Fix it with 4 x M3x12 and **two washers each**. Turn the motor by hand. **If it scrapes or gets harder to turn, take the screws out at once.**
+6. Drop the encoder board from behind into the pocket of the arm, chip towards the magnet. The pocket
+   holds it by its edges, so the holes of your board do not matter.
+7. Lay the clip P13 over it and fix it with 2 x M3x8 button. Stop when the clip touches the arm. Lead the cable
+   through the groove and tie it with two cable ties: the ties take every pull, not the solder.
+8. Glue the thermistor to the fixed part of the motor, away from the bell.
 
-**Check:** 1.5 mm between chip and magnet (1 to 2 mm is good). The bell turns freely. No screw end touches
+**Check:** about 1.1 mm of air between chip and cap (0.8 to 1.6 mm is good; a strip of three bank cards is too
+thick, one fits). The board does not move when you push it with a finger. The bell turns freely. No screw end touches
 copper: more than 1 megaohm between any phase and the screws.
 
 ## 6. Tower and quill
@@ -190,10 +194,11 @@ belts holds it, and that is normal.
 2. Take the contact block off the stop button. Put the head into the 22 mm hole from above, then fit the
    ring nut and the contact block from below.
 
-![Floor and skids](media/build/s10_floor_en.jpg)
+![Floor and rails](media/build/s10_floor_en.jpg)
 
-3. Screw the two brass spacers on with 2 x M3x5 from below. Do it first: a skid covers one of these screws.
-4. Screw the two skids under P11 with 4 x M5x10 and T-nuts, their front ends 76 mm in front of the floor.
+3. Screw the two brass spacers on with 2 x M3x5 from below. Do it first.
+4. Screw the two rails across under P11 with 5 x M5x10, washers and T-nuts. Each stands out 43 mm on both
+   sides. Check with a screwdriver that every T-nut has turned in its slot.
 
 ## 12. Electronics
 
@@ -240,17 +245,22 @@ above, between tower and stop button, and fix it with 4 x M3x10 countersunk.
 
 If something smells, smokes or gets hot, pull the plug first and think afterwards.
 
-## 15. Guard
+## 15. Clamp it to the table
 
-![Guard](media/build/s14_guard_en.jpg)
+![Clamps](media/build/s14_clamps_en.jpg)
 
-1. Join the cross profile and the posts with two brackets, and the cross profile to the skids with the
-   other two (8 x M5x8, T-nuts).
-2. Screw the polycarbonate on with 8 x M5x10, washers and T-nuts. Do not overtighten.
+1. Use a firm table, 15 to 50 mm thick. Put the robot at its **side edge**, so that the ends of both rails
+   reach the edge. The arm needs 0.3 m of free space at both sides.
+2. Put one 75 mm C-clamp on each rail end at that edge: jaw on the rail, screw under the table with a piece of wood
+   between. Never clamp at the front: the arm passes there.
+3. Tighten firmly by hand, then push the top of the tower with 2 kg in every direction. Nothing may lift or slide.
+4. Turn both links a full circle by hand. They must not come near a clamp.
 
-The sheet is meant to keep hands out and to stop a piece that bounces forwards. **The sides, the top and the rear
-are open, and a broken link would fly sideways or up:** wear safety glasses, stand behind the robot beside the stop
-button, and keep everybody 2.5 m away at the sides. Do not lean on the frame.
+**Always use both clamps.** Without them 4 N (0.4 kg) at the tip of the raised arm tip the robot over.
+
+**Nothing stands between the arm and you.** This version has no screen. Wear safety glasses, stand behind the
+robot beside the stop button, and keep everybody 2.5 m away in front and at the sides. A broken link would fly
+sideways or up.
 
 ## 16. First movement
 
@@ -265,6 +275,6 @@ Nothing moves without a yes from the person beside it. Go on with [bring-up.md](
 | The motor turns the link in jumps | Belt too loose, or a pulley screw is loose |
 | The elbow belt stays loose with the idler at its inner end | Belt longer than 400 mm, or the printed centre distance is short. Measure it: 139.7 mm |
 | The elbow belt is tight with the idler at its outer end | The printed centre distance is long. Scale the print or enlarge the slot |
-| Encoder jumps | Magnet not magnetised across its diameter, gap over 2 mm, or the cable lies on the phases |
+| Encoder jumps | Magnet not magnetised across its diameter, more than 1.6 mm of air to the cap, or the cable lies on the phases |
 
 Write down what did not fit, so that the design or the step gets corrected.

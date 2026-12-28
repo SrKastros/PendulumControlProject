@@ -166,12 +166,12 @@ def motor_rotor():
 
 
 def encoder_board(x_chip):
-    """AS5048A board in the motor frame; the chip's face looks back at the magnet from x_chip."""
+    """AS5048A board in the motor frame; the chip's face looks back at the magnet from x_chip. The two holes are not used."""
     b = p.AS5048
     x0 = x_chip + b["chip_h"]
     s = bx(x0, x0 + b["t"], -b["w"] / 2, b["w"] / 2, -b["down"], b["up"])
     for sy in (-1, 1):
-        s -= cx(2.2, x0 - 1, x0 + 3, sy * b["hole"] / 2, 0)
+        s -= cx(2.2, x0 - 1, x0 + 3, sy * 6.3, 0)
     return s + bx(x_chip, x0, -2.5, 2.5, -2.2, 2.2)
 
 
@@ -230,15 +230,21 @@ def p02_cover():
     return one(s)
 
 
+ENC_FRONT = p.MOTOR["face"] + p.PULLEY_L + p.AIR_GAP + p.AS5048["chip_h"]      # front of the encoder board, motor frame
+ENC_REAR = ENC_FRONT + p.AS5048["t"]
+ARM_X = (ENC_FRONT - 1.2, 47.0)               # the arm of the cradle that carries the encoder board
+CLIP_SCREWS = [(-12.4, 3.0), (12.4, 3.0)]     # y, z of the two M3 of the encoder clip
+
+
 def p03_cradle():
     """Holds one motor and the encoder board that looks at it. Printed on its side. Motor frame."""
     t, w = p.CRADLE_T, 18.0
-    xe = p.MOTOR["face"] + p.PULLEY_L + p.AIR_GAP + p.AS5048["chip_h"] + p.AS5048["t"]       # rear of the board
+    a0, a1 = ARM_X
     s = bx(-t, 0, -w, w, -46, 16) + bx(-t - 3.7, -t + 1, -w, w, -13.6, 16)      # thicker above the pad: the belt bends it here
-    s += bx(-1, xe + 5, -w, w, -34.5, -28)              # column behind the bell
-    s += bx(xe, xe + 5, -w, w, -34.5, 11)               # arm over the magnet
+    s += bx(-1, a1, -w, w, -34.5, -28)                  # column behind the bell
+    s += bx(a0, a1, -w, w, -34.5, 11)                   # arm over the magnet
     s += bx(-1, 7, -w, w, -40, -34) - (Pos(7, 0, -40) * Rot(0, 90, 0) * Rot(90, 0, 0) * Cylinder(6, 50))
-    s = fillet([e for e in s.edges().filter_by(Axis.Y) if (e.center().X < -t + .1 and abs(e.center().Z + 13.6) > .1) or e.center().X > xe + 4.9], 1.5)
+    s = fillet([e for e in s.edges().filter_by(Axis.Y) if (e.center().X < -t + .1 and abs(e.center().Z + 13.6) > .1) or e.center().X > a1 - .1], 1.5)
     s -= cx(6, -t - 5, 1)                                # rear end of the shaft
     for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):   # base holes of the motor: two at 16 mm, two at 19 mm
         s -= cx(p.D3, -t - 5, 1, y, z) + cx(7.4, -t - 5, -t, y, z)
@@ -246,23 +252,60 @@ def p03_cradle():
     for sy in (-1, 1):
         s -= slotx(p.D4, -t - 1, 1, sy * a, b - p.TRAVEL_IN + .5, sy * a, b + p.TRAVEL_OUT + .5)
         s -= slotx(10, 0, 12, sy * a, b - 2, sy * a, b + .3)              # seat of the washer
+    e = p.AS5048                                          # pocket for the board from behind; its edges centre the chip
+    s -= bx(ENC_FRONT, a1 + 1, -e["w"] / 2 - .15, e["w"] / 2 + .15, -e["down"] - .15, e["up"] + .15)
+    s -= bx(a0 - 1, ENC_FRONT + 1, -4.9, 4.9, -e["down"] - .15, 6.4)          # window for the chip and the parts beside it
+    s -= bx(ENC_REAR + .4, a1 + 1, -2.6, 2.6, -40, 0)      # the cable leaves in this groove, tied through two slots
     for sy in (-1, 1):
-        s -= cx(1.7, xe - 1, xe + 6, sy * p.AS5048["hole"] / 2, 0)
-    s -= bx(xe - 1, xe + 6, -4, 4, -8, -3.2)              # solder joints of the board
+        s -= bx(a0 - 1, a1 + 1, sy * 4.2, sy * 5.9, -22.0, -18.6)
+    for y, z in CLIP_SCREWS:
+        s -= cx(p.INSERT3, a1 - 6.5, a1 + 1, y, z)
     leads = bx(-1.8, 1, -4.5, 4.5, -30, -12.6)             # groove of the motor leads; its end is round, for the plate bends there
     s -= fillet([e for e in leads.edges().filter_by(Axis.Y) if e.center().X < -1 and e.center().Z > -13], 1.7)
     return one(s)
 
 
-def p04_motor_pulley():
-    """32 teeth, bolted to the bell with four M3x20 countersunk screws that hold it in compression. Motor frame."""
-    f, L = p.MOTOR["face"], p.PULLEY_L
-    c = f + 10.7
-    s = cx(23, f, c - 3.7) + rim(32, c - 3.8, c + 3.4) + conex(p.pitch_d(32) - .6, 23, c + 3.2, c + 4.7) + cx(23, c + 4.7, f + L)
-    s -= cx(4.15, f - 1, f + 5.4) + cx(p.MAG[0] + .1, f + L - p.MAG[1] - .1, f + L + 1)
+def p13_encoder_clip():
+    """Bridge behind the encoder board: two feet press the board's edges into the pocket. Printed on its back. Motor frame."""
+    x = ARM_X[1]
+    s = bx(x, x + 2.5, -16.4, 16.4, -2.2, 8.2)
+    s = fillet(s.edges().filter_by(X), 2)
+    for sy in (-1, 1):
+        s += bx(ENC_REAR - .1, x + 1, sy * 5.5, sy * 7.3, -1.8, 7.8)      # 0.1 mm too long, so the bridge bends and holds
+    for y, z in CLIP_SCREWS:
+        s -= cx(p.D3, x - 1, x + 4, y, z)
+    return one(s)
+
+
+def pulley_screws(L):
+    """Four M3 countersunk through pulley and cap into the bell."""
+    f = p.MOTOR["face"]
+    c = None
     for k in range(4):
         y, z = pol(6, 90 * k)
-        s -= cx(p.D3 - .1, f - 1, f + L + 1, y, z) + conex(p.D3 - .1, 6.6, f + L - 1.65, f + L + .01, y, z)
+        t = cx(p.D3 - .1, f - 1, f + L + 1, y, z) + conex(p.D3 - .1, 6.6, f + L - 1.65, f + L + .01, y, z)
+        c = t if c is None else c + t
+    return c
+
+
+def p04_motor_pulley():
+    """32 teeth without a rear flange: the magnet cap is the flange. Four M3x20 hold both to the bell. Motor frame."""
+    f, L = p.MOTOR["face"], p.PULLEY_L
+    c = f + 10.7
+    s = cx(23, f, c - 3.7) + rim(32, c - 3.8, f + L - p.CAP_T)
+    s -= cx(4.15, f - 1, f + 5.4) + pulley_screws(L)
+    return one(s)
+
+
+def p12_magnet_cap():
+    """Holds the magnet between its lip and the end of the pulley. Printed on its front face, magnet laid in from above."""
+    f, L = p.MOTOR["face"], p.PULLEY_L
+    x0, x1 = f + L - p.CAP_T, f + L
+    s = conex(p.pitch_d(32) - .6, 23, x0, x0 + 1.5) + cx(23, x0 + 1.5, x1)
+    s -= cx(p.MAG[0] + .2, x0 - 1, x1 - p.MAG_LIP) + cx(p.MAG[0] - 1, x0, x1 + 1)
+    for k in range(3):                                   # three ribs that the magnet scrapes: it sits in the centre and does not turn
+        s += Rot(120 * k + 45, 0, 0) * bx(x1 - p.MAG_LIP - 1.9, x1 - p.MAG_LIP, p.MAG[0] / 2 - .03, p.MAG[0] / 2 + .3, -.4, .4)
+    s -= pulley_screws(L)
     return one(s)
 
 
@@ -438,8 +481,10 @@ def p11_floor():
     s = slab(z1 - p.FLOOR_T, z1)
     s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .8)
     fr = slab(z1 - 1, z1 + 5, p.BASE_W + .3) - slab(z1 - 2, z1 + 6, p.BASE_W + 2.5)                              # rim that locates the housing
-    for x, y in FEET:
+    for x, y in FEET:                                         # the rim gives way to the screw posts of the housing
         fr -= cz(14, z1, z1 + 9, x, y)
+    for x, y in FEET[2:]:                                     # and runs round the rear ones, which carry the most
+        fr += (cz(20, z1 - 1, z1 + 4, x, y) & slab(z1 - 1, z1 + 4, p.BASE_W + .3)) - cz(14, z1, z1 + 9, x, y)
     s += fr
     x0, y0, z0 = PSU0                                                                                           # supply on rails, held by two straps
     ym = y0 + p.PSU[1] / 2
@@ -461,9 +506,8 @@ def p11_floor():
     # holes
     for x, y in FEET:
         s -= cz(p.D4, z1 - 9, z1 + 9, x, y) + Pos(x, y, z1 - p.FLOOR_T + 1.15) * Cone(4.6, 2.25, 2.35)
-    for x in SKID_BOLTS:
-        for y in (-p.SKID_Y, p.SKID_Y):
-            s -= cz(p.D5, z1 - 9, z1 + 9, x, y)
+    for x, y in p.RAIL_BOLTS:
+        s -= cz(p.D5, z1 - 9, z1 + 9, x, y)
     x0, y0, z0 = ODRIVE0
     for hx, hy in ODRIVE_HOLES:
         s -= cz(p.INSERT3, z0 - 9, z0 + 1, x0 + hx, y0 + hy)
@@ -488,7 +532,6 @@ def slotz(d, z0, z1, xa, ya, xb, yb):
     return cz(d, z0, z1, xa, ya) + cz(d, z0, z1, xb, yb) + bx(xa - d / 2, xa + d / 2, ya, yb, z0, z1)
 
 
-SKID_BOLTS = (-32.0, -160.0)
 RES_HOLES = [(-10.7, -19.85), (10.7, 19.85)]
 L2_SIDE = 1                                  # the clamp screw of link 2 lies above the elbow shaft
 NTC0 = (-87.0, 22.0, -200.0)
@@ -531,7 +574,7 @@ def cable_routes():
         r.append((f"W{i}", f"Phases of motor {i}", m + [(xh, yh, -140), (xh, yh, -198), (xd, -26, -198), (xd, -26, zb + 3)],
                   6.0, "wire", f"motor {i} | ODrive M{i - 1} A, B, C", "3 x 1.5 mm2 silicone"))
         xe = -110 if i == 1 else -102
-        e = local(i, (49.8, 0, -7), (49.8, 0, -44))
+        e = local(i, (45, 0, -6), (45, 0, -44))
         r.append((f"W{i + 2}", f"Encoder and thermistor of motor {i}", e + [(-60, s * 14.5, -140), (-60, s * 14.5, -180), (xe, 30, -183), (xe, 17, -200), (xe, 17, zb + 9)],
                   4.0, "blue", f"AS5048A and NTC of motor {i} | ODrive J3", "8 x 0.14 mm2 shielded"))
     zt = -190.0                                           # free height above the boards

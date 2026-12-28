@@ -1,6 +1,7 @@
 # Handoff
 
-28 December 2026, version 3.0.0, called revision C in the drawings. Version 2 was a one-motor rig with carbon tubes, and
+28 December 2026, version 3.1.0, called revision D in the drawings. Revision C had a clear sheet in front, glued magnets and
+encoder boards on M2 screws; its owner asked for clamps to the table and firmer sensors instead. Version 2 was a one-motor rig with carbon tubes, and
 version 1 a single pendulum. Both are in the git history.
 
 **Goal:** build a small double pendulum robot whose two joints turn without end under control. **Next action:** order
@@ -36,5 +37,6 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 - The clone of the ODrive has no published outline. The holes come from pictures and the original.
 - Friction, the torque constant and the current that the motors stand are estimates.
 - Loop timing was never measured on a Raspberry Pi.
-- The clear sheet in front was never tested.
+- Nothing protects people but distance and glasses. An enclosure would be the next safety step.
+- The clamps were calculated, not tried.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

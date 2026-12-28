@@ -20,7 +20,7 @@ from parts import bx, cx, cy, cz, motor_loc, pol, ring
 
 VENDOR = Path(__file__).resolve().parent / "vendor"
 COL = dict(petg="#2b2e33", accent="#f26a1b", black="#1b1d20", alu="#b9c0c7", steel="#7f868d", belt="#1b1b1b", motor="#4a4f55",
-           pcb="#1f6f43", mag="#c8b04a", pc="#a9d4ee", rubber="#3a3a3a", wire="#23262b", brass="#c9a227", red="#d22222",
+           pcb="#1f6f43", mag="#c8b04a", rubber="#3a3a3a", wire="#23262b", brass="#c9a227", red="#d22222",
            yellow="#f2c200", blue="#2f6fb5", grey="#8a9097", orange="#d9822b")
 
 
@@ -33,7 +33,7 @@ class Item:
     mat: str
     color: str
     mass: float = None               # g; None = volume x density
-    kind: str = "part"               # part, elec, guard, fastener, wire
+    kind: str = "part"               # part, elec, mount, fastener, wire
     basis: str = "CAD volume"
 
     def grams(self):
@@ -148,14 +148,16 @@ def build_tower():
         for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):
             screw(3, 12, (-p.CRADLE_T, y, z), (1, 0, 0), "base", "motor to cradle, two washers", "M3 thread of the motor", "button", loc=T, washer=1.0)
         add(f"P04.{i}", f"Pulley of motor {i}, 32 teeth", f"rotor{i}", T * P.p04_motor_pulley(), "petg", "accent")
+        add(f"P12.{i}", f"Magnet cap of motor {i}", f"rotor{i}", T * P.p12_magnet_cap(), "petg", "accent")
         end = p.MOTOR["face"] + p.PULLEY_L
         for k in range(4):
-            screw(3, 20, (end, *pol(6, 90 * k)), (-1, 0, 0), f"rotor{i}", "pulley to motor bell", "M3 thread of the bell", "csk", loc=T)
-        add(f"B04.{i}", f"Magnet 6x2.5 of motor {i}", f"rotor{i}", T * cx(6, end - 2.5, end), "ndfeb", "mag")
+            screw(3, 20, (end, *pol(6, 90 * k)), (-1, 0, 0), f"rotor{i}", "pulley and magnet cap to motor bell", "M3 thread of the bell", "csk", loc=T)
+        add(f"B04.{i}", f"Magnet 6x2.5 of motor {i}", f"rotor{i}", T * cx(p.MAG[0], end - p.MAG_LIP - p.MAG[1], end - p.MAG_LIP), "ndfeb", "mag")
         chip = end + p.AIR_GAP
         add(f"B05.{i}", f"AS5048A board of motor {i}", "base", T * P.encoder_board(chip), "fr4", "pcb", mass=3, basis="estimate", kind="elec")
-        for sy in (-1, 1):
-            screw(2, 6, (chip + p.AS5048["chip_h"], sy * p.AS5048["hole"] / 2, 0), (1, 0, 0), "base", "encoder board to cradle", "PETG hole of 1.7 mm", "button", loc=T)
+        add(f"P13.{i}", f"Encoder clip of motor {i}", "base", T * P.p13_encoder_clip(), "petg", "accent")
+        for y, z in P.CLIP_SCREWS:
+            screw(3, 8, (P.ARM_X[1] + 2.5, y, z), (-1, 0, 0), "base", "encoder clip to cradle", "M3 insert in P03", "button", loc=T)
         s = -1 if i == 1 else 1
         add(f"B02.{i}", f"Belt 300 mm GT2 of motor {i}", "base", Rot(s * p.MOTOR_ANGLE, 0, 0) * P.belt(p.C_MOTOR, p.N_JOINT, p.N_MOTOR, p.BELT_X[i]), "rubber", "belt")
 
@@ -294,45 +296,24 @@ def build_cables():
         harness(id, name, pts, d, color, ends, spec)
 
 
-def build_guard():
-    k = dict(kind="guard")
+def build_mount():
+    """Two foot rails across the robot. A table clamp presses on the end of each, on either side of the robot."""
+    k = dict(kind="mount")
     T = p.TABLE
-    rail = VSlotLinearRail("20x20", p.PROFILE)
-    g = p.GUARD_X
+    rail = VSlotLinearRail("20x20", p.RAIL_L)
     rb = rail.bounding_box()
-    r0 = Pos(-(rb.min.X + rb.max.X) / 2, -(rb.min.Y + rb.max.Y) / 2, -(rb.min.Z + rb.max.Z) / 2) * rail
-    add("G01", "Cross profile 2020, 600 mm", "base", Pos(g, 0, T + 10) * Rot(90, 0, 0) * r0, "alu", "black", **k)
-    for n, s in enumerate((-1, 1), 1):
-        add(f"G02.{n}", "Post 2020, 600 mm", "base", Pos(g, s * p.POST_Y, T + 20 + 300) * r0, "alu", "black", **k)
-    half = VSlotLinearRail("20x20", 300)
-    hb = half.bounding_box()
-    h0 = Pos(0, 0, -(hb.min.Z + hb.max.Z) / 2) * half
-    for n, s in enumerate((-1, 1), 1):
-        add(f"G03.{n}", "Skid 2020, 300 mm (one 600 cut in half)", "base", Pos(sum(p.SKID_X) / 2, s * p.SKID_Y, T + 10) * Rot(0, 90, 0) * h0, "alu", "black", **k)
-        for x in P.SKID_BOLTS:
-            screw(5, 10, (x, s * p.SKID_Y, z_floor()), (0, 0, -1), "base", "floor to skid", "M5 T-nut", "button", washer=True)
-    sheet = bx(g + 10, g + 10 + p.PC_T, -305, 305, T + 2, T + 2 + 610)
-    holes = [(s * p.POST_Y, z) for s in (-1, 1) for z in p.SHEET_HOLES[1:]] + [(-100, p.SHEET_HOLES[0]), (100, p.SHEET_HOLES[0])]
-    holes = [(y, T + 2 + z) for y, z in holes]
-    for y, z in holes:
-        sheet -= cx(5.5, g, g + 30, y, z)
-    add("G04", "Polycarbonate 610x610x3, uncut", "base", sheet, "pc", "pc", **k)
-    for y, z in holes:
-        screw(5, 10, (g + 10 + p.PC_T, y, z), (-1, 0, 0), "base", "sheet to profile", "M5 T-nut", "button", washer=True)
-    # corner brackets, one inside each post and one inside each skid (library model: faces y = 0 and z = 0, centre x = 8.5)
-    br = Pos(-8.5, 0, 0) * Compound(children=vendor("bracket_2020").solids())
-    s1 = [((0, -3, 11.5), (0, 1, 0)), ((0, -11.5, 3), (0, 0, -1))]
-    places = [("post", Pos(g, 280, T + 20)), ("post", Pos(g, -280, T + 20) * Rot(0, 0, 180)),
-              ("skid", Location(Plane((g - 10, p.SKID_Y - 10, T + 10), x_dir=(0, 0, -1), z_dir=(0, -1, 0)))),
-              ("skid", Location(Plane((g - 10, -p.SKID_Y + 10, T + 10), x_dir=(0, 0, 1), z_dir=(0, 1, 0))))]
-    for n, (what, loc) in enumerate(places, 1):
-        add(f"G05.{n}", f"Corner bracket 2020, {what}", "base", loc * br, "alu", "black", **k)
-        for o, d in s1:
-            screw(5, 8, o, d, "base", f"corner bracket of the {what}", "M5 T-nut", "button", loc=loc)
+    r0 = Pos(0, 0, -(rb.min.Z + rb.max.Z) / 2) * rail
+    for n, x in enumerate(p.RAIL_X, 1):
+        add(f"G01.{n}", "Foot rail 2020, 300 mm (one 600 cut in half)", "base", Pos(x, 0, T + 10) * Rot(90, 0, 0) * r0, "alu", "black", **k)
+        for y in [b for a, b in p.RAIL_BOLTS if a == x]:
+            screw(5, 10, (x, y, p.FLOOR_Z), (0, 0, -1), "base", "floor to rail", "M5 T-nut", "button", washer=True)
+        add(f"G02.{n}", "Table clamp, 75 mm", "base", Pos(x, p.CLAMP_Y, T) * table_clamp(), "steel", "blue", mass=0, basis="not part of the robot's mass", **k)
 
 
-def z_floor():
-    return p.FLOOR_Z
+def table_clamp(table=25.0):
+    """A common 3 inch C-clamp on a 25 mm table top; origin on the table, under the rail."""
+    s = bx(-7, 7, -9, 44, 20, 32) + bx(-7, 7, 32, 44, -76, 32) + bx(-7, 7, -9, 44, -76, -64)
+    return s + cz(18, -table - 6, -table) + cz(9, -112, -table - 5) + cy(5, -30, 30, 0, -108)
 
 
 def build_all():
@@ -341,6 +322,6 @@ def build_all():
     build_arm()
     build_base()
     build_electronics()
-    build_guard()
+    build_mount()
     build_cables()
     return ITEMS

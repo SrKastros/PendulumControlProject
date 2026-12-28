@@ -111,7 +111,7 @@ def meshes(folder):
     groups = dict(base=("base",), upper=("link1",), lower=("link2",))
     A.build_all()
     for name, g in groups.items():
-        # Screws, cables, the guard and the inside of the base do not show or hide the arm.
+        # Screws, cables, the table mount and the inside of the base do not show or hide the arm.
         shown = [i.shape for i in A.ITEMS if i.group in g and i.kind == "part" and i.id[0] in "PB" and i.id != "P11"]
         export_stl(Compound(shown), str(folder / f"{name}.stl"), tolerance=0.2, angular_tolerance=0.5)
         print(name, (folder / f"{name}.stl").stat().st_size // 1024, "kB")

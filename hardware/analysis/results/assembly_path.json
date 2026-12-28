@@ -1,5 +1,6 @@
 {
  "quill into the tower, from behind": {},
+ "encoder board into the cradle, from behind": {},
  "motor 1 into the tower, from behind": {},
  "inner shaft with its pulley, from behind": {},
  "motor 2 into the tower, from behind": {},
@@ -11,20 +12,5 @@
  "floor with the electronics, from below": {},
  "rear cover, from behind and above": {},
  "screws whose key is blocked": {},
- "screws that need a short key": {
-  "encoder board to cradle": {
-   "F015": {
-    "P03.1": 39
-   },
-   "F016": {
-    "P03.1": 39
-   },
-   "F027": {
-    "P03.2": 39
-   },
-   "F028": {
-    "P03.2": 39
-   }
-  }
- }
+ "screws that need a short key": {}
 }

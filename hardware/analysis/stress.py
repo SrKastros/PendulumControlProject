@@ -173,14 +173,21 @@ study("P10", P.p10_base, (0, 0, 1), (7.0, 5.0), [(housing_feet, ALL), (both(plan
        ("stop button pressed with 60 N", "rare", [(ring_stop, (0, 0, -60), (0, 0, 0))])],
       refine=[(-80, -4, -64, 64, -175, -159, 4.5)])
 
-bolts = {(x, y): both(plane(2, p.FLOOR_Z), lambda q, x=x, y=y: np.hypot(q[0] - x, q[1] - y) < 5) for x in P.SKID_BOLTS for y in (-p.SKID_Y, p.SKID_Y)}
-cones = any_of(*[both(lambda x: x[2] < p.FLOOR_Z - .5, lambda x, q=q: np.hypot(x[0] - q[0], x[1] - q[1]) < 4.5, lambda x: x[2] > p.FLOOR_Z - 3.9) for q in P.FEET])
-GUARD_N = 2 * 9.81 * 3.0                                                                                                          # guard of 3 kg, factor 2 for the jerk
-lev = p.GUARD_X - P.SKID_BOLTS[0]
-span = P.SKID_BOLTS[0] - P.SKID_BOLTS[1]
-study("P11", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(cones, ALL)],
-      [("lifted by the base, guard hanging in front", "rare", [(bolts[(x, y)], (0, 0, (-GUARD_N * (1 + lev / span) if x == P.SKID_BOLTS[0] else GUARD_N * lev / span) / 2), (0, 0, 0)) for x, y in bolts])],
-      refine=[(-40, -5, -107, -75, -250, -244, 2.5), (-40, -5, 75, 107, -250, -244, 2.5)])
+# the rails are clamped to the table; the tower pulls at the four screws of the floor or presses on its edge
+bolts = any_of(*[both(plane(2, p.FLOOR_Z), lambda q, x=x, y=y: np.hypot(q[0] - x, q[1] - y) < 5) for x, y in p.RAIL_BOLTS])
+cone = [both(lambda x: x[2] < p.FLOOR_Z - .5, lambda x, q=q: np.hypot(x[0] - q[0], x[1] - q[1]) < 4.5, lambda x: x[2] > p.FLOOR_Z - 3.9) for q in P.FEET]
+top = plane(2, p.FLOOR_Z)
+front, rear = both(top, lambda x: x[0] > -8), both(top, lambda x: x[0] < -209)
+left, right = both(top, lambda x: x[1] < -101), both(top, lambda x: x[1] > 101)
+tilt = HAND * (p.L1 + p.L2 - p.FLOOR_Z)
+fx = tilt / 200 / 2                                              # two screws, about 200 mm from the edge that is pressed
+study("P11", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(bolts, ALL)],
+      [(f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(cone[2], (0, 0, fx), (0, 0, 0)), (cone[3], (0, 0, fx), (0, 0, 0)), (front, (0, 0, -2 * fx), (0, 0, 0))]),
+       (f"hand, {HAND:.0f} N backward at the tip, arm up", "rare", [(cone[0], (0, 0, fx), (0, 0, 0)), (cone[1], (0, 0, fx), (0, 0, 0)), (rear, (0, 0, -2 * fx), (0, 0, 0))]),
+       (f"hand, {HAND:.0f} N to the right at the tip, arm up", "rare", [(cone[1], (0, 0, fx * .75), (0, 0, 0)), (cone[3], (0, 0, fx * 1.25), (0, 0, 0)), (right, (0, 0, -2 * fx), (0, 0, 0))]),
+       (f"hand, {HAND:.0f} N to the left at the tip, arm up", "rare", [(cone[0], (0, 0, fx), (0, 0, 0)), (cone[2], (0, 0, fx), (0, 0, 0)), (left, (0, 0, -2 * fx), (0, 0, 0))])],
+      refine=[(-26, 0, 86, 108, -250, -244, 2.5), (-26, 0, -108, -86, -250, -244, 2.5), (-216, -150, 70, 108, -250, -244, 3.0), (-216, -150, -90, -15, -250, -244, 3.0),
+              (-216, -208, -33, -20, -249, -240, 1.2), (-170, -150, -98, -66, -249, -241, 1.6), (-170, -150, 70, 90, -250, -244, 1.6)])
 
 
 def run(name):

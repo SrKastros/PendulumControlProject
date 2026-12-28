@@ -169,9 +169,5 @@ def fit(items, d, lens=70, size=(1600, 1200), margin=1.08, q1=0, a2=0, offset=No
     return tuple(t + d * dist), tuple(t)
 
 
-def guard_part(i):
-    return i["kind"] == "guard" or "sheet to" in i["where"] or "corner bracket" in i["where"]
-
-
 def load(file):
     return pickle.loads(Path(file).read_bytes())

@@ -70,10 +70,11 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 5.77 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| Horizontal push at the shoulder that tips it backwards | 44.9 | N | about the rear end of the skids |  |  |
-| Horizontal push at the shoulder that tips it sideways | 20 | N | about a skid, front cross member ignored |  |  |
-| Largest centrifugal force at the trip speed | 6.49 | N | both links in line at 16 rad/s | below half of the sideways tipping push | ok |
+| Mass of the whole robot | 3.57 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| Push at the tip, arm up, that tips it forwards without clamps | 3.94 | N | about the front rail | a person pulls with 20 N, so it needs the clamps |  |
+| Force of each clamp for a pull towards the clamps | 128 | N | 20 N at the tip, arm up; about the clamped ends of the rails | below 400 N, a C-clamp closed firmly by hand (estimate) | ok |
+| Force of each clamp against sliding | 100 | N | 2 x 20 N in any direction, friction 0.2, weight ignored | below 400 N | ok |
+| Largest centrifugal force at the trip speed | 6.49 | N | both links in line at 16 rad/s; two clamps of 400 N hold 160 N by friction | below 160 N | ok |
 
 ## Electricity
 

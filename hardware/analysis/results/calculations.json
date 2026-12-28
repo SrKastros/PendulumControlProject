@@ -39,7 +39,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J1 at the shoulder, with rotor",
-   "value": 0.0033652515052221914,
+   "value": 0.0033652247439825093,
    "unit": "kg m2",
    "basis": "J + m2 L1^2 + ratio^2 Jr",
    "limit": "",
@@ -48,7 +48,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J2, link 2 with shaft, pulleys and rotor",
-   "value": 0.00036310213316456436,
+   "value": 0.00036307537192488204,
    "unit": "kg m2",
    "basis": "same",
    "limit": "",
@@ -219,7 +219,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Fastest free swing after that fall",
-   "value": 15.669521022418254,
+   "value": 15.669624497883483,
    "unit": "rad/s",
    "basis": "both links in line",
    "limit": "",
@@ -228,7 +228,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy at the speed trip",
-   "value": 0.5187269750522274,
+   "value": 0.5187201241748688,
    "unit": "J",
    "basis": "16 rad/s, both links in line",
    "limit": "",
@@ -246,7 +246,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Bus voltage if the capacitors took that energy",
-   "value": 42.83743755118889,
+   "value": 42.837243464173845,
    "unit": "V",
    "basis": "824 uF from the maker's schematic of the board",
    "limit": "why the brake resistor is needed",
@@ -345,7 +345,7 @@
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 5.773817761442488,
+   "value": 3.566452560361165,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -353,29 +353,38 @@
   },
   {
    "section": "Standing",
-   "quantity": "Horizontal push at the shoulder that tips it backwards",
-   "value": 44.90384102792789,
+   "quantity": "Push at the tip, arm up, that tips it forwards without clamps",
+   "value": 3.941254863496638,
    "unit": "N",
-   "basis": "about the rear end of the skids",
-   "limit": "",
+   "basis": "about the front rail",
+   "limit": "a person pulls with 20 N, so it needs the clamps",
    "verdict": ""
   },
   {
    "section": "Standing",
-   "quantity": "Horizontal push at the shoulder that tips it sideways",
-   "value": 20.003380902514227,
+   "quantity": "Force of each clamp for a pull towards the clamps",
+   "value": 128.14912643571367,
    "unit": "N",
-   "basis": "about a skid, front cross member ignored",
-   "limit": "",
-   "verdict": ""
+   "basis": "20 N at the tip, arm up; about the clamped ends of the rails",
+   "limit": "below 400 N, a C-clamp closed firmly by hand (estimate)",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Force of each clamp against sliding",
+   "value": 100.0,
+   "unit": "N",
+   "basis": "2 x 20 N in any direction, friction 0.2, weight ignored",
+   "limit": "below 400 N",
+   "verdict": "ok"
   },
   {
    "section": "Standing",
    "quantity": "Largest centrifugal force at the trip speed",
    "value": 6.491592841545955,
    "unit": "N",
-   "basis": "both links in line at 16 rad/s",
-   "limit": "below half of the sideways tipping push",
+   "basis": "both links in line at 16 rad/s; two clamps of 400 N hold 160 N by friction",
+   "limit": "below 160 N",
    "verdict": "ok"
   },
   {
@@ -476,8 +485,8 @@
   "lc2": 0.013399341906472075,
   "I1": 0.0008210892090891775,
   "I2": 7.977008248774155e-05,
-  "J1": 0.0033652515052221914,
-  "J2": 0.00036310213316456436,
+  "J1": 0.0033652247439825093,
+  "J2": 0.00036307537192488204,
   "h": 0.0001621004271043855,
   "G1": 0.23737686566732497,
   "G2": 0.011383000643479042,
@@ -485,7 +494,7 @@
   "ratio": 3.75,
   "T5": 0.4091927083333333,
   "Jq": 3.3657672774228403e-05,
-  "Jr_joint": 0.00023412630507982862,
+  "Jr_joint": 0.00023409954384014632,
   "L1": 0.1397,
   "L2": 0.11
  }

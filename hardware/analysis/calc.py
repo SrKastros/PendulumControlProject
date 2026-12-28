@@ -107,10 +107,15 @@ base = M["base"]
 Mb = base["mass_kg"] + m1 + m2 + q["mass_kg"] + .113
 xc = base["com_mm"][0]
 R(s, "Mass of the whole robot", Mb, "kg", "CAD, solid prints; the real prints are lighter")
-R(s, "Horizontal push at the shoulder that tips it backwards", Mb * g * (xc - p.SKID_X[0]) / (-p.TABLE), "N", "about the rear end of the skids")
-R(s, "Horizontal push at the shoulder that tips it sideways", Mb * g * 95 / (-p.TABLE), "N", "about a skid, front cross member ignored")
+W, lever = Mb * g, (L1 + L2) - p.TABLE / 1e3
+end, grip = p.RAIL_L / 2e3, p.CLAMP_Y / 1e3
+R(s, "Push at the tip, arm up, that tips it forwards without clamps", W * (p.RAIL_X[0] - xc) / 1e3 / lever, "N", "about the front rail", f"a person pulls with {HAND:.0f} N, so it needs the clamps")
+need = (HAND * lever - W * end) / (2 * (end - grip))
+R(s, "Force of each clamp for a pull towards the clamps", need, "N", f"{HAND:.0f} N at the tip, arm up; about the clamped ends of the rails", "below 400 N, a C-clamp closed firmly by hand (estimate)", need < 400)
+need = max(HAND * 2, 0) / (2 * .2)
+R(s, "Force of each clamp against sliding", need, "N", f"2 x {HAND:.0f} N in any direction, friction 0.2, weight ignored", "below 400 N", need < 400)
 Fc = ((m1 * lc1 + m2 * L1) + m2 * lc2) * V_TRIP ** 2
-R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s", "below half of the sideways tipping push", Fc < Mb * g * 95 / (-p.TABLE) / 2)
+R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s; two clamps of 400 N hold 160 N by friction", "below 160 N", Fc < 160)
 
 s = "Electricity"
 Pm = 2 * (1.5 * I_LIM ** 2 * R_PH + KT * I_LIM * V_J * N)

@@ -17,8 +17,8 @@ The printed parts, the bought parts, the wiring and the calculations of the robo
 | Loads, stresses, screws | [`analysis/results/`](analysis/results) |
 | Masses for the controllers, MuJoCo model | [`generated/`](generated) |
 
-**Models of bought parts:** the [`vendor`](cad/vendor) folder holds four published 3D models: the ODrive 3.5 board, the
-Raspberry Pi 4B, the stop button and the corner bracket. Its README names their sources. Everything else that is bought is
+**Models of bought parts:** the [`vendor`](cad/vendor) folder holds three published 3D models: the ODrive 3.5 board, the
+Raspberry Pi 4B and the stop button. Its README names their sources. Everything else that is bought is
 drawn from datasheets and sellers' drawings. The clone of the ODrive may differ from the original.
 
 | | Link 1 | Link 2 |
@@ -72,5 +72,5 @@ that a seller got wrong.
 - x points out of the front along the joints, y to the right seen from the front, z up. The origin is the shoulder at the
   front face of the tower.
 - Both angles are 0 hanging down. Positive is counter-clockwise seen from the front.
-- `P` is printed, `B` is bought and mechanical, `E` electronics, `G` guard, `F` a screw, `W` a cable.
+- `P` is printed, `B` is bought and mechanical, `E` electronics, `G` table mount, `F` a screw, `W` a cable.
 - In MuJoCo the joints are `shoulder` and `elbow`, and the elbow is measured from link 1. Motor 2 acts on their sum.

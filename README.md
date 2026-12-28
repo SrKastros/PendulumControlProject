@@ -11,7 +11,7 @@ physics, three controllers in C++20, the safety layer and the operator screen.
 [Parts list](hardware/parts.csv) · [Wiring](docs/wiring.md) · [Does it hold?](docs/strength.md)
 
 <p align="center">
-  <img width="62%" alt="The robot: printed tower on a square base, two links hanging in front, clear sheet before them" src="docs/media/build/hero.jpg">
+  <img width="62%" alt="The robot: printed tower on a square base, two links in front, two clamps on a table" src="docs/media/build/hero.jpg">
   <img width="34%" alt="The links go up, fold, stretch out level and turn without end in MuJoCo" src="docs/media/tour.gif">
 </p>
 
@@ -45,13 +45,14 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | --- | --- |
 | Motors | Two 5010, 360 KV, each behind a printed 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed solid in PETG |
-| Printed parts | Eleven designs, 13 pieces, about 1.6 kg of PETG, on a 220 mm printer. Nothing is machined: one steel rod is sawn and filed |
+| Printed parts | Thirteen designs, 17 pieces, about 1.6 kg of PETG, on a 220 mm printer. Nothing is machined: one steel rod is sawn and filed |
 | Bought mechanical parts | GT2 belts and pulleys, 6705 and 688 bearings, one 8 mm rod, screws and inserts |
-| Sensors | One AS5048A magnetic encoder at each motor |
+| Sensors | One AS5048A magnetic encoder at each motor, in a pocket with a screwed clip. The magnet is locked in its own cap |
+| Mount | Two aluminium rails under the base, pressed on a table with two 75 mm C-clamps |
 | Electronics | ODrive 3.6 clone, Raspberry Pi with a CAN board, closed 24 V 5 A supply, all in the base |
-| Safety | Stop button that cuts the motor supply, brake resistor with a thermal cut-out, clear sheet in front |
-| Size and mass | Base 214 x 214 mm, 520 mm high with the arm up, 5.8 kg in the 3D model with solid prints |
-| Cost | About 320 USD without motors, ODrive, Raspberry Pi, belts, bearings, encoders and shipping. Most prices are estimates |
+| Safety | Stop button that cuts the motor supply, brake resistor with a thermal cut-out. No screen: keep 2.5 m away |
+| Size and mass | Base 214 x 214 mm on rails of 300 mm, 520 mm high with the arm up, 3.6 kg in the 3D model with solid prints |
+| Cost | About 305 USD without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
 
 <p align="center">
   <img width="49%" alt="Electronics on the floor of the base with labels" src="docs/media/build/electronics_en.jpg">
@@ -66,7 +67,7 @@ differ in how they correct errors:
 | Controller | Idea | Largest error, link 1 / link 2 |
 | --- | --- | --- |
 | `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.31° |
-| `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.46° |
+| `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.47° |
 | `neural` | Network of 1,408 weights trained to imitate the MPC | 0.38° / 0.54° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
@@ -94,8 +95,9 @@ Read [docs/safety.md](docs/safety.md) before you connect a motor.
 
 - The program never starts the motors by itself, and one class checks every torque before it is sent.
 - A stop takes the torque away. It does not brake: **the arm falls.**
-- The sheet covers only the front, but a broken link would fly sideways or up. Wear safety glasses, stand behind the
-  robot beside the stop button, and keep everybody 2.5 m away at the sides.
+- There is no screen, and a broken link would fly sideways or up. Wear safety glasses, stand behind the robot beside the
+  stop button, and keep everybody 2.5 m away in front and at the sides.
+- Use both table clamps, always. Without them a light pull at the raised arm tips the robot over.
 - This is a laboratory robot, not a certified machine.
 
 `pendulum_rig --backend odrive` moves real motors. It refuses to start until both encoder zeros have been
