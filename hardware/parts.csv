@@ -10,6 +10,7 @@ Mechanism,,B10,Shim,"DIN 988, 8 x 12 x 1 mm",4,buy,https://www.ebay.com/itm/2272
 Mechanism,,B11,Shim,"DIN 988, 8 x 12 x 0.5 mm",1,buy,https://www.ebay.com/itm/227213190866,https://www.ebay.de/itm/226726492885,2,estimate,8 x 12 mm,high,
 Mechanism,,B06,O-ring,"25 x 1 mm, NBR",1,buy,any O-ring shop,25 x 1.5 mm does not fit,1,estimate,"25 mm inside, 1 mm thick",high,
 Mechanism,,B04,Magnet for the encoder,"6 x 2.5 mm, NdFeB, magnetised across the diameter",2,buy,https://www.amazon.com/KuntaiMag-Diametrically-Magnetized-Neodymium-Permanent/dp/B0H1578MWG,https://www.digikey.com/en/products/detail/radial-magnets-inc/8995/5126077,8,estimate,6 x 2.5 mm,high,poles across the diameter: another magnet turns when it is held flat over it
+Mechanism,,B14/B15/B16,Idler of the elbow belt,"Bearing 623ZZ (3 x 10 x 4 mm), one shim 3 x 6 x 0.5 mm, one round spacer 3.2 x 6 x 6 mm",1,buy,any bearing shop,,3,estimate,3 x 10 x 4 mm,high,
 Electronics,ENC1/ENC2,B05,Encoder board,"AS5048A (SPI), board 15 x 17 mm with two side holes",2,owned,https://www.aliexpress.com/item/4000144011624.html,https://www.amazon.com/Kadimendium-AS5048A-Magnetic-Precision-Brushless/dp/B0GD7FC4M9,0,owned,holes 12.6 mm apart,low,"chip marked AS5048A, not B; hole distance; order of the pads"
 Electronics,ODRIVE,E02,Motor drive,"ODrive 3.6 clone (Makerbase), two axes",1,owned,https://github.com/makerbase-mks/ODrive-MKS,,0,owned,140.5 mm long; outline of the official 3.5 board,medium,"outline, four holes, height of the capacitors; 24 V or 56 V version"
 Electronics,PI,E03,Computer,Raspberry Pi 3 or 4 with its microSD card,1,owned,,,0,owned,"85 x 56 mm, holes 58 x 49 mm",high,
@@ -30,7 +31,7 @@ Power,,H1,Strap,"Hook and loop, 10 mm wide, 300 mm, reusable",2,buy,any shop,,3,
 Power,,H0,Brass spacer,"M3 x 10 mm, thread at both ends inside",2,buy,any electronics shop,,2,estimate,5.5 mm hexagon,high,
 Wire,,W1/W2,Motor wire,"1.5 mm2 (16 AWG) silicone, 2 m, with six 3.5 mm bullet plugs",1,buy,any model shop,,9,estimate,3 mm outside,high,fits the bullets of the motor
 Wire,,W3/W4,Encoder cable,"8 x 0.14 mm2, shielded, 1 m",1,buy,any electronics shop,,4,estimate,up to 5 mm outside,medium,
-Wire,,W5/W6/W7a/W7b/W8/W9/W10/W11/W12/W13/W14,Other wire,"1.5 mm2 red and black, 1 m each; 0.75 mm2, 1 m of each; 0.5 mm2, 1 m; twisted pair 0.25 mm2, 0.5 m; ferrules, 6.3 mm tabs, heat-shrink tube, cable ties",1,buy,any electronics shop,,12,estimate,,high,
+Wire,,W5/W6/W7a/W7b/W8/W9/W10/W11/W12/W13/W14,Other wire,"1.5 mm2 red and black, 1 m each; 0.75 mm2, 1 m of each; 0.5 mm2, 1 m; twisted pair 0.25 mm2, 0.5 m; ferrules, 6.3 mm tabs, heat-shrink tube, cable ties, 10 adhesive tie mounts",1,buy,any electronics shop,,12,estimate,,high,
 Printing,,P01-P11,Filament,"PETG, 1 kg, dark grey and orange",2,buy,any brand with a data sheet,,36,estimate,,high,dry it before printing
 Printing,,,Heat-set inserts,"M3 x 5.7 (16) and M4 x 8.1 (13), for holes of 4.2 and 5.6 mm; buy a mixed box",1,buy,https://www.prusa3d.com/en/product/threaded-inserts-set-standard-200-pcs/,https://www.prusa3d.com/product/heat-set-inserts-set-xxl-760-pcs/,12,estimate,holes 4.2 and 5.6 mm,medium,try them in the test piece first
 Guard,,G01/G02/G03,Profile 2020,"V-slot or T-slot 20 x 20 mm, 600 mm, 6 mm slot: one of them cut in two",4,buy,https://www.amazon.com/clp/B0D8B3WRW1,any shop of 3D printer parts,34,estimate,20 x 20 mm,high,
@@ -44,6 +45,7 @@ Screws,,F,Screw M3 x 8 button,"steel, ISO thread: ODrive (into insert)",4,M2 to 
 Screws,,F,Screw M3 x 10 button,"steel, ISO thread: link 1 to quill (into insert)",4,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Screw M3 x 10 countersunk,"steel, ISO thread: rear cover, lid of link 1 (into insert)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Screw M3 x 12 button,"steel, ISO thread: motors to cradles (into motor)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 16 button,"steel, ISO thread: idler of the elbow belt (into nut)",1,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Screw M3 x 20 cap,"steel, ISO thread: clamp of the 120-tooth pulley (into nut)",1,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Screw M3 x 20 countersunk,"steel, ISO thread: pulleys to motor bells (into motor)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Screw M3 x 25 cap,"steel, ISO thread: clamp of link 2 (into nut)",1,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
@@ -52,7 +54,7 @@ Screws,,F,Screw M4 x 12 countersunk,"steel, ISO thread: floor to housing (into i
 Screws,,F,Screw M4 x 16 cap,"steel, ISO thread: cradles, base to tower (into insert)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Screw M5 x 8 button,"steel, ISO thread: corner brackets (into T-nut)",8,buy,mixed box,,2.5,estimate,,high,
 Screws,,F,Screw M5 x 10 button,"steel, ISO thread: skids, front sheet (into T-nut)",12,buy,mixed box,,2.5,estimate,,high,
-Screws,,N,Nut,M3,2,partly owned,mixed box,,0,in the box below,,high,
+Screws,,N,Nut,M3,3,partly owned,mixed box,,0,in the box below,,high,
 Screws,,F,Washer,"M3 (16), M4 (9), M5 (12)",1,partly owned,mixed box,,3,estimate,,high,
 Screws,,F,"Box of M2 to M4 screws, only what is missing","countersunk, button and cap head",1,partly owned,any shop,,12,estimate,,high,
 Screws,,F,T-nut,"M5, for the 6 mm slot of 2020 profile",20,buy,https://www.walmart.com/ip/5115611792,sold with many bracket sets,5,estimate,,medium,

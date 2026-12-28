@@ -1,16 +1,17 @@
 """Pictures of the real CAD bodies, rendered with Blender Cycles from the mesh that meshdump.py writes.
 
-Nothing is modelled here except the studio (floor and lights). shoot() draws one picture; the pictures of the
-manual are listed in pictures.py. Usage for one product picture: python photo.py mesh.pkl out.png hero [width height samples]
+Nothing is modelled here except the studio (floor and lights). shoot() draws one picture, fit() finds the camera;
+the pictures themselves are listed in pictures.py.
 """
 import os, sys, math, pickle
 from pathlib import Path
 import numpy as np
 import bpy
+import params
 from mathutils import Matrix, Vector
 from PIL import Image, ImageDraw, ImageFont
 
-L1 = 140.0
+L1 = params.L1
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans%s.ttf"
 
 
@@ -50,7 +51,7 @@ def material(cache, i, colour, ghost):
     return m
 
 
-def pose(g, q1, a2, door=0):
+def pose(g, q1, a2):
     R, T = Matrix.Rotation, Matrix.Translation
     if g == "link1": return R(math.radians(q1), 4, "X")
     if g == "inner": return R(math.radians(a2), 4, "X")
@@ -59,7 +60,7 @@ def pose(g, q1, a2, door=0):
     return Matrix.Identity(4)
 
 
-def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, door=0, size=(1600, 1200), samples=64, floor="base", offset=None, ghost=None, colour=None, labels=(), white=False, exposure=None, threads=0, skip=True):
+def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, size=(1600, 1200), samples=64, floor="base", offset=None, ghost=None, colour=None, labels=(), white=False, exposure=None, threads=0, skip=True):
     """items: bodies to draw. offset(i) -> (x, y, z) mm; ghost(i) -> True draws it pale; colour(i) -> hex or None.
     labels: (body id or xyz, text); a body that cannot be seen gets no label unless skip is None. floor: "base" (under the feet), a height in mm, or None."""
     if q_ := float(os.environ.get("DRAFT", 0)): size, samples = (int(size[0] * q_), int(size[1] * q_)), 10       # quick look
@@ -69,7 +70,7 @@ def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, door=0, size=(1600, 1200), 
         me.vertices.add(nv); me.vertices.foreach_set("co", np.asarray(i["v"], np.float32).ravel()); me.loops.add(3 * nt_); me.loops.foreach_set("vertex_index", np.asarray(i["t"], np.int32).ravel())
         me.polygons.add(nt_); me.polygons.foreach_set("loop_start", np.arange(0, 3 * nt_, 3, dtype=np.int32)); me.update(calc_edges=True); me.polygons.foreach_set("use_smooth", np.full(nt_, not i.get("flat")))
         o = bpy.data.objects.new(i["id"], me); sc.collection.objects.link(o)
-        M = pose(i["group"], q1, a2, door)
+        M = pose(i["group"], q1, a2)
         if offset and (d := offset(i)): M = Matrix.Translation(d) @ M
         o.matrix_world = S @ M; g = bool(ghost and ghost(i)); me.materials.append(material(cache, i, "#c9cfd4" if g else (colour(i) if colour else None), g))
         if g and i["mat"] == "pc": me.materials[0] = material(cache, i, None, False)
@@ -121,7 +122,13 @@ def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, door=0, size=(1600, 1200), 
     im = im.convert("RGB")
     if labels and labels != "all":
         from bpy_extras.object_utils import world_to_camera_view as w2c
-        P = [(*((lambda n: (n.x * W, (1 - n.y) * H))(w2c(sc, co, Vector(centre[r_] if isinstance(r_, str) else r_) * 0.001))), t) for r_, t in labels if skip is None or not (isinstance(r_, str) and r_ in gone)]; callouts(im, P)
+        P = [(*((lambda n: (n.x * W, (1 - n.y) * H))(w2c(sc, co, Vector(centre[r_] if isinstance(r_, str) else r_) * 0.001))), t) for r_, t in labels if skip is None or not (isinstance(r_, str) and r_ in gone)]
+        for k, language in enumerate(("en", "es")):             # the same picture with the words of each language
+            copy = im.copy()
+            callouts(copy, [(x, y, t if isinstance(t, str) else t[k]) for x, y, t in P])
+            copy.save(Path(out).with_name(f"{Path(out).stem}_{language}.png"))
+        Path(out).unlink()
+        return centre
     im.save(out)
     return centre
 
@@ -146,11 +153,11 @@ def callouts(im, pts):
             d.text((x0, yy - fs * .6), a, font=bold, fill="#16202a"); d.text((x0 + wa, yy - fs * .6), " " + b, font=font, fill="#16202a")
 
 
-def fit(items, d, lens=70, size=(1600, 1200), margin=1.08, q1=0, a2=0, door=0, offset=None, left=0.0, right=0.0):
+def fit(items, d, lens=70, size=(1600, 1200), margin=1.08, q1=0, a2=0, offset=None, left=0.0, right=0.0):
     """Camera and target that show all items from direction d. left, right: free share of the width for call-outs."""
     q = []
     for i in items:
-        M = pose(i["group"], q1, a2, door); M = Matrix.Translation(offset(i)) @ M if offset and offset(i) else M
+        M = pose(i["group"], q1, a2); M = Matrix.Translation(offset(i)) @ M if offset and offset(i) else M
         v = i["v"]; w = np.array([(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1)], np.float32); v = v[(v @ w.T).argmax(0)]; q.append(v @ np.array(M.to_3x3()).T + np.array(M.translation))
     q = np.vstack(q); d = np.array(d, float); d /= np.linalg.norm(d); rt = np.cross(-d, (0, 0, 1)); rt /= np.linalg.norm(rt); up = np.cross(rt, -d)
     kx = 36 / lens / 2; ky = kx * size[1] / size[0]; t = (q.min(0) + q.max(0)) / 2; dist = 2000.0; ax, bx = -1 + 2 * left, 1 - 2 * right
@@ -162,23 +169,9 @@ def fit(items, d, lens=70, size=(1600, 1200), margin=1.08, q1=0, a2=0, door=0, o
     return tuple(t + d * dist), tuple(t)
 
 
-def shell_part(i): return i["id"].startswith("P28") or "tower shell" in i["where"]
-def guard_part(i): return i["group"] == "door" or i["kind"] == "guard" or i["id"] == "W10" or any(k in i["where"] for k in ("guard", "hinge", "handle"))
+def guard_part(i):
+    return i["kind"] == "guard" or "sheet to" in i["where"] or "corner bracket" in i["where"]
 
 
-def load(f): return [i for i in pickle.loads(Path(f).read_bytes())]
-
-
-# name: camera, target, lens, options, filter
-VIEWS = {
-    "hero": ((1620, 800, 330), (-20, 0, -72), 58, dict(q1=38, a2=128), lambda i: True),
-    "front": ((2100, 0, 60), (0, 0, -62), 72, dict(q1=-40, a2=62), lambda i: True),
-    "rear": ((-1640, -860, 470), (-30, 0, -72), 58, dict(q1=38, a2=128), lambda i: True),
-    "open": ((1500, 1000, 520), (30, -40, -90), 50, dict(door=105), lambda i: True),
-    "arm": ((620, 330, 60), (20, 20, -20), 60, dict(q1=48, a2=138), lambda i: not guard_part(i)),
-}
-
-if __name__ == "__main__":
-    src, out, v = sys.argv[1:4]; W, H, N = (int(x) for x in (sys.argv[4:7] + ["1600", "1200", "96"][len(sys.argv[4:7]):]))
-    cam, tgt, lens, opt, keep = VIEWS[v]
-    shoot([i for i in load(src) if i["group"] != "service" and keep(i)], out, cam, tgt, lens, size=(W, H), samples=N, **opt); print("done", out)
+def load(file):
+    return pickle.loads(Path(file).read_bytes())

@@ -85,10 +85,10 @@ def screw(d, length, origin, direction, group, where, into, head="cap", loc=None
     add(f"F{len(FASTENERS):03d}", f"M{d:g}x{length:g} {head}", group, place * g, "steel", "steel", kind="fastener")
 
 
-def nut3(where, group, origin, direction):
+def nut3(where, group, origin, direction, corner=(1, 0, 0)):
     g = extrude(RegularPolygon(5.5 / math.sqrt(3), 6), 2.4) - Cylinder(1.25, 10)
     n = sum(i.name == "M3 nut" for i in ITEMS) + 1
-    add(f"N{n:02d}", "M3 nut", group, Location(Plane(origin=origin, x_dir=(1, 0, 0), z_dir=direction)) * g, "steel", "steel", kind="fastener0", basis=where)
+    add(f"N{n:02d}", "M3 nut", group, Location(Plane(origin=origin, x_dir=corner, z_dir=direction)) * g, "steel", "steel", kind="fastener0", basis=where)
 
 
 # --- cables -------------------------------------------------------------------------------------------------------
@@ -187,7 +187,8 @@ def build_arm():
     add("B10.2", "Shim 8x12x1, lid at the shoulder", "inner", ring(8, 12, p.PUL1, p.BL), "steel", "steel")
     add("B11", "Shim 8x12x0.5, end stop", "inner", ring(8, 12, p.PAD_TOP, p.PAD_TOP + .5), "steel", "steel")
     # elbow
-    add("B12", "Belt 400 mm GT2 of the elbow", "link1", P.belt(p.L1, 60, 60, p.X_ELBOW), "rubber", "belt")
+    add("B12", "Belt 400 mm GT2 of the elbow", "link1", P.elbow_belt(), "rubber", "belt")
+    build_idler()
     x0, x1 = p.ELBOW
     add("B13", f"Elbow shaft, 8 mm rod, {x1 - x0:g} mm", "link2", E * Rot(180, 0, 0) * P.shaft(x0, x1, flats=((p.PUL0 + 10, p.PUL1), (p.X_L2[0] - 3, x1))), "steel", "steel")
     add("B09.2", "Pulley 60 teeth, 8 mm bore, elbow", "link2", E * Rot(180, 0, 0) * P.pulley60(), "alu", "alu")
@@ -197,6 +198,17 @@ def build_arm():
     xm = sum(p.X_L2) / 2
     screw(3, 25, (xm, -9, -p.L1 + 11 * P.L2_SIDE), (0, 1, 0), "link2", "clamp of link 2", "M3 nut", "cap")
     nut3("clamp of P09", "link2", (xm, 9, -p.L1 + 11 * P.L2_SIDE), (0, 1, 0))
+
+
+def build_idler():
+    """Bearing on a spacer that slides in the back of link 1 and pushes the elbow belt inwards."""
+    y, z, floor = p.idler_place(), P.IDLER_Z, p.TUB0 + p.TUB_FLOOR
+    T = Pos(0, y, z)
+    add("B16", "Round spacer M3x6 of the idler", "link1", T * ring(3.2, 6, floor, floor + 6), "alu", "alu")
+    add("B15", "Shim 3x6x0.5 of the idler", "link1", T * ring(3, 6, floor + 6, floor + 6.5), "steel", "steel")
+    add("B14", "Bearing 623, idler of the elbow belt", "link1", T * P.bearing((3.0, p.IDLER["d"], p.IDLER["w"]), floor + 6.5), "steel", "alu", mass=1.6, basis="typical list value")
+    screw(3, 16, (floor + 10.5, y, z), (-1, 0, 0), "link1", "idler of the elbow belt", "M3 nut", "button")
+    nut3("idler of the elbow belt", "link1", (p.TUB0 + 2.2, y, z), (-1, 0, 0), corner=(0, 1, 0))
 
 
 # --- base ----------------------------------------------------------------------------------------------------------------
@@ -300,7 +312,8 @@ def build_guard():
         for x in P.SKID_BOLTS:
             screw(5, 10, (x, s * p.SKID_Y, z_floor()), (0, 0, -1), "base", "floor to skid", "M5 T-nut", "button", washer=True)
     sheet = bx(g + 10, g + 10 + p.PC_T, -305, 305, T + 2, T + 2 + 610)
-    holes = [(s * p.POST_Y, z) for s in (-1, 1) for z in (T + 60, T + 310, T + 560)] + [(-100, T + 10), (100, T + 10)]
+    holes = [(s * p.POST_Y, z) for s in (-1, 1) for z in p.SHEET_HOLES[1:]] + [(-100, p.SHEET_HOLES[0]), (100, p.SHEET_HOLES[0])]
+    holes = [(y, T + 2 + z) for y, z in holes]
     for y, z in holes:
         sheet -= cx(5.5, g, g + 30, y, z)
     add("G04", "Polycarbonate 610x610x3, uncut", "base", sheet, "pc", "pc", **k)

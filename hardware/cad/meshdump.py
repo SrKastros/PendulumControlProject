@@ -8,7 +8,6 @@ import numpy as np
 import assembly as A
 
 
-
 def triangles(shape, tol, ang):
     """Mesh of all faces. A face of a library model that cannot be meshed is left out and counted."""
     from OCP.BRep import BRep_Tool
@@ -37,13 +36,18 @@ def triangles(shape, tol, ang):
     return v, t
 
 
-out = []
-for i in A.build_all():
-    fine = i.kind in ("part", "elec")
-    v, t = triangles(i.shape, 0.05 if fine else 0.12, 0.15 if fine else 0.3)
-    where = A.FASTENERS[int(i.id[1:]) - 1]["where"] if i.kind == "fastener" else i.basis if i.kind == "fastener0" else ""
-    out.append(dict(id=i.id, name=i.name, group=i.group, mat=i.mat, color=i.color, kind="fastener" if i.kind == "fastener0" else i.kind,
-                    where=where, v=np.array(v, np.float32), t=np.array(t, np.int32)))
-f = Path(sys.argv[1])
-f.write_bytes(pickle.dumps(out))
-print(len(out), "bodies", sum(len(o["t"]) for o in out), "triangles", f.stat().st_size // 10 ** 6, "MB")
+def main(file):
+    out = []
+    for i in A.build_all():
+        fine = i.kind in ("part", "elec")
+        v, t = triangles(i.shape, 0.05 if fine else 0.12, 0.15 if fine else 0.3)
+        where = A.FASTENERS[int(i.id[1:]) - 1]["where"] if i.kind == "fastener" else i.basis if i.kind == "fastener0" else ""
+        out.append(dict(id=i.id, name=i.name, group=i.group, mat=i.mat, color=i.color, kind="fastener" if i.kind == "fastener0" else i.kind,
+                        where=where, v=np.array(v, np.float32), t=np.array(t, np.int32)))
+    f = Path(file)
+    f.write_bytes(pickle.dumps(out))
+    print(len(out), "bodies", sum(len(o["t"]) for o in out), "triangles", f.stat().st_size // 10 ** 6, "MB")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

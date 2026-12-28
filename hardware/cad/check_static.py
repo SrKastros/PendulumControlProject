@@ -26,3 +26,4 @@ for a in range(len(S)):
 print("share", share, "pairs measured", n)
 for a, b, v in hits:
     print("HIT", a, b, v, "|", name[a], where.get(a, ""), "|", name[b], where.get(b, ""))
+sys.exit(bool(hits))

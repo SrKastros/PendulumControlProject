@@ -1,41 +1,40 @@
 # Handoff
 
-24 December 2026, version 2.1.0. Version 1 was a single pendulum; it is in the git history.
+28 December 2026, version 3.0.0, called revision C in the drawings. Version 2 was a one-motor rig with carbon tubes, and
+version 1 a single pendulum. Both are in the git history.
 
-**Goal:** balance the real double pendulum. **Next action:** check the motor and the board against the first two
-tables of [assumptions.md](assumptions.md), then order from the
-[parts list](../hardware/parts.csv) and print the parts.
+**Goal:** build a small double pendulum robot whose two joints turn without end under control. **Next action:** order
+the parts, measure them as step 1 of [build.md](build.md) says, and print the test piece.
 
 ## State
 
 | Part | State | See it with |
 | --- | --- | --- |
-| Model, observer, swing-up, three controllers | Work in simulation | `./build/pendulum_sim --controller all` |
-| Operator screen, safety layer | Work on the simulated rig | `./build/pendulum_rig` |
-| Faults | Every tested fault turns the motor off, except the known gaps in [safety.md](safety.md) | `./build/tests/fault_injection` |
-| MuJoCo comparison | Within about 3 degrees of the C++ model | `./build/pendulum_mujoco` |
-| Gazebo model | Passes its tests with Gazebo Harmonic installed | `cd hardware && python -m pytest tests` |
-| ODrive and encoder drivers | Compiled, messages tested, **never connected** | |
-| Mechanism and electronics box | Designed with real parts, **not built** | [hardware/README.md](../hardware/README.md) |
-| Wiring | Designed and checked against the software, **not built** | `python3 -m unittest discover -s hardware/electrical` |
-
-## Rig
-
-- Motor 5010, 360 KV (ReadyToSky or NEM), ODrive 3.6 clone. Neither was at hand, so nothing has been measured.
-- `config/drive.json` has no encoder zeros, so the program refuses to use the real motor. This is
-  intended. Stage 4 of [bring-up.md](bring-up.md) finds them.
+| Model, observer, three controllers | Work in simulation | `./build/pendulum_sim --controller all` |
+| Operator screen, safety layer | Work on the simulated robot | `./build/pendulum_rig` |
+| Faults | Every tested fault turns the motors off, except the gaps listed in [safety.md](safety.md) | `./build/tests/fault_injection` |
+| MuJoCo comparison | Within 0.2° of the C++ model | `./build/pendulum_mujoco` |
+| Mechanism | Designed with bought parts, checked in 3D, **not built** | [hardware/README.md](../hardware/README.md) |
+| Strength | Calculated, **not tested** | [strength.md](strength.md) |
+| Wiring | Checked against the software, **not built** | `python3 -m unittest discover -s hardware/electrical` |
+| ODrive drivers | Compiled, messages tested, **never connected** | |
 
 ## Rejected
 
-- **Flashing firmware 0.5.6:** clones can hang at the start. The program works with 0.5.1.
-- **Heavier links:** the motor barely holds these level, and swing-up and balance need the reserve.
-- **An energy rule for the swing-up:** it brings one link up, not both at the same time.
-- **A second MPC for the swing-up:** the plan with stored gains needs almost no computing time.
-- **Reading the shoulder encoder on the Pi only:** the ODrive needs it to turn the motor.
+| Idea | Reason |
+| --- | --- |
+| Slip ring or encoder at the elbow | Costs more, and every contact can fail. The second belt drive turns link 2 from the tower |
+| Motors straight on the joints | A second motor on link 1 needs wires through the shoulder and makes the arm heavy |
+| Machined parts, carbon tubes | Cost and waiting time. The printed parts stay below their limits, see [strength.md](strength.md) |
+| Open 24 V supply inside the base | Mains wiring by hand. The closed supply costs little more |
+| Hall sensor or index mark at each joint | The operator hangs the links straight instead. The motor then has four possible places, 24° apart, and the nearest is right |
+| Flashing firmware 0.5.6 | Clones can hang at the start. The program works with 0.5.1 |
 
 ## Open
 
-- **The plug that protects the shoulder cable is untested.** Test it first, see
-  [safety.md](safety.md).
+- The bell holes, the depth of the threads and the length of the motor come from a seller's drawing.
+- The clone of the ODrive has no published outline. The holes come from pictures and the original.
+- Friction, the torque constant and the current that the motors stand are estimates.
 - Loop timing was never measured on a Raspberry Pi.
+- The clear sheet in front was never tested.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

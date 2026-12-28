@@ -4,24 +4,24 @@
   "case": "lifted by the base, guard hanging in front",
   "kind": "rare",
   "size": 4.3,
-  "elements": 60695,
-  "displacement": 1.940101286953678,
-  "tension": 9.561792265236999,
+  "elements": 61340,
+  "displacement": 1.7690953466713306,
+  "tension": 10.366605174530765,
   "at": [
-   -15.6,
-   95.0,
+   -14.4,
+   92.3,
    -245.0
   ],
-  "across": 4.320701141211053,
+  "across": 6.9696328588816785,
   "across_at": [
    -4.1,
    -95.9,
    -245.0
   ],
   "change": {
-   "displacement": 0.6,
-   "tension": 4.2,
-   "across": -0.2
+   "displacement": 0.8,
+   "tension": -3.3,
+   "across": 11.6
   },
   "limit": {
    "along": 15.0,

@@ -7,7 +7,7 @@ q1 = link 1 from hanging, a2 = link 2 from hanging (absolute). Positive turns ri
 import math
 
 # --- arm and belts -----------------------------------------------------------------------------
-L1 = 140.0                       # shoulder to elbow, set by the 400 mm belt on two 60-tooth pulleys
+L1 = 139.7                       # shoulder to elbow: 0.3 mm short of the 400 mm belt on two 60-tooth pulleys, for the idler
 L2 = 110.0                       # elbow to the end of link 2
 PITCH = 2.0
 N_MOTOR, N_JOINT, N_ELBOW = 32, 120, 60
@@ -31,6 +31,24 @@ def centre_distance(length, n1, n2):
     return c
 
 
+def idler_place():
+    """y of the idler that just takes the slack out of the elbow belt. back: from the belt's back to its pitch line."""
+    r, ri, c = pitch_d(N_ELBOW) / 2, IDLER["d"] / 2 + IDLER["back"], L1 / 2
+    lo, hi = 5.0, r + ri
+    for _ in range(80):
+        y = (lo + hi) / 2
+        ell = L1 + 2 * math.pi * r + 2 * belt_bend(y, r, ri, c)
+        lo, hi = (y, hi) if ell > BELT_ELBOW else (lo, y)
+    return y
+
+
+def belt_bend(y, r, ri, c):
+    """Half of the pushed span: arc on the pulley beyond its half turn, straight part, half of the arc on the idler."""
+    d = math.hypot(y, c)
+    turn = math.asin((r + ri) / d) - math.atan2(y, c)           # angle of the straight part against the arm
+    return r * turn + math.sqrt(d * d - (r + ri) ** 2) + ri * turn
+
+
 C_MOTOR = centre_distance(BELT_MOTOR, N_MOTOR, N_JOINT)
 MOTOR_ANGLE = 25.0               # each motor axis lies this far either side of straight down
 TRAVEL_IN, TRAVEL_OUT = 2.5, 2.0  # slot travel towards and away from the shoulder
@@ -50,6 +68,7 @@ BUCK = (63.0, 32.0, 18.0)
 RESISTOR = (50.0, 30.0, 16.0)
 RELAY = (28.5, 28.5, 25.5)
 PC_T, PC_SIDE = 3.0, 610.0
+SHEET_HOLES = (8.0, 58.0, 308.0, 558.0)      # heights above the lower edge: two holes near the middle, then both sides
 PROFILE = 600.0
 
 # --- fits and holes for printing ----------------------------------------------------------------------
@@ -76,6 +95,7 @@ PAD_TOP = 9.9
 PUL0, PUL1 = 10.5, 26.5           # bought 60T pulley, belt end first, hub to the front
 X_ELBOW = PUL0 + 5.0
 LID0, LID1, LID_BOSS = 27.3, 30.3, 34.2
+IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pushes the belt inwards; slot from y0 to y1
 BL = 27.5                        # rear face of the two bearings in the lid
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
 X_L2 = (35.2, 45.2)              # link 2 bar
@@ -86,7 +106,7 @@ ELBOW = (5.0, 44.5)              # elbow shaft
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0
 BASE_H, BASE_W, DECK_T, FLOOR_T = 85.0, 2.4, 4.0, 4.0
 FLOOR_Z = DECK_Z - BASE_H        # top of the floor plate, underside of the housing
-SKID_Y = 85.0
+SKID_Y = 80.0                    # clear of the screws that close the floor, at y = 97
 SKID_TOP = FLOOR_Z - FLOOR_T
 TABLE = SKID_TOP - 20.0
 SKID_X = (-225.0, 75.0)

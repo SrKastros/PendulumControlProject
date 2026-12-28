@@ -71,3 +71,4 @@ for kind, q in jobs[share::shares]:
         hits.setdefault(f"{x[0]} / {x[1]}", []).append((kind, q, x[2]))
 print("share", share, "poses", len(jobs[share::shares]), "pairs measured", pairs)
 print(json.dumps(hits, indent=1)[:6000])
+sys.exit(bool(hits))

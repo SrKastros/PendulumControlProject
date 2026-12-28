@@ -5,7 +5,7 @@ This script never moves a motor. It stops at the first thing it does not recogni
 
     python3 setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0            # check only
     python3 setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0 --apply    # write and restart
-    ... --stage final       # 5 A and 10 turn/s, after the first runs at 3 A and 4 turn/s
+    ... --stage final       # 5 A and 10 turn/s, after the first runs at 4 A and 4 turn/s
     ... --watchdog          # once the Pi program sends frames
 
 --meter-volts is the supply voltage read with a multimeter at the ODrive terminals.
@@ -25,7 +25,7 @@ GPIO_DIGITAL, GPIO_ANALOG_IN = 0, 3
 AXIS_IDLE = 1
 
 CAN_BAUD = 1_000_000
-STAGES = {"first": (3.0, 4.0), "final": (5.0, 10.0)}  # current [A], speed [turn/s of the motor]
+STAGES = {"first": (4.0, 4.0), "final": (5.0, 10.0)}  # current [A], speed [turn/s of the motor]
 CURRENT_MARGIN = 3.0  # [A]
 
 # One 10 kohm NTC (B about 3950 to 3984 K) per motor, from AVCC to its GPIO, and 3.3 kohm from that

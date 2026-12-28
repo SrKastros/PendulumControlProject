@@ -120,6 +120,23 @@ def pulley60(x0=p.PUL0):
     return s
 
 
+def elbow_belt():
+    """The 400 mm belt of link 1 with one span pushed inwards by the idler. Plain inside."""
+    r, ri, c = p.pitch_d(60) / 2, p.IDLER["d"] / 2 + p.IDLER["back"], p.L1 / 2
+    y = p.idler_place()
+    a = math.asin((r + ri) / math.hypot(y, c)) - math.atan2(y, c)
+    ca, sa = math.cos(a), math.sin(a)
+
+    def solid(off, x0, x1):
+        ra, rb = r + off, ri - off
+        side = [(ra * ca, -ra * sa), (y - rb * ca, -c + rb * sa), (y - rb * ca, -c - rb * sa), (ra * ca, -p.L1 + ra * sa)]
+        pts = [(-ra, 0), *side, (-ra, -p.L1)]
+        web = Solid.extrude(Face(Wire.make_polygon([Vector(x0, v, z) for v, z in pts], close=True)), Vector(x1 - x0, 0, 0))
+        return cx(2 * ra, x0, x1) + cx(2 * ra, x0, x1, 0, -p.L1) + web - cx(2 * rb, x0 - 1, x1 + 1, y, -c)
+    x0, x1 = p.X_ELBOW - p.BELT_W / 2, p.X_ELBOW + p.BELT_W / 2
+    return one(solid(.38, x0, x1) - solid(-.254, x0 - 1, x1 + 1))
+
+
 def shaft(x0, x1, flats=()):
     """8 mm rod; flats = (x0, x1) with a 0.7 mm deep flat on the +z side."""
     s = cx(8, x0, x1)
@@ -175,10 +192,13 @@ def outline(x0, x1, inset=0.0, r=22.0):
 def p01_tower():
     s = outline(p.TOWER_X, 0)
     s = chamfer(s.faces().sort_by(X)[-1].edges(), .8)
-    s -= outline(p.TOWER_X - 1, -p.PLATE, p.WALL)
+    inner = outline(p.TOWER_X - 1, -p.PLATE, p.WALL)
+    s -= fillet(inner.faces().sort_by(X)[-1].edges(), 4)     # the pads of the cradles bend the plate where it meets the wall
     s += cx(p.TUBE_OD, p.TUBE_END, -1) + conex(p.TUBE_OD, 58, -13, -p.PLATE)
     for i in (1, 2):                                   # pads behind the cradles
         s += motor_loc(i, -p.PLATE) * bx(-1, p.PAD[i], -18, 18, -46.5, -14)
+        a, b = (17, 34) if i == 1 else (-34, -17)      # on its outer side the pad runs on into the wall
+        s += (motor_loc(i, -p.PLATE) * bx(-1, p.PAD[i], a, b, -46.5, -14)) & outline(p.TOWER_X, 0)
     for x, y in TOWER_SCREWS:                          # foot blocks
         s += bx(x - 7, x + 7, y - 6 if y > 0 else -66, 66 if y > 0 else y + 6, p.DECK_Z, p.DECK_Z + 14)
     for y, z in COVER_SCREWS:
@@ -290,7 +310,8 @@ def p06_drive_pulley():
 
 
 # --- printed: arm -----------------------------------------------------------------------------------------------------------
-LID_SCREWS = [(12.5, -28.0), (-12.5, -28.0), (12.5, -112.0), (-12.5, -112.0)]
+LID_SCREWS = [(8.0, -28.0), (-8.0, -28.0), (8.0, -112.0), (-8.0, -112.0)]
+IDLER_Z = -p.L1 / 2
 
 
 def stadium(r, x0, x1):
@@ -302,12 +323,13 @@ def p07_link1():
     r1, r0, f1 = p.TUB_IN + p.TUB_W, p.TUB_IN, p.TUB0 + p.TUB_FLOOR
     s = stadium(r1, p.TUB0, p.LID0)
     s = chamfer(s.faces().sort_by(X)[0].edges(), .8)
-    s -= stadium(r0, f1, 40)
+    room = stadium(r0, f1, 40)
+    s -= fillet(room.faces().sort_by(X)[0].edges(), 4.5)     # a pull at the elbow bends the walls where they meet the floor
     s += stadium(r0 + 1.2, p.LID0 - 2, p.LID0 + 1.2) - stadium(r0, f1, 40)                    # tongue in the lid's groove
     s += cx(31, f1 - 1, p.PAD_TOP) + cx(22, f1 - 1, 9.5, 0, -p.L1)
     for y, z in LID_SCREWS:
         s += cx(9, f1 - 1, p.LID0, y, z)
-    for y in (-12.5, 12.5):                                                                                   # webs between the screw posts
+    for y in (-8, 8):                                                                                         # webs between the screw posts
         s += bx(f1 - 1, p.LID0 - 5, y - 1.2, y + 1.2, -112, -28)
     s -= cx(25.1, p.TUB0 - 1, p.QUILL_END) + cx(11, 0, 20)
     for k in range(4):
@@ -317,6 +339,8 @@ def p07_link1():
     for y, z in LID_SCREWS:
         s -= cx(p.INSERT3, p.LID0 - 9, p.LID0 + 1, y, z)
     s -= cz(3.4, 20, 30, p.PUL0 + 13) + cz(3.4, -p.L1 - 30, -p.L1 - 20, p.PUL0 + 13)                     # hex key for the set screws
+    a, b = p.IDLER["y0"], p.IDLER["y1"]                          # slot of the idler; the groove behind it keeps the nut from turning
+    s -= slotx(p.D3, 0, 20, a, IDLER_Z, b, IDLER_Z) + bx(0, p.TUB0 + 2.2, a - 3.3, b + 3.3, IDLER_Z - 2.8, IDLER_Z + 2.8)
     return one(s)
 
 
@@ -527,7 +551,7 @@ def cable_routes():
 
 # --- test print -------------------------------------------------------------------------------------------------------------------
 def coupon():
-    """Print first: bearing seats, inserts, D bore and a 12-tooth piece of rim."""
+    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes and the D-shaped bore."""
     s = bx(0, 7, 0, 92, 0, 40)
     for y, d in ((14, 16.0), (34, 16.1)):
         s -= cx(d, 2, 9, y, 12) + cx(12, -1, 9, y, 12)

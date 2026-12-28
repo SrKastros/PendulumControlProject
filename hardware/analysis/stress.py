@@ -94,8 +94,10 @@ link1_cases = [("belt tension", "constant", [(seat, (0, 0, 2 * T_ELBOW), (0, 0, 
                (f"hand, {HAND:.0f} N sideways at the tip, arm straight", "rare", [(any_of(seat, shoulder_seat), (HAND, 0, 0), (0, arm_moment, 0))]),
                (f"hand, {HAND:.0f} N sideways at the tip, elbow at 90 degrees", "rare", [(any_of(seat, shoulder_seat), (HAND, 0, 0), (0, 0, -arm_moment))]),
                (f"hand, {HAND:.0f} N in the plane of the arm", "rare", [(seat, (0, HAND, 0), (0, 0, 0))])]
-study("P07", P.p07_link1, (1, 0, 0), (4.0, 2.9), [(heads, ALL)], link1_cases, refine=[(2, 12, -16, 16, -20, 16, 2.0)])
-study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], link1_cases, refine=[(2, 12, -16, 16, -20, 16, 2.0)])
+# finer where the first runs found the peaks: the seat of the elbow and the foot of the side walls
+LINK1 = [(2, 12, -16, 16, -20, 16, 2.0), (3, 11, -11, 11, -149, -128, 1.2), (6, 13, 20, 28, -12, 6, 1.2), (6, 13, -28, -20, -12, 6, 1.2)]
+study("P07", P.p07_link1, (1, 0, 0), (4.0, 2.9), [(heads, ALL)], link1_cases, refine=LINK1)
+study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], link1_cases, refine=LINK1)
 
 # --- link 2 -------------------------------------------------------------------------------------------------------------------
 e, tip = -p.L1, -p.L1 - p.L2
@@ -105,7 +107,7 @@ study("P09", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(bore, ALL)],
       [(f"hand, {HAND:.0f} N sideways at the tip", "rare", [(tip_side, (HAND, 0, 0), (0, 0, 0))]),
        (f"hand, {HAND:.0f} N across the tip in the plane", "rare", [(tip_side, (0, HAND, 0), (0, 0, 0))]),
        ("5 A, link blocked at the tip", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0))])],
-      refine=[(34, 46, -14, 14, -160, -124, 1.6)])
+      refine=[(34, 46, -14, 14, -160, -124, 1.6), (34, 40, -5, 5, -149, -141, .8), (34, 41, -8, 8, -231, -223, .8)])
 
 # --- motor pulley and 120-tooth pulley of motor 2 ---------------------------------------------------------------------------
 f0, c0 = p.MOTOR["face"], p.MOTOR["face"] + 10.7
@@ -125,7 +127,7 @@ study("P03", P.p03_cradle, (0, 1, 0), (3.6, 2.6),
       [(both(plane(0, 0), lambda x: (np.hypot(abs(x[1]) - a, x[2] - b) < 4.5)), ALL), (both(plane(0, -p.CRADLE_T), lambda x: (x[2] > -19) & (x[2] < -13.6)), (0,))],
       [("belt tension", "constant", [(both(plane(0, 0), lambda x: rr(x) < 12.4), (0, 0, 2 * T_SET), (0, -2 * T_SET * arm, 0))]),
        ("belt tension and 5 A", "constant", [(both(plane(0, 0), lambda x: rr(x) < 12.4), (0, 0, 2 * T_SET + FE), (TORQUE * 1e3 / p.RATIO, -(2 * T_SET + FE) * arm, 0))])],
-      refine=[(-12, 1, -14, 14, -14, 14, 2.4)])
+      refine=[(-12, 1, -14, 14, -14, 14, 2.4), (-4, 1, -7, 7, -16, -10, .8)])
 
 # --- tower ------------------------------------------------------------------------------------------------------------------------------
 feet = any_of(*[zcyl(p.INSERT4 / 2, x, y, z0=p.DECK_Z, z1=p.DECK_Z + 9) for x, y in P.TOWER_SCREWS])
@@ -159,7 +161,7 @@ study("P01", P.p01_tower, (1, 0, 0), (7.0, 5.0), [(feet, ALL)],
       [("belt tension and 5 A, both motors", "constant", pad_loads()),
        (f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(fs, (HAND, 0, couple), (0, 0, 0)), (bs, (0, 0, -couple), (0, 0, 0))]),
        (f"hand, {HAND:.0f} N to the side at the shoulder", "rare", [(fs, (0, HAND, 0), (TORQUE * 1e3, 0, 0))])],
-      refine=[(-14, 1, -34, 34, -34, 34, 4.0)])
+      refine=[(-14, 1, -34, 34, -34, 34, 4.0), (-14, 0, 40, 68, -105, -70, 1.8), (-14, 0, -68, -40, -105, -70, 1.8), (-14, -3, -12, 12, 20, 33, 1.8)])
 
 # --- base --------------------------------------------------------------------------------------------------------------------------------------
 housing_feet = any_of(*[zcyl(p.INSERT4 / 2, x, y, z0=p.FLOOR_Z, z1=p.FLOOR_Z + 10) for x, y in P.FEET])

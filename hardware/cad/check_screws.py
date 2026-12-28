@@ -4,7 +4,8 @@ thread, whether the tip runs into something, and which bodies stand in the way o
 For each screw the script shoots lines along its axis: four just outside the thread (material here = wall of a hole),
 four just inside it and one on the axis (material here = the screw would run into it). Inserts and T-nuts are not drawn,
 so for them the length past the clamped parts is what counts. Bodies in the way of the key only matter if they are
-already mounted at that step of docs/build.md.
+already mounted at that step of docs/build.md, which check_assembly.py looks at. "P02@7" is the rear cover, 7 mm behind
+the head.
 
     python check_screws.py          writes ../analysis/results/screws.csv
 """
@@ -92,12 +93,13 @@ def main():
         back = o - z * (A.HEAD["cap"][d][1] + 0.5 if f["head"] != "csk" else 0.2)
         lines = around(back, z * -1, KEY[d])
         box = (A.Location(A.Plane(origin=back, z_dir=z * -1)) * A.Pos(0, 0, 30) * A.Cylinder(KEY[d], 60)).bounding_box()
-        way = [it.id for it in parts_near(solid, box) if any(intervals(it, q, z * -1, 60.0) for q in lines)]
+        way = {it.id: min(h[0][0] for h in hits) for it in parts_near(solid, box)
+               if (hits := [h for q in lines if (h := intervals(it, q, z * -1, 60.0))])}
         text = lambda q: " + ".join(f"{k} {v}" for k, v in q.items())
         rows.append(dict(id=i.id, size=f["size"], length=length, head=f["head"], where=f["where"], into=f["into"],
                          clamped=text(clamp), cuts_thread_in=text(thread),
                          past_the_clamped_parts=round(length - sum(clamp.values()) - w, 1), runs_into=text(jam),
-                         in_the_way_of_the_key=" ".join(way)))
+                         in_the_way_of_the_key=" ".join(f"{k}@{v:.0f}" for k, v in way.items())))
     with open(OUT, "w", newline="") as h:
         c = csv.DictWriter(h, rows[0].keys())
         c.writeheader()

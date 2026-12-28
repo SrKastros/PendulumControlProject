@@ -8,3 +8,4 @@ compile_commands.json
 !hardware/parts.csv
 !hardware/analysis/results/*.csv
 __pycache__/
+!hardware/printed_parts.csv

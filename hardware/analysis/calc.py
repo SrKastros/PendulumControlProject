@@ -24,7 +24,7 @@ def R(section, quantity, value, unit, basis, limit="", ok=None):
 
 KV, KT, R_PH = 360, 8.27 / 360, 0.145
 N, L1, L2 = p.RATIO, p.L1 / 1e3, p.L2 / 1e3
-I_LIM, V_J, V_TRIP, ETA, T_SET, T_ELBOW, HAND = 5.0, 10.0, 16.0, 0.95, 10.0, 15.0, 20.0
+I_LIM, V_J, V_TRIP, ETA, T_SET, T_ELBOW, HAND = 5.0, 16.0, 16.0, 0.95, 10.0, 15.0, 20.0
 r32, r60, r120 = (p.pitch_d(n) / 2e3 for n in (32, 60, 120))
 F_BELT = 25 * 4.44822 * 6 / 25.4
 a, q, b = M["link1"], M["inner"], M["link2"]
@@ -52,7 +52,7 @@ R(s, "Joint torque at 5 A", T5, "N m", "ratio 3.75, 95 % belts", f"at least 1.5 
 R(s, "Current that holds link 1 horizontal", G1 / (KT * N * ETA), "A", "")
 R(s, "Copper loss of one motor at 5 A", 1.5 * I_LIM ** 2 * R_PH, "W", "0.145 ohm per phase is an estimate")
 R(s, "Copper loss holding link 1 horizontal", 1.5 * (G1 / (KT * N * ETA)) ** 2 * R_PH, "W", "same")
-R(s, "Motor speed at the joint speed limit", V_J * N * 60 / (2 * math.pi), "rpm", "10 rad/s at the joint")
+R(s, "Motor speed at the joint speed limit", V_J * N * 60 / (2 * math.pi), "rpm", "16 rad/s at the joint, the speed trip")
 R(s, "Back EMF at that speed", V_J * N * 60 / (2 * math.pi) / KV, "V", "", "below 21 V", True)
 Fe = KT * I_LIM / r32
 R(s, "Working pull of a motor belt at 5 A", Fe, "N", "motor torque / 10.19 mm", f"below {F_BELT:.1f} N", Fe < F_BELT)
@@ -64,6 +64,10 @@ ang = 2 * math.asin((r120 - r32) / (p.C_MOTOR / 1e3))
 R(s, "Teeth in mesh on the 32-tooth pulley", 32 * (math.pi - ang) / (2 * math.pi), "-", "geometry", "at least 6", True)
 span = math.sqrt((p.C_MOTOR / 1e3) ** 2 - (r120 - r32) ** 2)
 R(s, "Tap frequency of the free span, motor belts", math.sqrt(T_SET / .008) / (2 * span), "Hz", "8 g/m of belt is an estimate: weigh it")
+turn = math.asin((p.pitch_d(60) / 2 + p.IDLER["d"] / 2 + p.IDLER["back"]) / math.hypot(p.idler_place(), p.L1 / 2)) - math.atan2(p.idler_place(), p.L1 / 2)
+take = [2 * (p.belt_bend(y, p.pitch_d(60) / 2, p.IDLER["d"] / 2 + p.IDLER["back"], p.L1 / 2) - p.L1 / 2) for y in (p.IDLER["y1"], p.IDLER["y0"])]
+R(s, "Slack that the belt has without the idler", p.BELT_ELBOW - 2 * p.L1 - math.pi * p.pitch_d(60), "mm", "arm 0.3 mm shorter than the belt asks for", f"between {take[0]:.2f} and {take[1]:.2f} mm, the travel of the idler", take[0] < p.BELT_ELBOW - 2 * p.L1 - math.pi * p.pitch_d(60) < take[1])
+R(s, "Force of the idler on the belt at that tension", 2 * T_ELBOW * math.sin(turn), "N", f"belt bent by {2 * math.degrees(turn):.0f} deg; pull the idler with a luggage scale")
 R(s, "Tap frequency of the free span, elbow belt", math.sqrt(T_ELBOW / .008) / (2 * L1), "Hz", "same")
 
 s = "Speed and energy"
@@ -110,7 +114,7 @@ R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line
 
 s = "Electricity"
 Pm = 2 * (1.5 * I_LIM ** 2 * R_PH + KT * I_LIM * V_J * N)
-R(s, "Largest power into both motors", Pm, "W", "5 A and 10 rad/s together")
+R(s, "Largest power into both motors", Pm, "W", "5 A and 16 rad/s together")
 Pl = 5 * 1.5 / .85 + 1.6
 R(s, "Raspberry Pi, HAT and relay", Pl, "W", "1.5 A at 5 V, converter 85 %, relay 1.6 W: estimates")
 R(s, "Current from the 24 V supply", (Pm + Pl) / 24, "A", "", "below 5 A", (Pm + Pl) / 24 < 5)

@@ -1,0 +1,318 @@
+# Construir el doble péndulo
+
+Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versión inglesa:
+[../build.md](../build.md).
+
+> **Nadie lo ha construido todavía.** Cada ajuste, tornillo y recorrido se comprobó en el modelo 3D, y
+> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y la protección antes de
+> usarlo.
+
+![Todas las piezas en su orden](../media/build/exploded_es.jpg)
+
+Necesitas: impresora de 220 x 220 x 250 mm, soldador con punta para insertos, llaves Allen de 1,3 a 3 mm,
+sierra pequeña o disco de corte, calibre, multímetro, balanza de equipaje y epoxi. Calcula una semana de
+impresión y dos días de trabajo. Las piezas llevan los números de la [lista de
+piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo ya montado es gris.
+
+## 1. Comprar y medir
+
+Pide lo de la [lista de piezas](../../hardware/parts.csv). Mide esto antes de imprimir, porque las piezas
+impresas dependen de ello:
+
+| Pieza | Mide | El modelo usa | Si es distinto |
+| --- | --- | --- | --- |
+| Motor | Los dos círculos de agujeros de la base y los cuatro agujeros de la campana | 16 y 19 mm; 12 mm | `MOTOR` en `hardware/cad/params.py` |
+| Motor | Profundidad de las roscas, con un palillo | entran 3 mm de tornillo | Más o menos arandelas. **Un tornillo más largo destruye el bobinado** |
+| Motor | Largo desde la base hasta la cara de la campana | 21,3 mm | `MOTOR["face"]` |
+| Placa del encóder | Distancia de los dos agujeros; el chip dice AS5048**A** | 12,6 mm | `AS5048["hole"]` |
+| Polea de 60 dientes | Brida y altura | 44 mm como máximo, 16 mm | `PULLEY60` |
+| ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
+| Fuente | Tamaño; el positivo está en el centro del conector | 167 x 67 x 35 mm | `PSU` |
+
+Después de un cambio, genera todo otra vez como explica
+[hardware/README.md](../../hardware/README.md).
+
+## 2. Imprimir la pieza de prueba
+
+Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
+
+- Un rodamiento 688 entra con el pulgar en el asiento de 16,0 o en el de 16,1 mm y no se cae. Las piezas
+  usan 16,05 mm.
+- Un rodamiento 6705 entra igual en el asiento de 32,05 mm.
+- Mete un inserto M3 y uno M4 con el soldador y tira fuerte de un tornillo: deben aguantar.
+- La varilla de 8 mm con su plano pasa por el agujero en forma de D.
+
+Si un ajuste no va bien, cambia `FIT`, `INSERT3` o `INSERT4` en `params.py` y repite la pieza.
+
+## 3. Imprimir las piezas
+
+Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyados en el lado correcto.
+
+| Archivo | Piezas | Paredes, relleno | Soportes | Peso |
+| --- | --- | --- | --- | --- |
+| P01 torre | 1 | 5, 30 % | bajo los apoyos y las orejas | 440 g |
+| P02 tapa trasera | 1 | 3, 20 % | no | 80 g |
+| P03 cuna del motor | 2 | 6, 100 % | sí | 48 g cada una |
+| P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 7 g cada una |
+| P05 eje hueco con 120 dientes | 1 | 6, 100 % | dentro de la polea | 60 g |
+| P06 polea de 120 dientes | 1 | 6, 100 % | no | 43 g |
+| P07 caja del eslabón 1 | 1 | 6, 100 % | bajo el asiento del rodamiento | 109 g |
+| P08 tapa del eslabón 1 | 1 | 6, 100 % | bajo los dos salientes | 38 g |
+| P09 eslabón 2 | 1 | 6, 100 % | no | 31 g |
+| P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 450 g |
+| P11 suelo | 1 | 4, 30 % | no | 230 g |
+
+- Son once diseños y 13 piezas, unos 1,6 kg. La base llena una cama de 220 mm: imprímela sin borde.
+- **El brazo debe ser macizo** (P05 a P09): su peso está en el programa y su resistencia se calculó así.
+- Quita todos los hilos de plástico de los dientes. Prueba una correa en cada polea: debe asentar en toda
+  la vuelta.
+
+## 4. Preparar
+
+1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en el extremo de
+   P05, cuatro en los postes de P07 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
+   interiores de P01, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
+2. Corta la varilla de 8 mm: **108 mm** y **39,5 mm**. Usa gafas. Mata los cantos.
+3. Lima planos de 0,7 mm de profundidad (quedan 7,3 mm), todos los de un eje en el mismo lado. Medidas
+   desde el extremo trasero: eje largo de 0 a 18 mm y de 96,5 a 102,5 mm; eje corto de 15,5 a 21,5 mm y
+   desde 27 mm hasta el extremo delantero.
+4. Corta uno de los cuatro perfiles en dos trozos de 300 mm. Taladra el policarbonato con 5,5 mm: a 15 mm
+   de los lados y a 58, 308 y 558 mm de altura, y a 8 mm del borde inferior, 100 mm a cada lado del
+   centro. Taladra despacio, sobre madera.
+5. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
+   Suelda los dos hilos del termistor al mismo cable.
+
+![Dónde limar los ejes y taladrar el policarbonato](../media/build/cuts_es.svg)
+
+## 5. Dos módulos de motor
+
+![Módulo del motor 1](../media/build/s01_motor_es.jpg)
+
+Hazlo dos veces. Los módulos son iguales.
+
+1. Pega un imán en el hueco de cada P04 con una gota de epoxi, a ras del extremo. Antes compruébalo: pon
+   otro imán plano encima. Debe hacerlo girar, no solo atraerlo.
+2. Atornilla P04 a la campana del motor con 4 x M3x20 avellanados. Aprieta en cruz, a mano. Gira el motor:
+   la polea no debe bailar a la vista.
+3. Atornilla la placa del encóder al brazo de P03 con 2 x M2x6, el chip hacia el motor. Hay 39 mm para la
+   llave: usa una en L, con el lado corto en el tornillo.
+4. **Pon ahora una correa de 300 mm en la polea.** Después no cabe entre la polea y el encóder.
+5. Mete el motor en la cuna de lado, entre la placa y el brazo del encóder, con los cables en la muesca.
+   Que el imán no toque el chip. Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
+6. Pega el termistor a la parte fija del motor, lejos de la campana.
+
+**Comprueba:** 1,5 mm entre chip e imán (de 1 a 2 mm vale). La campana gira libre. Ningún tornillo toca el
+cobre: más de 1 megaohmio entre cualquier fase y los tornillos.
+
+## 6. Torre y eje hueco
+
+![Rodamientos y eje hueco, desde atrás](../media/build/s02_quill_es.jpg)
+
+1. Mete un 6705 en cada extremo del tubo del hombro de P01. El delantero sobresale 1,5 mm. Empuja solo por
+   el aro exterior.
+2. Mete un 688 en el lado de la polea de P05.
+3. Pasa P05 por los dos rodamientos desde atrás.
+
+**Comprueba:** el eje hueco gira libre y sale por su peso al inclinarlo. Si va duro, lija un poco el tubo.
+
+## 7. Motor 1
+
+![Motor 1, desde atrás](../media/build/s03_motor1_es.jpg)
+
+1. Pasa el lado libre de la correa 1 por la polea del eje hueco y mete el módulo desde atrás sobre el
+   **apoyo delgado**, a la derecha visto desde atrás.
+2. Fíjalo sin apretar con 2 x M4x16 y arandelas.
+3. Empuja el motor hacia abajo hasta que un golpecito en la correa suene a unos **280 Hz** (lo muestra una
+   aplicación de afinador) y aprieta.
+
+**Comprueba:** da una vuelta completa al eje hueco. La correa se queda en el centro de las dos poleas. Una
+vuelta del eje hueco son 3,75 del motor.
+
+## 8. Eje interior y motor 2
+
+![Eje interior](../media/build/s04_shaft_es.jpg)
+
+1. Fija P06 al eje largo con M3x20 y tuerca, plano con plano, el extremo del eje 3 mm dentro del cubo. Pon
+   una arandela de 1 mm.
+2. Pasa el eje por el eje hueco desde atrás.
+
+![Motor 2](../media/build/s05_motor2_es.jpg)
+
+3. Monta el módulo 2 en el apoyo grueso, a la izquierda visto desde atrás, como en el paso 7: correa 2
+   sobre P06, 2 x M4x16, 280 Hz.
+
+**Comprueba:** los dos ejes giran por separado. Si sujetas uno, el otro no lo sigue.
+
+## 9. Eslabón 1
+
+![Caja del eslabón 1](../media/build/s06_link1_es.jpg)
+
+1. Mete un 688 en el asiento inferior de P07.
+2. Monta el tensor en P07: M3x16 por el rodamiento 623, la arandela y el separador, hasta una tuerca en la
+   ranura de atrás. Déjalo flojo y empujado **hacia fuera**.
+3. Pon la junta tórica en el extremo del eje hueco, contra el rodamiento. Sujeta el eje hueco desde atrás,
+   pon P07 y aprieta 4 x M3x10 en cruz. La junta empuja el eje hueco suavemente hacia delante.
+
+**Comprueba:** no hay juego a lo largo del eje y el eslabón gira libre.
+
+![Poleas y correa](../media/build/s07_pulleys_es.jpg)
+
+4. Pon la arandela de 0,5 mm en el eje largo y una de 1 mm sobre el rodamiento inferior.
+5. Pon la correa de 400 mm en las dos poleas de 60 dientes, mete el eje corto en una de ellas y baja todo
+   junto, doblando la correa para pasar el tensor. Los cubos miran al frente.
+6. Aprieta los prisioneros sobre los planos, por los agujeros de 3,4 mm de los extremos de la caja. Usa
+   fijador de roscas en el metal, nunca en el plástico.
+7. Tensa la correa: engancha la balanza en el tornillo del tensor, tira hacia el centro con **2,8 N
+   (0,29 kg)** y aprieta el tornillo. Un golpecito en el lado recto suena a unos **155 Hz**.
+
+**Comprueba:** gira a mano el eje corto. El largo lo sigue sin juego y sin roce.
+
+![Tapa](../media/build/s08_lid_es.jpg)
+
+8. Pon una arandela de 1 mm en el cubo de cada polea. Mete dos 688 en P08, ponla y aprieta 4 x M3x10
+   avellanados.
+
+## 10. Eslabón 2
+
+![Eslabón 2](../media/build/s09_link2_es.jpg)
+
+1. Deja colgar el brazo. Fija P09 al eje corto con M3x25 y tuerca, plano con plano.
+2. Da varias vueltas completas a mano a las dos articulaciones.
+
+**Comprueba:** nada se toca. El eslabón 1 vuelve a colgar solo. El eslabón 2 puede quedarse donde está: lo
+sujeta el rozamiento de las correas, y es normal.
+
+## 11. Base
+
+![Torre sobre la base](../media/build/s12_base_es.jpg)
+
+1. Pon la torre sobre P10 y fíjala desde abajo con 4 x M4x16 y arandelas. Hazlo ahora: después estorba la
+   electrónica.
+2. Quita el bloque de contactos del botón de paro. Mete la cabeza en el agujero de 22 mm desde arriba y pon
+   desde abajo la tuerca y el bloque de contactos.
+
+![Suelo y patines](../media/build/s10_floor_es.jpg)
+
+3. Atornilla los dos separadores de latón con 2 x M3x5 desde abajo. Hazlo primero: un patín tapa uno de
+   estos tornillos.
+4. Atornilla los dos patines bajo P11 con 4 x M5x10 y tuercas en T; sobresalen 76 mm por delante del suelo.
+
+## 12. Electrónica
+
+![Electrónica sobre el suelo](../media/build/electronics_es.jpg)
+
+**El enchufe sigue fuera de la red hasta el paso 14.**
+
+1. Fija el ODrive (4 x M3x8), la Raspberry Pi (4 x M2.5x8), el relé (M4x10 con arandela) y la resistencia
+   de freno sobre sus separadores (2 x M3x6).
+2. Sujeta el corte térmico plano sobre la resistencia con alambre de acero. El pegamento se soltaría con el
+   calor.
+3. Mete el convertidor en su marco. Pon la fuente en sus rieles, con la toma de red hacia atrás. Cierra las
+   dos cintas, con el cable enrollado y el conector DC encima.
+4. Pon el conector alto en la Pi y suelda los hilos de W11 y W12 a sus pines libres 4, 6, 37 y 39. Aísla
+   cada uno. Después pon la placa CAN.
+
+## 13. Cablear
+
+![Esquema](../media/wiring-es.svg)
+
+![Cables](../media/build/cables_es.jpg)
+
+La lista completa, con los dos extremos de cada hilo, está en
+[wires.csv](../../hardware/electrical/wires.csv). Las longitudes incluyen margen para doblar y pelar.
+
+| Cable | De | A | Hilo | Cortar |
+| --- | --- | --- | --- | --- |
+| W1 | ODrive M0: A, B, C | motor 1 | 3 x 1,5 mm² silicona | 320 mm |
+| W2 | ODrive M1: A, B, C | motor 2 | 3 x 1,5 mm² silicona | 270 mm |
+| W3 | encóder y termistor 1 | ODrive J3 | 8 x 0,14 mm² apantallado | 320 mm |
+| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 300 mm |
+| W5 | conector DC + | fusible | 1,5 mm² rojo | 170 mm |
+| W6 | fusible | relé 30 y botón 11 | 1,5 mm² rojo, y 0,5 mm² al botón | 460 mm |
+| W7a | relé 87 | NTC 5D-20 | 1,5 mm² rojo | 190 mm |
+| W7b | NTC 5D-20 | ODrive DC + | 1,5 mm² rojo | 140 mm |
+| W8 | conector DC − | ODrive DC − | 1,5 mm² negro | 180 mm |
+| W9 | resistencia de freno | ODrive AUX | 2 x 1 mm² | 240 mm |
+| W10 | botón 12 | corte térmico, y de ahí a relé 86 | 0,5 mm² | 160 mm |
+| W11 | botón 13 y 14 | Pi, pines 37 y 39 | 2 x 0,25 mm² | 180 mm |
+| W12 | convertidor, salida + y − | Pi, pines 4 y 6 | 2 x 0,75 mm² | 210 mm |
+| W13 | fusible y conector DC − | convertidor, entrada + y − | 2 x 0,75 mm² | 310 mm |
+| W14 | placa CAN, H y L | ODrive J3, pines 4 y 3 | par trenzado 0,25 mm² | 140 mm |
+| S4 | relé 85 | ODrive DC − | 0,5 mm² negro | 200 mm |
+
+Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
+
+| Pin | Señal | Va a |
+| --- | --- | --- |
+| 1 | 3,3 V | los dos encóderes: VDD5V, VDD3V y MOSI unidos |
+| 2 | 0 V | los dos encóderes |
+| 3 y 4 | CAN L y CAN H | L y H de la placa CAN |
+| 5 | 0 V | pantallas de W3 y W4 |
+| 6 | 3,3 V analógicos | un hilo de cada termistor |
+| 7 | 0 V analógicos | dos resistencias de 3,3 kohm, a los pines 12 y 13 |
+| 8 y 9 | reloj y MISO | los dos encóderes |
+| 12 y 13 | temperatura del motor 2 y del motor 1 | el otro hilo de cada termistor |
+| 14 y 16 | selección del encóder 1 y del encóder 2 | CSn de cada placa |
+
+- **Nunca conectes 5 V al encóder** con VDD5V y VDD3V unidos: lo destruye.
+- Diodo 1N4007 en el relé: la raya en el terminal 86.
+- El interruptor de 120 ohmios del ODrive y el de la placa CAN, activados.
+- Punteras en todos los hilos que van a un tornillo. Etiqueta los dos extremos.
+
+Tumba la torre con su base sobre una toalla, con el suelo al lado como un libro abierto. Motores y
+encóderes se conectan al final, antes de cerrar.
+
+**Antes de dar tensión, mide:**
+
+| Entre | Debe dar |
+| --- | --- |
+| DC + y DC − del ODrive | Sin cortocircuito. El valor sube mientras se cargan los condensadores |
+| Salida del fusible y relé 86, botón suelto, resistencia fría | Menos de 1 ohmio |
+| Lo mismo, con el botón pulsado | Abierto |
+| Pines 37 y 39 de la Pi, botón suelto / pulsado | Abierto / menos de 1 ohmio |
+| Pines 3 y 4 de J3 | Unos 60 ohmios |
+| Cualquier fase y los tornillos o 0 V | Abierto |
+
+Cierra el suelo con 4 x M4x12 avellanados, sin pillar cables. Después baja la tapa trasera
+desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avellanados.
+
+## 14. Primera tensión, con los motores sin conectar al ODrive
+
+1. Todos lejos del brazo. Pulsa el paro y enchufa: la Pi arranca y el ODrive sigue apagado.
+2. Suelta el paro: suena el relé y se enciende la luz del ODrive. Púlsalo: se apaga.
+
+Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
+
+## 15. Protección
+
+![Protección](../media/build/s14_guard_es.jpg)
+
+1. Une el perfil transversal y los postes con dos escuadras, y el transversal a los patines con las otras
+   dos (8 x M5x8 y tuercas en T).
+2. Atornilla el policarbonato con 8 x M5x10, arandelas y tuercas en T, sin apretar de más.
+
+La plancha está pensada para detener un trozo que salga hacia delante. **Los lados, el techo y la parte
+trasera están abiertos:** deja 0,5 m libres y no te apoyes en el marco.
+
+## 16. Primer movimiento
+
+Nada se mueve sin un sí de la persona que está al lado. Resumen de [bring-up.md](../bring-up.md), que hay
+que seguir completo:
+
+1. Con los motores sin conectar, configura el ODrive con `hardware/odrive/setup_odrive.py`.
+2. Lee los encóderes con `./build/pendulum_rig --backend odrive --monitor`. Este modo no envía órdenes.
+3. Calibra los motores **sin las correas**.
+4. Con el brazo colgando recto, guarda los ceros en `config/drive.json`.
+5. Primer movimiento con 4 A y 2 rad/s, una mano junto al paro. Solo después, 5 A y 6 rad/s.
+
+**El paro no frena: quita la fuerza y el brazo cae.**
+
+## Si algo no encaja
+
+| Lo que ves | Causa probable |
+| --- | --- |
+| El eslabón 1 tiene juego a lo largo del eje | Falta la junta tórica o un rodamiento no está al fondo |
+| El motor mueve el eslabón a saltos | Correa floja o un tornillo de polea suelto |
+| La correa del codo sigue floja con el tensor al máximo | Correa más larga de 400 mm o distancia impresa corta. Mídela: 139,7 mm |
+| La correa del codo está tensa con el tensor hacia fuera | La distancia impresa es larga. Corrige la escala o agranda la ranura |
+| El encóder salta | Imán no magnetizado por el diámetro, más de 2 mm de hueco, o el cable va junto a las fases |

@@ -1,8 +1,12 @@
-"""Can the parts be put together? Moves each group along its way in, in the order of docs/build.md, and looks for collisions.
+"""Can the parts be put together, in the order of docs/build.md? Writes ../analysis/results/assembly_path.json
 
-    python check_assembly.py        writes ../analysis/results/assembly_path.json
+1. Moves each group along its way in and looks for collisions.
+2. For every screw, looks whether a part that is already there stands in the way of its key. Reads
+   ../analysis/results/screws.csv, so run check_screws.py first.
 """
+import csv
 import json
+import sys
 from pathlib import Path
 
 from build123d import Pos
@@ -23,21 +27,67 @@ FASTENERS = {f["where"]: [] for f in A.FASTENERS}
 for item, f in zip([i for i in A.ITEMS if i.kind == "fastener"], A.FASTENERS, strict=True):
     FASTENERS[f["where"]].append(item.id)
 
+IDLER = ["B14", "B15", "B16", "N02", *FASTENERS["idler of the elbow belt"]]
+
 STEPS = [  # name, what moves, direction it comes from, what is already there
     ("quill into the tower, from behind", ["P05", "B07.1"], (-1, 0, 0), ["P01", "B01.1", "B01.2"]),
     ("motor 1 into the tower, from behind", motor(1), (-1, 0, 0), ["P01", "B01.1", "B01.2", "P05", "B07.1"]),
     ("inner shaft with its pulley, from behind", ["B08", "P06", "N01", "B10.1", *FASTENERS["clamp of the 120-tooth pulley"]], (-1, 0, 0),
      ["P01", "P05", "B07.1", "B02.1", *motor(1)]),
     ("motor 2 into the tower, from behind", motor(2), (-1, 0, 0), ["P01", "P05", "B08", "P06", "B02.1", *motor(1)]),
-    ("rear cover", ["P02"], (-1, 0, 0), ["P01", "P06", "B08", "B02.1", "B02.2", *motor(1), *motor(2)]),
-    ("case of link 1 with the O-ring, from the front", ["P07", "B07.3", "B06"], (1, 0, 0), ["P01", "P05", "B01.1", "B08"]),
+    ("case of link 1 with the O-ring, from the front", ["P07", "B07.3", "B06", *IDLER], (1, 0, 0), ["P01", "P05", "B01.1", "B08"]),
     ("pulleys, belt and elbow shaft into link 1", ["B09.1", "B09.2", "B12", "B13", "B10.3"], (1, 0, 0),
-     ["P07", "B07.3", "B08", "B11", *FASTENERS["link 1 to quill"]]),
-    ("lid of link 1", ["P08", "B07.2", "B07.4"], (1, 0, 0), ["P07", "B08", "B13", "B09.1", "B09.2", "B12", "B10.2", "B10.4"]),
+     ["P07", "B07.3", "B08", "B11", *IDLER, *FASTENERS["link 1 to quill"]]),
+    ("lid of link 1", ["P08", "B07.2", "B07.4"], (1, 0, 0), ["P07", "B08", "B13", "B09.1", "B09.2", "B12", "B10.2", "B10.4", *IDLER]),
     ("link 2", ["P09"], (1, 0, 0), ["P08", "B13", "B07.4"]),
-    ("tower onto the base", ["P01", "P02"], (0, 0, 1), ["P10"]),
+    ("tower onto the base", ["P01"], (0, 0, 1), ["P10"]),
     ("floor with the electronics, from below", ["P11"] + [k for k in S if k[0] in "EH" and k != "E09"], (0, 0, -1), ["P10", "P01", "E09"]),
+    ("rear cover, from behind and above", ["P02"], (-1, 0, 1), ["P10", "E09", "P01", "P06", "B08", "B02.1", "B02.2", *motor(1), *motor(2)]),
 ]
+
+SHORT_KEY = 25                   # mm behind the head that the short leg of a hex key and a finger need
+# What is on the same piece when a group of screws is tightened: the module, the tower, or the open floor.
+MODULE = {k: {*motor(k)} for k in (1, 2)}
+TOWER = {"P01", "B01.1", "B01.2", "P05", "B07.1"}
+ARM = TOWER | MODULE[1] | MODULE[2] | {"P06", "N01", "B08", "B10.1", "P07", "B07.3", "N02", "B14", "B15", "B16", "B06"}
+FULL_ARM = ARM | {"B11", "B10.3", "B09.1", "B09.2", "B12", "B13", "P08", "B07.2", "B07.4", "B10.2", "B10.4", "P09", "N03"}
+SKIDS = {"G03.1", "G03.2"}
+FLOOR = {"P11", "H01", "H02"} | SKIDS | {k for k in S if k[0] in "EH" and k != "E09"}
+CLOSED = FULL_ARM | {"P10", "E09"} | FLOOR
+GUARD = CLOSED | {"P02"} | {k for k in S if k[0] == "G"}
+KEY_ORDER = {
+    "encoder board to cradle": {"P03.1", "P03.2", "B05.1", "B05.2"},
+    "pulley to motor bell": {"B03.1s", "B03.1r", "P04.1", "B04.1", "B03.2s", "B03.2r", "P04.2", "B04.2"},
+    "motor to cradle, two washers": MODULE[1] | MODULE[2],
+    "cradle to tower, through the belt slot": TOWER | MODULE[1] | MODULE[2] | {"P06", "N01", "B08", "B10.1"},
+    "clamp of the 120-tooth pulley": {"P06", "N01", "B08"},
+    "idler of the elbow belt": {"P07", "B07.3", "N02", "B14", "B15", "B16"},
+    "link 1 to quill": ARM,
+    "lid to case of link 1": FULL_ARM - {"P09", "N03"},
+    "clamp of link 2": FULL_ARM,
+    "base to tower, from below": FULL_ARM | {"P10"},
+    "floor to brass spacer": {"P11", "H01", "H02"},
+    "floor to skid": {"P11", "H01", "H02"} | SKIDS,
+    "ODrive to floor": FLOOR, "Raspberry Pi to floor": FLOOR - {"E04", "E13"}, "relay to floor": FLOOR,
+    "brake resistor to spacer": FLOOR,
+    "floor to housing": CLOSED,
+    "rear cover to tower": CLOSED | {"P02"},
+    "corner bracket of the skid": GUARD - {"G04"}, "corner bracket of the post": GUARD - {"G04"},
+    "sheet to profile": GUARD,
+}
+
+
+def blocked_screws():
+    with open(OUT.with_name("screws.csv"), newline="", encoding="utf-8") as file:
+        rows = list(csv.DictReader(file))
+    found = {"blocked": {}, "short key": {}}
+    for row in rows:
+        gaps = dict(hit.split("@") for hit in row["in_the_way_of_the_key"].split())
+        near = {part: int(gap) for part, gap in gaps.items() if part in KEY_ORDER[row["where"]]}
+        if near:
+            kind = "blocked" if min(near.values()) < SHORT_KEY else "short key"
+            found[kind].setdefault(row["where"], {})[row["id"]] = near
+    return found
 
 
 def main():
@@ -51,7 +101,11 @@ def main():
                 hits.setdefault(f"{a} / {b}", []).append((d, v))
         out[name] = hits
         print("OK " if not hits else "HIT", name, hits or "", flush=True)
+    keys = blocked_screws()
+    out["screws whose key is blocked"], out["screws that need a short key"] = keys["blocked"], keys["short key"]
+    print("HIT" if keys["blocked"] else "OK ", "keys", keys)
     OUT.write_text(json.dumps(out, indent=1))
+    sys.exit(any(v for k, v in out.items() if k != "screws that need a short key"))
 
 
 if __name__ == "__main__":

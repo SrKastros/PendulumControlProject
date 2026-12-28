@@ -16,12 +16,12 @@
     <geom type="mesh" mesh="base" pos="0 0 0" rgba="0.22 0.23 0.26 1" contype="0" conaffinity="0" mass="0"/>
     <body name="upper">
       <joint name="shoulder" type="hinge" axis="1 0 0" armature="0.000234126305" damping="0.000140625" frictionloss="0.01875"/>
-      <inertial pos="0.000435963 -3.21189e-09 -0.0508307" mass="0.229869787" diaginertia="0.000808813252 0.000808813252 0.000808813252"/>
+      <inertial pos="0.000550241 0.000232194 -0.0509085" mass="0.232021113" diaginertia="0.000803412984 0.000803412984 0.000803412984"/>
       <geom type="mesh" mesh="upper" pos="0 0 0" rgba="0.17 0.18 0.2 1" contype="0" conaffinity="0" mass="0"/>
-      <body name="lower" pos="0 0 -0.14">
+      <body name="lower" pos="0 0 -0.1397">
         <joint name="elbow" type="hinge" axis="1 0 0"/>
         <inertial pos="0.0272083 4.70032e-05 -0.0133993" mass="0.0865972866" diaginertia="7.97700825e-05 7.97700825e-05 7.97700825e-05"/>
-        <geom type="mesh" mesh="lower" pos="0 0 0.14" rgba="0.95 0.42 0.1 1" contype="0" conaffinity="0" mass="0"/>
+        <geom type="mesh" mesh="lower" pos="0 0 0.1397" rgba="0.95 0.42 0.1 1" contype="0" conaffinity="0" mass="0"/>
       </body>
     </body>
   </worldbody>
