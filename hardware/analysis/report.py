@@ -19,7 +19,7 @@ speed, link 2 is meant to break first, and the front sheet is meant to keep the 
 ## How
 
 - **Printed parts:** linear finite elements with ten-node tetrahedra (`stress.py`, `fem.py`), PETG with a stiffness
-  of 1600 MPa. Every case is solved on two meshes. The last column says how much the peak changed.
+  of 1600 MPa. Every case is solved on two meshes, finer at the peaks. The last column says how much each peak changed.
 - **Limits:** 30 MPa along the layers and 15 MPa across them are the assumed strengths of printed PETG. Loads that
   are always there may use a fifth of that (6 and 3 MPa), rare ones half (15 and 7.5 MPa).
 - **Shafts, bearings, screws, belts and standing:** hand calculations in
@@ -29,12 +29,13 @@ speed, link 2 is meant to break first, and the front sheet is meant to keep the 
 
 ## Printed parts
 
-| Part | Load | Along layers, MPa | Limit | Across layers, MPa | Limit | Bends, mm | Peak changed with the finer mesh |
+| Part | Load | Along layers, MPa | Limit | Across layers, MPa | Limit | Bends, mm | Along / across, change with the finer mesh |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 """
 TAIL = """
-The peaks sit in sharp inner corners, where a finer mesh always shows a little more. A change above about 30 % means
-that the number is a guide, not a result. Look at those places first when you inspect the arm.
+A change above about 20 % means that the number is a guide, not a result. Look at those places first when you inspect
+the arm. The case of link 1 alone is the worst case, as if its lid did not help at all. The real part lies between it and
+the case with a bonded lid.
 
 "Hand" is a person who pulls the tip of link 2 with 20 N (2 kg). "5 A" is the full current of a motor against a
 blocked link.
@@ -45,11 +46,13 @@ blocked link.
 | --- | --- |
 | The motor cradle reached 10.4 MPa along and 4.6 MPa across the layers under constant load, against limits of 6 and 3 | Reinforced at that place and studied again: the table above |
 | The case of link 1 reached 19.2 and 11.8 MPa when pulled by hand, against 15 and 7.5 | Reinforced at that place and studied again: the table above |
+| A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
+| The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 4.5 mm. Same fine study: 6.9 to 7.2 |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
 
-At 16 rad/s the arm holds 0.51 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
+At 16 rad/s the arm holds 0.52 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
 stiffness of the arm. That is about ten times the hand load, so **link 2 breaks** close to the elbow shaft. The
 supervisor stops the motors, but it cannot take the energy out. So:
 
@@ -70,11 +73,11 @@ def main():
         for case in json.loads((HERE / f"results/stress_{part}.json").read_text()):
             if not case["ok"]:
                 raise SystemExit(f"{part} fails: {case['case']}")
-            limit, change = case["limit"], max(abs(case["change"]["tension"]), abs(case["change"]["across"]))
+            limit, change = case["limit"], case["change"]
             low = case["tension"] < .15 * limit["along"] and case["across"] < .15 * limit["across"]
             rows.append(f"| {part.replace('_', ' + ')} {name} | {case['case']} | {case['tension']:.1f} | {limit['along']:g} "
                         f"| {case['across']:.1f} | {limit['across']:g} | {case['displacement']:.2f} "
-                        f"| {'very low stress' if low else f'{change:.0f} %'} |")
+                        f"| {'very low stress' if low else f'{change["tension"]:+.0f} % / {change["across"]:+.0f} %'} |")
     (HERE.parent.parent / "docs/strength.md").write_text(HEAD + "\n".join(rows) + "\n" + TAIL)
 
 

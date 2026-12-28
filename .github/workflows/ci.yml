@@ -101,6 +101,8 @@ jobs:
           running=()
           for part in 0 1 2 3; do python check_static.py $part 4 & running+=($!); done
           for job in "${running[@]}"; do wait "$job"; done
+          python check_screws.py
+          python check_assembly.py
       - name: Hand calculations
         working-directory: hardware/analysis
         run: python calc.py && git diff --exit-code results/calculations.md

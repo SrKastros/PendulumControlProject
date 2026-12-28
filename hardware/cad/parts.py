@@ -326,6 +326,7 @@ def p07_link1():
     room = stadium(r0, f1, 40)
     s -= fillet(room.faces().sort_by(X)[0].edges(), 4.5)     # a pull at the elbow bends the walls where they meet the floor
     s += stadium(r0 + 1.2, p.LID0 - 2, p.LID0 + 1.2) - stadium(r0, f1, 40)                    # tongue in the lid's groove
+    s -= slotx(7, f1, 20, p.IDLER["y0"], IDLER_Z, p.IDLER["y1"], IDLER_Z)                                  # flat seat for the idler's spacer
     s += cx(31, f1 - 1, p.PAD_TOP) + cx(22, f1 - 1, 9.5, 0, -p.L1)
     for y, z in LID_SCREWS:
         s += cx(9, f1 - 1, p.LID0, y, z)

@@ -45,7 +45,7 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | --- | --- |
 | Motors | Two 5010, 360 KV, each behind a printed 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed solid in PETG |
-| Printed parts | Eleven designs, 13 pieces, about 1.6 kg of PETG, on a 220 mm printer. Nothing is machined |
+| Printed parts | Eleven designs, 13 pieces, about 1.6 kg of PETG, on a 220 mm printer. Nothing is machined: one steel rod is sawn and filed |
 | Bought mechanical parts | GT2 belts and pulleys, 6705 and 688 bearings, one 8 mm rod, screws and inserts |
 | Sensors | One AS5048A magnetic encoder at each motor |
 | Electronics | ODrive 3.6 clone, Raspberry Pi with a CAN board, closed 24 V 5 A supply, all in the base |
@@ -67,7 +67,7 @@ differ in how they correct errors:
 | --- | --- | --- |
 | `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.31° |
 | `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.46° |
-| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.39° / 0.46° |
+| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.39° / 0.50° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
 turning in opposite ways at 5 rad/s. The numbers leave out belt stretch and encoder error, which add a

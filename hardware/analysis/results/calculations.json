@@ -3,7 +3,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Link 1 with quill",
-   "value": 232.02111268543203,
+   "value": 234.35528276957749,
    "unit": "g",
    "basis": "CAD, printed solid",
    "limit": "",
@@ -21,7 +21,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 1, horizontal",
-   "value": 0.2345520520596986,
+   "value": 0.2361514919372464,
    "unit": "N m",
    "basis": "(m1 lc1 + m2 L1) g",
    "limit": "",
@@ -39,7 +39,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J1 at the shoulder, with rotor",
-   "value": 0.0033289154040383666,
+   "value": 0.003349572457631137,
    "unit": "kg m2",
    "basis": "J + m2 L1^2 + ratio^2 Jr",
    "limit": "",
@@ -78,13 +78,13 @@
    "value": 0.4091927083333333,
    "unit": "N m",
    "basis": "ratio 3.75, 95 % belts",
-   "limit": "at least 1.5 x 0.235",
+   "limit": "at least 1.5 x 0.236",
    "verdict": "ok"
   },
   {
    "section": "Motors and belts",
    "quantity": "Current that holds link 1 horizontal",
-   "value": 2.8660341115930845,
+   "value": 2.885577957866182,
    "unit": "A",
    "basis": "",
    "limit": "",
@@ -102,7 +102,7 @@
   {
    "section": "Motors and belts",
    "quantity": "Copper loss holding link 1 horizontal",
-   "value": 1.7865779575172975,
+   "value": 1.8110268328257881,
    "unit": "W",
    "basis": "same",
    "limit": "",
@@ -210,7 +210,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy of a fall from upright",
-   "value": 0.4918701054063553,
+   "value": 0.4950689851614509,
    "unit": "J",
    "basis": "no friction",
    "limit": "",
@@ -219,7 +219,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Fastest free swing after that fall",
-   "value": 15.650620171536005,
+   "value": 15.661205304314128,
    "unit": "rad/s",
    "basis": "both links in line",
    "limit": "",
@@ -228,7 +228,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy at the speed trip",
-   "value": 0.5140759541006978,
+   "value": 0.5167200569605724,
    "unit": "J",
    "basis": "16 rad/s, both links in line",
    "limit": "",
@@ -246,7 +246,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Bus voltage if the capacitors took that energy",
-   "value": 42.70547002606721,
+   "value": 42.78054342262812,
    "unit": "V",
    "basis": "824 uF from the maker's schematic of the board",
    "limit": "why the brake resistor is needed",
@@ -345,7 +345,7 @@
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 5.760729223696411,
+   "value": 5.772015313265011,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -354,7 +354,7 @@
   {
    "section": "Standing",
    "quantity": "Horizontal push at the shoulder that tips it backwards",
-   "value": 44.80204877194515,
+   "value": 44.889829610502176,
    "unit": "N",
    "basis": "about the rear end of the skids",
    "limit": "",
@@ -363,7 +363,7 @@
   {
    "section": "Standing",
    "quantity": "Horizontal push at the shoulder that tips it sideways",
-   "value": 19.95803568782108,
+   "value": 19.99713632415363,
    "unit": "N",
    "basis": "about a skid, front cross member ignored",
    "limit": "",
@@ -372,7 +372,7 @@
   {
    "section": "Standing",
    "quantity": "Largest centrifugal force at the trip speed",
-   "value": 6.417877012437663,
+   "value": 6.459615708528615,
    "unit": "N",
    "basis": "both links in line at 16 rad/s",
    "limit": "below half of the sideways tipping push",
@@ -470,16 +470,16 @@
   }
  ],
  "plant": {
-  "m1": 0.23202111268543202,
+  "m1": 0.23435528276957748,
   "m2": 0.08659728655412226,
-  "lc1": 0.05090849001110732,
+  "lc1": 0.051097146766226446,
   "lc2": 0.013399341906472075,
-  "I1": 0.0008034129839625629,
+  "I1": 0.000813510859896169,
   "I2": 7.977008248774155e-05,
-  "J1": 0.0033289154040383666,
+  "J1": 0.003349572457631137,
   "J2": 0.00036310213316456436,
   "h": 0.0001621004271043855,
-  "G1": 0.2345520520596986,
+  "G1": 0.2361514919372464,
   "G2": 0.011383000643479042,
   "KT": 0.02297222222222222,
   "ratio": 3.75,

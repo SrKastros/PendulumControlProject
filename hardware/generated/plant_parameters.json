@@ -4,9 +4,9 @@
   "gravity": 9.80665,
   "gear_ratio": 3.75,
   "upper": {
-    "mass": 0.23202111268543202,
-    "joint_to_com": 0.05090849001110732,
-    "inertia_about_com": 0.0008034129839625629,
+    "mass": 0.23435528276957748,
+    "joint_to_com": 0.051097146766226446,
+    "inertia_about_com": 0.000813510859896169,
     "drive_inertia": 0.00023412630507982862,
     "friction_viscous": 0.00014062500000000002,
     "friction_coulomb": 0.01875

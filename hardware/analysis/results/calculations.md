@@ -7,11 +7,11 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Link 1 with quill | 232 | g | CAD, printed solid |  |  |
+| Link 1 with quill | 234 | g | CAD, printed solid |  |  |
 | Link 2 with elbow shaft and pulley | 86.6 | g | CAD, printed solid |  |  |
-| Gravity torque of link 1, horizontal | 0.235 | N m | (m1 lc1 + m2 L1) g |  |  |
+| Gravity torque of link 1, horizontal | 0.236 | N m | (m1 lc1 + m2 L1) g |  |  |
 | Gravity torque of link 2, horizontal | 0.0114 | N m | m2 lc2 g |  |  |
-| J1 at the shoulder, with rotor | 0.00333 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
+| J1 at the shoulder, with rotor | 0.00335 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
 | J2, link 2 with shaft, pulleys and rotor | 0.000363 | kg m2 | same |  |  |
 | Coupling m2 L1 lc2 | 0.000162 | kg m2 |  |  |  |
 
@@ -20,10 +20,10 @@ Written by `calc.py`. Calculated, never measured.
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
 | Torque constant | 0.023 | N m/A | 8.27 / KV, KV of the listing: measure it |  |  |
-| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.235 | ok |
-| Current that holds link 1 horizontal | 2.87 | A |  |  |  |
+| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.236 | ok |
+| Current that holds link 1 horizontal | 2.89 | A |  |  |  |
 | Copper loss of one motor at 5 A | 5.44 | W | 0.145 ohm per phase is an estimate |  |  |
-| Copper loss holding link 1 horizontal | 1.79 | W | same |  |  |
+| Copper loss holding link 1 horizontal | 1.81 | W | same |  |  |
 | Motor speed at the joint speed limit | 573 | rpm | 16 rad/s at the joint, the speed trip |  |  |
 | Back EMF at that speed | 1.59 | V |  | below 21 V | ok |
 | Working pull of a motor belt at 5 A | 11.3 | N | motor torque / 10.19 mm | below 26.3 N | ok |
@@ -40,11 +40,11 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Energy of a fall from upright | 0.492 | J | no friction |  |  |
+| Energy of a fall from upright | 0.495 | J | no friction |  |  |
 | Fastest free swing after that fall | 15.7 | rad/s | both links in line |  |  |
-| Energy at the speed trip | 0.514 | J | 16 rad/s, both links in line |  |  |
+| Energy at the speed trip | 0.517 | J | 16 rad/s, both links in line |  |  |
 | Speed of the tip at the trip | 4 | m/s | arm straight |  |  |
-| Bus voltage if the capacitors took that energy | 42.7 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
+| Bus voltage if the capacitors took that energy | 42.8 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
 
 ## Steel shafts and bearings
 
@@ -70,10 +70,10 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 5.76 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| Horizontal push at the shoulder that tips it backwards | 44.8 | N | about the rear end of the skids |  |  |
+| Mass of the whole robot | 5.77 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| Horizontal push at the shoulder that tips it backwards | 44.9 | N | about the rear end of the skids |  |  |
 | Horizontal push at the shoulder that tips it sideways | 20 | N | about a skid, front cross member ignored |  |  |
-| Largest centrifugal force at the trip speed | 6.42 | N | both links in line at 16 rad/s | below half of the sideways tipping push | ok |
+| Largest centrifugal force at the trip speed | 6.46 | N | both links in line at 16 rad/s | below half of the sideways tipping push | ok |
 
 ## Electricity
 
