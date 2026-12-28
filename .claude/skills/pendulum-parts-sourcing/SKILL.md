@@ -44,13 +44,13 @@ Use, in order: the maker's STEP; a model by the maker of an equal standard part;
 
 - ODrive 3.6 copies: board version, 24 V or 56 V, firmware, brake resistor terminals.
 - Motors "5010 360KV": length, shaft, hole circles and wire side differ between sellers.
-- AS5600 boards: magnet type, hole spacing and pull-ups differ. Magnets must be magnetised across the diameter. Many cheap ones are not.
+- AS5048A boards: size, hole spacing and pad order differ. Magnets must be magnetised across the diameter. Many cheap ones are not.
 - Belts: closed length and tooth count, GT2 profile, glass or steel cord.
 - Printed-part screws: heat-set insert outside diameter and length differ by brand. Set the hole from the bought insert.
 
 ## When parts arrive
 
-Give the owner a one-page list: part, dimension, how to measure it, expected value, accepted range, and what to do if it fails. Measure before printing the parts that touch it. Put measured values and dates in the parameter file and the parts list, then generate the model again.
+Give the owner a one-page list: part, dimension, how to measure it, expected value, accepted range, and what to do if it fails. Measure before printing the parts that touch it. Put measured values and dates in `hardware/cad/params.py` and `hardware/parts.csv`, then generate and check again as `hardware/README.md` shows.
 
 ## Parts list
 

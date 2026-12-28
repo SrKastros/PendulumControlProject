@@ -5,7 +5,7 @@ description: Write or check the step-by-step guide to print, assemble, wire and 
 
 # Step-by-step build guide
 
-The reader has hand tools, a printer and a multimeter, and has never seen the design. They build alone and in order. Each step must work with only what came before it.
+The reader has hand tools, a printer and a multimeter, and has never seen the design. They build alone and in order. Each step must work with only what came before it. The guide is `docs/build.md`, with a Spanish version in `docs/es/construir.md`: change both.
 
 ## Order
 

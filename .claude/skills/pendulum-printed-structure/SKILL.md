@@ -7,6 +7,8 @@ description: Check that the pendulum's parts are strong and stiff enough, above 
 
 Use `quick-fea` for the solver, `machine-element-sizing` for screws, shafts and bearings, `agentscad-fdm-dfam` and `3d-printing` for printing. This skill says what to load, what to allow and when to stop.
 
+In this repository the studies are in `hardware/analysis`: `massprops.py`, `calc.py`, `stress.py` and `report.py`, which writes `docs/strength.md`. Run them as `hardware/README.md` shows, and extend them instead of starting new ones.
+
 ## 1. Loads first
 
 Take masses, lengths and inertias from the design files, never from memory. List these cases, each with its numbers:
