@@ -5,7 +5,7 @@ description: Derive, check or simulate a single, double or rotary pendulum model
 
 # Pendulum model and control
 
-In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. Two rigs exist: the first has one motor on the shoulder and a free elbow, and the later design drives both joints, which turn without end. Read `docs/architecture.md` to see which one this checkout holds. The equations below cover both.
+In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The robot is a double pendulum with both joints driven by motors in the tower, through belts, and both links turn without end. It follows reference angles with `pid`, `mpc` or `neural`. There is no swing-up, because each motor can lift its link. The other layouts below are for new mechanisms and for the first version in the git history.
 
 One model feeds everything: the C++ plant, the MuJoCo and Gazebo files and the controller design. A sign or unit mistake here reaches the motor, so every result below ends with a check that can fail.
 
@@ -52,7 +52,7 @@ Friction at the elbow depends on the **relative** speed and acts on both links. 
 **Both joints driven.** `tau1` and `tau2` are joint torques after the reduction, motor torque times `N`:
 
 - Motor 2 on link 1: the equations above hold, with `Q1 = tau1 - tau2` and `Q2 = tau2`.
-- Motor 2 on the base: it turns the absolute angle of link 2, so `Q1 = tau1` and `Q2 = tau2`. The shoulder feels no reaction. The bearing friction between the links stays relative.
+- Motor 2 on the base: it turns the absolute angle of link 2, so `Q1 = tau1` and `Q2 = tau2`. The shoulder feels no reaction. The repository puts all friction between each drive and the tower, so on absolute speeds. Friction of the elbow bearings between the links would be relative; it is left out.
 - For motors on the base with ratio `N`, add `N^2 J_rotor` to `M11` and to `M22`. A motor carried by link 1 also adds its mass to link 1.
 - In MuJoCo the elbow joint is relative. For a base motor use a fixed tendon with coefficients 1 and 1 over both joints, and put the motor and the rotor `armature` on the tendon.
 
@@ -86,7 +86,7 @@ Move to the next step only after the current one works in simulation with sampli
 1. **PID** about hanging, then upright. Filter the derivative, take it on the measurement, and add anti-windup. A PID on one angle does not stabilise an underactuated double pendulum.
 2. **LQR** about upright. Check controllability first. Discretise exactly, with a zero-order hold at the real sample time, and solve the **discrete** Riccati equation. Start from Bryson's rule: `Q_ii = 1 / x_max^2`, `R = 1 / u_max^2`. Confirm all closed-loop eigenvalues lie inside the unit circle.
 3. **Observer.** Encoders give angle, not speed. Use a Kalman filter or a filtered difference. At 14 bits and 1 kHz, one count of raw difference is 0.38 rad/s.
-4. **Swing-up.** For the double pendulum of this rig, plan it by trajectory optimisation and follow it with time-varying LQR (`plan_swing_up`). For one link, use energy shaping, then switch to LQR inside a measured region of attraction, with hysteresis. For a single link with `E = J w^2 / 2 - m g l cos(q)` and `E_up = m g l`, use `tau = clip(k (E_up - E) sign(w))` with a kick at rest.
+4. **Swing-up.** For a double pendulum with a free elbow, plan it by trajectory optimisation and follow it with time-varying LQR. For one link, use energy shaping, then switch to LQR inside a measured region of attraction, with hysteresis. For a single link with `E = J w^2 / 2 - m g l cos(q)` and `E_up = m g l`, use `tau = clip(k (E_up - E) sign(w))` with a kick at rest.
 5. **MPC.** Use the discrete model, torque limits as hard constraints, soft angle limits, and the LQR cost matrix `P` as terminal cost. Measure worst-case solve time on the Pi, not on a laptop. Define what happens when the solver is late.
 6. **Learning.** Only after LQR sets a baseline. Randomise parameters and delay, keep the same torque clamp and safety supervisor outside the policy, and compare on the same starting states.
 
@@ -97,7 +97,7 @@ The mechanism is fully actuated, so the order changes:
 1. **Gravity compensation with PD** on both joints, torque clamped. `G(q)` alone must hold every pose within the torque limit.
 2. **Computed torque:** `Q = M(q) (a_ref - Kd e_w - Kp e_q) + h + G + friction`. Start slow and keep the bandwidth below a quarter of the first belt resonance.
 3. **LQR or MPC** where torque limits matter. Swing-up is needed only if a joint cannot lift its link.
-4. **Free elbow as an experiment:** take the belt of link 2 off, or the rotor keeps loading it. Then use the order above. If the link 2 sensor sits on the belt side, it no longer sees the link, so the elbow needs its own sensor first.
+4. **Free elbow as an experiment:** take the belt of link 2 off, or the rotor keeps loading it. Then use the order above. This robot has no sensor at the elbow, so the experiment needs one first.
 
 **Endless rotation.** Keep two numbers for each joint: the count of turns, for logs and moves of several turns, and the wrapped angle for the error. Compute the error as `atan2(sin(q - ref), cos(q - ref))` when only the pose matters. Test the passage through +180° and after many turns, in both directions. With no stop, a speed limit is the only bound on energy.
 
