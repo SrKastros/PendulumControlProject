@@ -11,37 +11,44 @@ StateObserver::StateObserver(const DoublePendulum& model, double period, const O
     : model_(model), period_(period) {
     detail::requirePositive(noise.angle, "observer angle noise");
     detail::requirePositive(noise.acceleration, "observer acceleration noise");
-    // The filter is the regulator of the transposed system. Upright is where accuracy counts.
-    const auto upright = DoublePendulum::upright();
-    LinearModel<4, 2> continuous;
-    continuous.a = model.linearize(upright.state, upright.input).a;
+    detail::requirePositive(noise.load, "observer load noise");
+    // The filter is the regulator of the transposed system. The pose hardly matters: between two
+    // readings the links move by a small part of a radian.
+    LinearModel<6, 4> continuous;  // Angles, speeds and unexplained accelerations.
+    continuous.a.setZero();
+    continuous.a.topLeftCorner<4, 4>() = model.linearize(Vector<4>::Zero(), Vector<2>::Zero()).a;
+    continuous.a.block<2, 2>(2, 4).setIdentity();
     continuous.b.setZero();
-    continuous.b.bottomRows<2>().setIdentity();
-    const LinearModel<4, 2> discrete = discretize(continuous, period);
+    continuous.b.bottomRows<4>().setIdentity();
+    const LinearModel<6, 4> discrete = discretize(continuous, period);
 
-    LinearModel<4, 2> transposed;
+    LinearModel<6, 2> transposed;
     transposed.a = discrete.a.transpose();
     transposed.b.setZero();
     transposed.b.topRows<2>().setIdentity();
-    QuadraticCost<4, 2> cost;
+    QuadraticCost<6, 2> cost;
     // White noise of density s held over a period T has the variance s^2 / T.
-    cost.q = noise.acceleration * noise.acceleration / period * discrete.b * discrete.b.transpose();
-    // The elbow angle is the sum of two encoder readings, so it carries the noise of both.
-    cost.r << 1.0, 1.0, 1.0, 2.0;
-    cost.r *= noise.angle * noise.angle;
-    const Matrix<4, 4> covariance = solveDare(transposed, cost);
+    Vector<4> variance;
+    variance << Vector<2>::Constant(noise.acceleration * noise.acceleration / period),
+        Vector<2>::Constant(noise.load * noise.load / period);
+    cost.q = discrete.b * variance.asDiagonal() * discrete.b.transpose();
+    cost.r = noise.angle * noise.angle * Matrix<2, 2>::Identity();
+    const Matrix<6, 6> covariance = solveDare(transposed, cost);
     const Matrix<2, 2> innovation = covariance.topLeftCorner<2, 2>() + cost.r;
     gain_ = covariance.leftCols<2>() * innovation.inverse();
 }
 
-void StateObserver::reset(const Vector<2>& angles) { state_ << angles, 0.0, 0.0; }
+void StateObserver::reset(const Vector<2>& angles) {
+    state_ << angles, 0.0, 0.0;
+    unexplained_.setZero();
+}
 
-const Vector<4>& StateObserver::update(const Vector<2>& angles, double torque) {
-    state_ = rk4Step(model_, state_, Vector<1>(torque), period_);
-    const Vector<2> error(wrapAngle(angles(0) - state_(0)), wrapAngle(angles(1) - state_(1)));
-    // Taking the turns from the caller keeps both counts of full turns equal.
-    state_.head<2>() = angles - error;
-    state_ += gain_ * error;
+const Vector<4>& StateObserver::update(const Vector<2>& angles, const Vector<2>& torque) {
+    const Vector<2> load = model_.massMatrix(state_(0) - state_(1)) * unexplained_;
+    state_ = rk4Step(model_, state_, Vector<2>(torque + load), period_);
+    const Vector<2> error = angles - state_.head<2>();
+    state_ += gain_.topRows<4>() * error;
+    unexplained_ += gain_.bottomRows<2>() * error;
     return state_;
 }
 

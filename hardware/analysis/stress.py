@@ -1,0 +1,214 @@
+"""Stress study of every loaded printed part. Usage: python stress.py P05 [P07 ...]    Writes results/stress_<part>.json
+
+Load kinds and limits (skill pendulum-printed-structure): 30 MPa along the layers and 15 MPa across them,
+divided by 2 for rare and short loads and by 5 for constant or repeated loads.
+"""
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "cad"))
+import params as p  # noqa: E402
+import parts as P  # noqa: E402
+from fem import Study  # noqa: E402
+
+
+
+def smooth_rim(n, x0, x1, slack=0.0):
+    """Toothed rims are studied as plain rims of the root diameter: less material, so a little on the safe side."""
+    return P.cx(p.pitch_d(n) - .508 - 1.5, x0, x1)
+
+
+P.rim = smooth_rim
+LIMIT = dict(constant=(6.0, 3.0), rare=(15.0, 7.5))
+T_SET, T_ELBOW = 10.0, 15.0            # N in each span of the motor belts and of the elbow belt
+HAND = 20.0                           # N, a person pulls the tip of link 2: assumption
+TORQUE = 0.43                         # N m at a joint, 5 A in the motor
+R120, R32 = p.pitch_d(120) / 2, p.pitch_d(32) / 2
+FE = TORQUE * 1e3 / R120              # working pull of the belt
+A = math.radians(p.MOTOR_ANGLE)
+
+
+def rr(x, y=0.0, z=0.0):
+    return np.hypot(x[1] - y, x[2] - z)
+
+
+def plane(k, v, tol=.02):
+    return lambda x: abs(x[k] - v) < tol
+
+
+def cyl(r, y=0.0, z=0.0, x0=-1e9, x1=1e9, tol=.12):
+    return lambda x: (abs(rr(x, y, z) - r) < tol) & (x[0] > x0) & (x[0] < x1)
+
+
+def zcyl(r, cx, cy, z0=-1e9, z1=1e9, tol=.12):
+    return lambda x: (abs(np.hypot(x[0] - cx, x[1] - cy) - r) < tol) & (x[2] > z0) & (x[2] < z1)
+
+
+def any_of(*f):
+    return lambda x: np.logical_or.reduce([g(x) for g in f])
+
+
+def both(*f):
+    return lambda x: np.logical_and.reduce([g(x) for g in f])
+
+
+ALL = (0, 1, 2)
+S = {}
+
+
+def study(name, part, up, sizes, fixed, cases, refine=(), skip=()):
+    S[name] = dict(part=part, up=up, sizes=sizes, fixed=fixed, cases=cases, refine=refine, skip=skip)
+
+
+# --- quill: the belt pulls the rim, the front end carries link 1 -------------------------------------------------
+xc = p.BELT_X[1]
+ins = [P.pol(8.75, 45 + 90 * k) for k in range(4)]
+rim_side = both(lambda x: abs(x[0] - xc) < 3.0, lambda x: rr(x) > 36, lambda x: x[1] * -math.sin(A) + x[2] * -math.cos(A) < -5)
+study("P05", P.p05_quill, (1, 0, 0), (4.0, 2.9),
+      [(cyl(12.5, x0=p.B_FRONT, x1=1.5), (1, 2)), (cyl(12.485, x0=-40, x1=-36), (1, 2)), (plane(0, p.TUBE_END), (0,)),
+       (any_of(*[cyl(2.1, y, z, x0=-3) for y, z in ins]), (1, 2))],
+      [("belt tension and 5 A", "constant", [(rim_side, (0, -math.sin(A) * 2 * T_SET, -math.cos(A) * 2 * T_SET), (0, 0, 0)), (both(lambda x: abs(x[0] - xc) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))]),
+       (f"hand, {HAND:.0f} N sideways at the tip", "rare", [(any_of(*[cyl(2.1, y, z, x0=-3) for y, z in ins if z > 0]), (2 * 130, 0, 0), (0, 0, 0)),
+                                                              (both(plane(0, p.QUILL_END), lambda x: x[2] < -8), (-2 * 130 + HAND, 0, 0), (0, 0, 0))])],
+      refine=[(-55, -38, -18, 18, -18, 18, 2.2), (-6, 6, -13, 13, -13, 13, 1.7)])
+
+# --- link 1: case alone, then case and lid as one piece ----------------------------------------------------------------
+heads = any_of(both(plane(0, p.PAD_TOP - 1.9), lambda x: rr(x) < 13), both(plane(0, p.QUILL_END), lambda x: rr(x) < 12.6))      # the screws keep the joint closed
+seat = cyl(8.025, 0, -p.L1, x0=4.5, x1=9.5)
+shoulder_seat = both(plane(0, 4.5), lambda x: rr(x, 0, -p.L1) < 8.1)
+arm_moment = HAND * p.L2
+
+
+def link1_bonded():
+    """Case and lid as one piece all round the seam: the lid's best help. The case alone is the other bound."""
+    return P.p07_link1().fuse(P.p08_lid()).solids()[0]
+
+
+link1_cases = [("belt tension", "constant", [(seat, (0, 0, 2 * T_ELBOW), (0, 0, 0))]),
+               (f"hand, {HAND:.0f} N sideways at the tip, arm straight", "rare", [(any_of(seat, shoulder_seat), (HAND, 0, 0), (0, arm_moment, 0))]),
+               (f"hand, {HAND:.0f} N sideways at the tip, elbow at 90 degrees", "rare", [(any_of(seat, shoulder_seat), (HAND, 0, 0), (0, 0, -arm_moment))]),
+               (f"hand, {HAND:.0f} N in the plane of the arm", "rare", [(seat, (0, HAND, 0), (0, 0, 0))])]
+study("P07", P.p07_link1, (1, 0, 0), (4.0, 2.9), [(heads, ALL)], link1_cases, refine=[(2, 12, -16, 16, -20, 16, 2.0)])
+study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], link1_cases, refine=[(2, 12, -16, 16, -20, 16, 2.0)])
+
+# --- link 2 -------------------------------------------------------------------------------------------------------------------
+e, tip = -p.L1, -p.L1 - p.L2
+tip_side = both(lambda x: x[2] < tip + 9.5, lambda x: rr(x, 0, tip + 9) > 8.8)
+bore = both(lambda x: rr(x, 0, e) < 4.2)
+study("P09", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(bore, ALL)],
+      [(f"hand, {HAND:.0f} N sideways at the tip", "rare", [(tip_side, (HAND, 0, 0), (0, 0, 0))]),
+       (f"hand, {HAND:.0f} N across the tip in the plane", "rare", [(tip_side, (0, HAND, 0), (0, 0, 0))]),
+       ("5 A, link blocked at the tip", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0))])],
+      refine=[(34, 46, -14, 14, -160, -124, 1.6)])
+
+# --- motor pulley and 120-tooth pulley of motor 2 ---------------------------------------------------------------------------
+f0, c0 = p.MOTOR["face"], p.MOTOR["face"] + 10.7
+study("P04", P.p04_motor_pulley, (1, 0, 0), (1.6, 1.15), [(plane(0, f0), ALL)],
+      [("belt tension and 5 A", "constant", [(both(lambda x: abs(x[0] - c0) < 3, lambda x: rr(x) > 8.4, lambda x: x[2] < 0), (0, 0, 2 * T_SET + FE), (0, 0, 0)),
+                                             (both(lambda x: abs(x[0] - c0) < 3, lambda x: rr(x) > 8.4), (0, 0, 0), (TORQUE * 1e3 / p.RATIO, 0, 0))])])
+x2 = p.BELT_X[2]
+study("P06", P.p06_drive_pulley, (1, 0, 0), (4.0, 2.9), [(lambda x: rr(x) < 4.2, ALL)],
+      [("belt tension and 5 A", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] > 5), (0, 0, -2 * T_SET), (0, 0, 0)),
+                                             (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))])],
+      refine=[(-80, -57, -9, 9, -9, 9, 1.8)])
+
+# --- cradle: the belt pulls the motor 32 mm in front of the plate -----------------------------------------------------------------
+a, b = P.CRADLE_SCREW
+arm = p.MOTOR["face"] + 10.7
+study("P03", P.p03_cradle, (0, 1, 0), (3.6, 2.6),
+      [(both(plane(0, 0), lambda x: (np.hypot(abs(x[1]) - a, x[2] - b) < 4.5)), ALL), (both(plane(0, -p.CRADLE_T), lambda x: (x[2] > -19) & (x[2] < -13.6)), (0,))],
+      [("belt tension", "constant", [(both(plane(0, 0), lambda x: rr(x) < 12.4), (0, 0, 2 * T_SET), (0, -2 * T_SET * arm, 0))]),
+       ("belt tension and 5 A", "constant", [(both(plane(0, 0), lambda x: rr(x) < 12.4), (0, 0, 2 * T_SET + FE), (TORQUE * 1e3 / p.RATIO, -(2 * T_SET + FE) * arm, 0))])],
+      refine=[(-12, 1, -14, 14, -14, 14, 2.4)])
+
+# --- tower ------------------------------------------------------------------------------------------------------------------------------
+feet = any_of(*[zcyl(p.INSERT4 / 2, x, y, z0=p.DECK_Z, z1=p.DECK_Z + 9) for x, y in P.TOWER_SCREWS])
+fs = both(lambda x: abs(rr(x) - (16 + p.FIT / 2)) < .1, lambda x: x[0] > p.B_FRONT)
+bs = both(lambda x: abs(rr(x) - (16 + p.FIT / 2)) < .1, lambda x: x[0] < p.TUBE_END + 4)
+couple = HAND * (p.L1 + p.L2 + 0) / (p.B_FRONT + 2 - p.TUBE_END - 2)
+
+
+def pad(i):
+    T = P.motor_loc(i, -p.PLATE)
+    c = [(T * P.Pos(p.PAD[i] - 4, s * a, b)).position for s in (-1, 1)]
+    return any_of(*[cyl(p.INSERT4 / 2, q.Y, q.Z, tol=.12, x1=-6) for q in c])
+
+
+def pad_loads():
+    """The belt pulls the motor 32 mm in front of its cradle: the bolts pull at the bottom of the pad, its top edge is pressed."""
+    out = []
+    for i, s in ((1, -1), (2, 1)):
+        F = 2 * T_SET + FE
+        up = np.array([0, -s * math.sin(A), math.cos(A)])
+        N = F * (p.CRADLE_T + arm + 4) / (abs(b) - 16.5)
+        T = P.motor_loc(i, -p.PLATE)
+        o, face = T.position, -p.PLATE - p.PAD[i]
+        edge = both(plane(0, face), lambda x, o=o, up=up, s=s: (abs((x[1] - o.Y) * up[1] + (x[2] - o.Z) * up[2] + 16.5) < 2.6)
+                    & (abs((x[1] - o.Y) * up[2] - (x[2] - o.Z) * up[1]) < 18.1))
+        out += [(pad(i), tuple(up * F + np.array([-N, 0, 0])), (0, 0, 0)), (edge, (N, 0, 0), (0, 0, 0)), (bs, tuple(-up * F * .9), (0, 0, 0))]
+    return out
+
+
+study("P01", P.p01_tower, (1, 0, 0), (7.0, 5.0), [(feet, ALL)],
+      [("belt tension and 5 A, both motors", "constant", pad_loads()),
+       (f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(fs, (HAND, 0, couple), (0, 0, 0)), (bs, (0, 0, -couple), (0, 0, 0))]),
+       (f"hand, {HAND:.0f} N to the side at the shoulder", "rare", [(fs, (0, HAND, 0), (TORQUE * 1e3, 0, 0))])],
+      refine=[(-14, 1, -34, 34, -34, 34, 4.0)])
+
+# --- base --------------------------------------------------------------------------------------------------------------------------------------
+housing_feet = any_of(*[zcyl(p.INSERT4 / 2, x, y, z0=p.FLOOR_Z, z1=p.FLOOR_Z + 10) for x, y in P.FEET])
+heads10 = [both(plane(2, p.DECK_Z - 7), lambda x, q=q: np.hypot(x[0] - q[0], x[1] - q[1]) < 4.8) for q in P.TOWER_SCREWS]
+over = HAND * (p.L1 + p.L2 - p.DECK_Z) / 58.0 / 2
+ring_stop = both(plane(2, p.DECK_Z), lambda x: np.hypot(x[0] - P.STOP[0], x[1] - P.STOP[1]) < 25)
+study("P10", P.p10_base, (0, 0, 1), (7.0, 5.0), [(housing_feet, ALL), (both(plane(2, p.FLOOR_Z), lambda x: x[2] < p.FLOOR_Z + .1), (2,))],
+      [(f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(heads10[k], (HAND / 4, 0, over if P.TOWER_SCREWS[k][0] < -40 else -over), (0, 0, 0)) for k in range(4)]),
+       ("stop button pressed with 60 N", "rare", [(ring_stop, (0, 0, -60), (0, 0, 0))])],
+      refine=[(-80, -4, -64, 64, -175, -159, 4.5)])
+
+bolts = {(x, y): both(plane(2, p.FLOOR_Z), lambda q, x=x, y=y: np.hypot(q[0] - x, q[1] - y) < 5) for x in P.SKID_BOLTS for y in (-p.SKID_Y, p.SKID_Y)}
+cones = any_of(*[both(lambda x: x[2] < p.FLOOR_Z - .5, lambda x, q=q: np.hypot(x[0] - q[0], x[1] - q[1]) < 4.5, lambda x: x[2] > p.FLOOR_Z - 3.9) for q in P.FEET])
+GUARD_N = 2 * 9.81 * 3.0                                                                                                          # guard of 3 kg, factor 2 for the jerk
+lev = p.GUARD_X - P.SKID_BOLTS[0]
+span = P.SKID_BOLTS[0] - P.SKID_BOLTS[1]
+study("P11", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(cones, ALL)],
+      [("lifted by the base, guard hanging in front", "rare", [(bolts[(x, y)], (0, 0, (-GUARD_N * (1 + lev / span) if x == P.SKID_BOLTS[0] else GUARD_N * lev / span) / 2), (0, 0, 0)) for x, y in bolts])],
+      refine=[(-40, -5, -107, -75, -250, -244, 2.5), (-40, -5, 75, 107, -250, -244, 2.5)])
+
+
+def run(name):
+    q = S[name]
+    shape = q["part"]()
+    rows = []
+    for size in q["sizes"]:
+        t = time.time()
+        k = size / q["sizes"][0]
+        st = Study(shape, size, refine=[(*r[:6], r[6] * k) for r in q["refine"]])
+        st.factor(q["fixed"])
+        for i, (case, kind, loads) in enumerate(q["cases"]):
+            f = sum(st.load(w, F, M) for w, F, M in loads)
+            u, s = st.solve(f)
+            rows.append(dict(part=name, case=case, kind=kind, size=size, **st.report(u, s, q["up"], q["skip"])))
+        st.solver.free_memory(everything=True)
+        print(name, size, rows[-1]["elements"], round(time.time() - t, 1), "s", flush=True)
+    out = []
+    n = len(q["cases"])
+    for c, r in zip(rows[:n], rows[-n:]):
+        along, across = LIMIT[r["kind"]]
+        r["change"] = dict(displacement=round(100 * (r["displacement"] / c["displacement"] - 1), 1), tension=round(100 * (r["tension"] / c["tension"] - 1), 1), across=round(100 * (r["across"] / max(c["across"], 1e-6) - 1), 1))
+        r["limit"] = dict(along=along, across=across)
+        r["ok"] = bool(r["tension"] <= along and r["across"] <= across)
+        out.append(r)
+        print(f"{'OK ' if r['ok'] else 'BAD'} {name} | {r['case']} | {r['kind']} | d {r['displacement']:.3f} mm | s1 {r['tension']:.2f}/{along} at {r['at']} | across {r['across']:.2f}/{across} at {r['across_at']} | change {r['change']}", flush=True)
+    (HERE / "results").mkdir(exist_ok=True)
+    (HERE / "results" / f"stress_{name.replace('+', '_')}.json").write_text(json.dumps(out, indent=1))
+
+
+if __name__ == "__main__":
+    for n in sys.argv[1:] or S:
+        run(n)

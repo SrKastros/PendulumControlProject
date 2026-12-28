@@ -1,61 +1,39 @@
 /**
  * @file pid.hpp
- * @brief PID control of the shoulder with a second PD loop on the elbow.
+ * @brief PID control of both joints with the coupling of the links taken out.
  */
 #pragma once
 
-#include "pendulum/controller.hpp"
-#include "pendulum/linear_model.hpp"
+#include "pendulum/tracking_controller.hpp"
 
 namespace pendulum {
 
-/// Gains of the two loops. Both act on the one motor.
-struct PidGains {
-    double shoulder_proportional;  ///< [N m/rad]
-    double shoulder_integral;      ///< [N m/(rad s)]
-    double shoulder_derivative;    ///< [N m s/rad]
-    double elbow_proportional;     ///< [N m/rad]
-    double elbow_derivative;       ///< [N m s/rad]
-};
-
 /**
- * @brief Chooses the gains for a linear model and a cost.
+ * @brief One PID loop per joint, multiplied by the mass matrix.
  *
- * One PID loop cannot hold two links with one motor, and tuning five gains by hand is hopeless.
- * They come from the linear-quadratic regulator of the model with the integral of the shoulder
- * angle added as a fifth state.
- *
- * @param model         Continuous-time model about upright.
- * @param cost          Weights of the four states and of the torque.
- * @param integral_cost Weight of the integral of the shoulder angle.
- * @param period        Control period [s].
+ * With the feedforward this is computed-torque control: each joint error then behaves like a
+ * separate third-order system. The gains place all three poles of it at one bandwidth, so there is
+ * a single number to tune.
  */
-PidGains designPid(const LinearModel<4, 1>& model, const QuadraticCost<4, 1>& cost,
-                   double integral_cost, double period);
-
-/// PID on the shoulder angle plus PD on the angle of the lower link.
-class PidController final : public Controller<4, 1> {
+class PidLaw final : public FeedbackLaw {
   public:
     /**
-     * @param gains  Gains.
-     * @param target Equilibrium to hold.
-     * @param limits Torque limits.
-     * @param period Control period [s].
-     * @throws std::invalid_argument if a gain, limit or the period is invalid.
+     * @param model     Pendulum model.
+     * @param bandwidth Place of the three poles [rad/s].
+     * @param period    Control period [s].
+     * @throws std::invalid_argument if a value is not positive.
      */
-    PidController(const PidGains& gains, const Equilibrium<4, 1>& target,
-                  const TorqueLimits<1>& limits, double period);
+    PidLaw(const DoublePendulum& model, double bandwidth, double period);
 
-    /// Computes the torque [N m] and advances the integral, unless the torque is at its limit.
-    Vector<1> compute(const Vector<4>& state) override;
-    void reset() override { integral_ = 0.0; }
+    /// Computes the correction [N m] and advances the integral, unless a motor is at its limit.
+    Vector<2> correction(const TrackingProblem& problem) override;
+    void reset() override { integral_.setZero(); }
 
   private:
-    PidGains gains_;
-    Equilibrium<4, 1> target_;
-    TorqueLimits<1> limits_;
+    DoublePendulum model_;
+    double bandwidth_;
     double period_;
-    double integral_ = 0.0;  ///< Integral of the shoulder error [rad s].
+    Vector<2> integral_ = Vector<2>::Zero();  ///< Integral of the angle errors [rad s].
 };
 
 }  // namespace pendulum

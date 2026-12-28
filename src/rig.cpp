@@ -15,6 +15,7 @@ LinkParameters readLink(const nlohmann::json& json) {
     link.mass = number("mass");
     link.com_distance = number("joint_to_com");
     link.com_inertia = number("inertia_about_com");
+    link.drive_inertia = number("drive_inertia");
     link.viscous_friction = number("friction_viscous");
     link.coulomb_friction = number("friction_coulomb");
     return link;
@@ -34,13 +35,13 @@ Rig loadRig(const std::string& path) {
         const auto number = [&json](const char* key) { return json.at(key).get<double>(); };
         rig.pendulum.upper = readLink(json.at("upper"));
         rig.pendulum.lower = readLink(json.at("lower"));
-        rig.pendulum.upper.com_inertia += number("rotor_inertia");
         rig.pendulum.upper_length = number("upper_length");
         rig.pendulum.gravity = number("gravity");
         rig.lower_length = number("lower_length");
-        rig.torque_limits.max << number("torque_limit");
+        rig.gear_ratio = number("gear_ratio");
+        rig.torque_constant = json.at("motor").at("torque_constant").get<double>();
+        rig.torque_limits.max.setConstant(number("torque_limit"));
         rig.velocity_limit = number("velocity_limit");
-        rig.shoulder_travel = number("shoulder_travel_deg") * kPi / 180.0;
     } catch (const nlohmann::json::exception& error) {
         throw std::runtime_error("rig file " + path + ": " + error.what());
     }
@@ -49,9 +50,8 @@ Rig loadRig(const std::string& path) {
     rig.torque_limits.validate();
     detail::requirePositive(rig.lower_length, "lower_length");
     detail::requirePositive(rig.velocity_limit, "velocity_limit");
-    if (!(rig.shoulder_travel > kPi)) {
-        throw std::invalid_argument("shoulder_travel_deg must exceed 180 to reach upright");
-    }
+    detail::requirePositive(rig.gear_ratio, "gear_ratio");
+    detail::requirePositive(rig.torque_constant, "torque_constant");
     return rig;
 }
 

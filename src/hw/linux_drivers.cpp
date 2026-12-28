@@ -4,7 +4,6 @@
 #include <linux/can.h>
 #include <linux/can/raw.h>
 #include <linux/gpio.h>
-#include <linux/spi/spidev.h>
 #include <net/if.h>
 #include <sys/ioctl.h>
 #include <sys/socket.h>
@@ -38,7 +37,7 @@ Micros monotonicMicros() {
 }
 
 double countToAngle(int count, const EncoderMounting& mounting) {
-    const double turns = static_cast<double>(count - mounting.zero_count) / as5048a::kCountsPerTurn;
+    const double turns = static_cast<double>(count - mounting.zero_count) / kCountsPerTurn;
     return wrapAngle(mounting.direction * turns * 2.0 * kPi);
 }
 
@@ -47,11 +46,14 @@ CanDrive::CanDrive(const CanDriveConfig& config)
     if (socket_.get() < 0) {
         throwErrno("cannot open a CAN socket");
     }
-    // Standard frames of this node only, both data and remote ones.
-    can_filter filter{};
-    filter.can_id = config.node << 5U;
-    filter.can_mask = CAN_EFF_FLAG | (CAN_SFF_MASK & ~0x1FU);
-    if (::setsockopt(socket_.get(), SOL_CAN_RAW, CAN_RAW_FILTER, &filter, sizeof filter) < 0) {
+    // Standard frames of these two nodes only, both data and remote ones.
+    std::array<can_filter, kMotors> filters{};
+    for (std::size_t i = 0; i < kMotors; ++i) {
+        filters.at(i).can_id = config.nodes.at(i) << 5U;
+        filters.at(i).can_mask = CAN_EFF_FLAG | (CAN_SFF_MASK & ~0x1FU);
+    }
+    if (::setsockopt(socket_.get(), SOL_CAN_RAW, CAN_RAW_FILTER, filters.data(), sizeof filters) <
+        0) {
         throwErrno("cannot set the CAN filter");
     }
     sockaddr_can address{};
@@ -67,22 +69,25 @@ CanDrive::CanDrive(const CanDriveConfig& config)
 
 void CanDrive::apply(const can::Frame& frame, Micros now, const CanDriveConfig& config,
                      DriveFeedback& feedback) {
-    if (frame.id >> 5U != config.node) {
+    const auto* node = std::find(config.nodes.begin(), config.nodes.end(), frame.id >> 5U);
+    if (node == config.nodes.end()) {
         return;
     }
+    const auto motor = static_cast<std::size_t>(node - config.nodes.begin());
+    AxisFeedback& axis = feedback.axes.at(motor);
     switch (static_cast<can::Command>(frame.id & 0x1FU)) {
         case can::Command::Heartbeat:
             if (const auto heartbeat = can::parseHeartbeat(frame)) {
-                feedback.heartbeat_time = now;
-                feedback.axis_error = heartbeat->axis_error;
-                feedback.state = heartbeat->state;
-                feedback.subsystem_error = heartbeat->subsystem_error;
+                axis.heartbeat_time = now;
+                axis.axis_error = heartbeat->axis_error;
+                axis.state = heartbeat->state;
+                axis.subsystem_error = heartbeat->subsystem_error;
             }
             break;
         case can::Command::EncoderCount:
             if (const auto count = can::parseCountInTurn(frame)) {
-                feedback.angle_time = now;
-                feedback.motor_angle = countToAngle(*count, config.mounting);
+                axis.angle_time = now;
+                axis.motor_angle = countToAngle(*count, config.mountings.at(motor));
             }
             break;
         case can::Command::BusVoltage:
@@ -117,36 +122,47 @@ DriveFeedback CanDrive::feedback() {
         frame.size = std::min<std::uint8_t>(raw.can_dlc, 8);
         std::copy_n(std::begin(raw.data), frame.size, frame.data.begin());
         apply(frame, monotonicMicros(), config_, feedback_);
-        if (frame.id == can::frameId(config_.node, can::Command::EncoderCount)) {
-            count_ = can::parseCountInTurn(frame);
+        for (std::size_t motor = 0; motor < kMotors; ++motor) {
+            if (frame.id == can::frameId(config_.nodes.at(motor), can::Command::EncoderCount)) {
+                counts_.at(motor) = can::parseCountInTurn(frame);
+            }
         }
     }
     return feedback_;
 }
 
-void CanDrive::send(DriveAction action, double torque) {
-    command(action, torque);
+void CanDrive::send(DriveAction action, const Vector<2>& torque) {
+    if (action == DriveAction::ClearErrors) {
+        feedback_.foreign_sender = false;
+    }
+    for (std::size_t motor = 0; motor < kMotors; ++motor) {
+        command(motor, action, torque(static_cast<Eigen::Index>(motor)));
+    }
     if (config_.firmware == Firmware::V0_5_6) {
         return;  // This version sends its reports by itself.
     }
     const FeedbackRequests requests = poller_.next(action, monotonicMicros());
     if (requests.angle) {
-        transmit(can::request(config_.node, can::Command::EncoderCount));
+        for (const std::uint32_t node : config_.nodes) {
+            transmit(can::request(node, can::Command::EncoderCount));
+        }
     }
     if (requests.bus) {
-        transmit(can::request(config_.node, can::Command::BusVoltage));
+        transmit(can::request(config_.nodes[0], can::Command::BusVoltage));
     }
 }
 
 void CanDrive::requestReports() {
     if (config_.firmware == Firmware::V0_5_1) {
-        transmit(can::request(config_.node, can::Command::EncoderCount));
-        transmit(can::request(config_.node, can::Command::BusVoltage));
+        for (const std::uint32_t node : config_.nodes) {
+            transmit(can::request(node, can::Command::EncoderCount));
+        }
+        transmit(can::request(config_.nodes[0], can::Command::BusVoltage));
     }
 }
 
-void CanDrive::command(DriveAction action, double torque) {
-    const std::uint32_t node = config_.node;
+void CanDrive::command(std::size_t motor, DriveAction action, double torque) {
+    const std::uint32_t node = config_.nodes.at(motor);
     switch (action) {
         case DriveAction::Silent:
             return;
@@ -158,14 +174,13 @@ void CanDrive::command(DriveAction action, double torque) {
             torque = 0.0;
             break;
         case DriveAction::ClearErrors:
-            feedback_.foreign_sender = false;
             transmit(can::clearErrors(node));
             torque = 0.0;
             break;
         case DriveAction::Torque:
             break;
     }
-    transmit(can::setInputTorque(node, config_.mounting.direction * torque));
+    transmit(can::setInputTorque(node, config_.mountings.at(motor).direction * torque));
 }
 
 void CanDrive::transmit(const can::Frame& frame) {
@@ -180,7 +195,8 @@ void CanDrive::transmit(const can::Frame& frame) {
     }
 }
 
-GpioEstop::GpioEstop(const std::string& chip, unsigned line) {
+GpioEstop::GpioEstop(const std::string& chip, unsigned line, bool normally_closed)
+    : normally_closed_(normally_closed) {
     const FileDescriptor device(::open(chip.c_str(), O_RDONLY | O_CLOEXEC));
     if (device.get() < 0) {
         throwErrno("cannot open " + chip);
@@ -196,60 +212,14 @@ GpioEstop::GpioEstop(const std::string& chip, unsigned line) {
     line_ = FileDescriptor(request.fd);
 }
 
-bool GpioEstop::closed() {
+bool GpioEstop::released() {
     gpio_v2_line_values values{};
     values.mask = 1;
-    return ::ioctl(line_.get(), GPIO_V2_LINE_GET_VALUES_IOCTL, &values) == 0 &&
-           (values.bits & 1U) == 0;
-}
-
-SpiElbowEncoder::SpiElbowEncoder(const std::string& device, const EncoderMounting& mounting)
-    : mounting_(mounting), device_(::open(device.c_str(), O_RDWR | O_CLOEXEC)) {
-    if (device_.get() < 0) {
-        throwErrno("cannot open " + device);
+    if (::ioctl(line_.get(), GPIO_V2_LINE_GET_VALUES_IOCTL, &values) != 0) {
+        return false;
     }
-    const std::uint8_t mode = SPI_MODE_1;
-    const std::uint8_t bits = 8;
-    const std::uint32_t speed = 500'000;  // Slow, because the cable is long and moves.
-    if (::ioctl(device_.get(), SPI_IOC_WR_MODE, &mode) < 0 ||
-        ::ioctl(device_.get(), SPI_IOC_WR_BITS_PER_WORD, &bits) < 0 ||
-        ::ioctl(device_.get(), SPI_IOC_WR_MAX_SPEED_HZ, &speed) < 0) {
-        throwErrno("cannot set up " + device);
-    }
-}
-
-ElbowSample SpiElbowEncoder::read() {
-    count_.reset();
-    // Each reply comes with the next word: clear old errors, then angle, then diagnostics.
-    constexpr std::array<std::uint16_t, 4> kCommands = {
-        as5048a::readCommand(as5048a::kClearError), as5048a::readCommand(as5048a::kAngle),
-        as5048a::readCommand(as5048a::kDiagnostics), as5048a::readCommand(as5048a::kNop)};
-    std::array<std::array<std::uint8_t, 2>, kCommands.size()> sent{};
-    std::array<std::array<std::uint8_t, 2>, kCommands.size()> received{};
-    std::array<spi_ioc_transfer, kCommands.size()> transfers{};
-    for (std::size_t i = 0; i < kCommands.size(); ++i) {
-        sent[i] = {static_cast<std::uint8_t>(kCommands[i] >> 8U),
-                   static_cast<std::uint8_t>(kCommands[i] & 0xFFU)};
-        transfers[i].tx_buf = reinterpret_cast<std::uintptr_t>(sent[i].data());
-        transfers[i].rx_buf = reinterpret_cast<std::uintptr_t>(received[i].data());
-        transfers[i].len = 2;
-        // Chip select must go high between words.
-        transfers[i].cs_change = i + 1 < kCommands.size() ? 1 : 0;
-    }
-    if (::ioctl(device_.get(), SPI_IOC_MESSAGE(4), transfers.data()) < 0) {
-        return {};
-    }
-    const auto reply = [&received](std::size_t i) {
-        return as5048a::decodeReply(
-            static_cast<std::uint16_t>(received[i][0] << 8U | received[i][1]));
-    };
-    const auto angle = reply(2);
-    const auto diagnostics = reply(3);
-    if (!angle || !diagnostics) {
-        return {};
-    }
-    count_ = *angle;
-    return {true, as5048a::magnetGood(*diagnostics), countToAngle(*angle, mounting_)};
+    const bool contact_closed = (values.bits & 1U) == 0;
+    return contact_closed == normally_closed_;
 }
 
 }  // namespace pendulum::hw

@@ -1,0 +1,96 @@
+"""Every dimension of the robot, in one place. Millimetres, grams, degrees.
+
+World frame: origin on the shoulder axis at the front face of the tower.
++x out of the front (joint axes), +y to the right seen from the front, +z up.
+q1 = link 1 from hanging, a2 = link 2 from hanging (absolute). Positive turns right-handed about +x.
+"""
+import math
+
+# --- arm and belts -----------------------------------------------------------------------------
+L1 = 140.0                       # shoulder to elbow, set by the 400 mm belt on two 60-tooth pulleys
+L2 = 110.0                       # elbow to the end of link 2
+PITCH = 2.0
+N_MOTOR, N_JOINT, N_ELBOW = 32, 120, 60
+RATIO = N_JOINT / N_MOTOR
+BELT_MOTOR, BELT_ELBOW, BELT_W = 300.0, 400.0, 6.0
+
+
+def pitch_d(teeth):
+    return teeth * PITCH / math.pi
+
+
+def centre_distance(length, n1, n2):
+    """Exact centre distance of two pulleys joined by a closed belt of this pitch length."""
+    r1, r2 = sorted((pitch_d(n1) / 2, pitch_d(n2) / 2))
+    lo, hi = r2 - r1 + 0.1, length / 2
+    for _ in range(80):
+        c = (lo + hi) / 2
+        a = math.asin((r2 - r1) / c)
+        ell = 2 * c * math.cos(a) + r1 * (math.pi - 2 * a) + r2 * (math.pi + 2 * a)
+        lo, hi = (c, hi) if ell < length else (lo, c)
+    return c
+
+
+C_MOTOR = centre_distance(BELT_MOTOR, N_MOTOR, N_JOINT)
+MOTOR_ANGLE = 25.0               # each motor axis lies this far either side of straight down
+TRAVEL_IN, TRAVEL_OUT = 2.5, 2.0  # slot travel towards and away from the shoulder
+
+# --- bought parts (source of each figure: hardware/parts.csv) --------------------------------------
+B688, B6705 = (8.0, 16.0, 5.0), (25.0, 32.0, 4.0)
+PULLEY60 = dict(bore=8.0, flange=44.0, hub=25.0, hub_l=6.0, h=16.0, drum=37.5)   # largest 60T listed
+MOTOR = dict(d=50.0, l=26.0, face=21.3, shaft=4.0, base_d=24.8, base_l=3.0, bell_0=7.7, cone_0=17.0,
+             hub_d=26.0, hole_a=16.0, hole_b=19.0, bell_pcd=12.0)
+MAG = (6.0, 2.5)
+AS5048 = dict(w=15.0, up=8.35, down=8.65, t=1.6, chip_h=1.1, hole=12.6)
+AIR_GAP = 1.5
+ORING = (25.0, 1.0)
+SHIM = (8.0, 12.0, 1.0)
+PSU = (167.0, 67.0, 35.0)
+BUCK = (63.0, 32.0, 18.0)
+RESISTOR = (50.0, 30.0, 16.0)
+RELAY = (28.5, 28.5, 25.5)
+PC_T, PC_SIDE = 3.0, 610.0
+PROFILE = 600.0
+
+# --- fits and holes for printing ----------------------------------------------------------------------
+FIT = 0.05                       # added to a bearing's outside diameter; tune with the coupon
+INSERT3, INSERT4 = 4.2, 5.6      # holes for heat-set inserts
+D3, D4, D5 = 3.4, 4.5, 5.5       # clearance holes
+
+# --- tower ------------------------------------------------------------------------------------------------
+PLATE = 6.0
+TOP, DECK_Z = 45.0, -160.0
+TOWER_Y, TOWER_X, WALL = 68.0, -84.0, 3.0
+TUBE_OD, TUBE_END = 44.0, -40.0
+B_FRONT = -2.5                  # rear face of the front bearing: it stands 1.5 mm out of the tower
+CRADLE_T = 8.0
+PAD = {1: 4.0, 2: 17.0}           # pads in the tower behind the two cradles, so both cradles are equal
+MOTOR_X = {i: -PLATE - t - CRADLE_T for i, t in PAD.items()}    # base face of each motor
+BELT_X = {i: x - MOTOR["face"] - 10.7 for i, x in MOTOR_X.items()}
+PULLEY_L = 17.2                  # motor pulley, bell face to end
+
+# --- link 1, stations along x ------------------------------------------------------------------------------
+TUB0, TUB_FLOOR = 2.25, 5.0
+QUILL_END = 5.0
+PAD_TOP = 9.9
+PUL0, PUL1 = 10.5, 26.5           # bought 60T pulley, belt end first, hub to the front
+X_ELBOW = PUL0 + 5.0
+LID0, LID1, LID_BOSS = 27.3, 30.3, 34.2
+BL = 27.5                        # rear face of the two bearings in the lid
+TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
+X_L2 = (35.2, 45.2)              # link 2 bar
+INNER = (-76.0, 32.0)            # inner shaft, rear and front end
+ELBOW = (5.0, 44.5)              # elbow shaft
+
+# --- base ------------------------------------------------------------------------------------------------
+BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0
+BASE_H, BASE_W, DECK_T, FLOOR_T = 85.0, 2.4, 4.0, 4.0
+FLOOR_Z = DECK_Z - BASE_H        # top of the floor plate, underside of the housing
+SKID_Y = 85.0
+SKID_TOP = FLOOR_Z - FLOOR_T
+TABLE = SKID_TOP - 20.0
+SKID_X = (-225.0, 75.0)
+GUARD_X, POST_Y = 85.0, 290.0    # centre lines of the guard profiles
+
+DENSITY = dict(petg=1.27e-3, alu=2.70e-3, steel=7.85e-3, pc=1.20e-3, ndfeb=7.5e-3, fr4=1.85e-3,
+               rubber=1.2e-3)    # g/mm3

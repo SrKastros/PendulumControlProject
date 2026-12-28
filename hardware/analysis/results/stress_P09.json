@@ -1,0 +1,92 @@
+[
+ {
+  "part": "P09",
+  "case": "hand, 20 N sideways at the tip",
+  "kind": "rare",
+  "size": 2.3,
+  "elements": 38767,
+  "displacement": 3.079385559239461,
+  "tension": 11.616865060691794,
+  "at": [
+   35.2,
+   -0.6,
+   -145.5
+  ],
+  "across": 5.304877539153511,
+  "across_at": [
+   35.2,
+   -0.6,
+   -145.5
+  ],
+  "change": {
+   "displacement": 0.5,
+   "tension": 26.2,
+   "across": 188.4
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P09",
+  "case": "hand, 20 N across the tip in the plane",
+  "kind": "rare",
+  "size": 2.3,
+  "elements": 38767,
+  "displacement": 0.5752040637501634,
+  "tension": 2.1618454151784627,
+  "at": [
+   35.2,
+   -5.2,
+   -227.0
+  ],
+  "across": 0.5445148891604611,
+  "across_at": [
+   38.7,
+   -5.2,
+   -227.0
+  ],
+  "change": {
+   "displacement": 0.4,
+   "tension": 3.5,
+   "across": 39.2
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P09",
+  "case": "5 A, link blocked at the tip",
+  "kind": "constant",
+  "size": 2.3,
+  "elements": 38767,
+  "displacement": 0.11242624882386452,
+  "tension": 0.4225425129660214,
+  "at": [
+   35.2,
+   -5.2,
+   -227.0
+  ],
+  "across": 0.10642791015386738,
+  "across_at": [
+   38.7,
+   -5.2,
+   -227.0
+  ],
+  "change": {
+   "displacement": 0.4,
+   "tension": 3.5,
+   "across": 39.2
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]

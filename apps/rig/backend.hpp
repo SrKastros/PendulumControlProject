@@ -18,10 +18,9 @@ class Backend {
   public:
     virtual ~Backend() = default;
 
-    virtual hw::MotorDrive& drive() = 0;           ///< Motor drive.
-    virtual hw::ElbowEncoder& elbowEncoder() = 0;  ///< Encoder of the elbow.
-    virtual hw::EstopContact& estop() = 0;         ///< Stop button.
-    virtual hw::Micros now() = 0;                  ///< Time for ControlLoop::cycle().
+    virtual hw::MotorDrive& drive() = 0;    ///< Drive of both motors.
+    virtual hw::EstopContact& estop() = 0;  ///< Stop button.
+    virtual hw::Micros now() = 0;           ///< Time for ControlLoop::cycle().
 
     /// Runs after each cycle; the simulation moves the links here.
     virtual void afterCycle(hw::Micros period) = 0;

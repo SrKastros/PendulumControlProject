@@ -1,0 +1,474 @@
+{
+ "rows": [
+  {
+   "section": "Mass and gravity",
+   "quantity": "Link 1 with quill",
+   "value": 229.86978701380625,
+   "unit": "g",
+   "basis": "CAD, printed solid",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Mass and gravity",
+   "quantity": "Link 2 with elbow shaft and pulley",
+   "value": 86.5972865541222,
+   "unit": "g",
+   "basis": "CAD, printed solid",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Mass and gravity",
+   "quantity": "Gravity torque of link 1, horizontal",
+   "value": 0.23355707613500937,
+   "unit": "N m",
+   "basis": "(m1 lc1 + m2 L1) g",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Mass and gravity",
+   "quantity": "Gravity torque of link 2, horizontal",
+   "value": 0.011383000643479057,
+   "unit": "N m",
+   "basis": "m2 lc2 g",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Mass and gravity",
+   "quantity": "J1 at the shoulder, with rotor",
+   "value": 0.003334174593149616,
+   "unit": "kg m2",
+   "basis": "J + m2 L1^2 + ratio^2 Jr",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Mass and gravity",
+   "quantity": "J2, link 2 with shaft, pulleys and rotor",
+   "value": 0.0003631021331645639,
+   "unit": "kg m2",
+   "basis": "same",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Mass and gravity",
+   "quantity": "Coupling m2 L1 lc2",
+   "value": 0.0001624485310995992,
+   "unit": "kg m2",
+   "basis": "",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Torque constant",
+   "value": 0.02297222222222222,
+   "unit": "N m/A",
+   "basis": "8.27 / KV, KV of the listing: measure it",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Joint torque at 5 A",
+   "value": 0.4091927083333333,
+   "unit": "N m",
+   "basis": "ratio 3.75, 95 % belts",
+   "limit": "at least 1.5 x 0.234",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Current that holds link 1 horizontal",
+   "value": 2.853876320112124,
+   "unit": "A",
+   "basis": "",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Copper loss of one motor at 5 A",
+   "value": 5.4375,
+   "unit": "W",
+   "basis": "0.145 ohm per phase is an estimate",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Copper loss holding link 1 horizontal",
+   "value": 1.7714526859830362,
+   "unit": "W",
+   "basis": "same",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Motor speed at the joint speed limit",
+   "value": 358.09862195676453,
+   "unit": "rpm",
+   "basis": "10 rad/s at the joint",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Back EMF at that speed",
+   "value": 0.994718394324346,
+   "unit": "V",
+   "basis": "",
+   "limit": "below 21 V",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Working pull of a motor belt at 5 A",
+   "value": 11.276463214057113,
+   "unit": "N",
+   "basis": "motor torque / 10.19 mm",
+   "limit": "below 26.3 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Working pull of the elbow belt at 5 A",
+   "value": 22.552926428114226,
+   "unit": "N",
+   "basis": "joint torque / 19.10 mm",
+   "limit": "below 26.3 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Tension to set in each span, motor belts",
+   "value": 10.0,
+   "unit": "N",
+   "basis": "more than half of the working pull",
+   "limit": "at least 5.6 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Tension to set in each span, elbow belt",
+   "value": 15.0,
+   "unit": "N",
+   "basis": "same",
+   "limit": "at least 11.3 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Teeth in mesh on the 32-tooth pulley",
+   "value": 11.686062944569045,
+   "unit": "-",
+   "basis": "geometry",
+   "limit": "at least 6",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Tap frequency of the free span, motor belts",
+   "value": 284.4965565167421,
+   "unit": "Hz",
+   "basis": "8 g/m of belt is an estimate: weigh it",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Tap frequency of the free span, elbow belt",
+   "value": 154.64739353293547,
+   "unit": "Hz",
+   "basis": "same",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Speed and energy",
+   "quantity": "Energy of a fall from upright",
+   "value": 0.48988015355697684,
+   "unit": "J",
+   "basis": "no friction",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Speed and energy",
+   "quantity": "Fastest free swing after that fall",
+   "value": 15.607362041005755,
+   "unit": "rad/s",
+   "basis": "both links in line",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Speed and energy",
+   "quantity": "Energy at the speed trip",
+   "value": 0.5148382449297124,
+   "unit": "J",
+   "basis": "16 rad/s, both links in line",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Speed and energy",
+   "quantity": "Speed of the tip at the trip",
+   "value": 4.0,
+   "unit": "m/s",
+   "basis": "arm straight",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Speed and energy",
+   "quantity": "Bus voltage if the capacitors took that energy",
+   "value": 42.7271271045234,
+   "unit": "V",
+   "basis": "824 uF from the maker's schematic of the board",
+   "limit": "why the brake resistor is needed",
+   "verdict": ""
+  },
+  {
+   "section": "Steel shafts and bearings",
+   "quantity": "Inner shaft, 8 mm, belt pull at the shoulder",
+   "value": 6.207042780583918,
+   "unit": "MPa",
+   "basis": "30 N between bearings at -54 and 30 mm",
+   "limit": "below 150 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "Steel shafts and bearings",
+   "quantity": "Rear end of the inner shaft, belt pull",
+   "value": 3.5809862195676447,
+   "unit": "MPa",
+   "basis": "20 N, 9 mm behind the bearing",
+   "limit": "below 150 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "Steel shafts and bearings",
+   "quantity": "Elbow shaft, 20 N sideways at the tip",
+   "value": 57.604207495659224,
+   "unit": "MPa",
+   "basis": "20 N x 110 mm; 7.3 mm left at the flat",
+   "limit": "below 150 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "Steel shafts and bearings",
+   "quantity": "Force on each elbow bearing in that case",
+   "value": 95.65217391304348,
+   "unit": "N",
+   "basis": "bearings 23 mm apart",
+   "limit": "below 500 N (688, static rating about 500 to 600 N)",
+   "verdict": "ok"
+  },
+  {
+   "section": "Steel shafts and bearings",
+   "quantity": "Force on each shoulder bearing in that case",
+   "value": 133.33333333333334,
+   "unit": "N",
+   "basis": "6705 bearings 37.5 mm apart",
+   "limit": "below 800 N (6705, static rating about 800 N)",
+   "verdict": "ok"
+  },
+  {
+   "section": "Steel shafts and bearings",
+   "quantity": "Motor shaft, belt pull",
+   "value": 50.929581789406505,
+   "unit": "MPa",
+   "basis": "20 N, 16 mm in front of the assumed bearing",
+   "limit": "below 200 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "Pull on each upper insert of the quill, hand case",
+   "value": 133.6898395721925,
+   "unit": "N",
+   "basis": "20 N x 250 mm over 18.7 mm, two screws",
+   "limit": "below 250 N (M3 insert in PETG, half of 500 N: check on the coupon)",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "Pull on each rear screw of the tower, hand case",
+   "value": 70.6896551724138,
+   "unit": "N",
+   "basis": "20 N forward, 410 mm above the deck",
+   "limit": "below 400 N (M4 insert)",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "Force that holds a cradle before it slides",
+   "value": 280.0,
+   "unit": "N",
+   "basis": "2 x M4 at 700 N, friction 0.2",
+   "limit": "above 2 x 31 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "Torque the link 2 clamp holds without its flat",
+   "value": 1.6,
+   "unit": "N m",
+   "basis": "M3 at 500 N, friction 0.2; the flat carries the rest",
+   "limit": "above 0.41 N m",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Mass of the whole robot",
+   "value": 5.751375212413763,
+   "unit": "kg",
+   "basis": "CAD, solid prints; the real prints are lighter",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Standing",
+   "quantity": "Horizontal push at the shoulder that tips it backwards",
+   "value": 44.76961749356053,
+   "unit": "N",
+   "basis": "about the rear end of the skids",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Standing",
+   "quantity": "Horizontal push at the shoulder that tips it sideways",
+   "value": 19.925628733118984,
+   "unit": "N",
+   "basis": "about a skid, front cross member ignored",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Standing",
+   "quantity": "Largest centrifugal force at the trip speed",
+   "value": 6.391912299214376,
+   "unit": "N",
+   "basis": "both links in line at 16 rad/s",
+   "limit": "below half of the sideways tipping push",
+   "verdict": "ok"
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Largest power into both motors",
+   "value": 19.489583333333332,
+   "unit": "W",
+   "basis": "5 A and 10 rad/s together",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Raspberry Pi, HAT and relay",
+   "value": 10.423529411764706,
+   "unit": "W",
+   "basis": "1.5 A at 5 V, converter 85 %, relay 1.6 W: estimates",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Current from the 24 V supply",
+   "value": 1.2463796977124184,
+   "unit": "A",
+   "basis": "",
+   "limit": "below 5 A",
+   "verdict": "ok"
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Current through the inrush limiter when cold",
+   "value": 4.8,
+   "unit": "A",
+   "basis": "5 ohm",
+   "limit": "below the 40 A of the relay",
+   "verdict": "ok"
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Heat in the hot inrush limiter at 2 A",
+   "value": 1.2,
+   "unit": "W",
+   "basis": "0.3 ohm hot is an estimate: keep 15 mm from plastic",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Brake current at 27 V",
+   "value": 13.5,
+   "unit": "A",
+   "basis": "2 ohm",
+   "limit": "above the 0.7 A the motors can return",
+   "verdict": "ok"
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Voltage lost in 1.5 mm2 wire, 2 x 0.6 m, 5 A",
+   "value": 71.2,
+   "unit": "mV",
+   "basis": "",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Angles",
+   "quantity": "Joint angle for one motor turn",
+   "value": 96.0,
+   "unit": "deg",
+   "basis": "the start position must be known within half of this",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Angles",
+   "quantity": "Joint angle of one encoder step",
+   "value": 0.005859375,
+   "unit": "deg",
+   "basis": "14 bits",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Angles",
+   "quantity": "Joint error from 0.8 deg at the motor encoder",
+   "value": 0.21333333333333335,
+   "unit": "deg",
+   "basis": "belt stretch not included",
+   "limit": "",
+   "verdict": ""
+  }
+ ],
+ "plant": {
+  "m1": 0.22986978701380625,
+  "m2": 0.0865972865541222,
+  "lc1": 0.05083069333429123,
+  "lc2": 0.013399341906472103,
+  "I1": 0.0008088132521198017,
+  "I2": 7.977008248774114e-05,
+  "J1": 0.003334174593149616,
+  "J2": 0.0003631021331645639,
+  "h": 0.0001624485310995992,
+  "G1": 0.23355707613500937,
+  "G2": 0.011383000643479057,
+  "KT": 0.02297222222222222,
+  "ratio": 3.75,
+  "T5": 0.4091927083333333,
+  "Jq": 3.3657672774228403e-05,
+  "Jr_joint": 0.00023412630507982862,
+  "L1": 0.14,
+  "L2": 0.11
+ }
+}

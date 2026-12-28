@@ -5,27 +5,27 @@
 import csv
 import json
 import pathlib
-import re
+import sys
 import unittest
 
 HERE = pathlib.Path(__file__).parent
-CABLES = HERE / "../generated/cables.md"  # Lengths, generated from the 3D model.
+sys.path.insert(0, str(HERE / "../odrive"))
+import setup_odrive  # noqa: E402
 
 # Raspberry Pi header, only the pins that are used here.
-PI = {2: "5V", 4: "5V", 6: "GND", 14: "GND", 17: "3V3", 19: "SPI0_MOSI", 20: "GND",
-      21: "SPI0_MISO", 23: "SPI0_SCLK", 24: "SPI0_CE0", 37: "GPIO26", 39: "GND"}
-# Header pins that the CAN board drives or listens to: SPI1, its three chip selects, two interrupts.
-CAN_HAT_PINS = {35, 38, 40, 12, 11, 36, 15, 33}
+PI = {4: "5V", 6: "GND", 37: "GPIO26", 39: "GND"}
+# Header pins that the CAN board drives or listens to in its default setting (SPI0, CE0, GPIO25) and
+# its RS485 half (UART, GPIO4). The board itself takes power from pins 1, 2, 6 and others.
+CAN_HAT_PINS = {19, 21, 23, 24, 22, 8, 10, 7}
 # ODrive J3, from the Makerbase 3.6 schematic.
-J3 = {1: "3V3", 2: "GND", 3: "CAN_H", 4: "CAN_L", 5: "GND", 6: "AVCC", 7: "AGND", 8: "SCK",
-      9: "MISO", 10: "MOSI", 13: "GPIO3", 14: "GPIO4", 16: "GPIO6", 19: "GND", 20: "GND"}
+J3 = {1: "3V3", 2: "GND", 3: "CAN_L", 4: "CAN_H", 5: "GND", 6: "AVCC", 7: "AGND", 8: "SCK",
+      9: "MISO", 12: "GPIO2", 13: "GPIO3", 14: "GPIO4", 16: "GPIO6"}
 SIGNALS = {  # What the signal column must meet at a Pi or J3 pin.
-    "5 V": {"5V"}, "3.3 V": {"3V3"}, "0 V Pi": {"GND"}, "0 V drive": {"GND"},
-    "CAN ground": {"GND"}, "clock": {"SPI0_SCLK", "SCK"}, "data in": {"SPI0_MOSI", "MOSI"},
-    "data out": {"SPI0_MISO", "MISO"}, "chip select": {"SPI0_CE0", "GPIO4"},
-    "stop to Pi": {"GPIO26"}, "pull-up": {"GPIO26"}, "stop to drive": {"GPIO6"},
-    "motor temperature": {"GPIO3"}, "3.3 V analog": {"AVCC"}, "analog ground": {"AGND"},
-    "CAN high": {"CAN_H"}, "CAN low": {"CAN_L"}}
+    "5 V": {"5V"}, "3.3 V": {"3V3"}, "0 V": {"GND"}, "shield": {"GND"}, "clock": {"SCK"},
+    "data out": {"MISO"}, "chip select 1": {"GPIO4"}, "chip select 2": {"GPIO6"},
+    "stop to Pi": {"GPIO26"}, "temperature 1": {"GPIO3"}, "temperature 2": {"GPIO2"},
+    "3.3 V analog": {"AVCC"}, "CAN high": {"CAN_H"}, "CAN low": {"CAN_L"},
+    "3.3 kohm to analog ground": {"GPIO3", "GPIO2", "AGND"}}
 
 
 def rows(name):
@@ -44,6 +44,22 @@ class WiringTest(unittest.TestCase):
                 if end.startswith(block + ":"):
                     yield int(end.split(":")[1]), wire["signal"]
 
+    def reach(self, start, without=()):
+        """Terminals joined to one, through wires and through closed contacts and passive parts."""
+        inner = [("RELAY:30", "RELAY:87"), ("FUSE:in", "FUSE:out"), ("NTC:1", "NTC:2"),
+                 ("STOP:11", "STOP:12"), ("CUTOUT:1", "CUTOUT:2")]
+        links = [(w["from"], w["to"]) for w in self.wires if w["id"] != "S5"]
+        links += [pair for pair in inner if pair not in without]
+        found, todo = {start}, [start]
+        while todo:
+            here = todo.pop()
+            for a, b in links:
+                for near, far in ((a, b), (b, a)):
+                    if near == here and far not in found:
+                        found.add(far)
+                        todo.append(far)
+        return found
+
     def test_each_wire_has_its_own_id(self):
         ids = [wire["id"] for wire in self.wires]
         self.assertEqual(len(ids), len(set(ids)))
@@ -56,60 +72,48 @@ class WiringTest(unittest.TestCase):
     def test_no_pin_is_shared_with_the_can_board(self):
         self.assertFalse({pin for pin, _ in self.ends("PI")} & CAN_HAT_PINS)
 
-    def test_terminals_are_not_overfilled(self):
-        shared = {"W1": 3, "W2": 5, "W3": 3, "PSU:FG": 2, "STUD": 4, "U5:+Vo": 2, "U5:-Vo": 2, "PI:37": 2}
-        used = {}
-        for wire in self.wires:
-            for end in (wire["from"], wire["to"]):
-                used[end] = used.get(end, 0) + 1
-        for end, count in used.items():
-            on_own_board = end.split(":")[0] in ("A", "B", "SHOULDER")
-            if not on_own_board:
-                self.assertLessEqual(count, shared.get(end, 1), end)
+    def test_plus_and_minus_never_meet(self):
+        plus = self.reach("JACK:+")
+        self.assertIn("ODRIVE:DC+", plus)
+        self.assertIn("CONVERTER:in+", plus)
+        self.assertNotIn("JACK:-", plus)
+        self.assertTrue({"ODRIVE:DC-", "CONVERTER:in-", "RELAY:85"} <= self.reach("JACK:-"))
+        self.assertNotIn("PI:4", plus)
 
-    def test_the_two_grounds_never_meet(self):
-        """The Pi and the drive are isolated from each other; only the CAN board sees both."""
-        parent = {}
+    def test_everything_on_24_v_is_behind_the_fuse(self):
+        self.assertEqual(self.reach("JACK:+", without=[("FUSE:in", "FUSE:out")]),
+                         {"JACK:+", "FUSE:in"})
 
-        def find(node):
-            while parent.setdefault(node, node) != node:
-                node = parent[node]
-            return node
+    def test_stop_button_and_hot_resistor_each_cut_the_relay_coil(self):
+        for contact in (("STOP:11", "STOP:12"), ("CUTOUT:1", "CUTOUT:2")):
+            self.assertNotIn("RELAY:86", self.reach("JACK:+", without=[contact]))
+        self.assertNotIn("ODRIVE:DC+", self.reach("JACK:+", without=[("RELAY:30", "RELAY:87")]))
 
-        for wire in self.wires:
-            parent[find(wire["from"])] = find(wire["to"])
-        self.assertNotEqual(find("PI:39"), find("ODRIVE:DC-"))
-        self.assertNotEqual(find("PI:39"), find("J3:5"))
-        self.assertNotEqual(find("PSU:FG"), find("PSU:-V"))
-
-    def test_stop_button_opens_three_separate_circuits(self):
-        contacts = {wire["to"] for wire in self.wires} | {wire["from"] for wire in self.wires}
-        self.assertEqual({c for c in contacts if c.startswith("STOP:")},
-                         {f"STOP:{n}{side}" for n in (1, 2, 3) for side in "ab"})
+    def test_the_pi_keeps_its_supply_when_the_relay_opens(self):
+        self.assertIn("CONVERTER:in+", self.reach("JACK:+", without=[("RELAY:30", "RELAY:87")]))
 
     def test_software_uses_the_same_pins(self):
         config = json.loads((HERE / "../../config/drive.json").read_text(encoding="utf-8"))
         self.assertEqual(f"GPIO{config['stop_button']['gpio_line']}", PI[37])
-        self.assertEqual(config["elbow_encoder"]["spi_device"], "/dev/spidev0.0")
-        setup = (HERE / "../odrive/setup_odrive.py").read_text(encoding="utf-8")
-        for setting, pin in (("abs_spi_cs_gpio_pin", 14), ("min_endstop.config.gpio_num", 16),
-                             (r"thermistor\}\.config\.gpio_pin", 13)):
-            number = re.search(setting + r'": (\d+)', setup).group(1)
-            self.assertEqual(f"GPIO{number}", J3[pin])
+        self.assertFalse(config["stop_button"]["normally_closed"])  # Contact 13-14 is normally open.
+        self.assertEqual([a["node"] for a in setup_odrive.AXES.values()],
+                         config["odrive"]["node_ids"])
+        for number, axis in enumerate(setup_odrive.AXES.values(), 1):
+            for what, key in (("chip select", "chip_select"), ("temperature", "thermistor")):
+                pins = {pin for pin, signal in self.ends("J3") if signal == f"{what} {number}"}
+                self.assertEqual({J3[pin] for pin in pins}, {f"GPIO{axis[key]}"})
 
-    @unittest.skipUnless(CABLES.exists(), "the 3D model has no cable list")
     def test_cable_names_match_the_3d_model(self):
-        table = CABLES.read_text(encoding="utf-8")
-        drawn = set(re.findall(r"^\| ([\w]+) \|", table, re.MULTILINE)) - {"Cable"}
-        named = {name for wire in self.wires for name in wire["cable"].split(" + ") if name}
-        self.assertEqual(named, drawn - {"network"})  # The network cable is a finished patch cable.
+        drawn = {cable["id"] for cable in rows("cables.csv")}
+        self.assertEqual({wire["cable"] for wire in self.wires if wire["cable"]}, drawn)
 
     def test_blocks_in_the_wire_list_are_in_the_parts_list(self):
         parts = {ref for part in rows("../parts.csv") for ref in part["ref"].split("/")}
-        own = {"J3", "PANEL", "DOOR"}  # The drive's connector and two metal parts of the box.
         for wire in self.wires:
             for end in (wire["from"], wire["to"]):
-                self.assertIn(end.split(":")[0], parts | own)
+                block = end.split(":")[0]
+                if not (block == "J3" or block.startswith("W")):  # The drive's connector; a cable.
+                    self.assertIn(block, parts)
 
 
 if __name__ == "__main__":

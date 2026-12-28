@@ -11,20 +11,18 @@
 
 namespace pendulum {
 
-/// The double pendulum and the limits of its motor and cables.
+/// The double pendulum and the limits of its drives.
 struct Rig {
-    DoublePendulumParameters pendulum;  ///< Physical parameters, with the rotor in the upper link.
+    DoublePendulumParameters pendulum;  ///< Physical parameters, rotors and pulleys included.
     double lower_length;                ///< Elbow to the end of the lower link [m].
-    TorqueLimits<1> torque_limits;      ///< Largest motor torque [N m].
-    double velocity_limit;              ///< Largest allowed speed of the shoulder [rad/s].
-    double shoulder_travel;             ///< Turn from hanging that the cables allow [rad].
+    double gear_ratio;                  ///< Motor turns per turn of its link.
+    double torque_constant;             ///< Of both motors [N m/A].
+    TorqueLimits<2> torque_limits;      ///< Largest torque of each drive, at its link [N m].
+    double velocity_limit;              ///< Largest allowed speed of either link [rad/s].
 };
 
 /**
  * @brief Reads a rig from a JSON file such as hardware/generated/plant_parameters.json.
- *
- * The rotor of the motor turns with the upper link, so its inertia is added to that link.
- *
  * @throws std::runtime_error if the file cannot be read or a value is missing.
  * @throws std::invalid_argument if a value is not physical.
  */

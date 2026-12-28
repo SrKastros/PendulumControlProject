@@ -3,155 +3,145 @@
 #include <algorithm>
 #include <cmath>
 #include <stdexcept>
-
-#include "pendulum/types.hpp"
+#include <utility>
 
 namespace pendulum::hw {
 namespace {
 
-double offUpright(double angle) { return wrapAngle(angle - kPi); }
-
 bool stale(Micros now, Micros stamp, Micros limit) { return stamp < 0 || now - stamp > limit; }
+
+constexpr std::array<std::uint32_t, kMotors> kWhere = {kAxisUpper, kAxisLower};
+
+/// Adds a fault of one axis together with the bit that names the axis.
+void raise(std::uint32_t& faults, bool condition, std::uint32_t fault, std::size_t axis) {
+    if (condition) {
+        faults |= fault | kWhere.at(axis);
+    }
+}
 
 }  // namespace
 
 std::string faultNames(std::uint32_t faults) {
-    static const char* const names[] = {
-        "EstopOpen",        "HeartbeatLost", "MotorAngleLost",  "DriveError",       "DriveNotArmed",
-        "ElbowEncoderLost", "Magnet",        "ElbowSpeedLimit", "AngleLimit",       "SpeedLimit",
-        "BusVoltage",       "LoopOverrun",   "BadCommand",      "ArmTimeout",       "EncoderFrozen",
-        "OperatorStop",     "OperatorLost",  "ForeignSender",   "RestCheckMissing", "TurnsUnknown",
-        "EncoderDrift"};
+    static constexpr std::array<std::pair<std::uint32_t, const char*>, 20> kNames = {{
+        {kEstopOpen, "EstopOpen"},           {kHeartbeatLost, "HeartbeatLost"},
+        {kMotorAngleLost, "MotorAngleLost"}, {kDriveError, "DriveError"},
+        {kDriveNotArmed, "DriveNotArmed"},   {kEncoderJump, "EncoderJump"},
+        {kEncoderFrozen, "EncoderFrozen"},   {kSpeedLimit, "SpeedLimit"},
+        {kOffReference, "OffReference"},     {kBusVoltage, "BusVoltage"},
+        {kLoopOverrun, "LoopOverrun"},       {kBadCommand, "BadCommand"},
+        {kArmTimeout, "ArmTimeout"},         {kOperatorStop, "OperatorStop"},
+        {kOperatorLost, "OperatorLost"},     {kForeignSender, "ForeignSender"},
+        {kHomeUnknown, "HomeUnknown"},       {kNotHanging, "NotHanging"},
+        {kAxisUpper, "AxisUpper"},           {kAxisLower, "AxisLower"},
+    }};
     std::string text;
-    for (std::size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-        if (faults & (1u << i)) {
-            text += (text.empty() ? "" : "+") + std::string(names[i]);
+    for (const auto& [bit, name] : kNames) {
+        if ((faults & bit) != 0) {
+            text += (text.empty() ? "" : "+") + std::string(name);
         }
     }
     return text.empty() ? "none" : text;
 }
 
-SafetySupervisor::SafetySupervisor(const SafetyConfig& config)
-    : cfg_(config), rest_(config.rest_shoulder, config.rest_lower, config.rest_time) {
-    if (!(cfg_.shoulder_travel > 0.0) || !(cfg_.balance_window >= 0.0) ||
-        !(cfg_.shoulder_speed > 0.0) || !(cfg_.elbow_speed > 0.0) || !(cfg_.lean_filter > 0.0) ||
-        !(cfg_.lean_limit > 0.0)) {
-        throw std::invalid_argument("SafetyConfig: limits must be positive");
+SafetySupervisor::SafetySupervisor(const SafetyConfig& config) : cfg_(config) {
+    for (const double limit :
+         {cfg_.gear_ratio, cfg_.home_step, cfg_.home_tolerance, cfg_.link_speed, cfg_.motor_jump,
+          cfg_.off_reference, cfg_.torque_limit, cfg_.torque_rate, cfg_.speed_filter}) {
+        if (!(limit > 0.0)) {
+            throw std::invalid_argument("SafetyConfig: limits must be positive");
+        }
+    }
+    if (cfg_.home_tolerance * cfg_.gear_ratio >= 0.5 * cfg_.home_step) {
+        throw std::invalid_argument("SafetyConfig: home_tolerance cannot tell the angles apart");
     }
 }
 
-void SafetySupervisor::Joint::add(double wrapped, Micros time, double filter) {
+Vector<2> SafetySupervisor::angles() const {
+    return Vector<2>(motors_[0].angle - home_[0], motors_[1].angle - home_[1]) / cfg_.gear_ratio;
+}
+
+Vector<2> SafetySupervisor::speeds() const {
+    return Vector<2>(motors_[0].speed, motors_[1].speed) / cfg_.gear_ratio;
+}
+
+void SafetySupervisor::Motor::add(double wrapped, Micros time, double filter) {
     if (time == stamp) {
         return;
     }
     if (stamp < 0) {
         angle = wrapped;
     } else {
-        const double delta = wrapAngle(wrapped - angle);
+        jump = wrapAngle(wrapped - angle);
         const double span = static_cast<double>(time - stamp) * 1e-6;
-        angle += delta;
-        speed += (delta / span - speed) * span / (filter + span);
+        angle += jump;
+        speed += (jump / span - speed) * span / (filter + span);
         repeats = wrapped == reading ? repeats + 1 : 0;
     }
     reading = wrapped;
     stamp = time;
 }
 
+void SafetySupervisor::home() {
+    homed_ = true;
+    askew_ = kNone;
+    for (std::size_t i = 0; i < kMotors; ++i) {
+        // The encoder zero is one of the angles at which the link hangs; the others follow it.
+        const double motor = motors_.at(i).angle;
+        home_.at(i) = cfg_.home_step * std::round(motor / cfg_.home_step);
+        const double askew = (motor - home_.at(i)) / cfg_.gear_ratio;
+        raise(askew_, std::abs(askew) > cfg_.home_tolerance, kNotHanging, i);
+    }
+    homed_ = askew_ == kNone;
+}
+
 void SafetySupervisor::updateAngles(const SupervisorInput& in) {
-    if (stale(in.now, in.drive.angle_time, cfg_.turns_timeout)) {
-        turns_known_ = false;
+    bool heard = true;
+    for (std::size_t i = 0; i < kMotors; ++i) {
+        const AxisFeedback& axis = in.drive.axes.at(i);
+        Motor& motor = motors_.at(i);
+        heard = heard && !stale(in.now, axis.angle_time, cfg_.home_timeout) &&
+                (motor.stamp < 0 || axis.angle_time - motor.stamp <= cfg_.home_timeout);
+        if (axis.angle_time >= 0 && std::isfinite(axis.motor_angle)) {
+            motor.add(axis.motor_angle, axis.angle_time, cfg_.speed_filter);
+        }
     }
-    if (in.drive.angle_time >= 0) {
-        turns_known_ = turns_known_ && in.drive.angle_time - shoulder_.stamp <= cfg_.turns_timeout;
-        shoulder_.add(in.drive.motor_angle, in.drive.angle_time, cfg_.speed_filter);
+    homed_ = homed_ && heard;
+    if (in.hanging_confirmed) {
+        confirmed_ = in.now;
     }
-    if (in.cable_checked) {
-        cable_checked_ = in.now;
-    }
-    // The first angle may arrive some cycles after the operator's answer.
-    if (mode_ == Mode::Disarmed && !stale(in.now, cable_checked_, cfg_.turns_timeout) &&
-        !stale(in.now, in.drive.angle_time, cfg_.angle_timeout)) {
-        cable_checked_ = -1;
-        turns_known_ = true;
-        shoulder_.angle = wrapAngle(shoulder_.angle);
-    }
-    bool good = in.elbow.valid && std::isfinite(in.elbow.angle);
-    if (good) {
-        const double before = last_elbow_.value_or(in.elbow.angle);
-        last_elbow_ = in.elbow.angle;
-        good = std::abs(wrapAngle(in.elbow.angle - before)) <= cfg_.elbow_jump;
-    }
-    bad_elbow_ = good ? 0 : bad_elbow_ + 1;
-    bad_magnet_ = good && !in.elbow.magnet_ok ? bad_magnet_ + 1 : 0;
-    if (good) {
-        elbow_.add(in.elbow.angle, in.now, cfg_.speed_filter);
-    }
-    if (mode_ == Mode::Disarmed && good && shoulder_.stamp >= 0) {
-        rest_.add(shoulder_.angle, elbow_.angle, in.now);
+    // The first angles may arrive some cycles after the operator's answer.
+    if (mode_ == Mode::Disarmed && heard && !stale(in.now, confirmed_, cfg_.home_timeout) &&
+        speeds().cwiseAbs().maxCoeff() < cfg_.arming_speed) {
+        confirmed_ = -1;
+        home();
     }
 }
 
-void SafetySupervisor::updateLean() {
-    const double lower = offUpright(shoulder_.angle + elbow_.angle);
-    if (mode_ != Mode::Active || gap_ <= 0 ||
-        std::max(std::abs(offUpright(shoulder_.angle)), std::abs(lower)) > cfg_.lean_window) {
-        lean_ = 0.0;
-        return;
-    }
-    const double span = static_cast<double>(gap_) * 1e-6;
-    lean_ += (lower - lean_) * span / (cfg_.lean_filter + span);
-}
-
-std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
+std::uint32_t SafetySupervisor::check(const SupervisorInput& in) const {
     std::uint32_t f = kNone;
-    const DriveFeedback& d = in.drive;
-
-    if (!in.estop_closed) {
+    if (!in.estop_released) {
         f |= kEstopOpen;
     }
     if (!in.operator_present) {
         f |= kOperatorLost;
     }
-    if (stale(in.now, d.heartbeat_time, cfg_.heartbeat_timeout)) {
-        f |= kHeartbeatLost;
-    }
-    if (stale(in.now, d.angle_time, cfg_.angle_timeout)) {
-        f |= kMotorAngleLost;
-    }
-    if (d.axis_error != 0 || d.subsystem_error) {
-        f |= kDriveError;
-    }
-    if (d.foreign_sender) {
+    if (in.drive.foreign_sender) {
         f |= kForeignSender;
     }
-    if (elbow_.stamp < 0 || bad_elbow_ >= cfg_.bad_samples) {
-        f |= kElbowEncoderLost;
-    }
-    if (bad_magnet_ >= cfg_.bad_samples) {
-        f |= kMagnet;
-    }
-    if (shoulder_.repeats >= cfg_.frozen_samples || elbow_.repeats >= cfg_.frozen_samples) {
-        f |= kEncoderFrozen;
-    }
-
-    const double off_upright = std::max(std::abs(offUpright(shoulder_.angle)),
-                                        std::abs(offUpright(shoulder_.angle + elbow_.angle)));
-    if (std::abs(shoulder_.angle) > cfg_.shoulder_travel ||
-        (cfg_.balance_window > 0.0 && off_upright > cfg_.balance_window)) {
-        f |= kAngleLimit;
-    }
-    if (std::abs(shoulder_.speed) > cfg_.shoulder_speed) {
-        f |= kSpeedLimit;
-    }
-    if (std::abs(elbow_.speed) > cfg_.elbow_speed) {
-        f |= kElbowSpeedLimit;
-    }
-    if (std::abs(lean_) > cfg_.lean_limit) {
-        f |= kEncoderDrift;
-    }
-    if (stale(in.now, d.bus_time, cfg_.bus_timeout) ||
-        !(d.bus_voltage >= cfg_.bus_min && d.bus_voltage <= cfg_.bus_max)) {
+    if (stale(in.now, in.drive.bus_time, cfg_.bus_timeout) ||
+        !(in.drive.bus_voltage >= cfg_.bus_min && in.drive.bus_voltage <= cfg_.bus_max)) {
         f |= kBusVoltage;
+    }
+    const Vector<2> speed = speeds();
+    for (std::size_t i = 0; i < kMotors; ++i) {
+        const AxisFeedback& axis = in.drive.axes.at(i);
+        const Motor& motor = motors_.at(i);
+        raise(f, stale(in.now, axis.heartbeat_time, cfg_.heartbeat_timeout), kHeartbeatLost, i);
+        raise(f, stale(in.now, axis.angle_time, cfg_.angle_timeout), kMotorAngleLost, i);
+        raise(f, axis.axis_error != 0 || axis.subsystem_error, kDriveError, i);
+        raise(f, std::abs(motor.jump) > cfg_.motor_jump, kEncoderJump, i);
+        raise(f, motor.repeats >= cfg_.frozen_samples, kEncoderFrozen, i);
+        raise(f, std::abs(speed(static_cast<Eigen::Index>(i))) > cfg_.link_speed, kSpeedLimit, i);
     }
     return f;
 }
@@ -159,9 +149,9 @@ std::uint32_t SafetySupervisor::check(const SupervisorInput& in) {
 SupervisorOutput SafetySupervisor::trip(std::uint32_t faults) {
     faults_ |= faults;
     mode_ = Mode::Fault;
-    torque_ = 0.0;
+    torque_.setZero();
     estop_sent_ = 1;
-    return {DriveAction::Estop, 0.0};
+    return {DriveAction::Estop, torque_};
 }
 
 void SafetySupervisor::observe(const SupervisorInput& in) {
@@ -174,13 +164,13 @@ void SafetySupervisor::observe(const SupervisorInput& in) {
 
     input_ = in;
     updateAngles(in);
-    updateLean();
     now_bad_ = check(in);
 }
 
-SupervisorOutput SafetySupervisor::decide(double requested_torque) {
+SupervisorOutput SafetySupervisor::decide(const ControlRequest& request) {
     const SupervisorInput& in = input_;
     const std::uint32_t now_bad = now_bad_;
+    const Vector<2> zero = Vector<2>::Zero();
     const bool overrun = gap_ <= 0 || gap_ > cfg_.max_period;
     if (in.stop_request && mode_ != Mode::Fault) {
         return trip(kOperatorStop | now_bad);
@@ -189,26 +179,24 @@ SupervisorOutput SafetySupervisor::decide(double requested_torque) {
     switch (mode_) {
         case Mode::Disarmed:
             // Faults are only shown here. They block arming and clear by themselves.
-            faults_ = now_bad | (rest_.passed() ? kNone : kRestCheckMissing) |
-                      (turns_known_ ? kNone : kTurnsUnknown);
+            faults_ = now_bad | (homed_ ? kNone : kHomeUnknown | askew_);
             // A drive whose watchdog ran out before this program started needs this to recover.
-            if (reset_edge_ && in.estop_closed && now_bad != kNone) {
+            if (reset_edge_ && in.estop_released && now_bad != kNone) {
                 mode_ = Mode::Recovering;
                 mode_since_ = in.now;
-                return {DriveAction::ClearErrors, 0.0};
+                return {DriveAction::ClearErrors, zero};
             }
-            if (arm_edge_ && faults_ == kNone && std::abs(shoulder_.speed) < cfg_.arming_speed &&
-                std::abs(elbow_.speed) < cfg_.arming_speed) {
+            if (arm_edge_ && faults_ == kNone &&
+                speeds().cwiseAbs().maxCoeff() < cfg_.arming_speed) {
                 mode_ = Mode::Arming;
                 mode_since_ = in.now;
                 zero_sent_ = 0;
-                rest_.requireAgain();
             }
-            return {DriveAction::Torque, 0.0};
+            return {DriveAction::Torque, zero};
 
-        case Mode::Arming:
-            if (now_bad != kNone || overrun) {
-                return trip(now_bad | (overrun ? kLoopOverrun : 0u));
+        case Mode::Arming: {
+            if (now_bad != kNone || overrun || !homed_) {
+                return trip(now_bad | (overrun ? kLoopOverrun : 0U) | (homed_ ? 0U : kHomeUnknown));
             }
             if (in.now - mode_since_ > cfg_.arm_timeout) {
                 return trip(kArmTimeout);
@@ -216,63 +204,69 @@ SupervisorOutput SafetySupervisor::decide(double requested_torque) {
             // The drive keeps its last torque input across arming, so zero it first.
             if (zero_sent_ < cfg_.zero_torque_cycles) {
                 ++zero_sent_;
-                return {DriveAction::Torque, 0.0};
+                return {DriveAction::Torque, zero};
             }
             if (zero_sent_ == cfg_.zero_torque_cycles) {
                 ++zero_sent_;
-                return {DriveAction::EnterClosedLoop, 0.0};
+                return {DriveAction::EnterClosedLoop, zero};
             }
-            if (in.drive.state == AxisState::ClosedLoop) {
+            if (std::all_of(in.drive.axes.begin(), in.drive.axes.end(),
+                            [](const auto& axis) { return axis.state == AxisState::ClosedLoop; })) {
                 mode_ = Mode::Active;
-                torque_ = 0.0;
+                torque_.setZero();
             }
-            return {DriveAction::Torque, 0.0};
+            return {DriveAction::Torque, zero};
+        }
 
         case Mode::Active: {
             std::uint32_t f = now_bad;
             if (overrun) {
                 f |= kLoopOverrun;
             }
-            if (in.drive.state != AxisState::ClosedLoop) {
-                f |= kDriveNotArmed;
+            if (!homed_) {
+                f |= kHomeUnknown;
             }
-            if (!std::isfinite(requested_torque)) {
-                f |= kBadCommand;
+            const Vector<2> off = angles() - request.reference;
+            for (std::size_t i = 0; i < kMotors; ++i) {
+                const auto k = static_cast<Eigen::Index>(i);
+                raise(f, in.drive.axes.at(i).state != AxisState::ClosedLoop, kDriveNotArmed, i);
+                raise(f, !std::isfinite(request.torque(k)), kBadCommand, i);
+                raise(f, !(std::abs(off(k)) <= cfg_.off_reference), kOffReference, i);
             }
             if (f != kNone) {
                 return trip(f);
             }
-            const double target =
-                std::clamp(requested_torque, -cfg_.torque_limit, cfg_.torque_limit);
-            const double max_step = cfg_.torque_rate * static_cast<double>(gap_) * 1e-6;
-            torque_ += std::clamp(target - torque_, -max_step, max_step);
+            const double step = cfg_.torque_rate * static_cast<double>(gap_) * 1e-6;
+            for (Eigen::Index k = 0; k < 2; ++k) {
+                const double target =
+                    std::clamp(request.torque(k), -cfg_.torque_limit, cfg_.torque_limit);
+                torque_(k) += std::clamp(target - torque_(k), -step, step);
+            }
             return {DriveAction::Torque, torque_};
         }
 
         case Mode::Fault:
             if (estop_sent_ < cfg_.estop_repeats) {
                 ++estop_sent_;
-                return {DriveAction::Estop, 0.0};
+                return {DriveAction::Estop, zero};
             }
-            if (reset_edge_ && in.estop_closed) {
+            if (reset_edge_ && in.estop_released) {
                 mode_ = Mode::Recovering;
                 mode_since_ = in.now;
-                return {DriveAction::ClearErrors, 0.0};
+                return {DriveAction::ClearErrors, zero};
             }
-            return {DriveAction::Silent, 0.0};
+            return {DriveAction::Silent, zero};
 
         case Mode::Recovering:
-            // Fallen links lie outside a balance window. That blocks arming but not the reset,
-            // because they have to hang for the next rest check anyway.
-            if ((now_bad & ~static_cast<std::uint32_t>(kAngleLimit)) == kNone) {
+            if (now_bad == kNone) {
                 faults_ = kNone;
                 mode_ = Mode::Disarmed;
             } else if (in.now - mode_since_ > cfg_.recover_timeout) {
                 return trip(now_bad);
             }
-            return {DriveAction::Torque, 0.0};
+            return {DriveAction::Torque, zero};
     }
-    return {DriveAction::Estop, 0.0};
+    return {DriveAction::Estop, zero};
 }
 
 }  // namespace pendulum::hw

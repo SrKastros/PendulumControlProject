@@ -70,7 +70,8 @@ double lagrangian(const DoublePendulumParameters& p, const Vector<2>& q, const V
     const double y1 = -p.upper.com_distance * std::cos(q(0));
     const double y2 = -p.upper_length * std::cos(q(0)) - p.lower.com_distance * std::cos(q(1));
     return 0.5 * p.upper.mass * v1.squaredNorm() + 0.5 * p.lower.mass * v2.squaredNorm() +
-           0.5 * p.upper.com_inertia * w(0) * w(0) + 0.5 * p.lower.com_inertia * w(1) * w(1) -
+           0.5 * (p.upper.com_inertia + p.upper.drive_inertia) * w(0) * w(0) +
+           0.5 * (p.lower.com_inertia + p.lower.drive_inertia) * w(1) * w(1) -
            p.gravity * (p.upper.mass * y1 + p.lower.mass * y2);
 }
 
@@ -81,10 +82,9 @@ TEST(DoublePendulum, SatisfiesTheEulerLagrangeEquations) {
     for (int trial = 0; trial < 50; ++trial) {
         const State state = 3.0 * State::Random();
         const Input torque = Input::Random();
-        const Vector<2> push = Vector<2>::Random();
         const Vector<2> q = state.head<2>();
         const Vector<2> w = state.tail<2>();
-        const Vector<2> acceleration = model.derivative(state, torque, push).tail<2>();
+        const Vector<2> acceleration = model.derivative(state, torque).tail<2>();
 
         const auto momentum = [&](const Vector<2>& angle, const Vector<2>& rate) {
             Vector<2> result;
@@ -103,18 +103,26 @@ TEST(DoublePendulum, SatisfiesTheEulerLagrangeEquations) {
             const Vector<2> d = h * Vector<2>::Unit(i);
             slope(i) = (lagrangian(p, q + d, w) - lagrangian(p, q - d, w)) / (2 * h);
         }
-        // The motor turns only the upper link. Elbow friction pushes the links in opposite
-        // directions.
-        const double elbow = p.lower.viscous_friction * (w(1) - w(0));
-        const Vector<2> force(torque(0) - p.upper.viscous_friction * w(0) + elbow, -elbow);
-        EXPECT_LT((momentum_rate - slope - force - push).norm(), 1e-5);
+        // Each drive stands on the base and turns the absolute angle of its own link.
+        const Vector<2> force(torque(0) - p.upper.viscous_friction * w(0),
+                              torque(1) - p.lower.viscous_friction * w(1));
+        EXPECT_LT((momentum_rate - slope - force).norm(), 1e-5);
     }
 }
 
-TEST(DoublePendulum, StandsUprightAndHangsWithoutTorque) {
+TEST(DoublePendulum, InverseUndoesTheForwardDynamics) {
     const DoublePendulum model(test::links());
-    const auto upright = DoublePendulum::upright();
-    EXPECT_LT(model.derivative(upright.state, upright.input).norm(), 1e-12);
+    for (int trial = 0; trial < 50; ++trial) {
+        const Reference motion{3.0 * Vector<2>::Random(), 3.0 * Vector<2>::Random(),
+                               20.0 * Vector<2>::Random()};
+        const Vector<2> acceleration =
+            model.derivative(motion.state(), model.inverse(motion)).tail<2>();
+        EXPECT_LT((acceleration - motion.acceleration).norm(), 1e-9);
+    }
+}
+
+TEST(DoublePendulum, HangsWithoutTorque) {
+    const DoublePendulum model(test::links());
     EXPECT_EQ(model.derivative(State::Zero(), Input::Zero()).norm(), 0.0);
 }
 

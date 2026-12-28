@@ -2,6 +2,7 @@
 
     python3 -m unittest discover -s hardware/odrive
 """
+import itertools
 import math
 import unittest
 
@@ -33,7 +34,7 @@ def board(firmware=(0, 5, 1), variant=24, volts=24.0, minor=6):
         "hw_version_variant": variant, "vbus_voltage": volts,
         "axis0.current_state": 1, "axis1.current_state": 1, "can.config.baud_rate": 250000,
         "can.set_baud_rate": None, "save_configuration": None, "reboot": None,
-        s.thermistor_path(firmware) + ".temperature": 21.0,
+        **{s.thermistor_path(axis, firmware) + ".temperature": 21.0 for axis in s.AXES},
     })
     node = Node(paths)
     calls = []
@@ -76,23 +77,39 @@ class SetupTest(unittest.TestCase):
             self.assertEqual(s.differences(node, wanted), [])
 
     def test_thermistor_polynomial_matches_the_sensor(self):
-        for celsius in range(0, 91, 5):
-            ohms = 10e3 * math.exp(3984 * (1 / (celsius + 273.15) - 1 / 298.15))
+        for celsius, b in itertools.product(range(0, 91, 5), (3950, 3984)):
+            ohms = 10e3 * math.exp(b * (1 / (celsius + 273.15) - 1 / 298.15))
             x = 3300 / (3300 + ohms)
             found = sum(c * x**i for i, c in enumerate(s.THERMISTOR_POLYNOMIAL))
-            self.assertAlmostEqual(found, celsius, delta=1.0)
+            self.assertAlmostEqual(found, celsius, delta=1.5)
 
     def test_broken_or_shorted_thermistor_is_refused(self):
         for firmware in ((0, 5, 1), (0, 5, 6)):
-            node, _ = board(firmware)
-            s.check_thermistor(node, firmware)
-            parent, leaf = s.resolve(node, s.thermistor_path(firmware) + ".temperature")
-            for celsius in (s.THERMISTOR_POLYNOMIAL[0], sum(s.THERMISTOR_POLYNOMIAL), math.nan):
-                setattr(parent, leaf, celsius)
-                with self.assertRaises(s.Refused):
-                    s.check_thermistor(node, firmware)
+            for axis in s.AXES:
+                node, _ = board(firmware)
+                s.check_thermistors(node, firmware)
+                parent, leaf = s.resolve(node, s.thermistor_path(axis, firmware) + ".temperature")
+                for celsius in (s.THERMISTOR_POLYNOMIAL[0], sum(s.THERMISTOR_POLYNOMIAL), math.nan):
+                    setattr(parent, leaf, celsius)
+                    with self.assertRaises(s.Refused):
+                        s.check_thermistors(node, firmware)
 
-    def test_nothing_starts_the_motor(self):
+    def test_both_axes_get_the_same_limits_and_their_own_pins(self):
+        for firmware in ((0, 5, 1), (0, 5, 6)):
+            wanted = s.settings(firmware, 2.0, "final", True)
+            different = {path.split(".", 1)[1] for path, value in wanted.items()
+                         if path.startswith("axis0.") and wanted["axis1." + path[6:]] != value}
+            self.assertTrue(all("node_id" in p or "gpio" in p or "bus_vi" in p for p in different),
+                            different)
+            self.assertEqual(len([p for p in different if "node_id" in p or "gpio" in p]), 3)
+
+    def test_speed_limit_lets_the_links_reach_the_trip_of_the_supervisor(self):
+        for current, speed in s.STAGES.values():
+            # The drive caps the torque at (limit - speed) * gain, even at rest.
+            self.assertGreater(speed * 0.10, current * 8.27 / 360)
+        self.assertGreater(s.STAGES["final"][1] * 2 * math.pi / 3.75, 16.0)
+
+    def test_nothing_starts_a_motor(self):
         for firmware in ((0, 5, 1), (0, 5, 6)):
             for path, value in s.settings(firmware, 2.0, "final", True).items():
                 self.assertNotIn("requested_state", path)

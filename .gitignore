@@ -6,3 +6,5 @@ compile_commands.json
 .idea/
 !hardware/electrical/*.csv
 !hardware/parts.csv
+!hardware/analysis/results/*.csv
+__pycache__/

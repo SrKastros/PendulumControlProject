@@ -1,0 +1,94 @@
+# Hand calculations
+
+Written by `calc.py`. Calculated, never measured.
+
+
+## Mass and gravity
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Link 1 with quill | 230 | g | CAD, printed solid |  |  |
+| Link 2 with elbow shaft and pulley | 86.6 | g | CAD, printed solid |  |  |
+| Gravity torque of link 1, horizontal | 0.234 | N m | (m1 lc1 + m2 L1) g |  |  |
+| Gravity torque of link 2, horizontal | 0.0114 | N m | m2 lc2 g |  |  |
+| J1 at the shoulder, with rotor | 0.00333 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
+| J2, link 2 with shaft, pulleys and rotor | 0.000363 | kg m2 | same |  |  |
+| Coupling m2 L1 lc2 | 0.000162 | kg m2 |  |  |  |
+
+## Motors and belts
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Torque constant | 0.023 | N m/A | 8.27 / KV, KV of the listing: measure it |  |  |
+| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.234 | ok |
+| Current that holds link 1 horizontal | 2.85 | A |  |  |  |
+| Copper loss of one motor at 5 A | 5.44 | W | 0.145 ohm per phase is an estimate |  |  |
+| Copper loss holding link 1 horizontal | 1.77 | W | same |  |  |
+| Motor speed at the joint speed limit | 358 | rpm | 10 rad/s at the joint |  |  |
+| Back EMF at that speed | 0.995 | V |  | below 21 V | ok |
+| Working pull of a motor belt at 5 A | 11.3 | N | motor torque / 10.19 mm | below 26.3 N | ok |
+| Working pull of the elbow belt at 5 A | 22.6 | N | joint torque / 19.10 mm | below 26.3 N | ok |
+| Tension to set in each span, motor belts | 10 | N | more than half of the working pull | at least 5.6 N | ok |
+| Tension to set in each span, elbow belt | 15 | N | same | at least 11.3 N | ok |
+| Teeth in mesh on the 32-tooth pulley | 11.7 | - | geometry | at least 6 | ok |
+| Tap frequency of the free span, motor belts | 284 | Hz | 8 g/m of belt is an estimate: weigh it |  |  |
+| Tap frequency of the free span, elbow belt | 155 | Hz | same |  |  |
+
+## Speed and energy
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Energy of a fall from upright | 0.49 | J | no friction |  |  |
+| Fastest free swing after that fall | 15.6 | rad/s | both links in line |  |  |
+| Energy at the speed trip | 0.515 | J | 16 rad/s, both links in line |  |  |
+| Speed of the tip at the trip | 4 | m/s | arm straight |  |  |
+| Bus voltage if the capacitors took that energy | 42.7 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
+
+## Steel shafts and bearings
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Inner shaft, 8 mm, belt pull at the shoulder | 6.21 | MPa | 30 N between bearings at -54 and 30 mm | below 150 MPa | ok |
+| Rear end of the inner shaft, belt pull | 3.58 | MPa | 20 N, 9 mm behind the bearing | below 150 MPa | ok |
+| Elbow shaft, 20 N sideways at the tip | 57.6 | MPa | 20 N x 110 mm; 7.3 mm left at the flat | below 150 MPa | ok |
+| Force on each elbow bearing in that case | 95.7 | N | bearings 23 mm apart | below 500 N (688, static rating about 500 to 600 N) | ok |
+| Force on each shoulder bearing in that case | 133 | N | 6705 bearings 37.5 mm apart | below 800 N (6705, static rating about 800 N) | ok |
+| Motor shaft, belt pull | 50.9 | MPa | 20 N, 16 mm in front of the assumed bearing | below 200 MPa | ok |
+
+## Screws and inserts
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Pull on each upper insert of the quill, hand case | 134 | N | 20 N x 250 mm over 18.7 mm, two screws | below 250 N (M3 insert in PETG, half of 500 N: check on the coupon) | ok |
+| Pull on each rear screw of the tower, hand case | 70.7 | N | 20 N forward, 410 mm above the deck | below 400 N (M4 insert) | ok |
+| Force that holds a cradle before it slides | 280 | N | 2 x M4 at 700 N, friction 0.2 | above 2 x 31 N | ok |
+| Torque the link 2 clamp holds without its flat | 1.6 | N m | M3 at 500 N, friction 0.2; the flat carries the rest | above 0.41 N m | ok |
+
+## Standing
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Mass of the whole robot | 5.75 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| Horizontal push at the shoulder that tips it backwards | 44.8 | N | about the rear end of the skids |  |  |
+| Horizontal push at the shoulder that tips it sideways | 19.9 | N | about a skid, front cross member ignored |  |  |
+| Largest centrifugal force at the trip speed | 6.39 | N | both links in line at 16 rad/s | below half of the sideways tipping push | ok |
+
+## Electricity
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Largest power into both motors | 19.5 | W | 5 A and 10 rad/s together |  |  |
+| Raspberry Pi, HAT and relay | 10.4 | W | 1.5 A at 5 V, converter 85 %, relay 1.6 W: estimates |  |  |
+| Current from the 24 V supply | 1.25 | A |  | below 5 A | ok |
+| Current through the inrush limiter when cold | 4.8 | A | 5 ohm | below the 40 A of the relay | ok |
+| Heat in the hot inrush limiter at 2 A | 1.2 | W | 0.3 ohm hot is an estimate: keep 15 mm from plastic |  |  |
+| Brake current at 27 V | 13.5 | A | 2 ohm | above the 0.7 A the motors can return | ok |
+| Voltage lost in 1.5 mm2 wire, 2 x 0.6 m, 5 A | 71.2 | mV |  |  |  |
+
+## Angles
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Joint angle for one motor turn | 96 | deg | the start position must be known within half of this |  |  |
+| Joint angle of one encoder step | 0.00586 | deg | 14 bits |  |  |
+| Joint error from 0.8 deg at the motor encoder | 0.213 | deg | belt stretch not included |  |  |

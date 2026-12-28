@@ -18,29 +18,16 @@ constexpr double kBusTimeConstant = 0.050;  // Guess: bus decay after the supply
 constexpr Micros kFrameDelay = 250;         // Guess: bus time plus both drivers.
 constexpr Micros kFrameTime = 125;          // One frame at 1 Mbit/s, rounded up.
 
-/// The pendulum with an outside torque on its links.
-struct Pushed {
-    using State = DoublePendulum::State;
-    using Input = DoublePendulum::Input;
-    const DoublePendulum& pendulum;
-    const Vector<2>& push;
-    State derivative(const State& state, const Input& torque) const {
-        return pendulum.derivative(state, torque, push);
-    }
-};
-
 double quantise(double angle) { return std::floor(angle / kCount) * kCount; }
 
 }  // namespace
 
 SimRig::SimRig(const DoublePendulum& pendulum, const DriveConfig& drive, const Vector<4>& start,
                unsigned seed)
-    : pendulum_(pendulum),
-      cfg_(drive),
-      rng_(seed),
-      state_(start),
-      drive_angle_(start(0)),
-      tracked_angle_(start(0)) {
+    : pendulum_(pendulum), cfg_(drive), rng_(seed), state_(start) {
+    for (std::size_t i = 0; i < kMotors; ++i) {
+        axes_.at(i).seen_angle = axes_.at(i).tracked_angle = motorAngle(i);
+    }
     rebootDrive();
 }
 
@@ -48,77 +35,75 @@ bool SimRig::chance(double probability) {
     return probability > 0.0 && std::uniform_real_distribution<>(0.0, 1.0)(rng_) < probability;
 }
 
-void SimRig::rebootDrive() {
-    armed_ = false;
-    axis_error_ = 0;
-    input_torque_ = 0.0;
-    spi_error_rate_ = 0.0;
-    watchdog_ = std::llround(cfg_.watchdog_timeout / kStep);
-    motor_torque_ = 0.0;
+double SimRig::motorAngle(std::size_t motor) const {
+    return motor_.gear_ratio *
+           (state_(static_cast<Eigen::Index>(motor)) + faults.axes.at(motor).belt_slip);
 }
 
-void SimRig::send(DriveAction action, double torque) {
+void SimRig::rebootDrive() {
+    for (Axis& axis : axes_) {
+        axis.armed = false;
+        axis.error = 0;
+        axis.input_torque = 0.0;
+        axis.spi_error_rate = 0.0;
+        axis.watchdog = std::llround(cfg_.watchdog_timeout / kStep);
+        axis.motor_torque = 0.0;
+    }
+}
+
+void SimRig::send(DriveAction action, const Vector<2>& torque) {
     Micros due = now_ + kFrameDelay;
-    const auto put = [&](Frame frame) {
+    const auto put = [&](std::size_t motor, Frame frame) {
         const bool stop = frame == Frame::Action && action == DriveAction::Estop;
         if (faults.to_drive_cut || (stop && faults.stop_frames_lost)) {
             return;
         }
         if (!chance(faults.frame_loss)) {
-            to_drive_.push_back({due, frame, action, torque});
+            to_drive_.push_back(
+                {due, motor, frame, action, torque(static_cast<Eigen::Index>(motor))});
         }
         due += kFrameTime;
     };
     if (action != DriveAction::Silent) {
-        put(Frame::Action);
+        put(0, Frame::Action);
+        put(1, Frame::Action);
     }
     if (cfg_.firmware == Firmware::V0_5_6) {
         return;
     }
     const FeedbackRequests ask = poller_.next(action, now_);
     if (ask.angle) {
-        put(Frame::AngleRequest);
+        put(0, Frame::AngleRequest);
+        put(1, Frame::AngleRequest);
     }
     if (ask.bus) {
-        put(Frame::BusRequest);
+        put(0, Frame::BusRequest);
     }
 }
 
 void SimRig::receive(const Command& c) {
-    watchdog_ = std::llround(cfg_.watchdog_timeout / kStep);  // Any frame feeds it.
+    Axis& axis = axes_.at(c.motor);
+    axis.watchdog = std::llround(cfg_.watchdog_timeout / kStep);  // Any frame feeds it.
     if (c.frame == Frame::AngleRequest) {
-        from_drive_.push_back({now_ + kFrameDelay, c.frame, wrapAngle(drive_angle_)});
+        from_drive_.push_back({now_ + kFrameDelay, c.motor, c.frame, wrapAngle(axis.seen_angle)});
         return;
     }
     if (c.frame == Frame::BusRequest) {
-        from_drive_.push_back({now_ + kFrameDelay, c.frame, bus_ + faults.bus_voltage_offset});
+        from_drive_.push_back(
+            {now_ + kFrameDelay, c.motor, c.frame, bus_ + faults.bus_voltage_offset});
         return;
     }
     if (c.action == DriveAction::Estop) {
-        axis_error_ |= kEstop;
+        axis.error |= kEstop;
     }
     if (c.action == DriveAction::ClearErrors) {
-        axis_error_ = 0;
-        spi_error_rate_ = 0.0;
+        axis.error = 0;
+        axis.spi_error_rate = 0.0;
     }
-    if (c.action == DriveAction::EnterClosedLoop && axis_error_ == 0) {
-        armed_ = true;
+    if (c.action == DriveAction::EnterClosedLoop && axis.error == 0) {
+        axis.armed = true;
     }
-    input_torque_ = c.torque;
-}
-
-ElbowSample SimRig::read() {
-    if (faults.elbow_encoder_open) {
-        return {};
-    }
-    const double angle = state_(1) - state_(0) + faults.elbow_magnet_slip;
-    if (faults.elbow_encoder_frozen && !was_frozen_elbow_) {
-        frozen_elbow_ = angle;
-    }
-    was_frozen_elbow_ = faults.elbow_encoder_frozen;
-    const double noise = std::normal_distribution<>(0.0, kNoise)(rng_);
-    const double source = faults.elbow_encoder_frozen ? frozen_elbow_ : angle + noise;
-    return {true, !faults.elbow_magnet_weak, wrapAngle(quantise(source))};
+    axis.input_torque = c.torque;
 }
 
 void SimRig::run(Micros duration) {
@@ -134,98 +119,102 @@ void SimRig::tick() {
         to_drive_.pop_front();
     }
     if (faults.foreign_polling) {
-        watchdog_ = std::llround(cfg_.watchdog_timeout / kStep);
+        for (Axis& axis : axes_) {
+            axis.watchdog = std::llround(cfg_.watchdog_timeout / kStep);
+        }
     }
 
-    const bool cut = faults.estop_pressed && faults.supply_cut_by_estop;
+    // The button opens the relay in the supply of the drive, whatever the programs do.
+    const bool cut = faults.estop_pressed;
     bus_ += ((cut ? 0.0 : 24.0) - bus_) * kStep / (cut ? kBusTimeConstant : 0.005);
 
-    driveTick();
+    axisTick(0);
+    axisTick(1);
 
     if (held) {
-        // The hand also brings the lower link in line with the upper one.
-        constexpr double kStraighten = 5.0;  // [1/s]
-        const double bend = wrapAngle(state_(1) - state_(0));
-        state_(2) = hand_speed;
-        state_(3) = hand_speed - kStraighten * bend;
-        state_.head<2>() += state_.tail<2>() * kStep;
+        state_.tail<2>() = hand_speed;
+        state_.head<2>() += hand_speed * kStep;
     } else {
-        state_ = rk4Step(Pushed{pendulum_, faults.push}, state_, Vector<1>(motor_torque_), kStep);
+        const Vector<2> torque =
+            motor_.gear_ratio * Vector<2>(axes_[0].motor_torque, axes_[1].motor_torque) +
+            faults.push;
+        const Vector<4> before = state_;
+        state_ = rk4Step(pendulum_, state_, torque, kStep);
+        for (Eigen::Index i = 0; i < 2; ++i) {
+            if (faults.axes.at(static_cast<std::size_t>(i)).blocked) {
+                state_(i) = before(i);
+                state_(i + 2) = 0.0;
+            }
+        }
     }
     publish();
 }
 
-void SimRig::driveTick() {
-    // Endstop input: 0.5.6 raises an error only on the change to pressed, 0.5.1 while pressed.
+void SimRig::axisTick(std::size_t motor) {
+    Axis& axis = axes_.at(motor);
+    const AxisFaults& fault = faults.axes.at(motor);
     const bool v051 = cfg_.firmware == Firmware::V0_5_1;
-    const bool pin = faults.estop_pressed && faults.estop_aux_to_drive;
-    endstop_time_ = pin ? endstop_time_ + kStep : 0.0;
-    const bool pressed = endstop_time_ >= cfg_.endstop_debounce;
-    if (pressed && (v051 || !endstop_)) {
-        axis_error_ |= kEndstop;
-    }
-    endstop_ = pressed;
 
-    if (watchdog_ > 0) {
-        --watchdog_;
+    if (axis.watchdog > 0) {
+        --axis.watchdog;
     } else {
-        axis_error_ |= kWatchdog;
+        axis.error |= kWatchdog;
     }
     const double volts = bus_ + faults.bus_voltage_offset;
     if (volts < cfg_.undervoltage || volts > cfg_.overvoltage) {
-        axis_error_ |= kMotorFailed;
+        axis.error |= kMotorFailed;
     }
     // Errors raised so far disarm now; encoder and controller errors below remove
     // their torque in the same cycle, as in the firmware.
-    if (axis_error_ != 0) {
-        armed_ = false;
+    if (axis.error != 0) {
+        axis.armed = false;
     }
 
     // Motor encoder as the drive sees it.
-    const bool good = !faults.motor_encoder_open && !chance(faults.motor_encoder_loss);
-    spi_error_rate_ += kStep * ((good ? 0.0 : 1.0) - spi_error_rate_);
-    if (spi_error_rate_ > (v051 ? 0.005 : 0.05)) {
-        axis_error_ |= kEncoderFailed;
+    const double angle = motorAngle(motor);
+    const bool good = !fault.encoder_open && !chance(fault.encoder_loss);
+    axis.spi_error_rate += kStep * ((good ? 0.0 : 1.0) - axis.spi_error_rate);
+    if (axis.spi_error_rate > (v051 ? 0.005 : 0.05)) {
+        axis.error |= kEncoderFailed;
     }
-    if (faults.motor_encoder_frozen && !was_frozen_motor_) {
-        frozen_motor_ = state_(0);
+    if (fault.encoder_frozen && !axis.was_frozen) {
+        axis.frozen = angle;
     }
-    was_frozen_motor_ = faults.motor_encoder_frozen;
+    axis.was_frozen = fault.encoder_frozen;
     if (good) {
-        double seen =
-            state_(0) + faults.motor_magnet_slip + std::normal_distribution<>(0.0, kNoise)(rng_);
-        if (faults.motor_encoder_frozen) {
-            seen = frozen_motor_;
+        double seen = angle + fault.magnet_slip + std::normal_distribution<>(0.0, kNoise)(rng_);
+        if (fault.encoder_frozen) {
+            seen = axis.frozen;
         }
-        if (faults.motor_encoder_zero) {
+        if (fault.encoder_zero) {
             seen = 0.0;
         }
-        drive_angle_ += wrapAngle(quantise(seen) - drive_angle_);
+        axis.seen_angle += wrapAngle(quantise(seen) - axis.seen_angle);
     }
     // Same tracking loop as Encoder::update().
-    tracked_angle_ += kStep * drive_speed_;
-    const double lag = drive_angle_ - tracked_angle_;
-    tracked_angle_ += kStep * kTrackerKp * lag;
-    drive_speed_ += kStep * kTrackerKi * lag;
+    axis.tracked_angle += kStep * axis.speed;
+    const double lag = axis.seen_angle - axis.tracked_angle;
+    axis.tracked_angle += kStep * kTrackerKp * lag;
+    axis.speed += kStep * kTrackerKi * lag;
 
-    const double turns = drive_speed_ / (2.0 * kPi);
+    const double turns = axis.speed / (2.0 * kPi);
     if (std::abs(turns) > cfg_.speed_limit * cfg_.speed_tolerance) {
-        axis_error_ |= kControllerFailed;
+        axis.error |= kControllerFailed;
     }
-    if (axis_error_ != 0) {
-        armed_ = false;
+    if (axis.error != 0) {
+        axis.armed = false;
     }
 
-    motor_torque_ = 0.0;
-    if (!armed_) {
+    axis.motor_torque = 0.0;
+    if (!axis.armed) {
         return;
     }
-    double torque = std::clamp(input_torque_, (-cfg_.speed_limit - turns) * cfg_.speed_gain,
+    double torque = std::clamp(axis.input_torque, (-cfg_.speed_limit - turns) * cfg_.speed_gain,
                                (cfg_.speed_limit - turns) * cfg_.speed_gain);
     const double limit = cfg_.current_limit * motor_.torque_constant;
     torque = std::clamp(torque, -limit, limit);
     // A wrong rotor angle turns torque current into field current, or reverses the torque.
-    motor_torque_ = torque * std::cos(motor_.pole_pairs * (state_(0) - drive_angle_));
+    axis.motor_torque = torque * std::cos(motor_.pole_pairs * (angle - axis.seen_angle));
 }
 
 void SimRig::publish() {
@@ -236,8 +225,8 @@ void SimRig::publish() {
             continue;
         }
         if (r.frame == Frame::AngleRequest) {
-            received_.angle_time = now_;
-            received_.motor_angle = r.value;
+            received_.axes.at(r.motor).angle_time = now_;
+            received_.axes.at(r.motor).motor_angle = r.value;
         } else {
             received_.bus_time = now_;
             received_.bus_voltage = r.value;
@@ -247,15 +236,19 @@ void SimRig::publish() {
         return;
     }
     const bool cyclic = cfg_.firmware == Firmware::V0_5_6;
-    if (cyclic && now_ % 2000 == 0 && !chance(faults.frame_loss)) {
-        received_.angle_time = now_;
-        received_.motor_angle = wrapAngle(drive_angle_);
-    }
-    if (now_ % 10000 == 0 && !faults.heartbeat_cut && !chance(faults.frame_loss)) {
-        received_.heartbeat_time = now_;
-        received_.axis_error = axis_error_;
-        received_.subsystem_error = (axis_error_ & (kEncoderFailed | kControllerFailed)) != 0;
-        received_.state = armed_ ? AxisState::ClosedLoop : AxisState::Idle;
+    for (std::size_t i = 0; i < kMotors; ++i) {
+        const Axis& axis = axes_.at(i);
+        AxisFeedback& received = received_.axes.at(i);
+        if (cyclic && now_ % 2000 == 0 && !chance(faults.frame_loss)) {
+            received.angle_time = now_;
+            received.motor_angle = wrapAngle(axis.seen_angle);
+        }
+        if (now_ % 10000 == 0 && !faults.heartbeat_cut && !chance(faults.frame_loss)) {
+            received.heartbeat_time = now_;
+            received.axis_error = axis.error;
+            received.subsystem_error = (axis.error & (kEncoderFailed | kControllerFailed)) != 0;
+            received.state = axis.armed ? AxisState::ClosedLoop : AxisState::Idle;
+        }
     }
     if (cyclic && now_ % 10000 == 5000 && !chance(faults.frame_loss)) {
         received_.bus_time = now_;

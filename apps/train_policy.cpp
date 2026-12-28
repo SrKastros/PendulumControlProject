@@ -2,10 +2,8 @@
  * @file train_policy.cpp
  * @brief Trains the neural network to imitate the MPC.
  *
- * Imitating only states the expert visits fails, because small errors lead the network to states it
- * has never seen. So after a first fit the network drives the simulated pendulum itself, the MPC
- * says what it would have done in every state reached, and the network is fitted again to all
- * examples so far (dataset aggregation, "DAgger", Ross et al. 2011).
+ * Both motors sit on the joints they control, so an error never leads the links far from where the
+ * expert was asked. Random errors at random poses therefore cover everything the network meets.
  */
 #include <chrono>
 #include <cstdlib>
@@ -16,99 +14,81 @@
 #include <vector>
 
 #include "pendulum/controllers.hpp"
-#include "pendulum/integrator.hpp"
+#include "pendulum/mpc.hpp"
 #include "pendulum/neural_policy.hpp"
 
 namespace {
 
 using namespace pendulum;
 
-constexpr double kPeriod = 0.002;
-constexpr int kFirstExamples = 40000;
-constexpr int kRounds = 5;
-constexpr int kRunsPerRound = 200;
-constexpr int kPeriodsPerRun = 1000;
-constexpr int kKeepEvery = 10;   // Neighbouring samples are nearly equal, so most are skipped.
-constexpr double kFallen = 0.8;  // A link this far from upright cannot be caught [rad].
+constexpr int kTraining = 120000;
+constexpr int kChecks = 10000;
 
-/// The expert without memory, so that one state always gives one torque.
+/// Asks the MPC what it would do. It starts from nothing each time, so one state gives one torque.
 class Expert {
   public:
-    explicit Expert(const Rig& rig) : mpc_(makeMpc(rig, kPeriod, 0.0)) {}
+    explicit Expert(const Rig& rig)
+        : model_(rig.pendulum),
+          limits_(rig.torque_limits),
+          mpc_(model_, trackingCost(model_, limits_, kTrackingBandwidth)) {}
 
-    PolicyExample label(const Vector<4>& error) {
-        mpc_->reset();
-        return {error, mpc_->compute(DoublePendulum::upright().state + error)(0)};
+    PolicyExample label(const Vector<4>& error, const Reference& reference) {
+        TrackingProblem problem;
+        problem.error = error;
+        problem.reference = reference;
+        problem.feedforward = model_.inverse(reference);
+        problem.lower = -limits_.max - problem.feedforward;
+        problem.upper = limits_.max - problem.feedforward;
+        mpc_.reset();
+        return {error, reference.angle, mpc_.correction(problem)};
     }
 
   private:
-    std::unique_ptr<Controller<4, 1>> mpc_;
+    DoublePendulum model_;
+    TorqueLimits<2> limits_;
+    MpcLaw mpc_;
 };
 
-/// Errors from upright, in the proportions that occur while balancing.
-Vector<4> randomError(std::mt19937_64& generator, double size) {
-    std::normal_distribution<double> normal(0.0, size);
-    return {normal(generator), 0.5 * normal(generator), 5.0 * normal(generator),
-            4.0 * normal(generator)};
-}
-
-/// A rig with up to 20% more or less mass and friction, so the network does not rely on exact ones.
-DoublePendulum randomPlant(const Rig& rig, std::mt19937_64& generator) {
-    std::uniform_real_distribution<double> factor(0.8, 1.2);
-    DoublePendulumParameters p = rig.pendulum;
-    for (LinkParameters* link : {&p.upper, &p.lower}) {
-        const double mass = factor(generator);
-        link->mass *= mass;
-        link->com_inertia *= mass;
-        link->viscous_friction *= factor(generator);
-        link->coulomb_friction *= factor(generator);
+std::vector<PolicyExample> examples(Expert& expert, int count, std::mt19937_64& generator) {
+    std::uniform_real_distribution<double> angle(-kPi, kPi);
+    std::normal_distribution<double> normal;
+    std::vector<PolicyExample> result;
+    result.reserve(static_cast<std::size_t>(count));
+    for (int i = 0; i < count; ++i) {
+        Reference reference;
+        reference.angle << angle(generator), angle(generator);
+        if (i % 2 == 0) {  // Half of them at rest, the others on the way.
+            reference.rate << 3.0 * normal(generator), 3.0 * normal(generator);
+        }
+        // Most errors are small, where accuracy matters most; some are as large as after a push.
+        const double size = i % 3 == 0 ? 0.2 : i % 3 == 1 ? 0.05 : 0.01;
+        const Vector<4> error =
+            size * Vector<4>(normal(generator), normal(generator), 15.0 * normal(generator),
+                             15.0 * normal(generator));
+        result.push_back(expert.label(error, reference));
     }
-    return DoublePendulum(p);
+    return result;
 }
 
 int run(const std::string& rig_file, const std::string& output) {
     const auto begin = std::chrono::steady_clock::now();
     const Rig rig = loadRig(rig_file);
-    const double limit = rig.torque_limits.max(0);
     Expert expert(rig);
     std::mt19937_64 generator(1);
+    const auto training = examples(expert, kTraining, generator);
+    const auto checks = examples(expert, kChecks, generator);
+    const std::chrono::duration<double> asking = std::chrono::steady_clock::now() - begin;
+    std::cout << training.size() << " examples from the MPC in " << asking.count() << " s\n"
+              << std::flush;
 
-    std::vector<PolicyExample> examples;
-    examples.reserve(kFirstExamples);
-    for (int i = 0; i < kFirstExamples; ++i) {
-        // Half of the examples are close to upright, where accuracy matters most.
-        examples.push_back(expert.label(randomError(generator, i % 2 == 0 ? 0.25 : 0.04)));
-    }
-
-    TrainingOptions options;
-    NeuralPolicy policy = trainPolicy(examples, limit, options);
-    for (int round = 1; round <= kRounds; ++round) {
-        std::cout << "Round " << round << ": " << examples.size() << " examples, torque error "
-                  << policyError(policy, examples) << " N m\n"
-                  << std::flush;
-        for (int i = 0; i < kRunsPerRound; ++i) {
-            const DoublePendulum plant = randomPlant(rig, generator);
-            Vector<4> state = DoublePendulum::upright().state + randomError(generator, 0.12);
-            for (int k = 0; k < kPeriodsPerRun; ++k) {
-                const Vector<4> error = stateError<4>(state, DoublePendulum::upright().state);
-                if (error.head<2>().cwiseAbs().maxCoeff() > kFallen) {
-                    break;
-                }
-                if (k % kKeepEvery == 0) {
-                    examples.push_back(expert.label(error));
-                }
-                state = rk4Step(plant, state, policy(error), kPeriod);
-            }
-        }
-        options.seed = static_cast<std::uint64_t>(round) + 1;
-        options.epochs = round == kRounds ? 60 : 20;
-        const NeuralPolicy::Weights start = policy.weights();
-        policy = trainPolicy(examples, limit, options, &start);
-    }
+    // The lower link is lighter. Scaling each output to its motor's work trains both equally well.
+    const Vector<2> largest(rig.torque_limits.max(0), 0.4 * rig.torque_limits.max(1));
+    const NeuralPolicy policy = trainPolicy(training, largest);
     policy.save(output);
     const std::chrono::duration<double> elapsed = std::chrono::steady_clock::now() - begin;
-    std::cout << "Final torque error " << policyError(policy, examples) << " N m on "
-              << examples.size() << " examples, " << elapsed.count() << " s\n"
+    std::cout << "Error on the training set " << policyError(policy, training).transpose()
+              << " N m, on " << checks.size() << " new examples "
+              << policyError(policy, checks).transpose() << " N m, " << elapsed.count() << " s\n"
               << "Wrote " << output << "\n";
     return EXIT_SUCCESS;
 }

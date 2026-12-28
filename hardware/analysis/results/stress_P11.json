@@ -1,0 +1,32 @@
+[
+ {
+  "part": "P11",
+  "case": "lifted by the base, guard hanging in front",
+  "kind": "rare",
+  "size": 4.3,
+  "elements": 60695,
+  "displacement": 1.940101286953678,
+  "tension": 9.561792265236999,
+  "at": [
+   -15.6,
+   95.0,
+   -245.0
+  ],
+  "across": 4.320701141211053,
+  "across_at": [
+   -4.1,
+   -95.9,
+   -245.0
+  ],
+  "change": {
+   "displacement": 0.6,
+   "tension": 4.2,
+   "across": -0.2
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

@@ -1,0 +1,536 @@
+"""Every part of the robot. P = printed, B = bought. Bodies are built where they sit, with both links hanging.
+
+Motor parts use a local frame: x = 0 on the motor's base face, +x along its shaft, +z towards the shoulder.
+"""
+import math
+from functools import lru_cache
+from build123d import (Axis, Box, Circle, Cone, Cylinder, Face, GridLocations, Location, Locations, Mode, Plane, Polygon,
+                       PolarLocations, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, SlotCenterToCenter, Solid,
+                       Vector, Wire, chamfer, extrude, fillet)
+import params as p
+
+X = Axis.X
+
+
+# --- helpers ---------------------------------------------------------------------------------------------
+def cx(d, x0, x1, y=0.0, z=0.0):
+    """Cylinder along x."""
+    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cylinder(d / 2, abs(x1 - x0))
+
+
+def cy(d, y0, y1, x=0.0, z=0.0):
+    return Pos(x, (y0 + y1) / 2, z) * Rot(90, 0, 0) * Cylinder(d / 2, abs(y1 - y0))
+
+
+def cz(d, z0, z1, x=0.0, y=0.0):
+    return Pos(x, y, (z0 + z1) / 2) * Cylinder(d / 2, abs(z1 - z0))
+
+
+def bx(x0, x1, y0, y1, z0, z1):
+    return Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * Box(abs(x1 - x0), abs(y1 - y0), abs(z1 - z0))
+
+
+def conex(d0, d1, x0, x1, y=0.0, z=0.0):
+    """Cone along x, diameter d0 at x0 and d1 at x1 (x1 > x0)."""
+    return Pos((x0 + x1) / 2, y, z) * Rot(0, 90, 0) * Cone(d0 / 2, d1 / 2, x1 - x0)
+
+
+def slotx(d, x0, x1, ya, za, yb, zb):
+    """Stadium-shaped prism along x between two centres."""
+    ln = math.hypot(yb - ya, zb - za)
+    s = cx(d, x0, x1, ya, za) + cx(d, x0, x1, yb, zb)
+    if ln > 1e-6:
+        s += (Pos((x0 + x1) / 2, (ya + yb) / 2, (za + zb) / 2)
+              * Rot(math.degrees(math.atan2(zb - za, yb - ya)), 0, 0) * Box(abs(x1 - x0), ln, d))
+    return s
+
+
+def pol(r, deg):
+    a = math.radians(deg)
+    return r * math.cos(a), r * math.sin(a)
+
+
+def along_x(sketch, x0, x1):
+    """Extrudes a sketch, drawn with (y, z) as its axes, from x0 to x1."""
+    return extrude(Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * sketch, x1 - x0)
+
+
+def one(s):
+    """The part must be one solid."""
+    q = s.solids()
+    assert len(q) == 1, f"{len(q)} solids"
+    return q[0]
+
+
+def motor_loc(i, x=None):
+    """Placement of a motor's local frame in the tower. 1 = link 1, 2 = link 2."""
+    a, s = math.radians(p.MOTOR_ANGLE), -1 if i == 1 else 1
+    return (Pos(p.MOTOR_X[i] if x is None else x, s * p.C_MOTOR * math.sin(a), -p.C_MOTOR * math.cos(a))
+            * Rot(s * p.MOTOR_ANGLE, 0, 0) * Rot(0, 0, 180))
+
+
+@lru_cache(None)
+def tooth_ring(n, width, slack=0.0):
+    """GT2 pulley rim: 0.75 mm deep grooves with 0.555 mm radius; slack widens them for printing."""
+    od = p.pitch_d(n) - 0.508
+    r = 0.555 + slack
+    s = Circle(od / 2)
+    s -= PolarLocations(od / 2 - 0.75 + r, n) * Circle(r)
+    s -= PolarLocations(od / 2, n) * Rectangle(1.5 - 2 * r, 2 * r)
+    return extrude(s, width)
+
+
+def rim(n, x0, x1, slack=0.05):
+    return Pos(x0, 0, 0) * Rot(0, 90, 0) * tooth_ring(n, x1 - x0, slack)
+
+
+def belt(c, n1, n2, xc):
+    """Closed belt around n1 teeth at the origin and n2 teeth at z = -c. Exact pitch length, plain inside."""
+    r1, r2 = p.pitch_d(n1) / 2, p.pitch_d(n2) / 2
+    a = math.asin((r1 - r2) / c)
+
+    def solid(off, x0, x1):
+        ra, rb, ca, sa = r1 + off, r2 + off, math.cos(a), math.sin(a)
+        pts = [(ra * ca, -ra * sa), (rb * ca, -c - rb * sa), (-rb * ca, -c - rb * sa), (-ra * ca, -ra * sa)]
+        web = Solid.extrude(Face(Wire.make_polygon([Vector(x0, y, z) for y, z in pts], close=True)), Vector(x1 - x0, 0, 0))
+        return cx(2 * ra, x0, x1) + cx(2 * rb, x0, x1, 0, -c) + web
+    h = p.BELT_W / 2
+    return solid(0.63, xc - h, xc + h) - solid(-0.254, xc - h - 1, xc + h + 1)
+
+
+# --- bought mechanical parts -----------------------------------------------------------------------------------
+def bearing(dims, x0):
+    d, D, b = dims
+    h = (D - d) / 2
+    inner = cx(d + .5 * h, x0, x0 + b) - cx(d, x0 - 1, x0 + b + 1)
+    outer = cx(D, x0, x0 + b) - cx(D - .5 * h, x0 - 1, x0 + b + 1)
+    return inner + outer + (cx(D - .5 * h, x0 + .3, x0 + b - .3) - cx(d + .5 * h, x0 - 1, x0 + b + 1))
+
+
+def ring(d, D, x0, x1):
+    return cx(D, x0, x1) - cx(d, x0 - 1, x1 + 1)
+
+
+def pulley60(x0=p.PUL0):
+    """Aluminium 60T, 8 mm bore: belt end first, hub with two set screws towards +x."""
+    j = p.PULLEY60
+    s = rim(60, x0 + 1, x0 + 9, 0) + cx(j["flange"], x0, x0 + 1.4) + cx(j["flange"], x0 + 8.6, x0 + 10)
+    s += cx(j["hub"], x0 + 10, x0 + j["h"])
+    s -= cx(j["bore"], x0 - 1, x0 + 20) + cz(4, 0, 20, x0 + 13) + cy(4, 0, 20, x0 + 13)
+    return s
+
+
+def shaft(x0, x1, flats=()):
+    """8 mm rod; flats = (x0, x1) with a 0.7 mm deep flat on the +z side."""
+    s = cx(8, x0, x1)
+    for a, b in flats:
+        s -= bx(a, b, -4, 4, 3.3, 5)
+    return s
+
+
+def motor_stator():
+    m = p.MOTOR
+    s = cx(m["base_d"], 0, m["base_l"]) + cx(15, m["base_l"], 9) + cx(43, 8.5, 16.2) - cx(9, 10, 19)
+    for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):
+        s -= cx(3, -1, m["base_l"], y, z)
+    return s - cx(4.2, -1, 20)
+
+
+def motor_rotor():
+    m = p.MOTOR
+    c, f = m["cone_0"], m["face"]
+    s = cx(m["d"], m["bell_0"], c) - cx(45, 4, c - .2)
+    s += conex(m["d"], m["hub_d"], c, f)
+    for k in range(5):
+        s -= cx(9, c - 1, 30, *pol(17.8, 72 * k + 36))
+    for k in range(4):
+        s -= cx(3, c - 1, 30, *pol(m["bell_pcd"] / 2, 90 * k))
+    return s + cx(m["shaft"], .2, m["l"])
+
+
+def encoder_board(x_chip):
+    """AS5048A board in the motor frame; the chip's face looks back at the magnet from x_chip."""
+    b = p.AS5048
+    x0 = x_chip + b["chip_h"]
+    s = bx(x0, x0 + b["t"], -b["w"] / 2, b["w"] / 2, -b["down"], b["up"])
+    for sy in (-1, 1):
+        s -= cx(2.2, x0 - 1, x0 + 3, sy * b["hole"] / 2, 0)
+    return s + bx(x_chip, x0, -2.5, 2.5, -2.2, 2.2)
+
+
+# --- printed: tower -------------------------------------------------------------------------------------------------
+CRADLE_SCREW = (12.0, -41.0)                  # +/- y and z of the two M4 in the motor frame
+TOWER_SCREWS = [(-13.0, 57.0), (-13.0, -57.0), (-71.0, 57.0), (-71.0, -57.0)]
+COVER_SCREWS = [(58.5, 27.0), (-58.5, 27.0), (57.0, -152.0), (-57.0, -152.0)]
+CABLE_HOLE = (-64.0, -26.0, 18.0)             # x0, x1, half width
+
+
+def outline(x0, x1, inset=0.0, r=22.0):
+    """Tower outline: square at the foot, round at the top."""
+    y, zt, zb = p.TOWER_Y - inset, p.TOP - inset, p.DECK_Z + (0 if inset == 0 else 6.0)
+    s = bx(x0, x1, -y, y, zb, zt)
+    return fillet([e for e in s.edges().filter_by(X) if e.center().Z > 0], r - inset)
+
+
+def p01_tower():
+    s = outline(p.TOWER_X, 0)
+    s = chamfer(s.faces().sort_by(X)[-1].edges(), .8)
+    s -= outline(p.TOWER_X - 1, -p.PLATE, p.WALL)
+    s += cx(p.TUBE_OD, p.TUBE_END, -1) + conex(p.TUBE_OD, 58, -13, -p.PLATE)
+    for i in (1, 2):                                   # pads behind the cradles
+        s += motor_loc(i, -p.PLATE) * bx(-1, p.PAD[i], -18, 18, -46.5, -14)
+    for x, y in TOWER_SCREWS:                          # foot blocks
+        s += bx(x - 7, x + 7, y - 6 if y > 0 else -66, 66 if y > 0 else y + 6, p.DECK_Z, p.DECK_Z + 14)
+    for y, z in COVER_SCREWS:
+        a, b = (y - 5, 66) if y > 0 else (-66, y + 5)
+        s += bx(p.TOWER_X, -3, a, b, z - 5, z + 5) & outline(p.TOWER_X, 0)
+    # cuts
+    f = p.FIT
+    s -= cx(29.5, -60, 5) + cx(32 + f, p.B_FRONT, 5) + cx(32 + f, -60, p.TUBE_END + 4)
+    for i in (1, 2):
+        for sy in (-1, 1):
+            s -= motor_loc(i, -p.PLATE) * cx(p.INSERT4, p.PAD[i] - 8.2, p.PAD[i] + 1, sy * CRADLE_SCREW[0], CRADLE_SCREW[1])
+    for x, y in TOWER_SCREWS:
+        s -= cz(p.INSERT4, p.DECK_Z - 1, p.DECK_Z + 10, x, y)
+    for y, z in COVER_SCREWS:
+        s -= cx(p.INSERT3, p.TOWER_X - 1, p.TOWER_X + 9, y, z)
+    x0, x1, w = CABLE_HOLE
+    s -= bx(x0, x1, -w, w, p.DECK_Z - 1, p.DECK_Z + 8)
+    return one(s)
+
+
+def p02_cover():
+    x0, x1 = p.TOWER_X - 3, p.TOWER_X
+    s = outline(x0, x1)
+    s = chamfer(s.faces().sort_by(X)[0].edges(), .8)
+    for y, z in COVER_SCREWS:
+        s -= cx(p.D3, x0 - 1, x1 + 1, y, z) + conex(6.8, p.D3, x0 - .01, x0 + 1.7, y, z)
+    for z in range(-130, 15, 12):                      # vents
+        s -= slotx(4, x0 - 1, x1 + 1, -28, z, 28, z)
+    return one(s)
+
+
+def p03_cradle():
+    """Holds one motor and the encoder board that looks at it. Printed on its side. Motor frame."""
+    t, w = p.CRADLE_T, 18.0
+    xe = p.MOTOR["face"] + p.PULLEY_L + p.AIR_GAP + p.AS5048["chip_h"] + p.AS5048["t"]       # rear of the board
+    s = bx(-t, 0, -w, w, -46, 16) + bx(-t - 3.7, -t + 1, -w, w, -13.6, 16)      # thicker above the pad: the belt bends it here
+    s += bx(-1, xe + 5, -w, w, -34.5, -28)              # column behind the bell
+    s += bx(xe, xe + 5, -w, w, -34.5, 11)               # arm over the magnet
+    s += bx(-1, 7, -w, w, -40, -34) - (Pos(7, 0, -40) * Rot(0, 90, 0) * Rot(90, 0, 0) * Cylinder(6, 50))
+    s = fillet([e for e in s.edges().filter_by(Axis.Y) if (e.center().X < -t + .1 and abs(e.center().Z + 13.6) > .1) or e.center().X > xe + 4.9], 1.5)
+    s -= cx(6, -t - 5, 1)                                # rear end of the shaft
+    for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):   # base holes of the motor: two at 16 mm, two at 19 mm
+        s -= cx(p.D3, -t - 5, 1, y, z) + cx(7.4, -t - 5, -t, y, z)
+    a, b = CRADLE_SCREW
+    for sy in (-1, 1):
+        s -= slotx(p.D4, -t - 1, 1, sy * a, b - p.TRAVEL_IN + .5, sy * a, b + p.TRAVEL_OUT + .5)
+        s -= slotx(10, 0, 12, sy * a, b - 2, sy * a, b + .3)              # seat of the washer
+    for sy in (-1, 1):
+        s -= cx(1.7, xe - 1, xe + 6, sy * p.AS5048["hole"] / 2, 0)
+    s -= bx(xe - 1, xe + 6, -4, 4, -8, -3.2)              # solder joints of the board
+    s -= bx(-1.8, 1, -4.5, 4.5, -30, -12.6)                # motor leads
+    return one(s)
+
+
+def p04_motor_pulley():
+    """32 teeth, bolted to the bell with four M3x20 countersunk screws that hold it in compression. Motor frame."""
+    f, L = p.MOTOR["face"], p.PULLEY_L
+    c = f + 10.7
+    s = cx(23, f, c - 3.7) + rim(32, c - 3.8, c + 3.4) + conex(p.pitch_d(32) - .6, 23, c + 3.2, c + 4.7) + cx(23, c + 4.7, f + L)
+    s -= cx(4.15, f - 1, f + 5.4) + cx(p.MAG[0] + .1, f + L - p.MAG[1] - .1, f + L + 1)
+    for k in range(4):
+        y, z = pol(6, 90 * k)
+        s -= cx(p.D3 - .1, f - 1, f + L + 1, y, z) + conex(p.D3 - .1, 6.6, f + L - 1.65, f + L + .01, y, z)
+    return one(s)
+
+
+def p05_quill():
+    """Tube through the shoulder with the 120-tooth pulley of motor 1. Printed pulley down, tube up."""
+    xc, r = p.BELT_X[1], p.pitch_d(120) / 2 - .254
+    xr = xc - 5.0                                         # rear face
+    s = cx(79, xr, xc - 3.6) + rim(120, xc - 3.7, xc + 3.4) + conex(2 * r - .1, 79, xc + 3.2, xc + 4.5) + cx(79, xc + 4.5, xc + 5)
+    pocket = cx(2 * r - 7, xr + 3, xc + 9) - cx(33, xr, xc + 10)
+    for k in range(6):
+        pocket -= Rot(60 * k, 0, 0) * bx(xr, xc + 5, -1.3, 1.3, 0, 45)
+    s -= pocket
+    s += cx(28.5, xr, p.TUBE_END) + cx(25 - .03, xr, p.QUILL_END)
+    s -= cx(10, xr - 1, 20) + cx(16 + p.FIT, xr - 1, xr + 3)
+    for k in range(4):
+        s -= cx(p.INSERT3, p.QUILL_END - 9, 20, *pol(8.75, 45 + 90 * k))
+    return one(s)
+
+
+def clamp_cut(x0, x1, xs, off, half):
+    """Slit and M3 clamp screw across an 8 mm D bore: slit to +z, screw along y at height off."""
+    c = bx(x0 - 1, x1 + 1, -.8, .8, 0, 60)
+    c += cy(p.D3, -60, 60, xs, off)
+    c += cy(6.6, -60, -half, xs, off)                                                        # head
+    c += Pos(xs, half + 20, off) * Rot(90, 0, 0) * extrude(RegularPolygon(5.6 / math.sqrt(3), 6), 20)   # nut
+    return c
+
+
+def dbore(x0, x1):
+    """8 mm bore whose flat sits on the flat of the shaft, away from the slit (at -z)."""
+    return cx(8.12, x0, x1) - bx(x0 - 1, x1 + 1, -5, 5, -5, -3.32)
+
+
+def p06_drive_pulley():
+    """120-tooth pulley of motor 2, clamped to the inner shaft. Printed flat side down, hub up."""
+    xc, r = p.BELT_X[2], p.pitch_d(120) / 2 - .254
+    xf, xh = xc + 5.0, xc - 16.0
+    s = cx(79, xc + 3.6, xf) + rim(120, xc - 3.4, xc + 3.7) + conex(79, 2 * r - .1, xc - 4.5, xc - 3.2) + cx(79, xc - 5, xc - 4.5)
+    pocket = cx(2 * r - 7, xc - 9, xf - 3) - cx(33, xc - 10, xf)
+    for k in range(6):
+        pocket -= Rot(60 * k, 0, 0) * bx(xc - 5, xf, -1.3, 1.3, 0, 45)
+    s -= pocket
+    s += cx(30, xh, xf)
+    s -= dbore(xh - 1, xf + 1) + (clamp_cut(xh - 1, xc - 6, xc - 11, 9, 7.5) & cx(60, xh - 2, xc - 6))
+    return one(s)
+
+
+# --- printed: arm -----------------------------------------------------------------------------------------------------------
+LID_SCREWS = [(12.5, -28.0), (-12.5, -28.0), (12.5, -112.0), (-12.5, -112.0)]
+
+
+def stadium(r, x0, x1):
+    return slotx(2 * r, x0, x1, 0, 0, 0, -p.L1)
+
+
+def p07_link1():
+    """Belt case of link 1, bolted to the quill. Printed on its flat back."""
+    r1, r0, f1 = p.TUB_IN + p.TUB_W, p.TUB_IN, p.TUB0 + p.TUB_FLOOR
+    s = stadium(r1, p.TUB0, p.LID0)
+    s = chamfer(s.faces().sort_by(X)[0].edges(), .8)
+    s -= stadium(r0, f1, 40)
+    s += stadium(r0 + 1.2, p.LID0 - 2, p.LID0 + 1.2) - stadium(r0, f1, 40)                    # tongue in the lid's groove
+    s += cx(31, f1 - 1, p.PAD_TOP) + cx(22, f1 - 1, 9.5, 0, -p.L1)
+    for y, z in LID_SCREWS:
+        s += cx(9, f1 - 1, p.LID0, y, z)
+    for y in (-12.5, 12.5):                                                                                   # webs between the screw posts
+        s += bx(f1 - 1, p.LID0 - 5, y - 1.2, y + 1.2, -112, -28)
+    s -= cx(25.1, p.TUB0 - 1, p.QUILL_END) + cx(11, 0, 20)
+    for k in range(4):
+        y, z = pol(8.75, 45 + 90 * k)
+        s -= cx(p.D3, 0, 20, y, z) + cx(6.4, p.PAD_TOP - 1.9, 20, y, z)
+    s -= cx(16 + p.FIT, 4.5, 20, 0, -p.L1) + cx(10, 3.5, 5, 0, -p.L1)
+    for y, z in LID_SCREWS:
+        s -= cx(p.INSERT3, p.LID0 - 9, p.LID0 + 1, y, z)
+    s -= cz(3.4, 20, 30, p.PUL0 + 13) + cz(3.4, -p.L1 - 30, -p.L1 - 20, p.PUL0 + 13)                     # hex key for the set screws
+    return one(s)
+
+
+def p08_lid():
+    """Front of link 1 with two bearings. Printed on its inner face."""
+    r1 = p.TUB_IN + p.TUB_W
+    s = stadium(r1, p.LID0, p.LID1)
+    s = chamfer(s.faces().sort_by(X)[-1].edges(), .8)
+    for z in (0, -p.L1):
+        s += conex(26, 24, p.LID1 - .5, p.LID_BOSS, 0, z)
+    s -= stadium(p.TUB_IN + 1.35, p.LID0 - 1, p.LID0 + 1.4) - stadium(p.TUB_IN - .15, p.LID0 - 2, p.LID0 + 2)
+    for z in (0, -p.L1):
+        s -= cx(16 + p.FIT, 0, p.BL + 5, 0, z)
+    s -= cx(13, 0, 50, 0, -p.L1)
+    for y, z in LID_SCREWS:
+        s -= cx(p.D3, 0, 50, y, z) + conex(p.D3, 6.8, p.LID1 - 1.7, p.LID1 + .01, y, z)
+    return one(s)
+
+
+def p09_link2():
+    """Forearm, clamped to the elbow shaft. Printed on its front face."""
+    x0, x1 = p.X_L2
+    e, tip = -p.L1, -p.L1 - p.L2 + 9
+    s = cx(34, x0, x1, 0, e) + cx(18, x0, x1, 0, tip)
+    a = math.asin((17 - 9) / (e - tip))
+    pts = [(17 * math.cos(a), e - 17 * math.sin(a)), (9 * math.cos(a), tip - 9 * math.sin(a)),
+           (-9 * math.cos(a), tip - 9 * math.sin(a)), (-17 * math.cos(a), e - 17 * math.sin(a))]
+    s += Solid.extrude(Face(Wire.make_polygon([Vector(x0, y, z) for y, z in pts], close=True)), Vector(x1 - x0, 0, 0))
+    s = chamfer(s.faces().sort_by(X)[-1].edges(), 1)
+    q = [(9.5, e - 24), (5.2, tip + 14), (-5.2, tip + 14), (-9.5, e - 24)]                                     # pocket at the back
+    s -= Solid.extrude(Face(Wire.make_polygon([Vector(x0 - 1, y, z) for y, z in q], close=True)), Vector(x1 - x0 - 2, 0, 0))
+    s += cx(11, p.BL + 5, x0 + 1, 0, e)
+    s -= Pos(0, 0, e) * (dbore(0, 60) + clamp_cut(0, 60, (x0 + x1) / 2, 11, 9)) + cx(5.3, 0, 60, 0, tip)
+    return one(s)
+
+
+# --- printed: base ------------------------------------------------------------------------------------------------------------
+CX, CY = p.BASE_X0 - p.BASE_D / 2, 0.0
+FEET = [(p.BASE_X0 - 10, p.BASE_Y - 10), (p.BASE_X0 - 10, -p.BASE_Y + 10), (p.BASE_X0 - p.BASE_D + 9.5, p.BASE_Y - 9.5),
+        (p.BASE_X0 - p.BASE_D + 9.5, -26.5)]
+STOP = (-175.0, 70.0)                        # x, y of the stop button in the deck, behind the tower and far from the arm
+PSU0 = (-210.0, -102.0, p.FLOOR_Z + 6)       # lowest corner of the supply
+ODRIVE0 = (-152.0, -29.5, p.FLOOR_Z + 16)
+ODRIVE_HOLES = [(2.5, 4.0), (138.0, 4.0), (2.5, 47.5), (138.0, 47.5)]
+PI0 = (-209.0, 34.0, p.FLOOR_Z + 6)
+PI_HOLES = [(81.5, 3.5), (81.5, 52.5), (23.5, 3.5), (23.5, 52.5)]
+RES0 = (-109.0, 60.0)
+RELAY0 = (-78.0, 34.0)
+BUCK0 = (-206.0, -16.0)                      # the converter stands on its short side
+
+
+def slab(z0, z1, inset=0.0):
+    return Pos(CX, CY, z0) * extrude(RectangleRounded(p.BASE_D - 2 * inset, 2 * (p.BASE_Y - inset), p.BASE_R - inset), z1 - z0)
+
+
+def p10_base():
+    """Housing of all electronics; the tower stands on it. Printed upside down."""
+    zt, zb = p.DECK_Z, p.FLOOR_Z
+    s = slab(zb, zt)
+    s = chamfer(s.faces().sort_by(Axis.Z)[-1].edges(), 1.2)
+    s -= slab(zb - 1, zt - p.DECK_T, p.BASE_W)
+    for x, y in FEET:
+        s += cz(12, zb, zt - 1, x, y)
+    for y in (-57, 57):                                        # ribs under the tower
+        s += bx(p.BASE_X0 - 2, -150, y - 1.5, y + 1.5, zt - 14, zt - 1)
+    for x in (-13, -71):
+        s += bx(x - 1.5, x + 1.5, -p.BASE_Y + 1, p.BASE_Y - 1, zt - 14, zt - 1)
+    for x, y in TOWER_SCREWS:
+        s += cz(13, zt - 9, zt - 1, x, y)
+    for x, y in FEET:
+        s -= cz(p.INSERT4, zb - 1, zb + 10, x, y)
+    for x, y in TOWER_SCREWS:
+        s -= cz(p.D4, zt - 20, zt + 1, x, y) + cz(9.5, zt - 20, zt - 7, x, y)
+    x0, x1, w = CABLE_HOLE
+    s -= bx(x0, x1, -w, w, zt - 20, zt + 1)
+    rear = p.BASE_X0 - p.BASE_D
+    s -= bx(rear - 1, rear + 4, PSU0[1] + 8, PSU0[1] + p.PSU[1] - 8, PSU0[2] + 2, PSU0[2] + p.PSU[2] - 2)     # mains inlet of the supply
+    s -= bx(rear - 1, rear + 4, PI0[1] + 1, PI0[1] + 55, PI0[2] - 1, PI0[2] + 19)                              # Pi sockets
+    s -= cz(22.4, zt - 10, zt + 1, *STOP)
+    for k in range(9):                                                                                       # vents
+        x = -88 - 12 * k
+        s -= bx(x - 1.5, x + 1.5, -110, -100, zb + 12, zb + 58)
+        if k > 1:
+            s -= bx(x - 1.5, x + 1.5, 100, 110, zb + 30, zb + 62)
+    for k in range(9):
+        s -= bx(rear - 1, rear + 4, -80 + 20 * k - 1.5, -80 + 20 * k + 1.5, zb + 47, zb + 70)
+    return one(s)
+
+
+def p11_floor():
+    """Floor and holder of every electronic part."""
+    z1 = p.FLOOR_Z
+    s = slab(z1 - p.FLOOR_T, z1)
+    s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .8)
+    fr = slab(z1 - 1, z1 + 5, p.BASE_W + .3) - slab(z1 - 2, z1 + 6, p.BASE_W + 2.5)                              # rim that locates the housing
+    for x, y in FEET:
+        fr -= cz(14, z1, z1 + 9, x, y)
+    s += fr
+    x0, y0, z0 = PSU0                                                                                           # supply on rails, held by two straps
+    ym = y0 + p.PSU[1] / 2
+    for x in PSU_RAILS:                                       # rail, lip, and a tunnel for the strap beside each rail
+        s += bx(x, x + 8, y0 - .5, y0 + p.PSU[1] + 2.4, z1 - 1, z0) + bx(x, x + 8, y0 + p.PSU[1] + .4, y0 + p.PSU[1] + 2.8, z1 - 1, z0 + 14)
+        s += bx(x + 7, x + 24, ym - 6, ym + 6, z1 - 1, z0) - bx(x + 8, x + 20, ym - 7, ym + 7, z1, z1 + 2.6)
+    s += bx(x0 + p.PSU[0] + .4, x0 + p.PSU[0] + 3.4, y0 + 24, y0 + 50, z1 - 1, z0 + 10)
+    x0, y0, z0 = ODRIVE0
+    for hx, hy in ODRIVE_HOLES:
+        s += cz(8.5, z1 - 1, z0, x0 + hx, y0 + hy) + conex_z(13, 8.5, z1, z1 + 4, x0 + hx, y0 + hy)
+    x0, y0, z0 = PI0
+    for hx, hy in PI_HOLES:
+        s += cz(6.5, z1 - 1, z0, x0 + hx, y0 + hy)
+    x, y = RELAY0
+    s += bx(x - 6, x + 6, y - 6, y + 6, z1 - 1, z1 + 10)
+    x, y = BUCK0
+    b = p.BUCK
+    s += bx(x - 2.4, x + b[2] + 2.8, y - 2.4, y + b[1] + 2.8, z1 - 1, z1 + 22) - bx(x - .2, x + b[2] + .4, y - .2, y + b[1] + .4, z1, z1 + 30)
+    # holes
+    for x, y in FEET:
+        s -= cz(p.D4, z1 - 9, z1 + 9, x, y) + Pos(x, y, z1 - p.FLOOR_T + 1.15) * Cone(4.6, 2.25, 2.35)
+    for x in SKID_BOLTS:
+        for y in (-p.SKID_Y, p.SKID_Y):
+            s -= cz(p.D5, z1 - 9, z1 + 9, x, y)
+    x0, y0, z0 = ODRIVE0
+    for hx, hy in ODRIVE_HOLES:
+        s -= cz(p.INSERT3, z0 - 9, z0 + 1, x0 + hx, y0 + hy)
+    x0, y0, z0 = PI0
+    for hx, hy in PI_HOLES:
+        s -= cz(2.2, z0 - 9, z0 + 1, x0 + hx, y0 + hy)
+    for hx, hy in RES_HOLES:
+        s -= cz(p.D3, z1 - 9, z1 + 9, RES0[0] + hx, RES0[1] + hy) + cz(6.6, z1 - 9, z1 - p.FLOOR_T + 1.9, RES0[0] + hx, RES0[1] + hy)
+    s -= cz(p.INSERT4, z1, z1 + 11, *RELAY0)
+    for x in PSU_RAILS:                                       # room for the strap between the supply and the wall
+        s -= bx(x + 8.2, x + 19.8, y0_wall() - 5, PSU0[1] - .1, z1, z1 + 9)
+    for k in range(5):                                                                                          # air inlets under the drive
+        s -= slotz(5, z1 - 9, z1 + 1, -130 + 24 * k, -16, -130 + 24 * k, 6)
+    return one(s)
+
+
+def conex_z(d0, d1, z0, z1, x, y):
+    return Pos(x, y, (z0 + z1) / 2) * Cone(d0 / 2, d1 / 2, z1 - z0)
+
+
+def slotz(d, z0, z1, xa, ya, xb, yb):
+    return cz(d, z0, z1, xa, ya) + cz(d, z0, z1, xb, yb) + bx(xa - d / 2, xa + d / 2, ya, yb, z0, z1)
+
+
+SKID_BOLTS = (-32.0, -160.0)
+RES_HOLES = [(-10.7, -19.85), (10.7, 19.85)]
+L2_SIDE = 1                                  # the clamp screw of link 2 lies above the elbow shaft
+NTC0 = (-87.0, 22.0, -200.0)
+PSU_RAILS = (PSU0[0] + 25, PSU0[0] + p.PSU[0] - 50)
+
+
+def y0_wall():
+    return -p.BASE_Y + p.BASE_W
+
+
+def fuse_holder():
+    """Inline blade fuse holder lying along y in front of the supply."""
+    z = p.FLOOR_Z
+    return bx(-26.5, -12.5, -89, -57, z + .3, z + 13)
+
+
+def dc_jack():
+    """Plug of the supply lead in its jack with two screw terminals, along x on top of the supply."""
+    z = PSU0[2] + p.PSU[2] + 9
+    return cx(11, -112, -75, -73, z) + bx(-75, -37, -80, -66, z - 6, z + 6)
+
+
+def cable_routes():
+    """id, name, points, outside diameter, colour, ends, wire."""
+    z1 = p.FLOOR_Z
+    top = z1 + 42
+    zj = PSU0[2] + p.PSU[2] + 9
+    ex, ey = ODRIVE0[0], ODRIVE0[1]
+    zb = ODRIVE0[2] + 1.7                                # upper face of the drive
+    r = []
+
+    def local(i, *pts):
+        T = motor_loc(i)
+        return [tuple((T * Pos(*q)).position) for q in pts]
+    for i in (1, 2):
+        s = -1 if i == 1 else 1
+        side = -1 if (motor_loc(i) * Pos(0, 10, 0)).position.Y * s > (motor_loc(i)).position.Y * s else 1      # towards the middle
+        xd, xh, yh = (-124, -52, -6) if i == 1 else (-45, -34, 8)
+        m = local(i, (4.5, side * 12, -18), (4.5, side * 21.5, -22), (4.5, side * 21.5, -46))
+        r.append((f"W{i}", f"Phases of motor {i}", m + [(xh, yh, -140), (xh, yh, -198), (xd, -26, -198), (xd, -26, zb + 3)],
+                  6.0, "wire", f"motor {i} | ODrive M{i - 1} A, B, C", "3 x 1.5 mm2 silicone"))
+        xe = -110 if i == 1 else -102
+        e = local(i, (49.8, 0, -7), (49.8, 0, -44))
+        r.append((f"W{i + 2}", f"Encoder and thermistor of motor {i}", e + [(-60, s * 14.5, -140), (-60, s * 14.5, -180), (xe, 30, -183), (xe, 17, -200), (xe, 17, zb + 9)],
+                  4.0, "blue", f"AS5048A and NTC of motor {i} | ODrive J3", "8 x 0.14 mm2 shielded"))
+    zt = -190.0                                           # free height above the boards
+    r += [
+        ("W5", "24 V from the jack to the fuse", [(-36, -76, zj), (-27, -76, zj), (-19.5, -76, zj - 6), (-19.5, -48, zj - 12), (-19.5, -48, z1 + 6.5), (-19.5, -56, z1 + 6.5)], 3.0, "red", "DC jack + | fuse holder", "1.5 mm2"),
+        ("W6", "Fused 24 V to the relay and the stop button", [(-19.5, -90, z1 + 6.5), (-22, -96, z1 + 8), (-26, -97, z1 + 20), (-26, -97, zt + 6), (-20, -40, zt + 6), (-20, 34, zt + 6), (-78, 34, zt + 6), (-78, 100, zt + 6), (-78, 100, z1 + 18), (-78, 90, z1 + 18)], 3.0, "red", "fuse holder | relay 30, stop button 1", "1.5 mm2"),
+        ("W7a", "Switched 24 V, relay to inrush limiter", [(-86, 90, z1 + 12), (-86, 98, z1 + 12), (-93, 98, z1 + 24), (-93, 96, zt - 12), (-93, 60, zt - 12), (-84, 42, zt - 10), (-84, 33, zt - 10)], 3.0, "red", "relay 87 | NTC 5D-20", "1.5 mm2"),
+        ("W7b", "Switched 24 V, inrush limiter to ODrive", [(-84, 11, zt - 10), (-84, 5, zt - 11), (-84, -4, zt - 19), (-84, -26, zt - 19), (-84, -26, zb + 3)], 3.0, "red", "NTC 5D-20 | ODrive DC +", "1.5 mm2"),
+        ("W8", "0 V from the jack to the ODrive", [(-36, -70, zj), (-30, -70, zj), (-30, -56, zj), (-66, -40, zt - 9), (-70, -26, zt - 14), (-70, -26, zb + 3)], 3.0, "wire", "DC jack - | ODrive DC -", "1.5 mm2"),
+        ("W9", "Brake resistor", [(RES0[0], 98, z1 + 18), (RES0[0] - 1, 101, z1 + 18), (-118, 101, zt - 6), (-118, 30, zt - 6), (-116, 6, zt - 10), (-116, -2, zt - 14), (-116, -2, zb + 13)], 3.0, "orange", "resistor | ODrive AUX", "2 x 1 mm2"),
+        ("W10", "Stop button and thermal cut-out to the relay coil", [(-159, 74, -190), (-140, 74, -190), (-128, 60, zt - 2), (RES0[0], 60, zt - 2), (RES0[0], 60, z1 + 33)], 2.5, "grey", "stop button 2 | cut-out | relay 86", "0.5 mm2"),
+        ("W11", "Stop button to the Raspberry Pi", [(-159, 64, -190), (-150, 62, -190), (-150, 28, -194), (-179, 26, z1 + 40), (-179, 30, z1 + 22), (-179, 35.5, z1 + 20.2)], 2.5, "yellow", "stop button 13-14 | Pi pins 37 and 39", "2 x 0.25 mm2"),
+        ("W12", "5 V for the Raspberry Pi", [(-197, 6, z1 + 64), (-197, 6, z1 + 74), (-188, 18, z1 + 73), (-135, 30, z1 + 62), (-135, 30, z1 + 22), (-135, 35.5, z1 + 20.2)], 3.0, "red", "converter | Pi pins 4 and 6", "0.75 mm2"),
+        ("W13", "24 V for the converter", [(-203, -6, z1 + 64), (-203, -6, z1 + 74), (-178, -14, z1 + 74), (-158, -20, zt + 4), (-34, -20, zt + 4), (-29, -30, zt + 4), (-29, -46, zt + 2)], 3.0, "grey", "fuse holder and 0 V | converter", "0.75 mm2"),
+        ("W14", "CAN", [(-130, 50, z1 + 44.5), (-130, 50, zt + 1), (-122, 28, zt - 14), (-122, 17, zt - 20), (-122, 17, zb + 9)], 3.0, "yellow", "CAN HAT H, L | ODrive J3 pins 4, 3", "twisted pair 0.25 mm2"),
+    ]
+    return r
+
+
+# --- test print -------------------------------------------------------------------------------------------------------------------
+def coupon():
+    """Print first: bearing seats, inserts, D bore and a 12-tooth piece of rim."""
+    s = bx(0, 7, 0, 92, 0, 40)
+    for y, d in ((14, 16.0), (34, 16.1)):
+        s -= cx(d, 2, 9, y, 12) + cx(12, -1, 9, y, 12)
+    s -= cx(32.05, 2.5, 9, 68, 20) + cx(28, -1, 9, 68, 20)
+    s -= cx(p.INSERT3, -1, 9, 8, 32) + cx(p.INSERT4, -1, 9, 20, 32) + Pos(0, 34, 31) * dbore(-1, 9)
+    return one(s)

@@ -1,65 +1,59 @@
-group,ref,item,exact type,quantity,link,from the source,still to check
-Mechanism,MOTOR,Motor,NEM TBL-5010KV360 (the ReadyToSky 5010 360 KV has the same listed size),1,https://uavrc.com/Brushless-Motor-Drones-5010-360KV,50 mm drum; 4 mm shaft; about 85 g; three 3.5 mm bullets; M3 x 8 screws and 6 mm propeller adapter supplied,length (26 mm used); adapter flange and stud; shaft end at the back; resistance. Mounting holes at 16 and 19 mm come from other sellers of the same size
-Mechanism,ELBOW/SHOULDER,Encoder board,"AS5048A magnetic encoder, black board with two side holes",2,https://www.amazon.com/Magnetic-Interface-Precision-Induction-Measurement/dp/B0F25W4G7L,shape from your photo; 15 x 17 mm and 2.2 mm holes from https://robotdoo.com for a board of the same type,outline; hole distance (12.6 mm used); order of the eight fine pads. The Amazon page could not be opened
-Mechanism,,Encoder magnet,"Radial Magnets 8995, 6 x 2.5 mm, magnetised across the diameter",2,https://www.digikey.com/en/products/detail/radial-magnets-inc/8995/5126077,6 x 2.5 mm,
-Mechanism,,Carbon tube,"Easy Composites 8 mm woven finish, 1 m: cut 119 mm and 191 mm",1 m,https://www.easycomposites.co.uk/8mm-woven-finish-carbon-fibre-tube,8 mm +/-0.1 outside; 6 mm +/-0.2 inside; 32.9 g/m,
-Mechanism,,Tip weight,Ruland MCL-8-A aluminium clamp collar,1,https://uk.rs-online.com/web/p/shaft-collars/4350933,8 mm bore; 18 mm outside; 9 mm wide; M3 x 8 screw,weight (5.2 g calculated): weigh it
-Mechanism,,Ball bearing,MR105ZZ,2,https://wychbearings.co.uk/mr105zz_miniature_bearing_shielded.html,5 x 10 x 4 mm,
-Mechanism,,Elbow axle,RS PRO aluminium rod 5 mm: cut 35.5 mm,1,https://uk.rs-online.com/web/p/metal-bars-metal-rods/1368731,5 mm,fit in the bearing: polish if tight
-Mechanism,,Plug in the drum,"Harwin M50-3530642 pin strip, 1.27 mm, 6 way",1,https://www.digikey.com/en/products/detail/harwin-inc/M50-3530642/7044017,"6 way, 1.27 mm","matching socket strip and its pull-apart force: test it, 3 to 10 N"
-Mechanism,,Propeller nut,M6 locking nut,1,,10 mm across flats,thread of the adapter: some kits have M5
-Housing,,Electronics box,"Rittal AX 1380.000 with mounting plate, door and gland plate",1,https://www.rittal.com/pdf-creator/variant/us-en/1380000,380 x 380 x 210 mm; 1.25 mm wall; plate 330 x 355 x 2 mm; 9.2 kg,gap behind the mounting plate (15 mm used); size of the gland-plate opening
-Housing,,Grommet,SES Sterling 02580014010,1,https://uk.rs-online.com/web/p/cable-grommets/1244450,32 mm hole; 25 mm inside,
-Housing,NET,Network socket,Neutrik NE8FDP feed-through,1,https://www.neutrik.com/en/product/ne8fdp.pdf,panel up to 4 mm thick,"hole (24 mm, the usual D-size, used); screw holes; depth"
-Housing,PLATE,Aluminium sheet 2 mm,Inlet panel 90 x 60 mm and resistor plate 86 x 100 mm,1,,,
-Housing,RAIL,DIN rail,RS PRO 35 x 7.5 mm slotted: cut 100 mm,1,https://uk.rs-online.com/web/p/din-rails/0467416,35 x 7.5 mm,
-Housing,,Baseboard,"Plywood 18 mm, 500 x 440 mm, with two G-clamps",1,,,
-Power,PSU,24 V supply,Mean Well LRS-150-24,1,https://uk.rs-online.com/web/p/switching-power-supplies/0424827,"24 V, 6.5 A, 159 x 97 x 30 mm; over-voltage trip 28.8 to 33.6 V; input 85 to 132 V or 170 to 264 V, chosen by a switch",Order of the terminals. Follow the labels; position of its M3 holes; order of the terminals: read the label
-Power,INLET,Mains inlet with 2-pole switch and two fuses,Schurter DD11.0121.1111,1,https://www.schurter.com/datasheet/DD11,"10 A, 250 V; 4.8 x 0.8 mm tabs",Panel opening (47.1 x 28.1 mm used) and its two screw holes: hold the part to the panel before cutting
-Power,F3/F4,Mains fuse,"5 x 20 mm, T 3.15 A H, 250 V",2,https://www.schurter.com/datasheet/DD11,The inlet takes 5 x 20 mm fuses,Value chosen here for the supply's start-up current
-Power,W1/W3,3-way lever connector,WAGO 221-413,2,https://uk.rs-online.com/web/p/standard-terminal-blocks/8837548,"3 wires, 32 A, 24 to 12 AWG (0.2 to 4 mm2)",
-Power,W2,5-way lever connector,WAGO 221-415,1,https://wago.com/ae/installation-terminal-blocks-and-connectors/splicing-connector-with-levers/p/221-415,"5 wires, 32 A",
-Power,F1/F2,Inline blade fuse holder,Inline ATO holder with 1.5 mm2 (16 AWG) leads or larger,2,https://littelfuse.com/products/fuse-blocks-fuseholders-and-fuse-accessories/automotive-and-commercial-vehicle-fuse-holders/ato-fhac.aspx,This maker's series takes ATO fuses up to 20 A,Pick a variant with the right leads
-Power,F1/F2,Blade fuses,ATO 5 A (F1) and 3 A (F2),1 of each,https://littelfuse.com/products/fuse-blocks-fuseholders-and-fuse-accessories/automotive-and-commercial-vehicle-fuse-holders/ato-fhac.aspx,,Values chosen here
-Power,K1,Contactor,Finder 22.32.0.024.4320,1,https://uk.rs-online.com/web/p/contactors/7892708,"Two closing contacts; 25 A at 24 V DC, 120 A peak; coil 24 V, 2.2 W; opens in 20 ms; 17.5 x 61 x 60.8 mm",Contact numbers. Follow the label
-Power,D1,Diode across the contactor coil,1N4007,1,,,Whether the contactor already has suppression
-Power,R1,Start-up current limiter,Arcol HS50 1R J,1,https://uk.rs-online.com/web/p/chassis-mount-resistors/0158301,"1 ohm, 50 W on a heat sink; 72.5 x 29.7 x 14.8 mm",Hole spacing
-Power,R2,Brake resistor,Arcol HS50 2R J,1,https://uk.rs-online.com/web/p/chassis-mount-resistors/1664183,"2 ohm, 50 W on a heat sink; 72.5 x 29.7 x 14.8 mm",Hole spacing. The one sold with the board also works if it measures 2 ohm
-Power,STOP,Stop button with one contact,Schneider XB4BS8442,1,https://uk.rs-online.com/web/p/emergency-stop-push-buttons/7951306,"22 mm hole, 82 mm deep, one opening contact",
-Power,STOP,Extra opening contact,Schneider ZBE102,2,https://uk.rs-online.com/web/p/contact-blocks-light-blocks/3310164,The maker allows four blocks on this head,
-Power,U5,5 V supply for the Pi,Mean Well DDR-30G-5,1,https://uk.rs-online.com/web/p/dc-dc-converters/1757801,"9 to 36 V in; 5 V, 6 A out; isolated; 35 x 90 x 54.5 mm",
-Power,STUD,Earth stud with ring lugs,"M5, with toothed washers and lugs for 1.0 mm2",1 set,,,
-Electronics,ODRIVE,Motor drive,"Makerbase ODrive 3.6, 24 V (you already have it)",1,,,"board size (about 140 x 50 mm used). The tray has slots, so other hole patterns fit"
-Electronics,PI,Computer,Raspberry Pi 4,1,https://www.raspberrypi.com/products/raspberry-pi-4-model-b/,85 x 56 mm,Which model you have
-Electronics,TERM,Screw-terminal board,52Pi EP-0129,1,https://thepihut.com/products/gpio-screw-terminal-hat,Another board can be stacked on top,Size and largest wire; outer size (space of 90 x 90 mm kept)
-Electronics,HAT,CAN board,Waveshare 2-CH CAN HAT+,1,https://www.waveshare.com/product/raspberry-pi/hats/2-ch-can-hat-plus.htm,Isolated; 120 ohm jumper; uses SPI1; 65 x 56.5 mm,
-Electronics,A/B,Perforated board,"50 x 30 mm, 2.54 mm grid",2,,,
-Electronics,XA/XB,Socket on the boards,JST B6B-XH-A,2,https://uk.rs-online.com/web/p/pcb-headers/1667255,"6 pins, 2.5 mm",
-Electronics,XA/XB,Plug on the cables,JST XHP-6,2,https://www.futureelectronics.com/p/5054614,6-way housing of the same series,
-Electronics,XA/XB,Crimp contacts for the plugs,JST SXH-002T-P0.6,12 and spares,https://uk.rs-online.com/web/p/crimp-contacts/1755645,For 30 to 26 AWG wire,
-Electronics,F5,Resettable fuse on board A,Bourns MF-R010,1,https://www.digikey.com/en/products/detail/bourns-inc/MF-R010/259959,"100 mA, 2.5 to 7.5 ohm",
-Electronics,Rs,Resistors on the boards,"10 kohm (1), 1 kohm (2), 3.3 kohm 1% (1), 0.25 W",4,,,
-Electronics,C1,Capacitor on board B,"1 uF ceramic, 16 V or more",1,,The ODrive guide asks for 0.47 to 4.7 uF,
-Electronics,C2,Capacitor at each encoder,100 nF ceramic,2,,,Skip it if the board already has two capacitors
-Electronics,NTC,Motor temperature sensor,Vishay NTCALUG03A103H,1,https://www.digikey.com/en/products/detail/vishay-beyschlag-draloric-bc-components/NTCALUG03A103H/2230714,"10 kohm at 25 C, B 3984 K, up to 125 C, 70 mm leads",Size of the lug
-Cables,,Shielded cable for the stop button and from board B to the ODrive (two pieces),"Lapp UNITRONIC LiYCY 6 x 0.14 mm2, 0034306",2 m,https://uk.rs-online.com/web/p/twisted-pair-multicore-data-cable/4918494,"6 cores, 4.9 mm outside, 250 V",
-Cables,,CAN cable,Piece of Cat 5e patch cable,0.5 m,,,
-Cables,,Motor-side wires,"1.5 mm2 (16 AWG) stranded, red, black, white",2 m of each,,,
-Cables,,Other wires,"1.0, 0.75, 0.5 and 0.14 mm2 stranded; 1.0 mm2 (or 18 AWG) in the mains colours",2 m of each,,,
-Cables,,Mains lead,IEC C13 lead with the local earthed plug: type B (NEMA 5-15) at 120 V or for example type F at 230 V,1,,,Country of use
-Cables,,Wire ends,"Ferrules, insulated 4.8 mm tabs, M3.5 fork lugs",1 set,,,
-Cables,,Encoder wire,"Silicone wire 30 AWG, six colours, 3 m each (Adafruit 2051 or similar)",1 set,https://adafruit.com/products/2051,"30 AWG, 0.8 mm outside",
-Cables,,Copper braid,"Tinned, 3 mm, 0.3 m, for the shoulder encoder wires, with heat-shrink tube over it",1,,,any make
-Fasteners,,"Screws, box to motor module","M4 x 40 cap, with washers",4,,ISO 4762,
-Fasteners,,"Screws, drum",M3 x 20 cap,4,,ISO 4762,
-Fasteners,,"Screws, encoder bridge",M3 x 16 cap,2,,ISO 4762,
-Fasteners,,"Screws, motor","M3 x 8 cap, stainless A2",4,,ISO 4762,depth of the motor's threads: 3.2 mm goes in
-Fasteners,,"Screws, tube clamps",M3 x 16 cap with nuts,4,,ISO 4762,
-Fasteners,,"Screw, elbow axle",M3 x 5 set screw,1,,ISO 4026,
-Fasteners,,"Screws, encoder boards","M2 x 5 self-tapping, stainless A2",4,,,
-Fasteners,,"Screws, elbow cover","M2 x 6 self-tapping, stainless A2",3,,,
-Fasteners,,Heat-set inserts,M3 (4.2 mm hole): 7; M4 (5.6 mm hole): 4,1,,,hole size depends on the make
-Fasteners,,Screws and spacers in the box,"M3 and M4 screws, nuts, washers; M2.5 x 10 mm spacers for the boards; M3 screws for the 24 V supply",1 set,,,Length of the supply screws: they may enter its case only as far as its label allows
-Printing,,Filament for all other prints,"PETG, 1 kg",1,,,density (1.27 g/cm3 used): weigh the finished links
-Printing,,Filament for the mains cover,Prusament PETG V0,1,https://www.prusa3d.com/product/prusament-petg-v0/,UL94 V-0,
-Consumables,,Consumables,"Epoxy, medium threadlocker, cable ties with stick-on mounts, spacers",1,,,
+group,ref,model,item,exact type,quantity,have it,link,other choice,price USD per line,price basis,dimensions used,confidence,still to check
+Mechanism,MOTOR1/MOTOR2,B03,Motor,"Brushless 5010 360 KV, 4 mm shaft",2,owned,https://uavrc.com/Brushless-Motor-Drones-5010-360KV,https://www.rctimer.com/rctimer-5010-360kv-multicopter-brushless-motor-p0233.html,0,owned,50 mm bell; base holes 16 and 19 mm; bell holes 4 x M3 on 12 mm; about 92 g,medium,both hole circles; depth of the M3 threads (3 mm needed); shaft end; winding resistance
+Mechanism,,B02,"Belt, motor to joint","GT2 closed, 300 mm, 6 mm wide",2,owned,,,0,owned,150 teeth,high,
+Mechanism,,B12,"Belt, shoulder to elbow","GT2 closed, 400 mm, 6 mm wide",1,owned,,,0,owned,200 teeth,high,
+Mechanism,,B09,Pulley 60 teeth,"GT2, 8 mm bore, 6 mm belt, aluminium, two set screws",2,buy,https://www.amazon.com/BALITENSEN-Aluminum-Timing-Pulley-Printer/dp/B078SFMC7K,https://www.olimex.com/Products/Robot-CNC-Parts/GT2/GT2-5T60-6MM (5 mm bore: drill to 8 mm),8,estimate,"flange up to 44 mm, height 16 mm, hub 25 mm",medium,"flange diameter, height, side of the set screws"
+Mechanism,,B01,Bearing 6705,25 x 32 x 4 mm,2,owned,https://www.amazon.com/clp/B082PSH7WX,https://www.aliexpress.com/w/wholesale-6705-bearing-25x32x4.html,0,owned,25 x 32 x 4 mm,high,
+Mechanism,,B07,Bearing 688,"8 x 16 x 5 mm, 2RS or ZZ",4,owned,,,0,owned,8 x 16 x 5 mm,high,
+Mechanism,,B08/B13,Shafts,"Smooth rod 8 mm, 200 mm: cut 108 and 39.5 mm",1,buy,https://www.amazon.com/clp/B0D1P42QD5,any 8 mm h6 rod for 3D printers,6,estimate,8 mm h6,medium,runs in the 688 without force; hardened rod needs a cutting disc
+Mechanism,,B10,Shim,"DIN 988, 8 x 12 x 1 mm",4,buy,https://www.ebay.com/itm/227213190866,https://www.ebay.de/itm/226726492885,4,estimate,8 x 12 mm,high,
+Mechanism,,B11,Shim,"DIN 988, 8 x 12 x 0.5 mm",1,buy,https://www.ebay.com/itm/227213190866,https://www.ebay.de/itm/226726492885,2,estimate,8 x 12 mm,high,
+Mechanism,,B06,O-ring,"25 x 1 mm, NBR",1,buy,any O-ring shop,25 x 1.5 mm does not fit,1,estimate,"25 mm inside, 1 mm thick",high,
+Mechanism,,B04,Magnet for the encoder,"6 x 2.5 mm, NdFeB, magnetised across the diameter",2,buy,https://www.amazon.com/KuntaiMag-Diametrically-Magnetized-Neodymium-Permanent/dp/B0H1578MWG,https://www.digikey.com/en/products/detail/radial-magnets-inc/8995/5126077,8,estimate,6 x 2.5 mm,high,poles across the diameter: another magnet turns when it is held flat over it
+Electronics,ENC1/ENC2,B05,Encoder board,"AS5048A (SPI), board 15 x 17 mm with two side holes",2,owned,https://www.aliexpress.com/item/4000144011624.html,https://www.amazon.com/Kadimendium-AS5048A-Magnetic-Precision-Brushless/dp/B0GD7FC4M9,0,owned,holes 12.6 mm apart,low,"chip marked AS5048A, not B; hole distance; order of the pads"
+Electronics,ODRIVE,E02,Motor drive,"ODrive 3.6 clone (Makerbase), two axes",1,owned,https://github.com/makerbase-mks/ODrive-MKS,,0,owned,140.5 mm long; outline of the official 3.5 board,medium,"outline, four holes, height of the capacitors; 24 V or 56 V version"
+Electronics,PI,E03,Computer,Raspberry Pi 3 or 4 with its microSD card,1,owned,,,0,owned,"85 x 56 mm, holes 58 x 49 mm",high,
+Electronics,HAT,E04,CAN board,Waveshare RS485 CAN HAT,1,buy,https://www.waveshare.com/rs485-can-hat.htm,"any MCP2515 board of 3.3 V on SPI0, CE0 and GPIO25",13.99,maker's page,65 x 30 mm,high,crystal frequency printed on it (12 MHz or 8 MHz)
+Electronics,,E13,Stacking header,"2 x 20, 2.54 mm, pins at least 11 mm long",1,buy,any Raspberry Pi shop,solder the four wires under the Pi instead,3,estimate,8.5 mm body,medium,3 mm of the pins stay free under the CAN board
+Electronics,THERM1/THERM2,,Motor thermistor,"NTC 10 kohm, B 3950, glass bead with leads",2,buy,any 3D printer shop,,3,estimate,bead up to 3 mm,medium,10 kohm at 25 C
+Electronics,,,Small electronic parts,"Resistor 3.3 kohm 1 % (2), diode 1N4007 (1), socket 2 x 10 of 2.54 mm for J3 (1)",1,buy,any electronics shop,,4,estimate,,high,
+Power,,E01,Supply,"Closed 24 V 5 A, class I or II, plug 5.5 x 2.5 mm, plus in the middle: Mean Well GST120A24-P1M",1,buy,https://bravoelectro.com/gst120a24-p1m.html,https://www.amazon.com/HitLights-24V-5A-120W-Transformer/dp/B0FKN2GMDP (cheaper; UL listed by its seller),44.7,shop page,167 x 67 x 35 mm,high,polarity of the plug with a multimeter; mains lead for your country
+Power,JACK,E11,DC socket,"5.5 x 2.5 mm, with two screw terminals, 5 A",1,buy,https://www.newegg.com/p/1VJ-00W6-00001,https://www.bestbuy.ca/en-ca/product/12vdc-5a-female-5-5x2-5-dc-power-jack-plug-adapter-connector-screw-fastening-axgear/15342059,2,estimate,14 x 14 x 38 mm,medium,"2.5 mm pin, not 2.1; warm by hand after ten minutes"
+Power,FUSE,E10,Fuse holder and fuses,"Inline blade holder, 1.5 mm2 leads, with 7.5 A fuses",1,buy,https://www.parts-express.com/In-line-ATO-ATC-Fuse-Holder-16-AWG-070-670,https://www.walmart.com/ip/855985239,4,estimate,,medium,
+Power,NTC,E12,Start-up current limiter,"NTC 5D-20, 5 ohm cold, 7 A",1,buy,https://www.lcsc.com/product-detail/C42383223.html,https://www.digikey.com.au/en/products/detail/bourns-inc/BN-LG20Y5R0MYB/19241391,1,estimate,20 mm disc,high,
+Power,RELAY,E07,Relay with socket,"JD2912, 24 V coil, 40 A, one closing contact (85, 86, 30, 87)",1,buy,https://www.amazon.com/JD2912-24V-Relay-SPST-Harness/dp/B0FL6XXJWJ,https://www.amazon.com/clp/B07P17N3M1,7,estimate,28.5 x 28.5 x 25.5 mm,medium,"24 V coil, not 12 V; contact open without power"
+Power,CUTOUT,E06,Thermal cut-out,"KSD9700, 80 C, normally closed",1,buy,https://www.ebay.de/itm/143050982648,https://www.ebay.de/itm/404478877143,2,estimate,20 x 8 x 4 mm,medium,closed when cold
+Power,RESISTOR,E05,Brake resistor,"2 ohm 50 W, gold aluminium case",1,buy,https://www.amazon.com/FOCMKEAS-Aluminum-Wirewound-Resistors-Equipment/dp/B0FK1TKX9R,https://www.amazon.com/LABDIP-Aluminum-Power-Wirewound-Resistor/dp/B0946LK1DW (one often comes with the ODrive clone),7,estimate,holes 39.7 x 21.4 mm,high,1.9 to 2.1 ohm
+Power,CONVERTER,E08,5 V supply of the Pi,"24 V to 5 V 3 A, potted, 63 x 32 x 18 mm",1,buy,https://www.amazon.com/PlusRoc-Waterproof-Converter-Raspberry-Cellphone/dp/B0FD735LFG,https://zaitronics.com.au/products/12v-to-5v-3a-dc-dc-buck-converter-voltage-reducer-module-ip67 (check that it accepts 24 V),10,estimate,63 x 32 x 18 mm,medium,5.0 to 5.2 V before it is joined to the Pi
+Power,STOP,E09,Stop button,"LAY37-11ZS, 22 mm, one opening and one closing contact",1,buy,https://www.amazon.com/MEETOOT-Emergency-Mushroom-Equipment-LAY37-11ZS/dp/B09JP4JKY6,any 22 mm latching stop button with 1 NC and 1 NO,7,estimate,22 mm hole,medium,11-12 opens and 13-14 closes when pressed
+Power,,H1,Strap,"Hook and loop, 10 mm wide, 300 mm, reusable",2,buy,any shop,,3,estimate,10 mm,high,
+Power,,H0,Brass spacer,"M3 x 10 mm, thread at both ends inside",2,buy,any electronics shop,,2,estimate,5.5 mm hexagon,high,
+Wire,,W1/W2,Motor wire,"1.5 mm2 (16 AWG) silicone, 2 m, with six 3.5 mm bullet plugs",1,buy,any model shop,,9,estimate,3 mm outside,high,fits the bullets of the motor
+Wire,,W3/W4,Encoder cable,"8 x 0.14 mm2, shielded, 1 m",1,buy,any electronics shop,,4,estimate,up to 5 mm outside,medium,
+Wire,,W5/W6/W7a/W7b/W8/W9/W10/W11/W12/W13/W14,Other wire,"1.5 mm2 red and black, 1 m each; 0.75 mm2, 1 m of each; 0.5 mm2, 1 m; twisted pair 0.25 mm2, 0.5 m; ferrules, 6.3 mm tabs, heat-shrink tube, cable ties",1,buy,any electronics shop,,12,estimate,,high,
+Printing,,P01-P11,Filament,"PETG, 1 kg, dark grey and orange",2,buy,any brand with a data sheet,,36,estimate,,high,dry it before printing
+Printing,,,Heat-set inserts,"M3 x 5.7 (16) and M4 x 8.1 (13), for holes of 4.2 and 5.6 mm; buy a mixed box",1,buy,https://www.prusa3d.com/en/product/threaded-inserts-set-standard-200-pcs/,https://www.prusa3d.com/product/heat-set-inserts-set-xxl-760-pcs/,12,estimate,holes 4.2 and 5.6 mm,medium,try them in the test piece first
+Guard,,G01/G02/G03,Profile 2020,"V-slot or T-slot 20 x 20 mm, 600 mm, 6 mm slot: one of them cut in two",4,buy,https://www.amazon.com/clp/B0D8B3WRW1,any shop of 3D printer parts,34,estimate,20 x 20 mm,high,
+Guard,,G05,Corner bracket,"For 2020 profile, two holes, 17 mm wide",4,buy,https://vxb.com/products/pack-of-20-aluminum-profile-2020-series-corner-bra,https://www.homedepot.com/p/KIWDZFU-10Sets-2020-Corner-Bracket-Connectors-for-Aluminum-Extrusion-Profile-6mm-Slot-Industrial-Projects-Silver-22PH005323/336433971,8,estimate,,medium,
+Guard,,G04,Front sheet,Polycarbonate 610 x 610 x 3 mm. Not acrylic: it breaks into sharp pieces,1,buy,https://www.amazon.com/Polycarbonate-EasyRuler-Resistant-Plexiglass-Industrial/dp/B08SWHL784,"any plastics shop, cut to size",30,estimate,610 x 610 mm,medium,real polycarbonate: a narrow strip bends and does not snap
+Screws,,F,Screw M2 x 6 button,"steel, ISO thread: encoder boards (into PETG)",4,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M2.5 x 8 button,"steel, ISO thread: Raspberry Pi (into PETG)",4,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 5 button,"steel, ISO thread: floor to brass spacers (into spacer)",2,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 6 button,"steel, ISO thread: brake resistor (into spacer)",2,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 8 button,"steel, ISO thread: ODrive (into insert)",4,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 10 button,"steel, ISO thread: link 1 to quill (into insert)",4,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 10 countersunk,"steel, ISO thread: rear cover, lid of link 1 (into insert)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 12 button,"steel, ISO thread: motors to cradles (into motor)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 20 cap,"steel, ISO thread: clamp of the 120-tooth pulley (into nut)",1,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 20 countersunk,"steel, ISO thread: pulleys to motor bells (into motor)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M3 x 25 cap,"steel, ISO thread: clamp of link 2 (into nut)",1,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M4 x 10 button,"steel, ISO thread: relay (into insert)",1,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M4 x 12 countersunk,"steel, ISO thread: floor to housing (into insert)",4,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M4 x 16 cap,"steel, ISO thread: cradles, base to tower (into insert)",8,M2 to M4 partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Screw M5 x 8 button,"steel, ISO thread: corner brackets (into T-nut)",8,buy,mixed box,,2.5,estimate,,high,
+Screws,,F,Screw M5 x 10 button,"steel, ISO thread: skids, front sheet (into T-nut)",12,buy,mixed box,,2.5,estimate,,high,
+Screws,,N,Nut,M3,2,partly owned,mixed box,,0,in the box below,,high,
+Screws,,F,Washer,"M3 (16), M4 (9), M5 (12)",1,partly owned,mixed box,,3,estimate,,high,
+Screws,,F,"Box of M2 to M4 screws, only what is missing","countersunk, button and cap head",1,partly owned,any shop,,12,estimate,,high,
+Screws,,F,T-nut,"M5, for the 6 mm slot of 2020 profile",20,buy,https://www.walmart.com/ip/5115611792,sold with many bracket sets,5,estimate,,medium,
+Consumables,,,Glue and lock,"Medium threadlocker, two-part epoxy for the magnets",1,buy,any shop,,8,estimate,,high,keep threadlocker away from printed parts

@@ -3,6 +3,7 @@
 #include <httplib.h>
 
 #include <atomic>
+#include <mutex>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <thread>
@@ -24,17 +25,21 @@ bool localHost(const httplib::Request& request) {
 
 json toJson(const std::vector<hw::CycleReport>& reports) {
     json message;
-    for (const char* key : {"t", "upper", "lower", "upper_speed", "lower_speed", "torque"}) {
-        message[key] = json::array();
-    }
-    for (const hw::CycleReport& r : reports) {
-        message["t"].push_back(static_cast<double>(r.time) * 1e-6);
-        message["upper"].push_back(r.state[0]);
-        message["lower"].push_back(r.state[1]);
-        message["upper_speed"].push_back(r.state[2]);
-        message["lower_speed"].push_back(r.state[3]);
-        message["torque"].push_back(r.torque);
-    }
+    const auto column = [&](const char* key, auto value) {
+        json& values = message[key] = json::array();
+        for (const hw::CycleReport& r : reports) {
+            values.push_back(value(r));
+        }
+    };
+    column("t", [](const auto& r) { return static_cast<double>(r.time) * 1e-6; });
+    column("upper", [](const auto& r) { return r.state[0]; });
+    column("lower", [](const auto& r) { return r.state[1]; });
+    column("upper_speed", [](const auto& r) { return r.state[2]; });
+    column("lower_speed", [](const auto& r) { return r.state[3]; });
+    column("upper_target", [](const auto& r) { return r.reference[0]; });
+    column("lower_target", [](const auto& r) { return r.reference[1]; });
+    column("upper_torque", [](const auto& r) { return r.torque[0]; });
+    column("lower_torque", [](const auto& r) { return r.torque[1]; });
     const hw::CycleReport& last = reports.back();
     message["mode"] = hw::modeName(last.mode);
     message["faults"] = json::array();
@@ -47,6 +52,7 @@ json toJson(const std::vector<hw::CycleReport>& reports) {
     message["compute"] = last.compute_time;
     message["controller"] = last.controller;
     message["lowering"] = last.lowering;
+    message["homed"] = last.homed;
     return message;
 }
 
@@ -58,6 +64,7 @@ struct Server::Impl {
     Telemetry& telemetry;
     ScreenInfo info;
     httplib::Server http;
+    std::mutex commands;
     std::atomic<int> screens{0};
     std::atomic<bool> closing{false};
     std::jthread thread;
@@ -69,9 +76,8 @@ struct Server::Impl {
         return {{"real", backend.real()},
                 {"controllers", loop.names()},
                 {"torque_limit", info.limits.torque_limit},
-                {"shoulder_speed", info.limits.shoulder_speed},
-                {"shoulder_travel", info.limits.shoulder_travel},
-                {"balance_window", info.limits.balance_window},
+                {"link_speed", info.limits.link_speed},
+                {"motion_speed", info.motion.speed},
                 {"upper_length", info.upper_length},
                 {"lower_length", info.lower_length}};
     }
@@ -129,8 +135,19 @@ struct Server::Impl {
         post("/api/arm", [this](const auto&) { return loop.requestArm(), true; });
         post("/api/reset", [this](const auto&) { return loop.requestReset(), true; });
         post("/api/lower", [this](const auto&) { return loop.requestLower(), true; });
-        post("/api/cable", [this](const auto&) { return loop.confirmCable(), true; });
+        post("/api/hanging", [this](const auto&) { return loop.confirmHanging(), true; });
         post("/api/alive", [this](const auto&) { return loop.keepAlive(), true; });
+        post("/api/move", [this](const httplib::Request& request) {
+            const json body = json::parse(request.body, nullptr, false);
+            if (!body.is_object() || !body.contains("link") || !body.contains("value") ||
+                !body["link"].is_number_integer() || !body["value"].is_number()) {
+                return false;
+            }
+            // Requests arrive on several threads, but the loop takes commands from only one.
+            const std::scoped_lock lock(commands);
+            return loop.command(
+                {body["link"].get<int>(), body.value("spin", false), body["value"].get<double>()});
+        });
         post("/api/controller", [this](const httplib::Request& request) {
             return loop.selectController(request.body);
         });

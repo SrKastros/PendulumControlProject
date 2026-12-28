@@ -1,0 +1,62 @@
+[
+ {
+  "part": "P03",
+  "case": "belt tension",
+  "kind": "constant",
+  "size": 2.6,
+  "elements": 32385,
+  "displacement": 0.11812799370600112,
+  "tension": 3.0882876011359364,
+  "at": [
+   -1.8,
+   -3.0,
+   -12.6
+  ],
+  "across": 1.5877070279234697,
+  "across_at": [
+   -1.8,
+   0.0,
+   -12.6
+  ],
+  "change": {
+   "displacement": 1.8,
+   "tension": 21.4,
+   "across": 11.6
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P03",
+  "case": "belt tension and 5 A",
+  "kind": "constant",
+  "size": 2.6,
+  "elements": 32385,
+  "displacement": 0.18468323936881167,
+  "tension": 4.785334590372601,
+  "at": [
+   -1.8,
+   -3.0,
+   -12.6
+  ],
+  "across": 2.4821250656079945,
+  "across_at": [
+   -1.8,
+   0.0,
+   -12.6
+  ],
+  "change": {
+   "displacement": 1.9,
+   "tension": 20.6,
+   "across": 11.6
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]
