@@ -44,11 +44,11 @@ Vector<2> MpcLaw::correction(const TrackingProblem& problem) {
     Matrix<kVariables, kVariables> hessian;
     Vector<kVariables> gradient;
     Vector<4> free = problem.error;
-    for (int j = 0; j < kHorizon; ++j) {
+    for (Eigen::Index j = 0; j < kHorizon; ++j) {
         Matrix<2, 4> carried = linear.b.transpose() * to_go.at(static_cast<std::size_t>(j) + 1);
         hessian.block<2, 2>(2 * j, 2 * j) = carried * linear.b + cost_.r;
         gradient.segment<2>(2 * j) = carried * (linear.a * free);
-        for (int i = j - 1; i >= 0; --i) {
+        for (Eigen::Index i = j - 1; i >= 0; --i) {
             carried = carried * linear.a;
             hessian.block<2, 2>(2 * j, 2 * i) = carried * linear.b;
             hessian.block<2, 2>(2 * i, 2 * j) = hessian.block<2, 2>(2 * j, 2 * i).transpose();
@@ -58,7 +58,7 @@ Vector<2> MpcLaw::correction(const TrackingProblem& problem) {
 
     Vector<kVariables> lower;
     Vector<kVariables> upper;
-    for (int k = 0; k < kHorizon; ++k) {
+    for (Eigen::Index k = 0; k < kHorizon; ++k) {
         lower.segment<2>(2 * k) = problem.lower;
         upper.segment<2>(2 * k) = problem.upper;
     }
