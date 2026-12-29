@@ -13,13 +13,12 @@ lists every bought part with its source.
 | 3 mm of screw is safe in the motor's threads | Feel the depth with a toothpick | Washers, or other screws. **A long screw destroys the winding** |
 | Encoder board: a disc of 17.0 mm with flat sides 14.0 mm apart, chip AS5048A in the middle between its two holes | Caliper; read the chip | `AS5048` |
 | Magnet: cylinder of 6.0 x 2.5 mm, magnetised across | Caliper; a second magnet held flat over it turns | `MAG` |
-| Shafts: 8.0 mm over the corners, 7.0 mm across six flats, 112 and 40 mm long, a clip 4 mm from one end, M4 thread in the ends | Caliper; an M4 screw by hand. They slide through a 688 bearing by hand | `REX` |
-| Metal hubs: flange 32 x 3 mm, round part 16 mm, 13 mm high, four holes of 4 mm on 24 mm, two M4 set screws | Caliper; an M4 screw by hand shows whether the holes are threaded. Two shops give the same sizes, and the weight calculated from them in steel, 28.4 g, matches the 28.23 g of a third. About 10 g each: aluminium | `HUB`. In steel, link 2 has less reserve of torque, see the [calculations](../hardware/analysis/results/calculations.md) |
+| Bearings: 6707 is 35 x 44 x 5, 6705 is 25 x 32 x 4, 6702 is 15 x 21 x 4 mm | Caliper; turn them by hand, they run smoothly | `B6707`, `B6705`, `B6702` |
+| M5 lock nuts: 8.0 mm across the flats, 5.0 mm high. O-rings: 1.0 mm thick | Caliper | `NUT5`, `ORING_GAP` |
 | Rubber feet: 20.6 x 20.6 x 7.6 mm | Caliper | `PADS` |
-| 60-tooth pulleys: flange 44 mm at most, 16 mm high, 8 mm bore | Caliper | `PULLEY60` |
 | ODrive clone: 140.5 x 51.5 mm, holes 135.5 x 43.5 mm apart | Caliper | `ODRIVE_HOLES` in `parts.py` |
 | Supply: 167 x 67 x 35 mm | Caliper | `PSU` |
-| Printed holes come out right with 0.05 mm of extra room | The test piece P00 | `FIT`, `INSERT3`, `INSERT4` |
+| Printed holes come out right with 0.05 mm of extra room, printed shafts with 0.03 mm less | The test piece P00 | `FIT`, `JOURNAL`, `INSERT3`, `INSERT4` |
 
 Generate everything again after a change: see [hardware/README.md](../hardware/README.md).
 
@@ -45,10 +44,11 @@ Generate everything again after a change: see [hardware/README.md](../hardware/R
 | 0.0230 N·m per ampere | Known weight on a lever | `setup_odrive.py`, `config` |
 | 5 A is safe for the motors | Their temperature after ten minutes | Lower the current |
 | Dry friction 0.019 N·m at each joint, viscous 0.00014 N·m·s | Turn slowly and read the torque in the log | `plant.py` |
-| Links weigh 225 g and 97 g with their shafts and pulleys | Scale | Prints are not solid |
+| Links weigh 236 g and 61 g with their shafts, pulleys and bearings | Scale | Prints are not solid |
 | The belts do not slip at 10 and 15 N of tension | Step tests with paint marks | More tension |
-| The set screws of the metal hubs and pulleys stay tight | Paint marks from shaft to part | Tighten again with threadlocker. The end screw still holds link 2 on its shaft |
-| Rubber on the table has a friction coefficient above 0.21 | Pull at the base with a luggage scale: more than 0.8 kg | Clean the feet, or fix the rails to the table |
+| The two M5 screws stay tight | Paint marks from the head to the plastic | Tighten them gently again, 0.5 N·m. The hexagon carries the torque even when that screw has lost its preload |
+| The bearings take 12 N·mm at the shoulder and 9 N·mm at the elbow | Read the torque while a link turns slowly | Loosen the M5 a little, or sand the seat |
+| Rubber on the table has a friction coefficient above 0.17 | Pull at the base with a luggage scale: more than 0.8 kg | Clean the feet, or fix the rails to the table |
 
 ## How much this matters
 

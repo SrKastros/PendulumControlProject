@@ -54,8 +54,7 @@ MOTOR_ANGLE = 25.0               # each motor axis lies this far either side of 
 TRAVEL_IN, TRAVEL_OUT = 2.5, 2.0  # slot travel towards and away from the shoulder
 
 # --- bought parts (source of each figure: hardware/parts.csv) --------------------------------------
-B688, B6705 = (8.0, 16.0, 5.0), (25.0, 32.0, 4.0)
-PULLEY60 = dict(bore=8.0, flange=44.0, hub=25.0, hub_l=6.0, h=16.0, drum=37.5)   # largest 60T listed
+B6702, B6705, B6707 = (15.0, 21.0, 4.0), (25.0, 32.0, 4.0), (35.0, 44.0, 5.0)     # inner shaft, elbow, shoulder
 MOTOR = dict(d=50.0, l=26.0, face=21.3, shaft=4.0, base_d=24.8, base_l=3.0, bell_0=7.7, cone_0=17.0,
              hub_d=26.0, hole_a=16.0, hole_b=19.0, bell_pcd=12.0)
 MAG = (6.0, 2.5)
@@ -65,9 +64,11 @@ MAG_RIB = dict(w=.5, l=1.2, n=3, r=1.7, squeeze=.15)    # ribs on the end of the
 # where a circle fits the edge within 0.04 mm and its centre lies between the two holes.
 AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=5.55, hole_z=0.13)
 AIR_GAP = 1.1                    # magnet cap to chip; the magnet itself is MAG_LIP further away
-ORING = (25.0, 1.0)
-SHIM = (8.0, 12.0, 1.0)
-HUB = dict(bore=8.0, od=32.0, t=3.0, hub_d=16.0, h=13.0, pcd=24.0, hole=4.0, screw=4.0)       # flange coupling for an 8 mm shaft, aluminium: four holes, two M4 set screws in its hub
+ORING = 1.0                      # thickness of the three O-rings (15, 25 and 35 mm inside); each sits in a gap of ORING_GAP
+ORING_GAP = 0.7                  # on the drawing; bearings run up to 0.12 mm narrow, so 0.65 to 1.0 mm in 997 of 1000 prints of +-0.1 mm: a light squeeze
+CAP5 = dict(d=8.5, h=5.0)         # head of the M5 that runs through the inner shaft (ISO 4762)
+NUT5 = dict(af=8.0, h=5.0)        # M5 lock nut (ISO 7040 or DIN 985)
+WASHER5 = (15.0, 1.2)            # large washer M5 (DIN 9021)
 PSU = (167.0, 67.0, 35.0)
 BUCK = (63.0, 32.0, 18.0)
 RESISTOR = (50.0, 30.0, 16.0)
@@ -75,6 +76,8 @@ RELAY = (28.5, 28.5, 25.5)
 
 # --- fits and holes for printing ----------------------------------------------------------------------
 FIT = 0.05                       # added to a bearing's outside diameter; tune with the coupon
+JOURNAL = 0.03                   # taken off a printed shaft where a bearing sits; tune with the coupon
+LAND = 1.25                      # width of plastic that touches one ring of a bearing: never both rings
 INSERT3, INSERT4 = 4.2, 5.6      # holes for heat-set inserts
 D3, D4, D5 = 3.4, 4.5, 5.5       # clearance holes
 
@@ -82,8 +85,8 @@ D3, D4, D5 = 3.4, 4.5, 5.5       # clearance holes
 PLATE = 6.0
 TOP, DECK_Z = 45.0, -160.0
 TOWER_Y, TOWER_X, WALL = 68.0, -84.0, 3.0
-TUBE_OD, TUBE_END = 44.0, -40.0
-B_FRONT = -2.5                  # rear face of the front bearing: it stands 1.5 mm out of the tower
+TUBE_OD, TUBE_END = 51.0, -40.0
+B_FRONT = -3.45                 # rear face of the front bearing: it stands 1.55 mm out of the tower
 CRADLE_T = 8.0
 PAD = {1: 4.0, 2: 17.0}           # pads in the tower behind the two cradles, so both cradles are equal
 MOTOR_X = {i: -PLATE - t - CRADLE_T for i, t in PAD.items()}    # base face of each motor
@@ -93,22 +96,24 @@ CAP_T = 3.2                      # magnet cap: also the rear flange of the motor
 
 # --- link 1, stations along x ------------------------------------------------------------------------------
 TUB0, TUB_FLOOR = 2.25, 5.0
-QUILL_END = 5.0
+QUILL_END = 5.0                  # front of the quill and of the front bearing of the inner shaft
+QUILL_PCD = 27.6                 # circle of the four M3 between quill and link 1
 PAD_TOP = 9.9
-PUL0, PUL1 = 10.5, 26.5           # bought 60T pulley, belt end first, hub to the front
-X_ELBOW = PUL0 + 5.0
-LID0, LID1, LID_BOSS = 27.3, 30.3, 33.0
+X_ELBOW = 15.5                   # plane of the elbow belt
+PUL0, PUL1 = 10.6, 20.2          # both 60-tooth rims with their flanges
+LID0, LID1 = 21.0, 23.6
 IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pushes the belt inwards; slot from y0 to y1
-BL = 27.0                        # rear face of the two bearings in the lid
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
-X_L2 = (35.2, 43.5)              # link 2 bar, bolted behind the flange of its metal hub
-REX = dict(d=8.0, af=7.0, groove=(3.3, 4.0, 6.0), clip=12.3, tap=(3.3, 12.0))    # bought shaft: 8 mm round with the six flats of a 7 mm hexagon; groove of its
-                                 # clip, from the end, and its diameter; the clip (DIN 6799 size 6: estimate); core and depth of the thread in each end (M4: estimate)
-INNER = (-80.0, 32.0)            # inner shaft, rear and front end: goBILDA 2106-4008-1120, 112 mm, clip at the rear, behind the metal hub
-SHAFT_STOP = 1.0                 # from the rear end of the inner shaft to the knob in the rear cover
-ELBOW = (6.5, 46.5)              # elbow shaft: goBILDA 2106-4008-0400, 40 mm, its clip behind the pulley, its front end level with the flange
-HUB1, HUB2 = -63.0, X_L2[1]      # face of each flange that lies on the printed part: on P06, whose hub ends at the clip, and on link 2
-CASE_SEAT = 4.7                  # rear face of the elbow bearing in the case: 0.1 mm of air to the clip
+X_L2 = (24.8, 33.5)              # bar of link 2, in front of the lid
+HEAD2 = (21.7, 27.0)             # back and radius of the head of link 2: it covers the case at the elbow
+
+# --- printed shafts ----------------------------------------------------------------------------------------
+# Inner shaft: one print with the pulley of motor 2. An M5 x 90 runs through it, from the front pulley to a lock nut at the rear.
+INNER = dict(body=14.6, hole=5.4, hex=12.4, step=8.0, end=14.3, lip=16.4)       # hexagon from step to end carries the front pulley
+PULLEY_WEB = 16.6                # front of the web that the washer presses on the end of the hexagon
+# Elbow: a post of the case that does not turn; link 2 turns on it with two bearings. An M5 x 30 runs through it.
+POST = dict(root=26.6, bore=5.4, top=29.3, nut=8.8)      # shoulder behind the rear bearing, top, bottom of the pocket of the nut
+EB = (11.1, 25.5)                # rear faces of the two bearings of link 2: the first in the plane of the belt
 
 # --- base ------------------------------------------------------------------------------------------------
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0

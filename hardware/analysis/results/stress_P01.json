@@ -4,24 +4,24 @@
   "case": "belt tension and 5 A, both motors",
   "kind": "constant",
   "size": 5.0,
-  "elements": 87405,
-  "displacement": 0.25563887808878716,
-  "tension": 2.150154770880084,
+  "elements": 87694,
+  "displacement": 0.25402683636218615,
+  "tension": 2.1430149403851497,
   "at": [
    -10.0,
    -59.4,
    -92.3
   ],
-  "across": 1.27604159777446,
+  "across": 1.1654248172191017,
   "across_at": [
-   -6.7,
-   -58.8,
-   -91.7
+   -13.0,
+   0.8,
+   25.5
   ],
   "change": {
-   "displacement": 7.8,
-   "tension": -4.1,
-   "across": -17.5
+   "displacement": 6.6,
+   "tension": -4.5,
+   "across": -24.8
   },
   "limit": {
    "along": 6.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N forward at the tip, arm up",
   "kind": "rare",
   "size": 5.0,
-  "elements": 87405,
-  "displacement": 0.3566198363235565,
-  "tension": 4.4255751453792636,
+  "elements": 87694,
+  "displacement": 0.3567048558609877,
+  "tension": 3.342245750466817,
   "at": [
    -6.0,
-   1.7,
-   29.0
+   3.3,
+   32.3
   ],
-  "across": 2.3937845935155946,
+  "across": 2.544121769953416,
   "across_at": [
    -13.0,
-   1.7,
-   21.9
+   0.8,
+   25.5
   ],
   "change": {
-   "displacement": 0.9,
-   "tension": 19.1,
-   "across": 14.2
+   "displacement": 1.0,
+   "tension": 27.5,
+   "across": 18.5
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "hand, 20 N to the side at the shoulder",
   "kind": "rare",
   "size": 5.0,
-  "elements": 87405,
-  "displacement": 0.04358981295768519,
-  "tension": 0.23512721613604096,
+  "elements": 87694,
+  "displacement": 0.04517491994040806,
+  "tension": 0.23029367068750844,
   "at": [
    -6.0,
    -51.0,
    -146.0
   ],
-  "across": 0.20257387375956584,
+  "across": 0.20553756368391554,
   "across_at": [
    -10.7,
    51.0,
    -146.0
   ],
   "change": {
-   "displacement": 0.7,
-   "tension": 19.5,
-   "across": 3.3
+   "displacement": 0.5,
+   "tension": 18.8,
+   "across": 7.0
   },
   "limit": {
    "along": 15.0,

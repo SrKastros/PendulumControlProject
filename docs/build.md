@@ -9,7 +9,7 @@ Step by step, from an empty table to the first cautious movement. Spanish versio
 ![All parts in their order](media/build/exploded_en.jpg)
 
 You need: a printer of 220 x 220 x 250 mm, a soldering iron with a tip for inserts, hex keys 1.3 to
-3 mm, a caliper, a multimeter, a luggage scale, safety glasses and epoxy. **Nothing has to be
+4 mm, a caliper, a multimeter, a luggage scale, safety glasses and epoxy. **Nothing has to be
 sawn, filed or drilled:** every part is printed or bought in its final size. Allow about a week of printing and two days
 of work. The parts have the numbers of the [parts
 list](../hardware/parts.csv). In the pictures, new parts have colours and earlier ones are grey.
@@ -26,9 +26,8 @@ depend on them:
 | Motor | Length from base to bell face | 21.3 mm | `MOTOR["face"]` |
 | Encoder board | Outline; the chip sits in the middle and says AS5048**A** | Disc of 17.0 mm with flat sides 14.0 mm apart; chip within 0.25 mm of the middle between the two holes | `AS5048` |
 | Magnet | Diameter, thickness | 6.0 x 2.5 mm | `MAG` |
-| 60-tooth pulley | Flange, height | 44 mm at most, 16 mm | `PULLEY60` |
-| Shafts | Diameter and length. Each slides through a 688 bearing without force | 8.0 mm over the corners, 7.0 mm across the flats; 112 and 40 mm | `REX`. With a plain round rod the set screws hold by friction alone |
-| Metal hubs (flange couplings for an 8 mm shaft) | Weight: about 10 g in aluminium, 28 g in steel. **Use an aluminium one for link 2.** Flange, round hub, height, holes. Try an M4 screw in a hole: is it plain or threaded? | 32 mm; 16 mm; 13 mm, 3 of them flange; four holes of 4 mm on a circle of 24 mm | `HUB` |
+| Bearings | Two each of 6707, 6705 and 6702. Spin each by hand | 35 x 44 x 5, 25 x 32 x 4 and 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Take ZZ: rubber seals (2RS) brake more |
+| M5 lock nut | Width across the sides, height | 8.0 and 5.0 mm | `NUT5` |
 | ODrive | Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
 | Supply | Size; plus is in the middle of the plug | 167 x 67 x 35 mm | `PSU` |
 
@@ -38,15 +37,15 @@ After a change, generate everything again as [hardware/README.md](../hardware/RE
 
 Print `P00_test_piece.stl` in the PETG and with the settings of the real parts.
 
-- A 688 bearing goes into the 16.0 or the 16.1 mm seat with the thumb and does not fall out. The parts
-  use 16.05 mm.
-- A 6705 bearing goes into the 32.05 mm seat in the same way.
+- A 6702 bearing goes into the small round seat and a 6705 into the large one with the thumb, and does not fall out.
+- The stepped stub is a piece of both printed shafts. A 6702 slides on its thin step and a 6705 on its thick one, by hand and
+  without play that you can feel.
+- The hexagon on the tip of the stub goes into the six-sided hole with a firm push and does not turn in it.
 - Melt in one M3 and one M4 insert. Hang 25 kg on neither, but pull hard by a screw: they must hold.
-- The round part of a metal hub slides into the 16.3 mm hole by hand. If not, change `HUB["hub_d"]`.
 - Your encoder board drops into the round pocket with two flat sides and does not move sideways by more than 0.2 mm. If it
   does not fit, measure it and change `AS5048`: this is the part whose size comes from a photo.
 
-If a fit is wrong, change `FIT`, `INSERT3` or `INSERT4` in `params.py` and print the piece again.
+If a fit is wrong, change `FIT` (seats and hexagon), `JOURNAL` (shafts), `INSERT3` or `INSERT4` in `params.py` and print the piece again.
 
 ## 3. Print the parts
 
@@ -58,19 +57,24 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P02 rear cover | 1 | 3, 20 % | none | 80 g |
 | P03 motor cradle | 2 | 6, 100 % | yes | 48 g each |
 | P04 pulley, 32 teeth | 2 | 4, 100 % | none; 0.12 mm layers | 6 g each |
-| P05 quill with 120 teeth | 1 | 6, 100 % | inside the pulley | 60 g |
-| P06 pulley, 120 teeth | 1 | 6, 100 % | none | 33 g |
-| P07 case of link 1 | 1 | 6, 100 % | under the bearing seat | 107 g |
-| P08 lid of link 1 | 1 | 6, 100 % | under the two bosses | 32 g |
-| P09 link 2 | 1 | 6, 100 % | none | 25 g |
+| P05 hollow shaft with 120 teeth | 1 | 6, 100 % | none | 84 g |
+| P06 inner shaft with 120 teeth | 1 | 6, 100 % | none | 47 g |
+| P07 case of link 1 with the elbow post | 1 | 6, 100 % | only in the round recess at the shoulder | 104 g |
+| P08 lid of link 1 | 1 | 6, 100 % | none | 22 g |
+| P09 link 2 with 60 teeth | 1 | 6, 100 % | none | 41 g |
 | P10 base housing | 1 | 4, 20 % | in the openings | 450 g |
 | P11 floor | 1 | 4, 30 % | none | 230 g |
 | P12 magnet cap | 2 | 4, 100 % | none; 0.12 mm layers | 1 g each |
 | P13 encoder clip | 2 | 4, 100 % | none | 1 g each |
 | P14 foot on the rail | 2 | 5, 40 % | none | 60 g each |
 | P15 foot on the rail, mirrored | 2 | 5, 40 % | none | 60 g each |
+| P16 pulley, 60 teeth | 1 | 4, 100 % | none; 0.12 mm layers | 13 g |
+| P17 hub cap of the elbow | 1 | 4, 100 % | none | 3 g |
 
-- Fifteen designs, 21 pieces, about 1.9 kg without supports. Buy 3 kg. The base fills a 220 mm bed, so print it without a brim.
+- Seventeen designs, 23 pieces, about 1.9 kg without supports. Buy 3 kg. The base fills a 220 mm bed, so print it without a brim.
+- **The shafts print standing** (P05, P06, the post of P07 and the hub of P09): that makes them round, but a pull sideways
+  opens their layers. So print them solid, slow (40 mm/s or less on the outside) and hot, with little cooling, and let
+  the slicer put the seam in one line. Scrape that line off where a bearing sits. Keep the layers of P06 at least 10 s apart.
 - **The arm must be solid** (P05 to P09): its weight is in the control program and its strength was
   calculated for solid parts.
 - Remove every thread of plastic from the pulley teeth. Try a belt on each pulley: it lies flat all
@@ -81,10 +85,8 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 1. Melt in the inserts, straight and level with the surface: **M3:** four in the rear edge of P01, four
    in the end of P05, four in the posts of P07, two in the encoder arm of each P03, four on the drive's posts of P11. **M4:** four in the
    pads inside P01, four in its feet, four in the corners of P10, one in the relay's post of P11.
-2. Leave the small clip on the 112 mm shaft: it is a stop, so nothing is measured. **Take the clip off the 40 mm shaft** with
-   a small screwdriver and keep it, it goes back on in step 10. Slide each shaft through a 688 bearing: it must pass without a
-   hammer. Try an M4 screw by hand in the ends of the 40 mm shaft. The maker says the ends are threaded but gives no size:
-   never force it, measure it.
+2. Slide every bearing onto its printed shaft and into its seat once, before anything is assembled. A shaft that is too thick is
+   sanded with a strip of paper of grit 240, going round. Break the 0.3 mm skin across the hole of P16 with an M5 screw.
 3. Solder 320 mm of shielded cable to encoder 1 and 300 mm to encoder 2, as the [wiring
    guide](wiring.md#the-encoder-boards) shows. Solder the two thermistor wires to the same cable.
 
@@ -117,114 +119,100 @@ thick, one fits). The board does not move when you push it with a finger. The be
 copper: more than 1 megaohm between any phase and the screws. **Magnet:** when the epoxy has cured, and before the board goes
 in, hold the motor still and turn another magnet in front of the cap. The magnet in the cap must not move.
 
-## 6. Tower and quill
+## 6. Tower and hollow shaft
 
-![Bearings and quill from behind](media/build/s02_quill_en.jpg)
+![Bearings and hollow shaft from behind](media/build/s02_quill_en.jpg)
 
-1. Press a 6705 bearing into each end of the shoulder tube of P01. The front one stands 1.5 mm out.
+1. Press a 6707 bearing into each end of the shoulder tube of P01, up to the step. The front one stands about 1.5 mm out.
    Press only on the outer ring.
-2. Press a 688 bearing into the pulley side of P05.
-3. Slide P05 through both bearings from behind.
+2. Press a 6702 bearing into each end of P05, up to the step. Both end level with the plastic.
+3. Slide P05 through both large bearings from behind, until its thick collar touches the rear one.
 
-**Check:** the quill turns freely and falls out again by its own weight when tilted. If it is tight, sand
+**Check:** the hollow shaft turns freely and falls out again by its own weight when tilted. If it is tight, sand
 the tube lightly.
 
 ## 7. Motor 1
 
 ![Motor 1 from behind](media/build/s03_motor1_en.jpg)
 
-1. Lay the free end of belt 1 over the pulley of the quill, then bring the module in from behind onto the
+1. Lay the free end of belt 1 over the pulley of the hollow shaft, then bring the module in from behind onto the
    **thin pad**, on the right seen from behind.
 2. Fix it loosely with 2 x M4x16 and washers.
 3. Push the motor down until a tap on the belt sounds at about **280 Hz** (a guitar tuner app shows it),
    and tighten.
 
-**Check:** turn the quill one full turn. The belt stays in the middle of both pulleys. One turn of the
-quill turns the motor 3.75 times.
+**Check:** turn the hollow shaft one full turn. The belt stays in the middle of both pulleys. One turn of the
+hollow shaft turns the motor 3.75 times.
 
 ## 8. Inner shaft and motor 2
 
-![Each metal hub is screwed to its shaft and to its printed part](media/build/hubs_en.jpg)
+![Everything that sits on the two printed shafts](media/build/shafts_en.jpg)
 
-Both joints are made the same way: a bought metal hub is **screwed to the shaft** with two set screws, steel on steel, and
-the printed part is **screwed to the flange** with four M4.
-
-1. On the bench, slide a metal hub onto the 112 mm shaft from the long end, round part first, **until it stops at the clip**.
-2. Turn the hub until one set screw stands over a **flat** of the shaft. Put threadlocker on it and tighten it firmly, then
-   the second one.
-3. Slide P06 on from the same end. The flange drops into the round recess of P06. Put 4 x M4x10 button through from the
-   other side, with an M4 nut on the flange each, and tighten crosswise. The heads lie below the surface. If the holes of your
-   hub are threaded, leave the nuts out.
-4. Push a 1 mm shim on.
+The robot has two printed shafts at the shoulder, one inside the other, and a printed post at the elbow. **One steel M5 screw
+runs through the inner shaft and one through the post.** The screws press the layers together, and they would hold the parts
+if the plastic cracked. Each shaft has a shoulder on one side of its bearings and a screwed part on the other, so it cannot
+come out in either direction.
 
 ![Inner shaft](media/build/s04_shaft_en.jpg)
 
-5. Slide the shaft through the quill from behind, until P06 and its shim touch the bearing.
+1. Push an M5 lock nut into the six-sided pocket at the back of P06, its nylon ring to the rear.
+2. Slide P06 through the hollow shaft from behind, until its shoulder touches the rear bearing.
 
 ![Motor 2](media/build/s05_motor2_en.jpg)
 
-6. Fit motor module 2 on the thick pad, on the left seen from behind, as in step 7: belt 2 over P06, 2 x M4x16, tension 280 Hz.
+3. Fit motor module 2 on the thick pad, on the left seen from behind, as in step 7: belt 2 over P06, 2 x M4x16, tension 280 Hz.
 
-**Check:** quill and shaft turn independently. Holding one, the other does not follow.
+**Check:** both shafts turn independently. Holding one, the other does not follow.
+
+![Section of the shoulder](media/build/shoulder_en.jpg)
 
 ## 9. Link 1
 
 ![Case of link 1](media/build/s06_link1_en.jpg)
 
-1. Press a 688 bearing into the lower seat of P07.
+1. Push the second M5 lock nut into the pocket at the back of P07, behind the post, nylon ring to the rear.
 2. Mount the idler on P07: M3x16 through the 623 bearing, shim and spacer into a nut in the groove at the
    back. Leave it loose and push it **outwards**.
-3. Put the O-ring round the end of the quill, against the bearing. Hold the quill from behind, put P07 on
-   and tighten 4 x M3x10 crosswise. The O-ring presses the quill gently forward.
+3. Put the 35 mm O-ring round the end of the hollow shaft, against the bearing. Hold the hollow shaft from behind, put P07 on
+   and tighten 4 x M3x10 crosswise. The O-ring takes up the play.
 
 **Check:** no play along the axis, and the link still turns freely.
 
-## 10. Link 2, lid and elbow belt
+## 10. Link 2, elbow belt and lid
 
-This half of the arm is built **on the bench**, where you reach every screw, and then goes on as one piece.
+![Link 2 is a wheel with two bearings](media/build/s07_link2_en.jpg)
 
-![Link 2 on its metal hub and shaft](media/build/s07_link2_en.jpg)
+1. Press a 6705 bearing into each side of P09, up to the step. Press only on the outer ring.
+2. Put the 15 mm O-ring on the end of the inner shaft, against the small bearing.
 
-1. Lay the second metal hub on the table, **flange down**. Put the 40 mm shaft in from above, the end **without** the groove
-   first, **until it touches the table**: that is its place, level with the flange. Turn the hub until a set screw stands over
-   a flat, put threadlocker on both set screws and tighten them, the one on the flat first.
-2. Put the 12 mm washer and M4x8 with threadlocker into the end of the shaft and tighten. Now the hub cannot come off, even
-   if both set screws loosen.
-3. Slide P09 over the shaft from the other end, its flat front towards the flange, and over the round part of the hub.
-   Put 4 x M4x12 button through flange and link into M4 nuts in the pockets at the back. Tighten crosswise. If the holes of
-   your hub are threaded, put M4x8 cap screws in from the back instead, without nuts: their heads fit the same pockets.
+![Pulley, belt and link 2 go on together](media/build/s08_front_en.jpg)
 
-![Lid, pulleys, belt and clip](media/build/s08_lid_en.jpg)
+3. Lay the tower on its back, so that the arm points up. Lay the 400 mm belt round P16 and round the teeth of P09. Lower both at the
+   same time: P16 onto the hexagon of the inner shaft, P09 onto the post. The idler stays outside the belt.
+4. Put the large washer on the M5x90, push it through P16 and the inner shaft and turn it into the nut at the rear, with a
+   4 mm key. Hold P16. Tighten **gently, 0.5 N m**: the short end of the key and one finger. The plastic is what gives, not the screw.
+5. Lay the 25 mm O-ring on the front bearing of link 2, then the hub cap P17, and screw it down with M5x30 countersunk, as gently.
+   The cap rests on the end of the post, not on the bearing.
 
-4. Press two 688 bearings into P08. Put a 1 mm and a 0.5 mm shim on the short shaft and push the shaft through the
-   lower bearing from the front, until the shims touch it.
-5. Lay everything on link 2, the inside of the lid up. Put one 0.5 mm shim on each bearing. Lay the 400 mm belt round both
-   60-tooth pulleys and lower them, hubs down: one over the short shaft, the other over the upper bearing.
-6. **Snap the clip back into the groove** of the short shaft, behind the pulley. Press the pulley against the clip, turn it
-   until a set screw stands over a flat and tighten both set screws with threadlocker.
+**Check:** hold link 1 and flick link 2: it keeps turning for a moment. Pull it towards you: no play that you can feel, 0.2 mm at most.
+If it turns heavily, the cap presses on the bearing: see the table at the end.
 
-**Check:** the short shaft turns freely in the lid and has no play along its axis that you can feel.
+![Section of the elbow: link 2 turns on the post like a wheel](media/build/elbow_en.jpg)
 
-![Lid with link 2 onto link 1](media/build/s09_front_en.jpg)
+![Lid](media/build/s09_lid_en.jpg)
 
-7. Lay the tower on its back, so that the arm points up. Put the 0.5 mm shim on the long shaft. Hold the upper pulley with two
-   fingers through the belt and lower the whole piece: the long shaft goes through pulley, shim and lid, the short one into the
-   bearing of P07. Tighten 4 x M3x10 countersunk.
-8. Through the 3.4 mm hole at the top of the case, tighten the set screws of the upper pulley, one over a **flat** of the
-   shaft first. Use threadlocker.
-9. Set the belt through the two openings of the lid: put the hex key into the idler's screw, hook a luggage scale to the
+6. Stretch link 2 out in line with link 1: when it is folded, the lid does not go in. Put the lid P08 on, its arc round the head of link 2, and tighten 4 x M3x10 countersunk. The screw of the inner shaft shows in the
+   round hole, so you can tighten it later without taking anything off.
+7. Set the belt through the two openings of the lid: put the hex key into the idler's screw, hook a luggage scale to the
    key close to the lid, pull towards the middle with **2.8 N (0.29 kg)** and tighten the screw. Tap the belt with a thin
    stick through the other opening: it sounds at about **155 Hz**.
+8. Turn both joints several full turns by hand.
+9. Paint a thin line across each M5 head and the plastic beside it. **Tighten both M5 again the next day,** as gently, renew the lines and check the
+   sound of all three belts: plastic and belts give a little in the first hours. The lock nuts do not come loose by themselves, and the hexagon
+   carries the torque even without that pressure.
 
-![Section of the elbow: a stack of metal from the clip to the end screw](media/build/stops_en.jpg)
-
-10. Turn both joints several full turns by hand.
-11. Paint a thin line across each pair: shaft and hub at P06, end screw and hub at link 2. If a line ever breaks, a screw is loose: tighten it and set the zeros again.
-12. **Tighten the eight M4 screws of P06 and link 2 again the next day,** and check the sound of all three belts. Plastic and
-    belts give a little in the first hours. The set screws press steel on steel and do not have that problem.
-
-**Check:** nothing touches. Link 1 falls back to hanging. Link 2 may stay where it is: the friction of the
-belts holds it, and that is normal.
+**Check:** nothing touches. Link 1 falls back to hanging. Link 2 may stay where it is: the motor and the
+belts hold it, and that is normal.
 
 ## 11. Base
 
@@ -301,8 +289,8 @@ If something smells, smokes or gets hot, pull the plug first and think afterward
    no foot may lift or slide. Hold the robot with the other hand.
 7. Turn both links a full circle by hand. They must not come near anything on the table.
 
-**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 8.5 N (0.9 kg) to the front,
-10.5 N to the back and 16.4 N to the side. Its own fastest motion stays 2.7 times below that. It withstands its own motion
+**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 8.4 N (0.9 kg) to the front,
+10.3 N to the back and 16.1 N to the side. Its own fastest motion stays about 3 times below that. It withstands its own motion
 and a light bump, not a person who leans on it or pulls it. Where someone could catch on it, fix the rails to the table.
 To carry it, lift it by the rails, or take off the four screws of the feet.
 
@@ -323,7 +311,9 @@ Nothing moves without a yes from the person beside it. Go on with [bring-up.md](
 | The motor turns the link in jumps | Belt too loose, or a pulley screw is loose |
 | The elbow belt stays loose with the idler at its inner end | Belt longer than 400 mm, or the printed centre distance is short. Measure it: 139.7 mm |
 | The elbow belt is tight with the idler at its outer end | The printed centre distance is long. Scale the print or enlarge the slot |
-| Link 2 has play when you turn it | A set screw is loose, of its metal hub or of a 60-tooth pulley |
+| Link 2 has play when you turn it | The elbow belt or the M5x90 is loose, or the hexagon of P16 is too wide: change `FIT` and print P16 again |
+| A shaft turns heavily | The bearing went in crooked, a shaft is too thick, or plastic touches both rings. Loosen the M5 or the four M3: if it then turns freely, the O-ring gap is too small: take 0.2 mm off the rim of P17 or of P16 with sandpaper on a flat table |
+| A shaft moves along its axis by more than 0.2 mm | The O-ring is missing, or its gap is too wide: put a second O-ring or a thin paper ring under it |
 | Encoder jumps | Magnet not magnetised across its diameter, more than 1.6 mm of air to the cap, or the cable lies on the phases |
 
 Write down what did not fit, so that the design or the step gets corrected.

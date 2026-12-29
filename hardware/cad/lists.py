@@ -27,7 +27,7 @@ def differences(items):
     with open(HARDWARE / "parts.csv", newline="", encoding="utf-8") as file:
         parts = list(csv.DictReader(file))
     known = {key for part in parts for key in part["model"].split("/") if key}
-    known |= {f"P{n:02d}" for n in range(1, 16)}
+    known |= {f"P{n:02d}" for n in range(1, 18)}
     bad = [f"{i.id} {i.name}: not in the list" for i in items
            if not any(re.fullmatch(re.escape(key) + r"[.\dsrc]*", i.id) for key in known)]
     head = {"csk": "countersunk"}

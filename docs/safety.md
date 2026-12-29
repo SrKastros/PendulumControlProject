@@ -12,8 +12,8 @@ simulated. Have a qualified person check the design, the wiring and the mount be
   you also reach the stop button without crossing the path of the arm.
 - **There is no screen.** Its owner chose a version without one, so distance, safety glasses and the stop button are the
   only protection. Keep everybody 2.5 m away in front as well. Where children or visitors can come near, add an enclosure.
-- **The robot can tip over.** Calculated for a pull at the tip of the raised arm: 8.5 N to the front, 10.5 N to the back,
-  16.4 N to the side. Its own motion stays 2.7 times below that, but a person who leans on it or a cable that catches
+- **The robot can tip over.** Calculated for a pull at the tip of the raised arm: 8.4 N to the front, 10.3 N to the back,
+  16.1 N to the side. Its own motion stays 3 times below that, but a person who leans on it or a cable that catches
   passes it. Stand it on a dry, level table, check the screws of its four feet before each session, and fix the rails to
   the table where someone could catch on it.
 - **After a stop the arm falls.** Stopping means no torque, not a brake. To end a normal run, use **Lower and switch
@@ -92,7 +92,7 @@ links below 17.7 rad/s.
 
 | Risk | What to do |
 | --- | --- |
-| **A belt that slips, or a screw that comes loose, is not noticed while running** (test S6): the angles are wrong until the next start | Set the tension as the building guide says, and tighten the screws of both metal hubs again after a day. Look at the marks over belts, pulleys and shafts before each run |
+| **A belt that slips, or a screw that comes loose, is not noticed while running** (test S6): the angles are wrong until the next start | Set the tension as the building guide says, and tighten both M5 screws gently again after a day. Look at the marks over belts, pulleys and shafts before each run |
 | Another program on the CAN bus or USB keeps the drive's watchdog fed after a crash (test P3) | Close `odrivetool` before you start the program |
 | A blocked link is pushed with up to 0.40 N·m for 0.2 s | Keep hands and objects out |
 | The relay contact welds | Press the button before each session: the lamp of the ODrive must go out |

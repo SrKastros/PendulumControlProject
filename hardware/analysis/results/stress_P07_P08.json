@@ -4,24 +4,24 @@
   "case": "belt tension",
   "kind": "constant",
   "size": 3.1,
-  "elements": 88613,
-  "displacement": 0.012961438403687532,
-  "tension": 0.47693716939108166,
+  "elements": 84647,
+  "displacement": 0.1439405568636111,
+  "tension": 0.509197475730615,
   "at": [
    7.3,
-   4.6,
-   -149.7
+   15.3,
+   -148.3
   ],
-  "across": 0.22246295030412253,
+  "across": 0.2171991355735111,
   "across_at": [
-   7.3,
-   4.6,
-   -149.7
+   11.3,
+   23.7,
+   -127.2
   ],
   "change": {
-   "displacement": 0.5,
-   "tension": 17.4,
-   "across": 28.4
+   "displacement": 0.9,
+   "tension": 8.6,
+   "across": 0.9
   },
   "limit": {
    "along": 6.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N sideways at the tip, arm straight",
   "kind": "rare",
   "size": 3.1,
-  "elements": 88613,
-  "displacement": 0.18506619065752467,
-  "tension": 2.539350930136553,
+  "elements": 84647,
+  "displacement": 2.4474354610096194,
+  "tension": 6.906159562996758,
   "at": [
-   33.0,
-   -6.5,
-   -139.7
+   7.4,
+   -4.2,
+   19.1
   ],
-  "across": 1.1212357599968148,
+  "across": 3.051335595830425,
   "across_at": [
-   27.3,
-   -8.0,
-   -116.5
+   12.4,
+   -23.9,
+   -11.9
   ],
   "change": {
-   "displacement": 3.0,
-   "tension": -0.1,
-   "across": 5.7
+   "displacement": 1.1,
+   "tension": 29.2,
+   "across": 4.6
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "hand, 20 N sideways at the tip, elbow at 90 degrees",
   "kind": "rare",
   "size": 3.1,
-  "elements": 88613,
-  "displacement": 1.3183869738755714,
-  "tension": 7.563451956332949,
+  "elements": 84647,
+  "displacement": 1.414579951839785,
+  "tension": 6.77598406002965,
   "at": [
-   7.2,
-   -7.1,
-   13.8
+   22.4,
+   -23.8,
+   -125.0
   ],
-  "across": 4.236486578719635,
+  "across": 3.7563033216332427,
   "across_at": [
-   7.2,
-   -13.4,
-   7.8
+   11.8,
+   10.5,
+   -132.9
   ],
   "change": {
-   "displacement": 2.2,
-   "tension": 2.7,
-   "across": 1.1
+   "displacement": 1.0,
+   "tension": 12.8,
+   "across": 29.6
   },
   "limit": {
    "along": 15.0,
@@ -94,24 +94,24 @@
   "case": "hand, 20 N in the plane of the arm",
   "kind": "rare",
   "size": 3.1,
-  "elements": 88613,
-  "displacement": 0.1862978377802607,
-  "tension": 0.7857253954211265,
+  "elements": 84647,
+  "displacement": 0.22216959146332585,
+  "tension": 2.040868659620439,
   "at": [
-   7.2,
-   15.3,
-   2.2
+   22.4,
+   23.8,
+   -125.0
   ],
-  "across": 0.45866061520611384,
+  "across": 0.748724879157548,
   "across_at": [
-   7.2,
-   3.5,
-   -27.8
+   20.8,
+   27.0,
+   -130.3
   ],
   "change": {
-   "displacement": 1.0,
-   "tension": 0.0,
-   "across": 0.1
+   "displacement": 0.5,
+   "tension": 14.0,
+   "across": 9.7
   },
   "limit": {
    "along": 15.0,

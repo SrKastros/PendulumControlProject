@@ -1,7 +1,7 @@
 # Handoff
 
-29 December 2026, version 3.6.0, called revision I in the drawings. It stands on two rails with printed feet, and every
-part is printed or bought in its final size. Revision G took shafts with six flats, because the owner feared that plain ones slip. Revision H uses the clips of the shafts as stops, and presses and glues the magnets. Revision I replaces both printed clamps by bought metal hubs, screwed to the shaft and to the printed part, because the owner found the clamps fragile and complicated. With the weight of the elbow hub the controllers failed the test with 20 % more mass, so links 1 and 2 lost some plastic and the acceleration limit went from 20 to 18 rad/s². Revision D had two C-clamps and a pocket for an encoder
+29 December 2026, version 3.7.0, called revision J in the drawings. It stands on two rails with printed feet, and every
+part is printed or bought in its final size. Revision G took shafts with six flats, because the owner feared that plain ones slip. Revision H uses the clips of the shafts as stops, and presses and glues the magnets. Revision I replaces both printed clamps by bought metal hubs, screwed to the shaft and to the printed part, because the owner found the clamps fragile and complicated. Revision J prints the shafts, as the owner asked: a hollow shaft of 35 mm, an inner shaft of 15 mm with a steel M5 through it, and a post of 25 mm at the elbow on which link 2 turns like a wheel. Each has two bearings, a shoulder at one side, a screwed part at the other and an O-ring between. With the weight of the elbow hub in revision I the controllers failed the test with 20 % more mass, so links 1 and 2 lost some plastic and the acceleration limit went from 20 to 18 rad/s². Revision D had two C-clamps and a pocket for an encoder
 board of 15 x 17 mm. The owner's photo showed a disc of 17 mm with flat sides 14 mm apart, and the owner did not want clamps:
 revision E got a pocket for that disc and a wooden board, which the owner did not want either. Revision C had a clear sheet in front and glued magnets. Version 2 was a one-motor rig with carbon tubes, and
 version 1 a single pendulum. Both are in the git history.
@@ -31,11 +31,11 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 | Machined parts, carbon tubes | Cost and waiting time. The printed parts stay below their limits, see [strength.md](strength.md) |
 | Open 24 V supply inside the base | Mains wiring by hand. The closed supply costs little more |
 | Hall sensor or index mark at each joint | The operator hangs the links straight instead. The motor then has four possible places, 24° apart, and the nearest is right |
-| Clamps on the table, a wooden board | The owner wanted neither. The robot stands on printed feet at the ends of its rails, and tips over with 8.5 N at the raised tip |
-| Leaving the clips out | They are stops. The one of the short shaft comes off and goes back on during assembly |
-| Printed clamps on the shafts | Plastic creeps, and the owner did not trust them. Metal hubs cost about 8 EUR |
-| A pin or a screw through the shaft | Somebody would have to drill steel |
-| Plain round shafts, filed flats | Plain ones hold by friction alone, and plastic creeps. Filed ones need hand work. Bought shafts with six flats need neither |
+| Clamps on the table, a wooden board | The owner wanted neither. The robot stands on printed feet at the ends of its rails, and tips over with 8.4 N at the raised tip |
+| A printed shaft of 8 mm | 44 MPa across its layers when somebody pushes the tip with 20 N, against 7.5 allowed. It needs 14.4 mm at least |
+| Printed clamps, metal hubs, set screws | Revisions H and I. Pulley and shaft are now one printed part, so most of these joints are gone |
+| Thrust bearings clamped at both sides | Another builder reports a lot of friction. A soft O-ring takes the play up instead |
+| Bought steel shafts | They worked in the calculation, but the owner wants printed ones, and they need hubs and pulleys with set screws |
 | Flashing firmware 0.5.6 | Clones can hang at the start. The program works with 0.5.1 |
 
 ## Open
@@ -46,5 +46,5 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 - Loop timing was never measured on a Raspberry Pi.
 - Nothing protects people but distance and glasses. An enclosure would be the next safety step.
 - The outline of the encoder board was scaled from a photo with one printed size on it. Its chip side was not seen.
-- Feet and rubber were calculated, not tried. So were the set screws on the flats. No shop says where the two set screws of the metal hub sit or whether its four holes are threaded: the design takes both. The friction of the feet is an estimate.
+- Feet, rubber and printed shafts were calculated, not tried. The friction of the feet is an estimate.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

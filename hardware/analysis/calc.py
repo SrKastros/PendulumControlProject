@@ -38,8 +38,8 @@ h = m2 * L1 * lc2
 G1, G2 = (m1 * lc1 + m2 * L1) * g, m2 * lc2 * g
 
 s = "Mass and gravity"
-R(s, "Link 1 with quill", m1 * 1e3, "g", "CAD, printed solid")
-R(s, "Link 2 with elbow shaft and pulley", m2 * 1e3, "g", "CAD, printed solid")
+R(s, "Link 1 with its hollow shaft", m1 * 1e3, "g", "CAD, printed solid")
+R(s, "Link 2 with its pulley and bearings", m2 * 1e3, "g", "CAD, printed solid")
 R(s, "Gravity torque of link 1, horizontal", G1, "N m", "(m1 lc1 + m2 L1) g")
 R(s, "Gravity torque of link 2, horizontal", G2, "N m", "m2 lc2 g")
 R(s, "J1 at the shoulder, with rotor", J1, "kg m2", "J + m2 L1^2 + ratio^2 Jr")
@@ -50,10 +50,6 @@ s = "Motors and belts"
 T5 = KT * I_LIM * N * ETA
 R(s, "Torque constant", KT, "N m/A", "8.27 / KV, KV of the listing: measure it")
 R(s, "Joint torque at 5 A", T5, "N m", "ratio 3.75, 95 % belts", f"at least 1.5 x {G1:.3f}", T5 > 1.5 * G1)
-k = p.HUB
-HUB_V = math.pi / 4 * (k["od"] ** 2 * k["t"] + k["hub_d"] ** 2 * (k["h"] - k["t"]) - k["bore"] ** 2 * k["h"] - 4 * k["hole"] ** 2 * k["t"])     # mm3
-G1s = G1 + HUB_V * (p.DENSITY["steel"] - p.DENSITY["alu"]) / 1e3 * L1 * g
-R(s, "The same limit if the hub of link 2 comes in steel", 1.5 * G1s, "N m", "19 g more at the elbow; gravity torque times 1.5", "buy it in aluminium. Steel works too, with less reserve")
 R(s, "Current that holds link 1 horizontal", G1 / (KT * N * ETA), "A", "")
 R(s, "Copper loss of one motor at 5 A", 1.5 * I_LIM ** 2 * R_PH, "W", "0.145 ohm per phase is an estimate")
 R(s, "Copper loss holding link 1 horizontal", 1.5 * (G1 / (KT * N * ETA)) ** 2 * R_PH, "W", "same")
@@ -86,34 +82,78 @@ R(s, "Speed of the tip at the trip", V_TRIP * (L1 + L2), "m/s", "arm straight")
 C = 824e-6
 R(s, "Bus voltage if the capacitors took that energy", math.sqrt(24 ** 2 + 2 * E_trip / C), "V", "824 uF from the maker's schematic of the board", "why the brake resistor is needed")
 
-s = "Steel shafts and bearings"
-W_REX = .1203 * p.REX["af"] ** 3 / 1e9                                        # bending of the hexagon of 7 mm, its weakest axis: a little less than the shaft has
-def sig(m, d): return 32 * m / (math.pi * d ** 3) / 1e6 if d != .008 else m / W_REX / 1e6
-R(s, "Inner shaft, belt pull at the shoulder", sig(2 * T_ELBOW * 12 * 78 / 90 / 1e3, .008), "MPa", "30 N between bearings at -54 and 30 mm", "below 150 MPa", True)
-R(s, "Rear end of the inner shaft, belt pull", sig(2 * T_SET * 9 / 1e3, .008), "MPa", "20 N, 9 mm behind the bearing", "below 150 MPa", True)
-Mh = HAND * L2
-R(s, "Elbow shaft, 20 N sideways at the tip", sig(Mh, .008), "MPa", "20 N x 110 mm, shaft with six flats", "below 150 MPa", sig(Mh, .008) < 150)
-Fb = Mh / ((p.BL - p.CASE_SEAT) / 1e3)
-R(s, "Force on each elbow bearing in that case", Fb, "N", f"bearings {p.BL - p.CASE_SEAT:.0f} mm apart", "below 500 N (688, static rating about 500 to 600 N)", Fb < 500)
-R(s, "Force on each shoulder bearing in that case", HAND * (L1 + L2) / .0375, "N", "6705 bearings 37.5 mm apart", "below 800 N (6705, static rating about 800 N)", HAND * (L1 + L2) / .0375 < 800)
-R(s, "Motor shaft, belt pull", sig(2 * T_SET * (21.3 + 10.7 - 16) / 1e3, .004), "MPa", "20 N, 16 mm in front of the assumed bearing", "below 200 MPa", sig(.02 * 16, .004) < 200)
+s = "Printed shafts"
+E_P, G_P = 1600.0, 1600.0 / 2 / 1.38                                          # MPa, printed PETG
+
+
+def tube(d, d0=0.0):
+    """Section modulus in mm3 of a round shaft with a hole."""
+    return math.pi / 32 * (d ** 4 - d0 ** 4) / d
+
+
+Mh, Q, B = HAND * L2 * 1e3, p.INNER, p.EB
+R(s, "A printed 8 mm elbow shaft in place of the steel one", Mh / tube(8), "MPa", "20 N sideways at the tip, 110 mm: the reason why these shafts are thicker", "7.5 MPa across the layers: it breaks")
+R(s, "Diameter that a solid shaft standing on the printer needs", (32 * Mh / math.pi / 7.5) ** (1 / 3), "mm", "same load at 7.5 MPa")
+R(s, "Elbow post of 25 mm, same load", Mh / tube(25, 9.4), "MPa", "with the pocket of its nut; the steel screw is not counted", "below 7.5 MPa", Mh / tube(25, 9.4) < 7.5)
+R(s, "Hollow shaft of 35 mm at its front bearing", HAND * (L1 + L2) * 1e3 / tube(35, 21.05), "MPa", "20 N sideways, 250 mm", "below 7.5 MPa", HAND * (L1 + L2) * 1e3 / tube(35, 21.05) < 7.5)
+rear, front = p.BELT_X[1] - 3.0, p.QUILL_END - 2.0                             # middle of both bearings of the inner shaft
+over, back = p.X_ELBOW - front, rear - p.BELT_X[2]
+R(s, "Inner shaft at its front bearing, elbow belt", 2 * T_ELBOW * over / tube(15, 5.4), "MPa", f"30 N, {over:.1f} mm in front of the bearing", "below 3 MPa, constant", 2 * T_ELBOW * over / tube(15, 5.4) < 3)
+hexa = .1203 * Q["hex"] ** 3 - 5.4 ** 4 * math.pi / 32 / Q["hex"]
+R(s, "Inner shaft at the root of its hexagon, elbow belt", 2 * T_ELBOW * (p.X_ELBOW - Q["step"]) / hexa, "MPa", "30 N, 7.5 mm in front of it, without the help of the screw", "below 3 MPa, constant", 2 * T_ELBOW * (p.X_ELBOW - Q["step"]) / hexa < 3)
+tau = T5 * 1e3 / 2 / tube(Q["body"], 5.4)
+R(s, "Shear in the inner shaft at 5 A", tau, "MPa", "0.41 N m, body of 14.6 mm", "below 1.7 MPa, constant (3 MPa / 1.73)", tau < 1.73)
+kt = G_P * tube(Q["body"], 5.4) * Q["body"] / (Q["step"] - p.BELT_X[2]) / 1e3   # N m/rad: G Ip / L, Ip = W d
+R(s, "Twist of the inner shaft at 5 A", math.degrees(T5 / kt), "deg", f"{kt:.0f} N m/rad over {Q['step'] - p.BELT_X[2]:.0f} mm; the encoder does not see it")
+R(s, "The same while link 2 is held horizontal", math.degrees(G2 / kt), "deg", "its weight only")
+Je = b["inertia_axis_kgm2"]
+R(s, "Twisting frequency of link 2 on that shaft", math.sqrt(kt / Je) / 2 / math.pi, "Hz", "shaft alone; the elbow belt lowers it", "above 20 Hz, about ten times the bandwidth of the loops (estimate)", math.sqrt(kt / Je) / 2 / math.pi > 20)
+EI = E_P * tube(15, 5.4) * 7.5
+R(s, "Front pulley gives way to the belt by", 2 * T_ELBOW * over ** 2 * (front - rear + over) / 3 / EI, "mm", "bending of the inner shaft", "below 0.1 mm", 2 * T_ELBOW * over ** 2 * (front - rear + over) / 3 / EI < .1)
+corner = Q["hex"] / math.sqrt(3)
+press = T5 * 1e3 / (6 * (corner * .5) * .75 * corner * (Q["end"] - Q["step"]) / 2)
+R(s, "Pressure on the six sides of the hexagon at 5 A", press, "MPa", "torque on the outer half of each side", "below 6 MPa, constant", press < 6)
+
+s = "Bearings and free rotation"
+Fb = Mh / (B[1] - B[0])
+R(s, "Force on each elbow bearing, 20 N sideways at the tip", Fb, "N", f"bearings {B[1] - B[0]:.1f} mm apart", "below 420 N (6705, half of its static rating of 841 N)", Fb < 420)
+Fq = HAND * (L1 + L2) * 1e3 / (p.B_FRONT - p.TUBE_END)
+R(s, "Force on each shoulder bearing in that case", Fq, "N", f"6707 bearings {p.B_FRONT - p.TUBE_END:.1f} mm apart", "below 815 N (6707, half of its static rating of 1630 N)", Fq < 815)
+Fi = 2 * T_ELBOW * (p.X_ELBOW - rear) / (front - rear)
+R(s, "Force on the front bearing of the inner shaft", Fi, "N", "elbow belt, constant", "below 290 N (6702, half of its static rating of 583 N)", Fi < 290)
+
+
+def drag(load, d, D):
+    """Friction of a dry-shielded ball bearing in N mm: 0.002 x load x mean diameter / 2, doubled for seals, grease and printed seats."""
+    return 2 * .002 * load * (d + D) / 4
+
+
+ring = math.pi * .25                                                            # N per mm of diameter: 0.25 N on each mm of an O-ring of 1 mm pressed by 15 to 20 %, assumption
+d1 = drag(2 * T_SET + 2 * T_ELBOW, 35, 44) * 2 + drag(35 * ring, 35, 44) * 2
+d2 = drag(2 * T_ELBOW, 25, 32) + drag(25 * ring, 25, 32) * 2 + drag(Fi + 2 * T_SET, 15, 21) * 2 + drag(15 * ring, 15, 21) * 2
+R(s, "Friction of the shoulder bearings", d1, "N mm", "belt pull and O-ring; coefficient 0.002, doubled: estimates", f"below 5 % of the {T5 * 1e3:.0f} N mm of the motor", d1 < T5 * 50)
+R(s, "Friction of the elbow and of the inner shaft", d2, "N mm", "same", f"below 5 % of the {T5 * 1e3:.0f} N mm of the motor; the weight of link 2 gives {G2 * 1e3:.1f}", d2 < T5 * 50)
+
+s = "What keeps the shafts in"
+sh = math.pi * p.B6705[0] * (p.X_L2[1] - 2.7 - p.POST["top"])
+R(s, "Hub cap of the elbow if link 2 is pulled off with 100 N", 100 / sh, "MPa", "shear round the cap where the bearing presses on it", "below 7.5 MPa", 100 / sh < 7.5)
+land = math.pi / 4 * (Q["lip"] ** 2 - 15 ** 2)
+R(s, "Shoulder of the inner shaft if it is pulled forwards with 50 N", 50 / land, "MPa", "ring of 0.7 mm that touches the bearing", "below 15 MPa", 50 / land < 15)
+clamp = 500.0
+end = .866 * Q["hex"] ** 2 - math.pi / 4 * 5.4 ** 2
+R(s, "Pressure of the M5 on the end of the hexagon", clamp / end, "MPa", "500 N, about 0.5 N m with a short key", "below 6 MPa, constant", clamp / end < 6)
+R(s, "Torque that this screw holds by friction, before the hexagon works", .2 * clamp * 4.2e-3, "N m", "friction 0.2 at 4.2 mm: assumption", f"above the {G2:.3f} N m that link 2 needs", .2 * clamp * 4.2e-3 > G2)
+R(s, "Preload in the elbow post", clamp / (math.pi / 4 * (24.6 ** 2 - 9.4 ** 2)), "MPa", "same 500 N", "below 6 MPa, constant", True)
+def steel(m, d): return 32 * m / (math.pi * d ** 3) / 1e6
+R(s, "Motor shaft, belt pull", steel(2 * T_SET * (21.3 + 10.7 - 16) / 1e3, .004), "MPa", "20 N, 16 mm in front of the assumed bearing", "below 200 MPa", steel(.02 * 16, .004) < 200)
 
 s = "Screws and inserts"
-pull = HAND * (L1 + L2) / 0.0187 / 2
-R(s, "Pull on each upper insert of the quill, hand case", pull, "N", "20 N x 250 mm over 18.7 mm, two screws", "below 250 N (M3 insert in PETG, half of 500 N: check on the coupon)", pull < 250)
+pull = HAND * (L1 + L2) / 0.024 / 2
+R(s, "Pull on each upper insert of the hollow shaft, hand case", pull, "N", "20 N x 250 mm over 24 mm, two screws", "below 250 N (M3 insert in PETG, half of 500 N: check on the coupon)", pull < 250)
 Mt = HAND * (L1 + L2 - p.DECK_Z / 1e3)
 R(s, "Pull on each rear screw of the tower, hand case", Mt / .058 / 2, "N", "20 N forward, 410 mm above the deck", "below 400 N (M4 insert)", Mt / .058 / 2 < 400)
 slip = 0.2 * 2 * 700
 R(s, "Force that holds a cradle before it slides", slip, "N", "2 x M4 at 700 N, friction 0.2", f"above 2 x {2 * T_SET + Fe:.0f} N", slip > 2 * (2 * T_SET + Fe))
-hub = p.HUB
-r_hole, Mtip = hub["pcd"] / 2e3, HAND * L2
-R(s, "Push of the peak torque on each screw of a metal hub", T5 / (4 * r_hole), "N", "four M4 on a circle of 24 mm, no friction", "below 200 N (M4 in 5 mm of PETG, 10 MPa)", T5 / (4 * r_hole) < 200)
-R(s, "The same if a person pulls the tip across, 20 N", Mtip / (4 * r_hole), "N", "20 N x 110 mm", "below 200 N", Mtip / (4 * r_hole) < 200)
-R(s, "Torque that the hub holds by friction of its four screws", .2 * 4 * 300 * r_hole, "N m", "M4 at 300 N each after creep, friction 0.2: assumptions", f"above {T5:.2f} N m", .2 * 4 * 300 * r_hole > T5)
-AF = p.REX["af"] / 2e3
-lever = 1e-3                                                                   # half of a cup point of 2 mm on the flat
-R(s, "Push on the set screw that sits on a flat, peak torque", T5 / lever, "N", "torque on the edge of a cup point of 2 mm, no friction", "below 1500 N (M4 thread in 4 mm of aluminium: estimate)", T5 / lever < 1500)
-R(s, "Torque that the two set screws hold by friction alone", 2 * 2 * .15 * 1000 * AF, "N m", "M4 at 1000 N each, friction 0.15 steel on steel: assumptions", f"above {T5:.2f} N m", 2 * 2 * .15 * 1000 * AF > T5)
 
 s = "Magnets"
 rib = p.MAG_RIB["n"] * p.MAG_RIB["w"] * p.MAG_RIB["l"] * 45

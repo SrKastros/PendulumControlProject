@@ -117,7 +117,7 @@ Pull the plug, put the belts back and tension them.
    the tower's middle.
 3. Give the program real-time priority: add `<user> - rtprio 90` and `<user> - memlock unlimited` to
    `/etc/security/limits.conf`, then sign in again.
-4. Check the screws of the four feet and the paint marks on the metal hubs, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
+4. Check the screws of the four feet and the paint marks on both M5 screws, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
    program:
 
    ```sh

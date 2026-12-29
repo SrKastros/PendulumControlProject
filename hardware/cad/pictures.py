@@ -17,20 +17,18 @@ BODIES = photo.load(SRC)
 
 NAME = {  # id: English, Spanish
     "P01": ("tower", "torre"), "P02": ("rear cover", "tapa trasera"), "P03.1": ("cradle 1", "cuna 1"), "P03.2": ("cradle 2", "cuna 2"),
-    "P04.1": ("pulley 32T", "polea 32T"), "P04.2": ("pulley 32T", "polea 32T"), "P05": ("quill, 120T", "eje hueco, 120T"),
-    "P06": ("pulley 120T", "polea 120T"), "P07": ("case of link 1", "caja del eslabón 1"), "P08": ("lid of link 1", "tapa del eslabón 1"),
-    "P09": ("link 2", "eslabón 2"), "P10": ("base housing", "carcasa de la base"), "P11": ("floor", "suelo"),
+    "P04.1": ("pulley 32T", "polea 32T"), "P04.2": ("pulley 32T", "polea 32T"), "P05": ("hollow shaft, 120T", "eje hueco, 120T"),
+    "P06": ("inner shaft, 120T", "eje interior, 120T"), "P16": ("pulley 60T", "polea 60T"), "P17": ("hub cap", "tapa del codo"), "P07": ("case with elbow post", "caja con el poste del codo"), "P08": ("lid of link 1", "tapa del eslabón 1"),
+    "P09": ("link 2, 60T", "eslabón 2, 60T"), "P10": ("base housing", "carcasa de la base"), "P11": ("floor", "suelo"),
     "P12.1": ("magnet cap", "tapa del imán"), "P12.2": ("magnet cap", "tapa del imán"), "P13.1": ("encoder clip", "puente del encóder"), "P13.2": ("encoder clip", "puente del encóder"),
     "B01.1": ("bearing 6705", "rodamiento 6705"), "B01.2": ("bearing 6705", "rodamiento 6705"),
+    "B18.1": ("bearing 6707", "rodamiento 6707"), "B18.2": ("bearing 6707", "rodamiento 6707"),
     "B02.1": ("belt 300", "correa 300"), "B02.2": ("belt 300", "correa 300"), "B03.1s": ("motor 1", "motor 1"), "B03.2s": ("motor 2", "motor 2"),
     "B03.1r": ("motor 1", "motor 1"), "B03.2r": ("motor 2", "motor 2"),
-    "B04.1": ("magnet", "imán"), "B05.1": ("AS5048A", "AS5048A"), "B05.2": ("AS5048A", "AS5048A"), "B06": ("O-ring", "junta tórica"),
-    "B07.1": ("bearing 688", "rodamiento 688"), "B07.2": ("bearing 688", "rodamiento 688"), "B07.3": ("bearing 688", "rodamiento 688"),
-    "B07.4": ("bearing 688", "rodamiento 688"), "B08": ("shaft 112 mm", "eje 112 mm"), "B13": ("shaft 40 mm", "eje 40 mm"),
-    "B09.1": ("pulley 60T", "polea 60T"), "B09.2": ("pulley 60T", "polea 60T"), "B10.1": ("shim 1 mm", "arandela 1 mm"),
-    "B10.2": ("shim 1 mm", "arandela 1 mm"), "B08c": ("clip: the stop", "clip: el tope"), "B13c": ("clip: the stop", "clip: el tope"), "B17": ("washer 12 mm", "arandela 12 mm"),
-    "B18.1": ("metal hub", "cubo de metal"), "B18.2": ("metal hub", "cubo de metal"),
-    "B14": ("idler 623", "tensor 623"), **{f"B11.{k}": ("shim 0.5 mm", "arandela 0,5 mm") for k in (1, 2, 3, 4)}, "B12": ("belt 400", "correa 400"),
+    "B04.1": ("magnet", "imán"), "B05.1": ("AS5048A", "AS5048A"), "B05.2": ("AS5048A", "AS5048A"), "B06.1": ("O-ring 35x1", "junta 35x1"),
+    "B06.2": ("O-ring 15x1", "junta 15x1"), "B06.3": ("O-ring 25x1", "junta 25x1"), "B07.1": ("bearing 6702", "rodamiento 6702"),
+    "B07.2": ("bearing 6702", "rodamiento 6702"), "B08": ("washer 15 mm", "arandela 15 mm"), "N01": ("lock nut M5", "tuerca M5"), "N03": ("lock nut M5", "tuerca M5"),
+    "B14": ("idler 623", "tensor 623"), "B12": ("belt 400", "correa 400"),
     "E01": ("24 V supply", "fuente 24 V"), "E01c": ("coiled lead", "cable enrollado"), "E02": ("ODrive", "ODrive"), "E03": ("Raspberry Pi", "Raspberry Pi"),
     "E04": ("CAN board", "placa CAN"), "E05": ("brake resistor", "resistencia de freno"), "E06": ("80 °C cut-out", "corte a 80 °C"),
     "E07": ("relay", "relé"), "E08": ("5 V converter", "convertidor 5 V"), "E09": ("stop button", "botón de paro"), "E10": ("fuse", "fusible"),
@@ -87,9 +85,9 @@ def rear(name):
 def exploded(name):
     def off(i):
         k = i["id"]
-        if i["group"] in ("link1", "inner", "link2") and k not in ("P05", "B07.1", "P06", "B08", "B08c", "B18.1", "B10.1", *N_P06): return (105 if k != "P09" else 160, 0, 0)
+        if i["group"] in ("link1", "inner", "link2") and k not in REAR: return (160 if k in FRONT or "elbow post" in i["where"] else 130 if k == "P08" or "lid" in i["where"] else 85, 0, 0)
         if k == "P02" or "rear cover" in i["where"]: return (-150, 0, 0)
-        if k in ("P05", "B07.1", "P06", "B08", "B08c", "B18.1", "B10.1", *N_P06) or i["group"].startswith("rotor") or re.match(r"P03|P1[23]|B0[2-5]\.", k) or re.search("cradle|motor", i["where"]): return (-75, 0, 0)
+        if k in REAR or i["group"].startswith("rotor") or re.match(r"P03|P1[23]|B0[2-5]\.", k) or re.search("cradle|motor", i["where"]): return (-75, 0, 0)
         if k in ("P10", "E09") or "base to tower" in i["where"]: return (0, 0, -90)
         if "foot to rail" in i["where"]: return (0, 80 if i["v"][:, 1].mean() > 0 else -80, -245)
         if re.match("P1[45]|G02", k): return (0, 80 if i["v"][:, 1].mean() > 0 else -80, -260 if k[0] == "P" else -285)
@@ -97,7 +95,7 @@ def exploded(name):
         if k == "P11" or i["kind"] in ("elec",) or k.startswith("H") or re.search("floor|ODrive|Pi|relay|resistor", i["where"]): return (0, 0, -220)
         return None
     s = [i for i in BODIES if i["kind"] != "wire"]
-    draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12.1", "P13.1", "G01.1", "P14.1", "G02.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
+    draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P16", "P17", "P10", "P11", "P12.1", "P13.1", "G01.1", "P14.1", "G02.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
 
 
 def electronics(name):
@@ -114,23 +112,28 @@ def cables(name):
     draw(name + "_top", low, (.02, 0, 1), lab(*CABLE), size=(2000, 1500), ghost=pale, colour=colour, samples=20, frame=rx("P11"))
 
 
-N_P06 = ("N01", "N02", "N03", "N04")
-# How far the parts stand off along the shaft in the two pictures of the bench
-BENCH = {"B18.2": (22, 0, 0), "B13": (-60, 0, 0), "P09": (0, 0, 0), "B17": (62, 0, 0)}
-LAID = {"B10.2": (-8, 0, 0), "B11.4": (-8, 0, 0), "B11.2": (-52, 0, 0), "B11.3": (-52, 0, 0), "B09.1": (-66, 0, 0), "B09.2": (-66, 0, 0), "B12": (-66, 0, 0), "B13c": (-84, 0, -12)}
+REAR = ("P05", "B07.1", "B07.2", "P06", "N01")
+FRONT = ("P09", "B01.1", "B01.2", "P17", "B06.3")
+# How far the parts of each printed shaft stand off along it
+APART = {"P06": -75, "N01": -100, "B07.1": -48, "P05": 0, "B07.2": 22, "B06.2": 33, "P16": 45, "B08": 66,
+         "N03": -22, "P07": 0, "B01.1": 14, "P09": 28, "B01.2": 50, "B06.3": 62, "P17": 72}
+
+
+def apart(i):
+    return (APART.get(i["id"], 100 if "inner" in i["where"] else 92), 0, 0)
 
 
 # --- assembly steps: what is new in its own colours, what is there already in pale grey ------------------------------------------
 STEPS = {  # new bodies, new screws, earlier steps, view, how far the new parts stand off
     "s01_motor": (r"P03\.1 B03\.1[sr] P04\.1 P12\.1 B04\.1 B05\.1 P13\.1 B02\.1", "encoder clip", "", (-.9, 1, .5), None),
-    "s02_quill": (r"P01 B01\.. P05 B07\.1", "", "", (-1, -.7, .5), lambda i: (-90, 0, 0) if i["id"] in ("P05", "B07.1") else None),
+    "s02_quill": (r"P01 B18\.. P05 B07\..", "", "", (-1, -.7, .5), lambda i: (-90, 0, 0) if i["id"] in ("P05", "B07.1", "B07.2") else None),
     "s03_motor1": (r"P03\.1 B03\.1[sr] P04\.1 P12\.1 B04\.1 B05\.1 P13\.1 B02\.1", "", "s02_quill", (-1, -.7, .5), lambda i: (-70, 0, 0)),
-    "s04_shaft": (r"B08 B08c B18\.1 P06 B10\.1 N0[1-4]", "pulley of motor 2", "s02_quill s03_motor1", (-1, -.7, .5), lambda i: (-60, 0, 0)),
+    "s04_shaft": (r"P06 N01", "", "s02_quill s03_motor1", (-1, -.7, .5), lambda i: (-90 if i["id"] == "N01" else -70, 0, 0)),
     "s05_motor2": (r"P03\.2 B03\.2[sr] P04\.2 P12\.2 B04\.2 B05\.2 P13\.2 B02\.2", "", "s02_quill s03_motor1 s04_shaft", (-1, .7, .5), lambda i: (-70, 0, 0)),
-    "s06_link1": (r"P07 B06 B07\.3 B1[456] N05", "link 1 to quill|idler", "s02_quill s04_shaft", (1, -.8, .4), lambda i: (60, 0, 0) if i["id"] != "B06" else (30, 0, 0)),
-    "s07_link2": (r"P09 B18\.2 B13 B17 N0[6-9]", "link 2 to its metal hub|end of its shaft", "", (1, -.8, .5), lambda i: BENCH.get(i["id"], (-22, 0, 0) if i["id"][0] == "N" else (75, 0, 0) if "end of" in i["where"] else (42, 0, 0))),
-    "s08_lid": (r"P08 B07\.[24] B09\.. B12 B13c B10\.2 B11\.[234]", "", "s07_link2", (-1, -.8, .4), lambda i: LAID.get(i["id"], (-30, 0, 0))),
-    "s09_front": (r"P08 P09 B07\.[24] B09\.. B1[237]c? B18\.2 N0[6-9] B10\.2 B11\..", "lid to case|link 2", "s06_link1 s04_shaft", (1, -.8, .4), lambda i: (60, 0, 0) if i["id"] != "B11.1" else (22, 0, 0)),
+    "s06_link1": (r"P07 B06\.1 B1[456] N0[23]", "link 1 to its|idler", "s02_quill s04_shaft", (1, -.8, .4), lambda i: (60, 0, 0) if i["id"] != "B06.1" else (30, 0, 0)),
+    "s07_link2": (r"P09 B01\..", "", "", (-1, -.8, .5), lambda i: {"B01.1": (-30, 0, 0), "B01.2": (40, 0, 0)}.get(i["id"])),
+    "s08_front": (r"P09 B01\.. P16 B12 B06\.[23] P17 B08", "through the (inner|elbow)", "s06_link1", (1, -.8, .4), lambda i: ({"B06.2": 25, "B06.3": 78, "P17": 90, "B08": 90}.get(i["id"], 105 if i["kind"] == "fastener" else 52), 0, 0)),
+    "s09_lid": ("P08", "lid to case", "s08_front", (1, -.8, .4), lambda i: (55, 0, 0)),
     "s10_floor": (r"P11 G01\.. H0.", "floor to rail|floor to brass", "", (.6, -.8, .8), lambda i: None),
     "s11_boards": (r"E0[1-8]c? E1. H1.", "ODrive to|Pi to|relay to|resistor to", "s10_floor", (.25, -.6, 1), lambda i: None),
     "s12_base": ("P10 E09", "base to tower", "", (-1, -.8, .6), None),
@@ -151,12 +154,12 @@ def step(name):
     key = {i["id"] for i in new}
     old = [i for b in before.split() for i in there(b) if i["id"] not in key]
     if name == "s12_base": old = there("s02_quill")
-    if name == "s09_front": old = [i for i in old if i["id"] != "P01"]
+    if name in ("s08_front", "s09_lid"): old = [i for i in old if i["id"] not in ("P01", "P05", "P06", "N01") and not re.match("B(0[2-57]|18)|P(0[34]|1[23])", i["id"])]
     names, seen = [], set()
     for i in new:
         k = i["id"]
         text = NAME.get(k)
-        if text and (text, k[:3]) not in seen and not k.endswith("r"):
+        if text and (text, k[:3]) not in seen and not k.endswith("r") and not (name == "s08_front" and k[0] == "N"):  # these nuts are hidden
             seen.add((text, k[:3]))
             names.append(k)
     k = dict(offset=lambda i: off(i) if i["id"] in key else None) if off else {}
@@ -164,18 +167,10 @@ def step(name):
     draw(name, list({i["id"]: i for i in [*old, *new]}.values()), d, lab(*names), ghost=(lambda i: i["id"] not in key) if old else None, samples=16, **k)
 
 
-def hubs(name):
-    """Both metal hubs between their shaft and their printed part, pulled apart along the axis."""
-    s = rx("B08", "B08c", "B18.1", "P06", "N0[1-46-9]", "B13", "B18.2", "P09", where="pulley of motor 2 to|link 2 to its")
-    a, b = (0, -48, 0), (0, 48, 110)
-    x = {"B08": (a, -10), "B08c": (a, -10), "B18.1": (a, -55), "P06": (a, 0), "B13": (b, -75), "B18.2": (b, 15), "P09": (b, -20)}
-
-    def off(i):
-        k = i["id"]
-        side = a if "motor 2" in i["where"] else b
-        where, dx = x.get(k) or (side, (-80 if side is a else -45) if k[0] == "N" else 40)
-        return (where[0] + dx, *where[1:])
-    draw(name, s, (-1, .6, .35), lab("B08", "B18.1", "P06", "B13", "B18.2", "P09"), size=(1900, 1100), offset=off, samples=22)
+def shafts(name):
+    """Both printed shafts with everything that sits on them, pulled apart along the axis."""
+    s = rx("P05", "P06", "N0[13]", "B07.*", "B06\\.[23]", "P16", "B08", "P07", "B01.*", "P09", "P17", where="through the (inner|elbow)")
+    draw(name, s, (1, -.75, .35), lab("P06", "N01", "B07.1", "P05", "B07.2", "B06.2", "P16", "B08", "P07", "B01.1", "P09", "B01.2", "B06.3", "P17"), size=(2000, 1300), offset=apart, samples=22)
 
 
 # --- sections --------------------------------------------------------------------------------------------------------------------
@@ -186,20 +181,24 @@ def magnet(name):
     draw(name, s, (-1, .75, .45), lab(*far), size=(1700, 1000), offset=lambda i: (far.get(i["id"], -52), 0, 0), samples=22)
 
 
-def stops(name):
-    """Section of the elbow: what sets the place of each part along the short shaft."""
-    section(name, r"P0[789]|B07\.[34]|B09\.2|B10\.2|B11\.[34]|B1[237]c?|B18\.2|N0[6-9]|F\d+",
-            ("P07", "P08", "P09", "B07.3", "B07.4", "B09.2", "B10.2", "B11.3", "B13", "B13c", "B17", "B18.2"), ("B18.2", "B13", "B13c", "B17", "B09.2", "B07.3", "B07.4", "B10.2", "B11.3"))
+def elbow(name):
+    """Section of the elbow: link 2 turns like a wheel on the printed post of the case."""
+    section(name, r"P0[789]|P17|B01\..|B06\.3|B12|N03|F\d+", ("P07", "P09", "P17", "B01.1", "B01.2", "B06.3", "N03", "B12"), ("P17", "B01.1", "B01.2", "P09"), z=-p.L1)
 
 
-def section(name, ids=r"P0[1256789]|B0[1679].*|B1[0-8].*|B08c|N0[1-46-9]|B02.*|B08|P0[34].*|P1[23].*|B03.*|B04.*|B05.*", names=None, frame=None):
+def shoulder(name):
+    """Section of the shoulder: hollow shaft in the tower, inner shaft in the hollow one."""
+    section(name, r"P0[15678]|P16|B0[678].*|B18\..|B12|N01|F\d+", ("P01", "P05", "P06", "P07", "P16", "B18.1", "B18.2", "B07.1", "B07.2", "B06.1", "B06.2", "B08", "N01"), ("P05", "P06"), z=0)
+
+
+def section(name, ids=r"P0[1256789]|P1[67]|B0[1678].*|B1[2-8].*|N0[13]|B02.*|P0[34].*|P1[23].*|B03.*|B04.*|B05.*", names=None, frame=None, z=None):
     """The shoulder and the arm cut along the axes, from solids, so that the cut faces are closed."""
     import assembly as A
     from build123d import Compound
     from meshdump import triangles
     from parts import bx
-    keep = {i.id: i for i in A.build_all() if re.fullmatch(ids, i.id) and (i.kind != "fastener" or i.name.startswith("M4x8 ") or "metal hub" in A.FASTENERS[int(i.id[1:]) - 1]["where"])}
-    half = bx(-90, 60, 0, 90, -p.L1 - 40, 60)
+    keep = {i.id: i for i in A.build_all() if re.fullmatch(ids, i.id) and (i.kind != "fastener" or re.search("through the (inner|elbow)", A.FASTENERS[int(i.id[1:]) - 1]["where"]))}
+    half = bx(-90, 60, 0, 90, -p.L1 - 40, 60) if z is None else bx(-90, 60, 0, 90, z - 45, z + 45)
     bodies = []
     for i in keep.values():
         cut = Compound(list(i.shape.solids())) & half
@@ -208,13 +207,13 @@ def section(name, ids=r"P0[1256789]|B0[1679].*|B1[0-8].*|B08c|N0[1-46-9]|B02.*|B
             v, t = triangles(Compound(list(solids)), 0.05, 0.2)
             src = next(b for b in BODIES if b["id"] == i.id)
             bodies.append({**src, "v": np.array(v, np.float32), "t": np.array(t, np.int32), "flat": True})
-    tint = {"P01": "#8d99a6", "P05": "#f26a1b", "P06": "#f7a072", "P07": "#5b6b7b", "P08": "#f2a541", "P09": "#e4572e", "P02": "#a9b4bf"}
-    names = names or ("P01", "P02", "P05", "P06", "P07", "P08", "P09", "B01.1", "B01.2", "B07.1", "B07.2", "B07.3", "B07.4", "B08", "B13", "B09.1", "B09.2", "B12", "B11.1", "B08c", "B13c", "B18.1", "B18.2")
+    tint = {"P01": "#8d99a6", "P05": "#f26a1b", "P06": "#f7a072", "P07": "#5b6b7b", "P08": "#f2a541", "P09": "#e4572e", "P02": "#a9b4bf", "P16": "#3f8f5b", "P17": "#2f6fb5"}
+    names = names or ("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P16", "P17", "B18.1", "B18.2", "B07.1", "B07.2", "B01.1", "B01.2", "B12", "N01", "N03")
     draw(name, bodies, (0, -1, 0.02), lab(*names), lens=120, size=(1900, 1500), colour=lambda i: tint.get(i["id"]), samples=20, frame=[b for b in bodies if (b["id"] in frame if frame else b["id"] not in ("P01", "P02"))])
 
 
 ALL = {"hero": product((1, .55, .28), 38, 128, samples=48), "front": product((1, 0, .05), -40, 62), "rear": rear, "exploded": exploded,
-       "electronics": electronics, "cables": cables, "section": section, "hubs": hubs, "magnet": magnet, "stops": stops, **{k: step for k in STEPS}}
+       "electronics": electronics, "cables": cables, "section": section, "shafts": shafts, "magnet": magnet, "elbow": elbow, "shoulder": shoulder, **{k: step for k in STEPS}}
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

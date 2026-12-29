@@ -1,0 +1,32 @@
+[
+ {
+  "part": "P16",
+  "case": "belt tension and 5 A",
+  "kind": "constant",
+  "size": 1.6,
+  "elements": 14674,
+  "displacement": 0.0051406084301179955,
+  "tension": 0.29193338770168076,
+  "at": [
+   10.6,
+   -7.1,
+   7.7
+  ],
+  "across": 0.09435250193075105,
+  "across_at": [
+   10.6,
+   -1.6,
+   10.4
+  ],
+  "change": {
+   "displacement": 0.4,
+   "tension": 8.1,
+   "across": 14.4
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]

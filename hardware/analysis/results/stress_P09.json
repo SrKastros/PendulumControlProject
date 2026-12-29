@@ -4,24 +4,24 @@
   "case": "hand, 20 N sideways at the tip",
   "kind": "rare",
   "size": 2.3,
-  "elements": 75708,
-  "displacement": 4.492196413449039,
-  "tension": 13.8903068181191,
+  "elements": 60170,
+  "displacement": 2.9958653046823756,
+  "tension": 11.634221313883385,
   "at": [
-   35.2,
-   10.7,
-   -169.9
+   24.8,
+   10.6,
+   -172.8
   ],
-  "across": 3.8163074881690786,
+  "across": 3.7153926331661014,
   "across_at": [
-   37.5,
-   -5.0,
-   -146.5
+   24.8,
+   -8.7,
+   -165.3
   ],
   "change": {
    "displacement": 0.4,
-   "tension": 0.5,
-   "across": 23.9
+   "tension": -0.6,
+   "across": 6.7
   },
   "limit": {
    "along": 15.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N across the tip in the plane",
   "kind": "rare",
   "size": 2.3,
-  "elements": 75708,
-  "displacement": 0.3631150098985337,
-  "tension": 2.8850738488689958,
+  "elements": 60170,
+  "displacement": 0.2862040960562856,
+  "tension": 2.6607151697041687,
   "at": [
-   35.8,
+   25.4,
    -5.9,
-   -225.1
+   -225.0
   ],
-  "across": 0.4125897472415123,
+  "across": 0.46595279230800773,
   "across_at": [
-   41.2,
-   8.5,
-   -150.4
+   29.6,
+   -17.9,
+   -159.9
   ],
   "change": {
-   "displacement": 0.4,
-   "tension": -0.2,
-   "across": 4.9
+   "displacement": 0.3,
+   "tension": -0.3,
+   "across": 25.6
   },
   "limit": {
    "along": 15.0,
@@ -61,27 +61,27 @@
  },
  {
   "part": "P09",
-  "case": "5 A, link blocked at the tip",
+  "case": "belt tension and 5 A, link blocked at the tip",
   "kind": "constant",
   "size": 2.3,
-  "elements": 75708,
-  "displacement": 0.07097247920747843,
-  "tension": 0.5639007977330883,
+  "elements": 60170,
+  "displacement": 0.05614826986084818,
+  "tension": 0.519956457517429,
   "at": [
-   35.8,
+   25.4,
    -5.9,
-   -225.1
+   -225.0
   ],
-  "across": 0.0806425415063905,
+  "across": 0.0931559103539548,
   "across_at": [
-   41.2,
-   8.5,
-   -150.4
+   29.6,
+   -17.9,
+   -159.9
   ],
   "change": {
-   "displacement": 0.4,
-   "tension": -0.2,
-   "across": 4.9
+   "displacement": 0.3,
+   "tension": -0.3,
+   "across": 25.5
   },
   "limit": {
    "along": 6.0,

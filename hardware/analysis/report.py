@@ -4,7 +4,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 NAMES = {
-    "P01": "Tower", "P03": "Motor cradle", "P04": "Motor pulley", "P05": "Quill", "P06": "Pulley of motor 2",
+    "P01": "Tower", "P03": "Motor cradle", "P04": "Motor pulley", "P05": "Hollow shaft", "P06": "Inner shaft",
+    "P16": "Front pulley",
     "P07": "Link 1, case alone", "P07_P08": "Link 1, case and lid as one piece", "P09": "Link 2", "P10": "Base housing",
     "P11": "Base floor",
     "P11_on_its_feet": "Base floor", "P14": "Foot on the rail"}
@@ -53,16 +54,17 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.5 N to the front, 10.5 N to the back, 16.4 N to the side. That covers its own motion and a bump, not a person who leans on it |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.4 N to the front, 10.3 N to the back, 16.1 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
-| Plain shafts held link 2 and the pulley of motor 2 by friction alone, twice the torque after creep | Bought shafts with six flats, and since revision I bought metal hubs with set screws instead of printed clamps: no plastic holds a shaft any more |
-| Nothing but clamps and set screws set where the parts sit along the shafts | The clip on each shaft is a stop. A screw in the end of the elbow shaft holds the hub of link 2, and a knob in the rear cover holds the inner shaft |
+| A printed shaft of 8 mm would see 44 MPa across its layers, against 7.5 | Printed shafts of 15, 25 and 35 mm. The pulley is part of the shaft or of the link, and a steel M5 runs through the two thinner ones |
+| The first link 2 with its pulley in one piece reached 16.2 and 11.0 MPa beside its head, against 15 and 7.5 | That place is solid now: the table above |
+| In revision I, the case "hand sideways, arm straight" had a moment with the wrong sign, which took load away | Corrected, and every part of the arm studied again: the table above |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
 
-At 16 rad/s the arm holds 0.53 J. Stopped by a rigid object at the tip, it would push with about 200 N, found from the
+At 16 rad/s the arm holds 0.44 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
 stiffness of the arm. That is about ten times the hand load and close to all the strength assumed for the plastic, so
 **expect link 2 to break**. The
 supervisor stops the motors, but it cannot take the energy out. So:
@@ -73,7 +75,7 @@ supervisor stops the motors, but it cannot take the energy out. So:
 
 ## What to look at
 
-Before each session: white lines or cracks at the elbow end of link 1, round the four screws of link 2 and at the arms of both
+Before each session: white lines or cracks at the elbow end of link 1, at the head of link 2 and at the arms of both
 motor cradles. Printed PETG gets weaker with time and heat. Replace links 1 and 2 after a year of use or after the first
 crash.
 """

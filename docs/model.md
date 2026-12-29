@@ -69,8 +69,8 @@ From `hardware/generated/plant_parameters.json`, computed from the 3D model:
 
 | Quantity | Value |
 | --- | --- |
-| $`J_1, J_2, h`$ | 3.51, 0.351 and 0.134 g·m² |
-| $`G_1, G_2`$ | 0.245 and 0.0094 N·m |
+| $`J_1, J_2, h`$ | 2.79, 0.352 and 0.141 g·m² |
+| $`G_1, G_2`$ | 0.193 and 0.0099 N·m |
 | Torque limit at each link | 0.40 N·m, which is 5 A |
 | Dry friction, estimated | 0.019 N·m at each link |
 
@@ -150,9 +150,9 @@ used in training go far beyond those seen in motion.
 
 | Controller | Largest error, link 1 / link 2 | With 20 % more mass and friction |
 | --- | --- | --- |
-| `pid` | 0.30° / 0.28° | 0.73° / 0.46° |
-| `mpc` | 0.35° / 0.40° | 0.74° / 0.78° |
-| `neural` | 0.34° / 0.39° | 0.71° / 0.81° |
+| `pid` | 0.30° / 0.28° | 0.72° / 0.46° |
+| `mpc` | 0.35° / 0.37° | 0.73° / 0.74° |
+| `neural` | 0.36° / 0.37° | 0.73° / 0.72° |
 
 `./build/pendulum_mujoco` repeats this on a MuJoCo model of the same masses. The accelerations differ by less than 1 % and the motion by
 less than 0.2°.

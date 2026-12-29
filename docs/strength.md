@@ -22,26 +22,27 @@ speed, link 2 is meant to break first, and its piece can fly 2 m to the side. No
 
 | Part | Load | Along layers, MPa | Limit | Across layers, MPa | Limit | Bends, mm | Along / across, change with the finer mesh |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 Tower | belt tension and 5 A, both motors | 2.2 | 6 | 1.3 | 3 | 0.26 | -4 % / -18 % |
-| P01 Tower | hand, 20 N forward at the tip, arm up | 4.4 | 15 | 2.4 | 7.5 | 0.36 | +19 % / +14 % |
-| P01 Tower | hand, 20 N to the side at the shoulder | 0.2 | 15 | 0.2 | 7.5 | 0.04 | very low stress |
+| P01 Tower | belt tension and 5 A, both motors | 2.1 | 6 | 1.2 | 3 | 0.25 | -4 % / -25 % |
+| P01 Tower | hand, 20 N forward at the tip, arm up | 3.3 | 15 | 2.5 | 7.5 | 0.36 | +28 % / +18 % |
+| P01 Tower | hand, 20 N to the side at the shoulder | 0.2 | 15 | 0.2 | 7.5 | 0.05 | very low stress |
 | P03 Motor cradle | belt tension | 3.2 | 6 | 1.3 | 3 | 0.12 | +17 % / +2 % |
 | P03 Motor cradle | belt tension and 5 A | 5.0 | 6 | 2.1 | 3 | 0.18 | +17 % / +2 % |
 | P04 Motor pulley | belt tension and 5 A | 0.7 | 6 | 0.6 | 3 | 0.01 | +11 % / +17 % |
-| P05 Quill | belt tension and 5 A | 0.3 | 6 | 0.1 | 3 | 0.02 | very low stress |
-| P05 Quill | hand, 20 N sideways at the tip | 1.9 | 15 | 1.6 | 7.5 | 0.04 | +7 % / +20 % |
-| P06 Pulley of motor 2 | belt tension and 5 A | 0.2 | 6 | 0.1 | 3 | 0.01 | very low stress |
-| P07 Link 1, case alone | belt tension | 0.4 | 6 | 0.2 | 3 | 0.01 | very low stress |
-| P07 Link 1, case alone | hand, 20 N sideways at the tip, arm straight | 11.0 | 15 | 3.9 | 7.5 | 0.27 | +0 % / +38 % |
-| P07 Link 1, case alone | hand, 20 N sideways at the tip, elbow at 90 degrees | 11.2 | 15 | 7.2 | 7.5 | 5.47 | +1 % / +6 % |
-| P07 Link 1, case alone | hand, 20 N in the plane of the arm | 0.9 | 15 | 0.3 | 7.5 | 0.38 | very low stress |
-| P07 + P08 Link 1, case and lid as one piece | belt tension | 0.5 | 6 | 0.2 | 3 | 0.01 | very low stress |
-| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, arm straight | 2.5 | 15 | 1.1 | 7.5 | 0.19 | -0 % / +6 % |
-| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, elbow at 90 degrees | 7.6 | 15 | 4.2 | 7.5 | 1.32 | +3 % / +1 % |
-| P07 + P08 Link 1, case and lid as one piece | hand, 20 N in the plane of the arm | 0.8 | 15 | 0.5 | 7.5 | 0.19 | very low stress |
-| P09 Link 2 | hand, 20 N sideways at the tip | 13.9 | 15 | 3.8 | 7.5 | 4.49 | +0 % / +24 % |
-| P09 Link 2 | hand, 20 N across the tip in the plane | 2.9 | 15 | 0.4 | 7.5 | 0.36 | -0 % / +5 % |
-| P09 Link 2 | 5 A, link blocked at the tip | 0.6 | 6 | 0.1 | 3 | 0.07 | very low stress |
+| P05 Hollow shaft | belt tension and 5 A | 0.2 | 6 | 0.1 | 3 | 0.01 | very low stress |
+| P05 Hollow shaft | hand, 20 N sideways at the tip | 1.5 | 15 | 1.1 | 7.5 | 0.02 | very low stress |
+| P06 Inner shaft | both belts and 5 A | 2.9 | 6 | 1.7 | 3 | 0.03 | +15 % / +15 % |
+| P16 Front pulley | belt tension and 5 A | 0.3 | 6 | 0.1 | 3 | 0.01 | very low stress |
+| P07 Link 1, case alone | belt tension | 0.5 | 6 | 0.2 | 3 | 0.33 | very low stress |
+| P07 Link 1, case alone | hand, 20 N sideways at the tip, arm straight | 6.8 | 15 | 2.9 | 7.5 | 5.08 | +8 % / +3 % |
+| P07 Link 1, case alone | hand, 20 N sideways at the tip, elbow at 90 degrees | 11.9 | 15 | 5.7 | 7.5 | 5.14 | +24 % / +14 % |
+| P07 Link 1, case alone | hand, 20 N in the plane of the arm | 3.0 | 15 | 1.1 | 7.5 | 0.90 | +22 % / +8 % |
+| P07 + P08 Link 1, case and lid as one piece | belt tension | 0.5 | 6 | 0.2 | 3 | 0.14 | very low stress |
+| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, arm straight | 6.9 | 15 | 3.1 | 7.5 | 2.45 | +29 % / +5 % |
+| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, elbow at 90 degrees | 6.8 | 15 | 3.8 | 7.5 | 1.41 | +13 % / +30 % |
+| P07 + P08 Link 1, case and lid as one piece | hand, 20 N in the plane of the arm | 2.0 | 15 | 0.7 | 7.5 | 0.22 | very low stress |
+| P09 Link 2 | hand, 20 N sideways at the tip | 11.6 | 15 | 3.7 | 7.5 | 3.00 | -1 % / +7 % |
+| P09 Link 2 | hand, 20 N across the tip in the plane | 2.7 | 15 | 0.5 | 7.5 | 0.29 | -0 % / +26 % |
+| P09 Link 2 | belt tension and 5 A, link blocked at the tip | 0.5 | 6 | 0.1 | 3 | 0.06 | very low stress |
 | P10 Base housing | hand, 20 N forward at the tip, arm up | 8.7 | 15 | 3.6 | 7.5 | 1.33 | +1 % / -1 % |
 | P10 Base housing | stop button pressed with 60 N | 4.6 | 15 | 1.9 | 7.5 | 0.65 | +10 % / +10 % |
 | P11 Base floor | hand, 20 N forward at the tip, arm up | 9.7 | 15 | 4.0 | 7.5 | 1.70 | -3 % / +92 % |
@@ -74,16 +75,17 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.5 N to the front, 10.5 N to the back, 16.4 N to the side. That covers its own motion and a bump, not a person who leans on it |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.4 N to the front, 10.3 N to the back, 16.1 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
-| Plain shafts held link 2 and the pulley of motor 2 by friction alone, twice the torque after creep | Bought shafts with six flats, and since revision I bought metal hubs with set screws instead of printed clamps: no plastic holds a shaft any more |
-| Nothing but clamps and set screws set where the parts sit along the shafts | The clip on each shaft is a stop. A screw in the end of the elbow shaft holds the hub of link 2, and a knob in the rear cover holds the inner shaft |
+| A printed shaft of 8 mm would see 44 MPa across its layers, against 7.5 | Printed shafts of 15, 25 and 35 mm. The pulley is part of the shaft or of the link, and a steel M5 runs through the two thinner ones |
+| The first link 2 with its pulley in one piece reached 16.2 and 11.0 MPa beside its head, against 15 and 7.5 | That place is solid now: the table above |
+| In revision I, the case "hand sideways, arm straight" had a moment with the wrong sign, which took load away | Corrected, and every part of the arm studied again: the table above |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
 
-At 16 rad/s the arm holds 0.53 J. Stopped by a rigid object at the tip, it would push with about 200 N, found from the
+At 16 rad/s the arm holds 0.44 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
 stiffness of the arm. That is about ten times the hand load and close to all the strength assumed for the plastic, so
 **expect link 2 to break**. The
 supervisor stops the motors, but it cannot take the energy out. So:
@@ -94,6 +96,6 @@ supervisor stops the motors, but it cannot take the energy out. So:
 
 ## What to look at
 
-Before each session: white lines or cracks at the elbow end of link 1, round the four screws of link 2 and at the arms of both
+Before each session: white lines or cracks at the elbow end of link 1, at the head of link 2 and at the arms of both
 motor cradles. Printed PETG gets weaker with time and heat. Replace links 1 and 2 after a year of use or after the first
 crash.

@@ -11,7 +11,7 @@ A wrong hole pattern costs a new print and a week of waiting. A listing is a cla
 
 1. Start from what the owner already has. Ask or read the parts list before adding anything.
 2. Write the need first: function, load, voltage, current, size limits. Then search.
-3. Prefer common standard parts: 608, 688 or 6705 bearings, GT2 belts, M3 and M4 screws. Sellers disappear, standard sizes stay.
+3. Prefer common standard parts: 608, 6702, 6705 or 6707 bearings, GT2 belts, M3 and M4 screws. Sellers disappear, standard sizes stay.
 4. Give two sellers or a drop-in replacement for every part that others depend on.
 5. Record price, currency, delivery to the owner's country, and the date. Add shipping and minimum pack sizes: the cheapest unit price is often not the cheapest order. Never invent a price or a link. If a page did not open, say so.
 

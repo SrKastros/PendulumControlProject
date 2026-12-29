@@ -1,27 +1,27 @@
 [
  {
   "part": "P06",
-  "case": "belt tension and 5 A",
+  "case": "both belts and 5 A",
   "kind": "constant",
   "size": 2.9,
-  "elements": 44838,
-  "displacement": 0.013700984161494106,
-  "tension": 0.23100874115684256,
+  "elements": 57796,
+  "displacement": 0.03167602138867374,
+  "tension": 2.870703266028725,
   "at": [
-   -67.5,
-   0.0,
-   39.5
+   8.0,
+   -3.9,
+   4.9
   ],
-  "across": 0.08974557151895247,
+  "across": 1.73049263812883,
   "across_at": [
-   -64.0,
-   -17.5,
-   11.6
+   8.0,
+   0.8,
+   6.7
   ],
   "change": {
-   "displacement": 0.3,
-   "tension": 15.2,
-   "across": 13.5
+   "displacement": 0.5,
+   "tension": 14.6,
+   "across": 15.2
   },
   "limit": {
    "along": 6.0,

@@ -7,24 +7,23 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Link 1 with quill | 225 | g | CAD, printed solid |  |  |
-| Link 2 with elbow shaft and pulley | 97.3 | g | CAD, printed solid |  |  |
-| Gravity torque of link 1, horizontal | 0.245 | N m | (m1 lc1 + m2 L1) g |  |  |
-| Gravity torque of link 2, horizontal | 0.00941 | N m | m2 lc2 g |  |  |
-| J1 at the shoulder, with rotor | 0.00351 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
-| J2, link 2 with shaft, pulleys and rotor | 0.000351 | kg m2 | same |  |  |
-| Coupling m2 L1 lc2 | 0.000134 | kg m2 |  |  |  |
+| Link 1 with its hollow shaft | 236 | g | CAD, printed solid |  |  |
+| Link 2 with its pulley and bearings | 61.3 | g | CAD, printed solid |  |  |
+| Gravity torque of link 1, horizontal | 0.193 | N m | (m1 lc1 + m2 L1) g |  |  |
+| Gravity torque of link 2, horizontal | 0.00987 | N m | m2 lc2 g |  |  |
+| J1 at the shoulder, with rotor | 0.00279 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
+| J2, link 2 with shaft, pulleys and rotor | 0.000352 | kg m2 | same |  |  |
+| Coupling m2 L1 lc2 | 0.000141 | kg m2 |  |  |  |
 
 ## Motors and belts
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
 | Torque constant | 0.023 | N m/A | 8.27 / KV, KV of the listing: measure it |  |  |
-| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.245 | ok |
-| The same limit if the hub of link 2 comes in steel | 0.405 | N m | 19 g more at the elbow; gravity torque times 1.5 | buy it in aluminium. Steel works too, with less reserve |  |
-| Current that holds link 1 horizontal | 2.99 | A |  |  |  |
+| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.193 | ok |
+| Current that holds link 1 horizontal | 2.35 | A |  |  |  |
 | Copper loss of one motor at 5 A | 5.44 | W | 0.145 ohm per phase is an estimate |  |  |
-| Copper loss holding link 1 horizontal | 1.94 | W | same |  |  |
+| Copper loss holding link 1 horizontal | 1.2 | W | same |  |  |
 | Motor speed at the joint speed limit | 573 | rpm | 16 rad/s at the joint, the speed trip |  |  |
 | Back EMF at that speed | 1.59 | V |  | below 21 V | ok |
 | Working pull of a motor belt at 5 A | 11.3 | N | motor torque / 10.19 mm | below 26.3 N | ok |
@@ -41,35 +40,57 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Energy of a fall from upright | 0.508 | J | no friction |  |  |
-| Fastest free swing after that fall | 15.7 | rad/s | both links in line |  |  |
-| Energy at the speed trip | 0.529 | J | 16 rad/s, both links in line |  |  |
+| Energy of a fall from upright | 0.405 | J | no friction |  |  |
+| Fastest free swing after that fall | 15.4 | rad/s | both links in line |  |  |
+| Energy at the speed trip | 0.438 | J | 16 rad/s, both links in line |  |  |
 | Speed of the tip at the trip | 4 | m/s | arm straight |  |  |
-| Bus voltage if the capacitors took that energy | 43.1 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
+| Bus voltage if the capacitors took that energy | 40.5 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
 
-## Steel shafts and bearings
+## Printed shafts
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Inner shaft, belt pull at the shoulder | 7.56 | MPa | 30 N between bearings at -54 and 30 mm | below 150 MPa | ok |
-| Rear end of the inner shaft, belt pull | 4.36 | MPa | 20 N, 9 mm behind the bearing | below 150 MPa | ok |
-| Elbow shaft, 20 N sideways at the tip | 53.3 | MPa | 20 N x 110 mm, shaft with six flats | below 150 MPa | ok |
-| Force on each elbow bearing in that case | 98.7 | N | bearings 22 mm apart | below 500 N (688, static rating about 500 to 600 N) | ok |
-| Force on each shoulder bearing in that case | 133 | N | 6705 bearings 37.5 mm apart | below 800 N (6705, static rating about 800 N) | ok |
+| A printed 8 mm elbow shaft in place of the steel one | 43.8 | MPa | 20 N sideways at the tip, 110 mm: the reason why these shafts are thicker | 7.5 MPa across the layers: it breaks |  |
+| Diameter that a solid shaft standing on the printer needs | 14.4 | mm | same load at 7.5 MPa |  |  |
+| Elbow post of 25 mm, same load | 1.46 | MPa | with the pocket of its nut; the steel screw is not counted | below 7.5 MPa | ok |
+| Hollow shaft of 35 mm at its front bearing | 1.37 | MPa | 20 N sideways, 250 mm | below 7.5 MPa | ok |
+| Inner shaft at its front bearing, elbow belt | 1.15 | MPa | 30 N, 12.5 mm in front of the bearing | below 3 MPa, constant | ok |
+| Inner shaft at the root of its hexagon, elbow belt | 1.01 | MPa | 30 N, 7.5 mm in front of it, without the help of the screw | below 3 MPa, constant | ok |
+| Shear in the inner shaft at 5 A | 0.682 | MPa | 0.41 N m, body of 14.6 mm | below 1.7 MPa, constant (3 MPa / 1.73) | ok |
+| Twist of the inner shaft at 5 A | 0.656 | deg | 36 N m/rad over 71 mm; the encoder does not see it |  |  |
+| The same while link 2 is held horizontal | 0.0158 | deg | its weight only |  |  |
+| Twisting frequency of link 2 on that shaft | 101 | Hz | shaft alone; the elbow belt lowers it | above 20 Hz, about ten times the bandwidth of the loops (estimate) | ok |
+| Front pulley gives way to the belt by | 0.0274 | mm | bending of the inner shaft | below 0.1 mm | ok |
+| Pressure on the six sides of the hexagon at 5 A | 1.13 | MPa | torque on the outer half of each side | below 6 MPa, constant | ok |
+
+## Bearings and free rotation
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Force on each elbow bearing, 20 N sideways at the tip | 153 | N | bearings 14.4 mm apart | below 420 N (6705, half of its static rating of 841 N) | ok |
+| Force on each shoulder bearing in that case | 137 | N | 6707 bearings 36.5 mm apart | below 815 N (6707, half of its static rating of 1630 N) | ok |
+| Force on the front bearing of the inner shaft | 36.7 | N | elbow belt, constant | below 290 N (6702, half of its static rating of 583 N) | ok |
+| Friction of the shoulder bearings | 12.2 | N mm | belt pull and O-ring; coefficient 0.002, doubled: estimates | below 5 % of the 409 N mm of the motor | ok |
+| Friction of the elbow and of the inner shaft | 8.88 | N mm | same | below 5 % of the 409 N mm of the motor; the weight of link 2 gives 9.9 | ok |
+
+## What keeps the shafts in
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Hub cap of the elbow if link 2 is pulled off with 100 N | 0.849 | MPa | shear round the cap where the bearing presses on it | below 7.5 MPa | ok |
+| Shoulder of the inner shaft if it is pulled forwards with 50 N | 1.45 | MPa | ring of 0.7 mm that touches the bearing | below 15 MPa | ok |
+| Pressure of the M5 on the end of the hexagon | 4.53 | MPa | 500 N, about 0.5 N m with a short key | below 6 MPa, constant | ok |
+| Torque that this screw holds by friction, before the hexagon works | 0.42 | N m | friction 0.2 at 4.2 mm: assumption | above the 0.010 N m that link 2 needs | ok |
+| Preload in the elbow post | 1.23 | MPa | same 500 N | below 6 MPa, constant | ok |
 | Motor shaft, belt pull | 50.9 | MPa | 20 N, 16 mm in front of the assumed bearing | below 200 MPa | ok |
 
 ## Screws and inserts
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Pull on each upper insert of the quill, hand case | 134 | N | 20 N x 250 mm over 18.7 mm, two screws | below 250 N (M3 insert in PETG, half of 500 N: check on the coupon) | ok |
+| Pull on each upper insert of the hollow shaft, hand case | 104 | N | 20 N x 250 mm over 24 mm, two screws | below 250 N (M3 insert in PETG, half of 500 N: check on the coupon) | ok |
 | Pull on each rear screw of the tower, hand case | 70.6 | N | 20 N forward, 410 mm above the deck | below 400 N (M4 insert) | ok |
 | Force that holds a cradle before it slides | 280 | N | 2 x M4 at 700 N, friction 0.2 | above 2 x 31 N | ok |
-| Push of the peak torque on each screw of a metal hub | 8.52 | N | four M4 on a circle of 24 mm, no friction | below 200 N (M4 in 5 mm of PETG, 10 MPa) | ok |
-| The same if a person pulls the tip across, 20 N | 45.8 | N | 20 N x 110 mm | below 200 N | ok |
-| Torque that the hub holds by friction of its four screws | 2.88 | N m | M4 at 300 N each after creep, friction 0.2: assumptions | above 0.41 N m | ok |
-| Push on the set screw that sits on a flat, peak torque | 409 | N | torque on the edge of a cup point of 2 mm, no friction | below 1500 N (M4 thread in 4 mm of aluminium: estimate) | ok |
-| Torque that the two set screws hold by friction alone | 2.1 | N m | M4 at 1000 N each, friction 0.15 steel on steel: assumptions | above 0.41 N m | ok |
 
 ## Magnets
 
@@ -85,15 +106,15 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 4.14 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| The same with the infill of the print list | 3.83 | kg | estimate; used for the rest of this table |  |  |
-| Push at the tip, arm up, that tips it forwards | 8.55 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Push at the tip, arm up, that tips it backwards | 10.5 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Push at the tip, arm up, that tips it sideways | 16.4 | N | 231 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Largest centrifugal force at the trip speed | 6.63 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
-| Weight against that force and both motors, sideways | 2.68 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
-| Weight against that force upwards, tipping forwards | 4.86 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
-| Friction coefficient that the feet need at that speed | 0.214 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
+| Mass of the whole robot | 4.06 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| The same with the infill of the print list | 3.76 | kg | estimate; used for the rest of this table |  |  |
+| Push at the tip, arm up, that tips it forwards | 8.4 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it backwards | 10.3 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it sideways | 16.1 | N | 231 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Largest centrifugal force at the trip speed | 5.28 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
+| Weight against that force and both motors, sideways | 3.19 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
+| Weight against that force upwards, tipping forwards | 5.99 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
+| Friction coefficient that the feet need at that speed | 0.167 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
 
 ## Electricity
 
