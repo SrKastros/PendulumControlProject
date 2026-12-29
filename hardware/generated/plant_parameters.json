@@ -12,10 +12,10 @@
     "friction_coulomb": 0.01875
   },
   "lower": {
-    "mass": 0.08706547422228142,
-    "joint_to_com": 0.01333841799360954,
-    "inertia_about_com": 7.983318471230053e-05,
-    "drive_inertia": 0.00026776827043295054,
+    "mass": 0.08464327124228724,
+    "joint_to_com": 0.013720291181049192,
+    "inertia_about_com": 7.935473216294865e-05,
+    "drive_inertia": 0.0002676768160397005,
     "friction_viscous": 0.00014062500000000002,
     "friction_coulomb": 0.01875
   },

@@ -28,7 +28,7 @@ impresas dependen de ello. La [auditoría](auditoria.md) dice de dónde sale cad
 | Placa del encóder | Contorno; el chip está en el centro y dice AS5048**A** | Disco de 17,0 mm con dos lados planos a 14,0 mm; chip a menos de 0,25 mm del centro entre los dos agujeros | `AS5048` |
 | Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Polea de 60 dientes | Brida y altura | 44 mm como máximo, 16 mm | `PULLEY60` |
-| Ejes | Diámetro y largo. Cada uno pasa por un rodamiento 688 sin fuerza | 8 mm; 110 y 40 mm | Pide otro con tolerancia h8 o h9. Uno m6 no entra |
+| Ejes | Diámetro y largo. Cada uno pasa por un rodamiento 688 sin fuerza | 8,0 mm entre esquinas, 7,0 mm entre caras planas; 112 y 40 mm | `REX`. Una varilla redonda no lo sustituye |
 | ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
 | Fuente | Tamaño; el positivo está en el centro del conector | 167 x 67 x 35 mm | `PSU` |
 
@@ -43,7 +43,8 @@ Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
   usan 16,05 mm.
 - Un rodamiento 6705 entra igual en el asiento de 32,05 mm.
 - Mete un inserto M3 y uno M4 con el soldador y tira fuerte de un tornillo: deben aguantar.
-- El eje de 8 mm entra a mano en el agujero de 8,12 mm, sin bailar.
+- El eje entra a mano en el agujero de seis caras y no puede girar dentro más de unos 4°. Si queda flojo o no entra,
+  cambia `fit_af` en `REX`.
 - La placa del encóder entra en el hueco redondo con dos lados planos y no se mueve de lado más de 0,2 mm. Si no entra,
   mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto.
 
@@ -81,8 +82,8 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en el extremo de
    P05, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
    interiores de P01, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
-2. Mete los dos ejes por un rodamiento 688: deben pasar sin golpes. Si el eje de 110 mm llega un poco más largo, hasta
-   112 mm vale: lo que sobra va hacia atrás.
+2. Quita el clip pequeño de los dos ejes y mételos por un rodamiento 688: deben pasar sin golpes. No se corta nada. La
+   ranura del clip se queda vacía.
 3. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
    Suelda los dos hilos del termistor al mismo cable.
 
@@ -139,11 +140,13 @@ vuelta del eje hueco son 3,75 del motor.
 
 ## 8. Eje interior y motor 2
 
+![Las seis caras de los ejes encajan en la polea y en el eslabón 2](../media/build/flats_es.jpg)
+
 ![Eje interior](../media/build/s04_shaft_es.jpg)
 
-1. Limpia el eje y el agujero con alcohol: la abrazadera sujeta por rozamiento. Fija P06 al eje de 110 mm con M3x20 y
-   tuerca, el extremo del eje 3 mm dentro del cubo. Aprieta hasta que la ranura se cierre a la vista. Pon una arandela de
-   1 mm.
+1. Mete el eje de 112 mm en P06, cara plana con cara plana, con el extremo de la ranura hacia atrás. Asoma 1 mm del cubo.
+   Aprieta M3x20 con su tuerca hasta que nada se mueva. Las caras planas llevan la fuerza de giro; el tornillo solo quita
+   el juego. Pon una arandela de 1 mm.
 2. Pasa el eje por el eje hueco desde atrás.
 
 ![Motor 2](../media/build/s05_motor2_es.jpg)
@@ -170,7 +173,8 @@ vuelta del eje hueco son 3,75 del motor.
 4. Pon la arandela de 0,5 mm en el eje largo y una de 1 mm sobre el rodamiento inferior.
 5. Pon la correa de 400 mm en las dos poleas de 60 dientes, mete el eje corto en una de ellas y baja todo
    junto, doblando la correa para pasar el tensor. Los cubos miran al frente.
-6. Aprieta fuerte los dos prisioneros de cada polea sobre el eje, por los agujeros de 3,4 mm de los extremos de la caja.
+6. Gira cada polea hasta que un prisionero quede sobre una **cara plana** del eje y apriétalo: así la polea no puede girar
+   aunque el tornillo pierda agarre. Después aprieta el segundo. Se llega por los agujeros de 3,4 mm de los extremos de la caja.
    Usa fijador de roscas en el metal, nunca en el plástico. Las dos poleas deben quedar a la misma altura.
 7. Tensa la correa: engancha la balanza en el tornillo del tensor, tira hacia el centro con **2,8 N
    (0,29 kg)** y aprieta el tornillo. Un golpecito en el lado recto suena a unos **155 Hz**.
@@ -186,10 +190,10 @@ vuelta del eje hueco son 3,75 del motor.
 
 ![Eslabón 2](../media/build/s09_link2_es.jpg)
 
-1. Deja colgar el brazo. Limpia el eje de 40 mm con alcohol y fija P09 en él con M3x25 y tuerca.
+1. Deja colgar el brazo. Mete P09 en el eje de 40 mm, cara plana con cara plana, y aprieta M3x25 con su tuerca hasta que nada se mueva.
 2. Da varias vueltas completas a mano a las dos articulaciones.
 3. Pinta una raya fina que cruce del eje a la pieza en P06, en P09 y en las dos poleas de 60 dientes. Si un día la raya
-   se parte, algo ha resbalado: limpia, aprieta y vuelve a fijar los ceros.
+   se parte, un tornillo está flojo: apriétalo y vuelve a fijar los ceros.
 4. **Al día siguiente, aprieta otra vez** los tornillos de P06 y P09 y comprueba el sonido de las tres correas. El
    plástico y las correas ceden un poco las primeras horas.
 
@@ -313,7 +317,7 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
    ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
 7. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a nada que esté en la mesa.
 
-**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 8,6 N (0,9 kg)
+**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 8,5 N (0,9 kg)
 hacia delante, 10,5 N hacia atrás y 16,4 N hacia los lados. Su propio movimiento más rápido queda 2,7 veces por debajo.
 Aguanta sus movimientos y un golpe ligero, no a una persona que se apoya o tira de él. Si va a estar donde alguien puede
 engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los cuatro tornillos de las tapas o cógelo por los rieles.
@@ -341,7 +345,7 @@ que seguir completo:
 | --- | --- |
 | El eslabón 1 tiene juego a lo largo del eje | Falta la junta tórica o un rodamiento no está al fondo |
 | El motor mueve el eslabón a saltos | Correa floja o un tornillo de polea suelto |
-| La raya de pintura de una abrazadera se ha partido | Ha resbalado: limpia eje y agujero con alcohol, aprieta y repite los ceros |
+| La raya de pintura de una abrazadera se ha partido | Su tornillo está flojo. La pieza puede tener unos 4° de juego, pero no girar más: aprieta y repite los ceros |
 | La correa del codo sigue floja con el tensor al máximo | Correa más larga de 400 mm o distancia impresa corta. Mídela: 139,7 mm |
 | La correa del codo está tensa con el tensor hacia fuera | La distancia impresa es larga. Corrige la escala o agranda la ranura |
 | El encóder salta | Imán no magnetizado por el diámetro, más de 1,6 mm de aire hasta la tapa, o el cable va junto a las fases |

@@ -1,0 +1,32 @@
+[
+ {
+  "part": "P06 with a loose clamp",
+  "case": "belt tension and 5 A, flats alone",
+  "kind": "constant",
+  "size": 2.9,
+  "elements": 47269,
+  "displacement": 0.018052115373883314,
+  "tension": 0.3193518775982169,
+  "at": [
+   -58.0,
+   -4.4,
+   -2.7
+  ],
+  "across": 0.14010132801915462,
+  "across_at": [
+   -69.0,
+   0.8,
+   15.0
+  ],
+  "change": {
+   "displacement": 0.2,
+   "tension": 11.3,
+   "across": 1.2
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]

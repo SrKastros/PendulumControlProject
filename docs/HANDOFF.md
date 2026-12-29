@@ -1,7 +1,7 @@
 # Handoff
 
-29 December 2026, version 3.3.0, called revision F in the drawings. It stands on two rails with printed feet, and every
-part is printed or bought in its final size. Revision D had two C-clamps and a pocket for an encoder
+29 December 2026, version 3.4.0, called revision G in the drawings. It stands on two rails with printed feet, and every
+part is printed or bought in its final size. Revision G took shafts with six flats, because the owner feared that plain ones slip. Revision D had two C-clamps and a pocket for an encoder
 board of 15 x 17 mm. The owner's photo showed a disc of 17 mm with flat sides 14 mm apart, and the owner did not want clamps:
 revision E got a pocket for that disc and a wooden board, which the owner did not want either. Revision C had a clear sheet in front and glued magnets. Version 2 was a one-motor rig with carbon tubes, and
 version 1 a single pendulum. Both are in the git history.
@@ -31,8 +31,8 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 | Machined parts, carbon tubes | Cost and waiting time. The printed parts stay below their limits, see [strength.md](strength.md) |
 | Open 24 V supply inside the base | Mains wiring by hand. The closed supply costs little more |
 | Hall sensor or index mark at each joint | The operator hangs the links straight instead. The motor then has four possible places, 24° apart, and the nearest is right |
-| Clamps on the table, a wooden board | The owner wanted neither. The robot stands on printed feet at the ends of its rails, and tips over with 8.6 N at the raised tip |
-| Flats on the shafts | They need a file. Both clamps hold twice the largest torque by friction even after losing half of their force, by calculation |
+| Clamps on the table, a wooden board | The owner wanted neither. The robot stands on printed feet at the ends of its rails, and tips over with 8.5 N at the raised tip |
+| Plain round shafts, filed flats | Plain ones hold by friction alone, and plastic creeps. Filed ones need hand work. Bought shafts with six flats need neither |
 | Flashing firmware 0.5.6 | Clones can hang at the start. The program works with 0.5.1 |
 
 ## Open
@@ -43,5 +43,5 @@ the parts, measure them as step 1 of [build.md](build.md) says, and print the te
 - Loop timing was never measured on a Raspberry Pi.
 - Nothing protects people but distance and glasses. An enclosure would be the next safety step.
 - The outline of the encoder board was scaled from a photo with one printed size on it. Its chip side was not seen.
-- Feet and rubber were calculated, not tried. So were the clamps that hold by friction. The friction of the feet is an estimate.
+- Feet and rubber were calculated, not tried. So were the flats of the shafts in the printed bores. The friction of the feet is an estimate.
 - The repository has no licence, so others may not reuse it. Its owner has to choose one.

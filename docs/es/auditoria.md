@@ -1,6 +1,6 @@
 # Auditoría de componentes
 
-Revisión F, 29 de diciembre de 2026. Compara cada pieza comprada con su fuente y dice cuáles debes medir.
+Revisión G, 29 de diciembre de 2026. Compara cada pieza comprada con su fuente y dice cuáles debes medir.
 **Ninguna pieza se ha medido en la mano.** «Alta» es una hoja del fabricante o una norma; «media» es un dibujo o anuncio de
 vendedor, o una foto con una medida.
 
@@ -25,19 +25,18 @@ vendedor, o una foto con una medida.
 | Rodamiento 6705 | 25 x 32 x 4 mm | Medida normalizada | Correcto |
 | Rodamiento 688 | 8 x 16 x 5 mm | Medida normalizada | Correcto |
 | Correas GT2 de 300 y 400 mm | 150 y 200 dientes, paso de 2 mm | Norma GT2 | Correcto; las distancias entre ejes salen de ahí |
-| Eje interior | 8 mm h9, 110 mm, cortado por la tienda | Página de HTA3D, España | Correcto; puede llegar algo más largo y hasta 112 mm cabe |
-| Eje del codo | Pasador ISO 2338 de 8 h8 x 40 mm | Norma | Correcto. **No uses DIN 6325 ni m6:** queda más grueso que el agujero del rodamiento |
+| Ejes | goBILDA REX de 112 y 40 mm: 8 mm redondo con seis caras a 7 mm | Páginas de goBILDA y de Steplab, su distribuidor en Europa. No dan tolerancias | Correcto en las medidas publicadas. El fondo de la ranura del clip, 6 mm, es un supuesto |
 | Imán | Cilindro de 6 x 2,5 mm, magnetizado por el diámetro | Hoja del AS5048: de 6 a 8 mm y 2,5 mm de alto como mínimo | Correcto en el mínimo de altura |
 | Aire entre chip y tapa del imán | 1,1 mm; hasta el imán, dentro de 0,5 a 2,5 mm | Hoja del AS5048 | Correcto |
 | Imán centrado con el chip | Límite de 0,25 mm; suma estadística 0,23 mm, peor caso 0,55 mm | Cadena de tolerancias calculada | **Hay que alinear** al montar: paso 5 |
 | Tornillos | Largo, rosca y paso de llave de cada uno | Comprobados en el modelo 3D | Correcto si las roscas del motor tienen 3 mm |
 | Correas de los motores | 10 N en cada tramo, 284 Hz; 11,7 dientes en contacto con la polea pequeña | Calculado | La carrera de la cuna, 2,5 mm hacia dentro y 2 hacia fuera, alcanza. El tirón de trabajo es 11,3 N y la correa admite 26,3 N |
 | Correa del codo | 15 N en cada tramo, 155 Hz; el tensor se tira con 2,8 N | Calculado | El tensor recoge de 0,44 a 1,10 mm y la correa pide 0,6 mm |
-| Abrazaderas impresas de P06 y P09 | 1,56 y 1,64 N·m por rozamiento; 0,78 y 0,82 si el plástico cede y pierde media fuerza | Calculado; la pérdida es un supuesto | Correcto en cálculo frente a 0,41 N·m. **Aprieta otra vez al día siguiente** |
-| Poleas de 60 dientes | Dos prisioneros cada una sobre el eje liso, unos 4 N·m | Supuesto por debajo de las tablas usuales | Correcto en cálculo frente a 0,41 N·m |
+| Unión de P06 y P09 con su eje | Seis caras planas. Presión de 2,7 y 4,6 MPa con el tornillo flojo; límite de 6 | Calculado con 0,41 N·m, el máximo del motor | No puede girar sin romper el plástico. El tornillo quita el juego |
+| Poleas de 60 dientes con su eje | Un prisionero sobre una cara plana: 409 N de empuje; se supone que aguanta 1500 N | Calculado, sin contar rozamiento | Correcto en cálculo. Comprueba que el prisionero es al menos M3 |
 | Rieles 2020 | 500 mm, ranura de 6 mm | Página de Rat Rig | Correcto; no se cortan |
 | Goma de las patas | 20,6 x 20,6 x 7,6 mm, adhesiva | Hoja de 3M y RS | Correcto |
-| Vuelco | 8,6 N hacia delante, 10,5 hacia atrás y 16,4 hacia los lados, en la punta del brazo levantado | Calculado con unos 3,8 kg de robot | Aguanta su movimiento con un margen de 2,7. **No aguanta a una persona que tira** |
+| Vuelco | 8,5 N hacia delante, 10,5 hacia atrás y 16,4 hacia los lados, en la punta del brazo levantado | Calculado con unos 3,8 kg de robot | Aguanta su movimiento con un margen de 2,7. **No aguanta a una persona que tira** |
 
 ## Electrónica
 
@@ -55,10 +54,27 @@ vendedor, o una foto con una medida.
 | Termistor | 10 kohmios a 25 °C | Anuncio | Que no sea el de 100 kohmios |
 | Fusible | 7,5 A | Calculado para 24 V y 5 A | Correcto |
 
+## Qué impide que resbale cada unión
+
+Par máximo en cada articulación: 0,41 N·m. «Forma» quiere decir que la unión no puede girar sin romperse.
+
+| Unión | Qué la sujeta | Tipo |
+| --- | --- | --- |
+| Polea pequeña a la campana del motor | 4 tornillos M3 | Forma |
+| Motor a eje hueco, y motor 2 a su polea | Correa dentada con 11,7 dientes en contacto | Forma, si la correa está tensa |
+| Eje hueco a eslabón 1 | 4 tornillos M3 en insertos | Forma |
+| Polea P06 a eje interior | Seis caras planas y abrazadera | Forma |
+| Poleas de 60 dientes a sus ejes | Prisionero sobre una cara plana | Forma |
+| Eslabón 2 a eje del codo | Seis caras planas y abrazadera | Forma |
+| Tapa con pata a riel | Caja alrededor del riel y tornillo M5 | Forma |
+| Cuna del motor a la torre | 2 tornillos M4 en ranuras, 280 N frente a 31 N de las correas | Rozamiento, con margen de 9 |
+| Tensor de la correa del codo | Tornillo M3 en ranura | Rozamiento, con 2,8 N de carga |
+
+Las dos últimas deben poder moverse para tensar. Si cedieran, la correa se aflojaría: por eso se comprueba su sonido.
+
 ## Qué cambió con esta revisión
 
-- Ya no hay tablero. Los rieles miden 500 mm y cada extremo lleva una tapa impresa con pata y goma.
-- Nada se sierra, se lima ni se taladra. Los ejes se compran a su medida y las abrazaderas sujetan sobre el eje liso.
-- Dos tornillos más unen el suelo al riel delantero. Sin ellos y con patas más largas, el suelo pasaba de su límite.
-- Los precios están en euros. En welectron, amazon.de, mbo Oßwald y Rat Rig, confirma el envío a España. Mira siempre el
-  IVA y los gastos de envío en la cesta.
+- Los ejes lisos se cambian por ejes comprados con seis caras planas. Antes, dos piezas impresas sujetaban solo por
+  rozamiento, y el plástico cede con los meses.
+- Siguen sin serrarse, limarse ni taladrarse piezas.
+- Los precios están en euros. En welectron, amazon.de, Steplab y Rat Rig, confirma el coste del envío a España.

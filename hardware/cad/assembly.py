@@ -179,7 +179,7 @@ def build_arm():
     add("B07.4", "Bearing 688, lid at the elbow", "link1", E * P.bearing(p.B688, p.BL), "steel", "alu", mass=4, basis="typical list value")
     # inner shaft
     x0, x1 = p.INNER
-    add("B08", f"Inner shaft, 8 mm rod, {x1 - x0:.0f} mm", "inner", P.shaft(x0, x1), "steel", "steel")
+    add("B08", f"Inner shaft, 8 mm REX, {x1 - x0:.0f} mm", "inner", P.shaft(x0, x1), "steel", "steel")
     add("P06", "120-tooth pulley of motor 2", "inner", Rot(180, 0, 0) * P.p06_drive_pulley(), "petg", "accent")
     xs = p.BELT_X[2] - 11
     screw(3, 20, (xs, 7.5, -9), (0, -1, 0), "inner", "clamp of the 120-tooth pulley", "M3 nut", "cap")
@@ -192,7 +192,7 @@ def build_arm():
     add("B12", "Belt 400 mm GT2 of the elbow", "link1", P.elbow_belt(), "rubber", "belt")
     build_idler()
     x0, x1 = p.ELBOW
-    add("B13", f"Elbow shaft, pin 8 h8 x {x1 - x0:g} mm", "link2", E * Rot(180, 0, 0) * P.shaft(x0, x1), "steel", "steel")
+    add("B13", f"Elbow shaft, 8 mm REX, {x1 - x0:g} mm", "link2", E * Pos(x0 + x1, 0, 0) * Rot(0, 0, 180) * P.shaft(x0, x1), "steel", "steel")
     add("B09.2", "Pulley 60 teeth, 8 mm bore, elbow", "link2", E * Rot(180, 0, 0) * P.pulley60(), "alu", "alu")
     add("B10.3", "Shim 8x12x1, case at the elbow", "link2", E * ring(8, 12, 9.5, p.PUL0), "steel", "steel")
     add("B10.4", "Shim 8x12x1, lid at the elbow", "link2", E * ring(8, 12, p.PUL1, p.BL), "steel", "steel")

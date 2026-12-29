@@ -26,7 +26,7 @@ NAME = {  # id: English, Spanish
     "B03.1r": ("motor 1", "motor 1"), "B03.2r": ("motor 2", "motor 2"),
     "B04.1": ("magnet", "imán"), "B05.1": ("AS5048A", "AS5048A"), "B05.2": ("AS5048A", "AS5048A"), "B06": ("O-ring", "junta tórica"),
     "B07.1": ("bearing 688", "rodamiento 688"), "B07.2": ("bearing 688", "rodamiento 688"), "B07.3": ("bearing 688", "rodamiento 688"),
-    "B07.4": ("bearing 688", "rodamiento 688"), "B08": ("shaft 110 mm", "eje 110 mm"), "B13": ("pin 8 x 40", "pasador 8 x 40"),
+    "B07.4": ("bearing 688", "rodamiento 688"), "B08": ("shaft 112 mm", "eje 112 mm"), "B13": ("shaft 40 mm", "eje 40 mm"),
     "B09.1": ("pulley 60T", "polea 60T"), "B09.2": ("pulley 60T", "polea 60T"), "B10.1": ("shim 1 mm", "arandela 1 mm"),
     "B10.2": ("shim 1 mm", "arandela 1 mm"), "B10.3": ("shim 1 mm", "arandela 1 mm"), "B10.4": ("shim 1 mm", "arandela 1 mm"),
     "B14": ("idler 623", "tensor 623"), "B11": ("shim 0.5 mm", "arandela 0,5 mm"), "B12": ("belt 400", "correa 400"),
@@ -157,6 +157,13 @@ def step(name):
     draw(name, list({i["id"]: i for i in [*old, *new]}.values()), d, lab(*names), ghost=(lambda i: i["id"] not in key) if old else None, samples=16, **k)
 
 
+def flats(name):
+    """Both shafts beside their printed parts, turned so that the six flats and the bores show."""
+    s = rx("B08", "P06", "N01", "B13", "P09", "N03", where="120-tooth|clamp of link 2")
+    far = {"B08": (95, 40, 0), "P06": (0, 40, 0), "N01": (0, 40, 0), "B13": (75, -50, 150), "P09": (20, -50, 150), "N03": (20, -50, 150)}
+    draw(name, s, (1, -.55, .35), lab("B08", "P06", "B13", "P09"), size=(1900, 1100), offset=lambda i: far.get(i["id"], (0, 40, 0) if "120" in i["where"] else (20, -50, 150)), samples=22)
+
+
 # --- sections --------------------------------------------------------------------------------------------------------------------
 def section(name):
     """The shoulder and the arm cut along the axes, from solids, so that the cut faces are closed."""
@@ -180,7 +187,7 @@ def section(name):
 
 
 ALL = {"hero": product((1, .55, .28), 38, 128, samples=48), "front": product((1, 0, .05), -40, 62), "rear": rear, "exploded": exploded,
-       "electronics": electronics, "cables": cables, "section": section, **{k: step for k in STEPS}}
+       "electronics": electronics, "cables": cables, "section": section, "flats": flats, **{k: step for k in STEPS}}
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

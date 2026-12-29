@@ -137,9 +137,16 @@ def elbow_belt():
     return one(solid(.38, x0, x1) - solid(-.254, x0 - 1, x1 + 1))
 
 
+def rex(d, af, x0, x1):
+    """8 mm round with six flats. Two flats face +y and -y, so a corner points to the slit of a clamp."""
+    hexagon = Rot(0, 90, 0) * extrude(RegularPolygon(af / math.sqrt(3), 6), x1 - x0)
+    return cx(d, x0, x1) & Pos(x0, 0, 0) * hexagon
+
+
 def shaft(x0, x1):
-    """Plain 8 mm rod: nothing is cut or filed."""
-    return cx(8, x0, x1)
+    """Bought shaft with six flats, its clip taken off. The groove of the clip lies near x0."""
+    g0, g1, gd = p.REX["groove"]
+    return one(rex(p.REX["d"], p.REX["af"], x0, x1) - (cx(12, x0 + g0, x0 + g1) - cx(gd, x0 + g0 - 1, x0 + g1 + 1)))
 
 
 def motor_stator():
@@ -339,12 +346,12 @@ def clamp_cut(x0, x1, xs, off, half):
 
 
 def bore(x0, x1):
-    """Bore of a clamp for the plain 8 mm shaft; friction holds it."""
-    return cx(8.12, x0, x1)
+    """Bore of a clamp for the shaft with six flats. The flats carry the torque, the clamp takes the play out."""
+    return rex(p.REX["d"] + p.REX["fit_d"], p.REX["af"] + p.REX["fit_af"], x0, x1)
 
 
 def p06_drive_pulley():
-    """120-tooth pulley of motor 2, clamped to the inner shaft. Printed flat side down, hub up."""
+    """120-tooth pulley of motor 2, on the six flats of the inner shaft. Printed flat side down, hub up."""
     xc, r = p.BELT_X[2], p.pitch_d(120) / 2 - .254
     xf, xh = xc + 5.0, xc - 16.0
     s = cx(79, xc + 3.6, xf) + rim(120, xc - 3.4, xc + 3.7) + conex(79, 2 * r - .1, xc - 4.5, xc - 3.2) + cx(79, xc - 5, xc - 4.5)
@@ -410,7 +417,7 @@ def p08_lid():
 
 
 def p09_link2():
-    """Forearm, clamped to the elbow shaft. Printed on its front face."""
+    """Forearm, on the six flats of the elbow shaft. Printed on its front face."""
     x0, x1 = p.X_L2
     e, tip = -p.L1, -p.L1 - p.L2 + 9
     s = cx(34, x0, x1, 0, e) + cx(18, x0, x1, 0, tip)

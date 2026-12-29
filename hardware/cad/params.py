@@ -100,8 +100,10 @@ IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pus
 BL = 27.5                        # rear face of the two bearings in the lid
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
 X_L2 = (35.2, 45.2)              # link 2 bar
-INNER = (-78.0, 32.0)            # inner shaft, rear and front end: 110 mm, cut by the shop
-ELBOW = (5.0, 45.0)              # elbow shaft: a pin of 8 h8 x 40 mm, bought
+REX = dict(d=8.0, af=7.0, groove=(3.3, 4.0, 6.0), fit_d=.14, fit_af=.14)    # bought shaft: 8 mm round with the six flats of a 7 mm hexagon; groove of its
+                                 # clip, from the end, and its diameter (estimate); room in a printed bore: tune with the coupon
+INNER = (-80.0, 32.0)            # inner shaft, rear and front end: goBILDA 2106-4008-1120, 112 mm, groove at the rear
+ELBOW = (5.0, 45.0)              # elbow shaft: goBILDA 2106-4008-0400, 40 mm, groove in link 2
 
 # --- base ------------------------------------------------------------------------------------------------
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0

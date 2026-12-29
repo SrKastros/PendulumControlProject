@@ -109,6 +109,20 @@ study("P09", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(bore, ALL)],
        ("5 A, link blocked at the tip", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0))])],
       refine=[(34, 46, -14, 14, -160, -124, 1.6), (34, 40, -5, 5, -149, -141, .8), (34, 41, -8, 8, -231, -223, .8)])
 
+
+
+def flats(z0=0.0):
+    """The six strips of a bore that the shaft's flats press on when the clamp is loose: from 12 degrees to the corner, on one side."""
+    def pick(x):
+        turn = np.degrees(np.arctan2(x[2] - z0, x[1])) % 60
+        return np.logical_and(rr(x, 0, z0) < 4.2, np.logical_and(turn > 12, turn < 31))
+    return pick
+
+
+study("P09 with a loose clamp", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(flats(e), ALL)],
+      [("5 A, link blocked at the tip, flats alone", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0))])],
+      refine=[(30, 46, -9, 9, -149, -131, 1.0)])
+
 # --- motor pulley and 120-tooth pulley of motor 2 ---------------------------------------------------------------------------
 f0, c0 = p.MOTOR["face"], p.MOTOR["face"] + 10.7
 study("P04", P.p04_motor_pulley, (1, 0, 0), (1.6, 1.15), [(plane(0, f0), ALL)],
@@ -119,6 +133,10 @@ study("P06", P.p06_drive_pulley, (1, 0, 0), (4.0, 2.9), [(lambda x: rr(x) < 4.2,
       [("belt tension and 5 A", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] > 5), (0, 0, -2 * T_SET), (0, 0, 0)),
                                              (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))])],
       refine=[(-80, -57, -9, 9, -9, 9, 1.8)])
+study("P06 with a loose clamp", P.p06_drive_pulley, (1, 0, 0), (4.0, 2.9), [(flats(), ALL)],
+      [("belt tension and 5 A, flats alone", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] > 5), (0, 0, -2 * T_SET), (0, 0, 0)),
+                                                         (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))])],
+      refine=[(-80, -57, -9, 9, -9, 9, 1.4)])
 
 # --- cradle: the belt pulls the motor 32 mm in front of the plate -----------------------------------------------------------------
 a, b = P.CRADLE_SCREW

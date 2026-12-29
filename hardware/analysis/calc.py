@@ -83,11 +83,12 @@ C = 824e-6
 R(s, "Bus voltage if the capacitors took that energy", math.sqrt(24 ** 2 + 2 * E_trip / C), "V", "824 uF from the maker's schematic of the board", "why the brake resistor is needed")
 
 s = "Steel shafts and bearings"
-def sig(m, d): return 32 * m / (math.pi * d ** 3) / 1e6
-R(s, "Inner shaft, 8 mm, belt pull at the shoulder", sig(2 * T_ELBOW * 12 * 78 / 90 / 1e3, .008), "MPa", "30 N between bearings at -54 and 30 mm", "below 150 MPa", True)
+W_REX = .1203 * p.REX["af"] ** 3 / 1e9                                        # bending of the hexagon of 7 mm, its weakest axis: a little less than the shaft has
+def sig(m, d): return 32 * m / (math.pi * d ** 3) / 1e6 if d != .008 else m / W_REX / 1e6
+R(s, "Inner shaft, belt pull at the shoulder", sig(2 * T_ELBOW * 12 * 78 / 90 / 1e3, .008), "MPa", "30 N between bearings at -54 and 30 mm", "below 150 MPa", True)
 R(s, "Rear end of the inner shaft, belt pull", sig(2 * T_SET * 9 / 1e3, .008), "MPa", "20 N, 9 mm behind the bearing", "below 150 MPa", True)
 Mh = HAND * L2
-R(s, "Elbow shaft, 20 N sideways at the tip", sig(Mh, .008), "MPa", "20 N x 110 mm, plain 8 mm pin", "below 150 MPa", sig(Mh, .008) < 150)
+R(s, "Elbow shaft, 20 N sideways at the tip", sig(Mh, .008), "MPa", "20 N x 110 mm, shaft with six flats", "below 150 MPa", sig(Mh, .008) < 150)
 Fb = Mh / 0.023
 R(s, "Force on each elbow bearing in that case", Fb, "N", "bearings 23 mm apart", "below 500 N (688, static rating about 500 to 600 N)", Fb < 500)
 R(s, "Force on each shoulder bearing in that case", HAND * (L1 + L2) / .0375, "N", "6705 bearings 37.5 mm apart", "below 800 N (6705, static rating about 800 N)", HAND * (L1 + L2) / .0375 < 800)
@@ -100,14 +101,19 @@ Mt = HAND * (L1 + L2 - p.DECK_Z / 1e3)
 R(s, "Pull on each rear screw of the tower, hand case", Mt / .058 / 2, "N", "20 N forward, 410 mm above the deck", "below 400 N (M4 insert)", Mt / .058 / 2 < 400)
 slip = 0.2 * 2 * 700
 R(s, "Force that holds a cradle before it slides", slip, "N", "2 x M4 at 700 N, friction 0.2", f"above 2 x {2 * T_SET + Fe:.0f} N", slip > 2 * (2 * T_SET + Fe))
+AF, half = p.REX["af"] / 2, math.sqrt((p.REX["d"] / 2) ** 2 - (p.REX["af"] / 2) ** 2)      # shaft with six flats: distance and half width of a flat
+grip = {"link 2": (11, 17, p.X_L2[1] - p.BL - 5 - .7), "the 120-tooth pulley": (9, 15, 20.3)}      # height of the screw, outer radius of the hub, bore less the groove
 clampF = 500
-grip = {"link 2": (11, 17), "the 120-tooth pulley": (9, 15)}                    # height of the screw and outer radius of each hub
-for name, (up, r_out) in grip.items():
+for name, (up, r_out, long) in grip.items():
+    press = T5 * 1e3 / (2 * long * half ** 2)                                       # pressure grows from the middle of each flat to its corner
+    R(s, f"Pressure of the flats on {name}, clamp loose", press, "MPa", f"six flats of {2 * half:.1f} mm x {long:.0f} mm carry {T5:.2f} N m, no friction", "below 6 MPa, constant load in PETG", press < 6)
     hinge = (4 + r_out) / 2
-    torque = 2 * .2 * clampF * (up + hinge) / hinge * 4 / 1e3
-    R(s, f"Torque that the clamp of {name} holds by friction", torque, "N m", "M3 at 500 N, friction 0.2, the slit works as a lever", f"above {T5:.2f} N m", torque > T5)
-    R(s, "The same after the plastic has crept", torque / 2, "N m", "half of the screw force lost: assumption. Tighten again after a day", f"above {T5:.2f} N m", torque / 2 > T5)
-R(s, "Torque that the two set screws of a bought pulley hold", 2 * 500 * 4 / 1e3, "N m", "500 N of grip for each cup point on a plain steel shaft: assumption, below usual table values", f"above {T5:.2f} N m", 4 > T5)
+    torque = 2 * .2 * clampF * (up + hinge) / hinge * AF / 1e3
+    R(s, f"Torque that the clamp of {name} adds by friction", torque / 2, "N m", "M3 at 500 N, friction 0.2, half lost to creep: assumption. It only takes the play out", f"above {T5:.2f} N m", torque / 2 > T5)
+room = (p.REX["fit_af"] / 2) / half
+R(s, "Play of link 2 if its clamp is loose", 2 * math.degrees(room), "deg", f"{p.REX['fit_af']} mm of room across the flats; it cannot turn further")
+Fs = T5 / 1e-3
+R(s, "Push on a set screw that sits on a flat", Fs, "N", "joint torque on the edge of a cup point of 2 mm, no friction", "below 1500 N (M3 thread in 4 mm of aluminium: estimate)", Fs < 1500)
 
 s = "Standing"
 base = M["base"]

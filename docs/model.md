@@ -69,8 +69,8 @@ From `hardware/generated/plant_parameters.json`, computed from the 3D model:
 
 | Quantity | Value |
 | --- | --- |
-| $`J_1, J_2, h`$ | 3.37, 0.363 and 0.162 g·m² |
-| $`G_1, G_2`$ | 0.238 and 0.0114 N·m |
+| $`J_1, J_2, h`$ | 3.33, 0.363 and 0.162 g·m² |
+| $`G_1, G_2`$ | 0.235 and 0.0114 N·m |
 | Torque limit at each link | 0.40 N·m, which is 5 A |
 | Dry friction, estimated | 0.019 N·m at each link |
 

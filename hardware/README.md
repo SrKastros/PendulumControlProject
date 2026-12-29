@@ -24,10 +24,10 @@ drawn from datasheets and sellers' drawings. The clone of the ODrive may differ 
 | | Link 1 | Link 2 |
 | --- | --- | --- |
 | Length | 139.7 mm, shoulder to elbow | 110 mm, elbow to tip |
-| Mass with its shafts and pulleys | 236 g | 87 g |
-| Centre of mass from its joint | 51.2 mm | 13.3 mm |
+| Mass with its shafts and pulleys | 236 g | 85 g |
+| Centre of mass from its joint | 51.2 mm | 13.7 mm |
 
-Holding link 1 level takes 0.238 N·m of the 0.40 N·m that a motor gives.
+Holding link 1 level takes 0.235 N·m of the 0.40 N·m that a motor gives.
 
 ## Change something
 
