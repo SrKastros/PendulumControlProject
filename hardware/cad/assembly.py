@@ -179,7 +179,7 @@ def build_arm():
     add("B07.4", "Bearing 688, lid at the elbow", "link1", E * P.bearing(p.B688, p.BL), "steel", "alu", mass=4, basis="typical list value")
     # inner shaft
     x0, x1 = p.INNER
-    add("B08", f"Inner shaft, 8 mm rod, {x1 - x0:.0f} mm", "inner", P.shaft(x0, x1, flats=((x0, p.BELT_X[2] + 5.0), (p.PUL0 + 10, p.PUL1))), "steel", "steel")
+    add("B08", f"Inner shaft, 8 mm rod, {x1 - x0:.0f} mm", "inner", P.shaft(x0, x1), "steel", "steel")
     add("P06", "120-tooth pulley of motor 2", "inner", Rot(180, 0, 0) * P.p06_drive_pulley(), "petg", "accent")
     xs = p.BELT_X[2] - 11
     screw(3, 20, (xs, 7.5, -9), (0, -1, 0), "inner", "clamp of the 120-tooth pulley", "M3 nut", "cap")
@@ -192,7 +192,7 @@ def build_arm():
     add("B12", "Belt 400 mm GT2 of the elbow", "link1", P.elbow_belt(), "rubber", "belt")
     build_idler()
     x0, x1 = p.ELBOW
-    add("B13", f"Elbow shaft, 8 mm rod, {x1 - x0:g} mm", "link2", E * Rot(180, 0, 0) * P.shaft(x0, x1, flats=((p.PUL0 + 10, p.PUL1), (p.X_L2[0] - 3, x1))), "steel", "steel")
+    add("B13", f"Elbow shaft, pin 8 h8 x {x1 - x0:g} mm", "link2", E * Rot(180, 0, 0) * P.shaft(x0, x1), "steel", "steel")
     add("B09.2", "Pulley 60 teeth, 8 mm bore, elbow", "link2", E * Rot(180, 0, 0) * P.pulley60(), "alu", "alu")
     add("B10.3", "Shim 8x12x1, case at the elbow", "link2", E * ring(8, 12, 9.5, p.PUL0), "steel", "steel")
     add("B10.4", "Shim 8x12x1, lid at the elbow", "link2", E * ring(8, 12, p.PUL1, p.BL), "steel", "steel")
@@ -297,28 +297,26 @@ def build_cables():
 
 
 def build_mount():
-    """The base stands on two rails, and these on a board that is wide enough to keep the robot upright without clamps."""
+    """The base stands on two rails across. A printed cap on each rail end carries a rubber foot on a leg, so that the robot does not tip."""
     k = dict(kind="mount")
-    T = p.TABLE
     rail = VSlotLinearRail("20x20", p.RAIL_L)
     rb = rail.bounding_box()
     r0 = Pos(0, 0, -(rb.min.Z + rb.max.Z) / 2) * rail
-    for n, x in enumerate(p.RAIL_X, 1):
-        add(f"G01.{n}", "Rail 2020, 200 mm", "base", Pos(x, 0, T + 10) * Rot(90, 0, 0) * r0, "alu", "black", **k)
-        for y in [b for a, b in p.RAIL_BOLTS if a == x]:
+    a, h, d = p.PADS
+    n = 0
+    for m, x in enumerate(p.RAIL_X, 1):
+        add(f"G01.{m}", "Rail 2020, 500 mm", "base", Pos(x, 0, p.RAIL_Z + 10) * Rot(90, 0, 0) * r0, "alu", "black", **k)
+        for y in [b for a_, b in p.RAIL_BOLTS if a_ == x]:
             screw(5, 10, (x, y, p.FLOOR_Z), (0, 0, -1), "base", "floor to rail", "M5 T-nut", "button", washer=True)
-        for y in (-p.BOARD_BOLT_Y, p.BOARD_BOLT_Y):
-            screw(5, 25, (x, y, T - p.BOARD["t"]), (0, 0, 1), "base", "board to rail, from below", "M5 T-nut", "button", washer=True)
-    b = p.BOARD
-    w = bx(b["x0"], b["x1"], -b["y"], b["y"], T - b["t"], T)
-    w = chamfer(fillet(w.edges().filter_by(Axis.Z), 25).faces().sort_by(Axis.Z)[-1].edges(), 1.5)
-    for x in p.RAIL_X:
-        for y in (-p.BOARD_BOLT_Y, p.BOARD_BOLT_Y):
-            w -= cz(6, T - 50, T + 1, x, y)
-    add("G02", "Board 600 x 500 x 18 mm", "base", w, "wood", "wood", mass=b["t"] * 600 * 500 * 650e-6, basis="plywood of 650 kg/m3, estimate", **k)
-    corners = [(x, y) for x in (b["x0"] + b["foot"], b["x1"] - b["foot"]) for y in (-b["y"] + b["foot"], b["y"] - b["foot"])]
-    for n, (x, y) in enumerate(corners, 1):
-        add(f"G03.{n}", "Rubber foot", "base", cz(30, T - b["t"] - b["foot_h"], T - b["t"], x, y) - cz(12, T - 99, T - b["t"] - 5, x, y), "rubber", "black", mass=8, basis="estimate", **k)
+        for side in (1, -1):
+            n += 1
+            front = m == 1
+            T = Pos(x, side * p.RAIL_L / 2, p.RAIL_Z) * Rot(0, 0, 0 if side > 0 else 180)
+            mirrored = front == (side < 0)                      # turned by 180 degrees, the leg points the other way
+            add(f"P{15 if mirrored else 14}.{m}", "Foot on the rail" + (", mirrored" if mirrored else ""), "base", T * P.p14_foot(mirrored), "petg", "petg")
+            q = T * Pos((-1 if mirrored else 1) * p.FOOT["reach"], p.FOOT["wall"] - 15, 0)
+            add(f"G02.{n}", "Rubber foot 20.6 x 7.6 mm", "base", q * bx(-a / 2, a / 2, -a / 2, a / 2, -p.FOOT["wall"] + d - h, -p.FOOT["wall"] + d), "rubber", "black", mass=3, basis="estimate", **k)
+            screw(5, 10, (0, -p.FOOT["screw"], 20 + p.FOOT["wall"]), (0, 0, -1), "base", "foot to rail", "M5 T-nut", "button", loc=T, washer=True)
 
 
 def build_all():

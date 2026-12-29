@@ -13,7 +13,8 @@ lists every bought part with its source.
 | 3 mm of screw is safe in the motor's threads | Feel the depth with a toothpick | Washers, or other screws. **A long screw destroys the winding** |
 | Encoder board: a disc of 17.0 mm with flat sides 14.0 mm apart, chip AS5048A in the middle between its two holes | Caliper; read the chip | `AS5048` |
 | Magnet: cylinder of 6.0 x 2.5 mm, magnetised across | Caliper; a second magnet held flat over it turns | `MAG` |
-| Board: 18 mm thick, flat | Caliper | Screws from below that enter the rail 5 to 6 mm |
+| Shafts: 8 mm h8 or h9, 110 and 40 mm long | They slide through a 688 bearing by hand | Another shaft. An m6 pin does not fit |
+| Rubber feet: 20.6 x 20.6 x 7.6 mm | Caliper | `PADS` |
 | 60-tooth pulleys: flange 44 mm at most, 16 mm high, 8 mm bore | Caliper | `PULLEY60` |
 | ODrive clone: 140.5 x 51.5 mm, holes 135.5 x 43.5 mm apart | Caliper | `ODRIVE_HOLES` in `parts.py` |
 | Supply: 167 x 67 x 35 mm | Caliper | `PSU` |
@@ -45,6 +46,8 @@ Generate everything again after a change: see [hardware/README.md](../hardware/R
 | Dry friction 0.019 N·m at each joint, viscous 0.00014 N·m·s | Turn slowly and read the torque in the log | `plant.py` |
 | Links weigh 236 g and 87 g with their shafts and pulleys | Scale | Prints are not solid |
 | The belts do not slip at 10 and 15 N of tension | Step tests with paint marks | More tension |
+| The printed clamps still hold after half of their screw force is lost to creep | Paint marks from shaft to part | Tighten again, clean with alcohol |
+| Rubber on the table has a friction coefficient above 0.21 | Pull at the base with a luggage scale: more than 0.8 kg | Clean the feet, or fix the rails to the table |
 
 ## How much this matters
 

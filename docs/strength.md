@@ -39,21 +39,27 @@ speed, link 2 is meant to break first, and its piece can fly 2 m to the side. No
 | P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, arm straight | 9.9 | 15 | 3.2 | 7.5 | 0.26 | +1 % / -8 % |
 | P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, elbow at 90 degrees | 10.0 | 15 | 4.0 | 7.5 | 1.27 | +3 % / -7 % |
 | P07 + P08 Link 1, case and lid as one piece | hand, 20 N in the plane of the arm | 0.8 | 15 | 0.4 | 7.5 | 0.18 | very low stress |
-| P09 Link 2 | hand, 20 N sideways at the tip | 11.9 | 15 | 5.2 | 7.5 | 3.08 | +21 % / +19 % |
-| P09 Link 2 | hand, 20 N across the tip in the plane | 3.1 | 15 | 1.0 | 7.5 | 0.58 | +8 % / +15 % |
+| P09 Link 2 | hand, 20 N sideways at the tip | 12.3 | 15 | 5.7 | 7.5 | 3.07 | +33 % / +277 % |
+| P09 Link 2 | hand, 20 N across the tip in the plane | 3.2 | 15 | 0.9 | 7.5 | 0.57 | +11 % / +7 % |
 | P09 Link 2 | 5 A, link blocked at the tip | 0.6 | 6 | 0.2 | 3 | 0.11 | very low stress |
 | P10 Base housing | hand, 20 N forward at the tip, arm up | 8.7 | 15 | 3.6 | 7.5 | 1.33 | +1 % / -1 % |
 | P10 Base housing | stop button pressed with 60 N | 4.6 | 15 | 1.9 | 7.5 | 0.65 | +10 % / +10 % |
-| P11 Base floor | hand, 20 N forward at the tip, arm up | 9.9 | 15 | 3.6 | 7.5 | 1.67 | -0 % / +77 % |
-| P11 Base floor | hand, 20 N backward at the tip, arm up | 9.3 | 15 | 5.8 | 7.5 | 1.55 | +30 % / +27 % |
-| P11 Base floor | hand, 20 N to the right at the tip, arm up | 7.9 | 15 | 3.6 | 7.5 | 1.12 | +10 % / -4 % |
-| P11 Base floor | hand, 20 N to the left at the tip, arm up | 9.1 | 15 | 3.2 | 7.5 | 1.60 | +1 % / +51 % |
+| P11 Base floor | hand, 20 N forward at the tip, arm up | 9.7 | 15 | 4.0 | 7.5 | 1.70 | -3 % / +92 % |
+| P11 Base floor | hand, 20 N backward at the tip, arm up | 9.6 | 15 | 5.9 | 7.5 | 1.56 | +37 % / +36 % |
+| P11 Base floor | hand, 20 N to the right at the tip, arm up | 7.8 | 15 | 3.7 | 7.5 | 1.11 | +8 % / -4 % |
+| P11 Base floor | hand, 20 N to the left at the tip, arm up | 8.9 | 15 | 3.6 | 7.5 | 1.61 | -2 % / +70 % |
+| P11 Base floor | standing | 4.5 | 6 | 1.1 | 3 | 0.26 | +0 % / +30 % |
+| P11 Base floor | tipping forwards, all weight on the front feet | 7.5 | 15 | 1.6 | 7.5 | 0.20 | +1 % / +39 % |
+| P11 Base floor | tipping backwards, all weight on the rear feet | 10.9 | 15 | 2.8 | 7.5 | 0.68 | +6 % / +30 % |
+| P14 Foot on the rail | standing | 0.3 | 6 | 0.2 | 3 | 0.03 | very low stress |
+| P14 Foot on the rail | tipping, half of the weight on one foot | 0.4 | 15 | 0.3 | 7.5 | 0.05 | very low stress |
+| P14 Foot on the rail | a push of 100 N down on one foot | 2.1 | 15 | 1.3 | 7.5 | 0.27 | +2 % / +139 % |
 
 A change above about 20 % means that the number is a guide, not a result. Look at those places first when you inspect
 the arm. The case of link 1 alone is the worst case, as if its lid did not help at all. The real part lies between it and
 the case with a bonded lid.
 
-The magnet cap (P12) and the encoder clip (P13) were not studied: they carry only a magnet of half a gram and a board.
+P15 is the mirror image of P14. The magnet cap (P12) and the encoder clip (P13) were not studied: they carry only a magnet of half a gram and a board.
 
 "Hand" is a person who pulls the tip of link 2 with 20 N (2 kg). "5 A" is the full current of a motor against a
 blocked link.
@@ -67,8 +73,9 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails across the base, screwed to a board of 600 x 500 mm on rubber feet: 23 N or more. The floor was studied again with 20 N in four directions |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.6 N to the front, 10.5 N to the back, 16.4 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
+| The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed

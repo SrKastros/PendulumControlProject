@@ -4,24 +4,24 @@
   "case": "hand, 20 N forward at the tip, arm up",
   "kind": "rare",
   "size": 4.3,
-  "elements": 85927,
-  "displacement": 1.674445552424294,
-  "tension": 9.929389099459648,
+  "elements": 87248,
+  "displacement": 1.6984382925194805,
+  "tension": 9.69906112625982,
   "at": [
-   -165.9,
-   82.1,
+   -166.3,
+   79.6,
    -249.0
   ],
-  "across": 3.631373498236877,
+  "across": 3.9939902845652115,
   "across_at": [
    -162.7,
-   79.3,
-   -247.1
+   80.7,
+   -247.0
   ],
   "change": {
-   "displacement": 4.6,
-   "tension": -0.4,
-   "across": 76.9
+   "displacement": 5.4,
+   "tension": -3.0,
+   "across": 92.5
   },
   "limit": {
    "along": 15.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N backward at the tip, arm up",
   "kind": "rare",
   "size": 4.3,
-  "elements": 85927,
-  "displacement": 1.5507783600207397,
-  "tension": 9.251677013985725,
+  "elements": 87248,
+  "displacement": 1.5634773488505107,
+  "tension": 9.56658265284427,
   "at": [
    -161.0,
    -74.5,
    -245.0
   ],
-  "across": 5.756922945619912,
+  "across": 5.948674537238871,
   "across_at": [
    -161.0,
-   -74.5,
+   -73.2,
    -245.0
   ],
   "change": {
-   "displacement": 4.6,
-   "tension": 30.2,
-   "across": 27.3
+   "displacement": 5.4,
+   "tension": 36.9,
+   "across": 35.8
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "hand, 20 N to the right at the tip, arm up",
   "kind": "rare",
   "size": 4.3,
-  "elements": 85927,
-  "displacement": 1.1152643336704482,
-  "tension": 7.944986544638869,
+  "elements": 87248,
+  "displacement": 1.1144613329736,
+  "tension": 7.8059909361399065,
   "at": [
-   -166.6,
-   -31.9,
+   -165.9,
+   -31.0,
    -249.0
   ],
-  "across": 3.6288660280435585,
+  "across": 3.661815643902472,
   "across_at": [
    -212.3,
    -28.2,
    -245.0
   ],
   "change": {
-   "displacement": -0.5,
-   "tension": 9.6,
-   "across": -4.3
+   "displacement": -0.2,
+   "tension": 8.1,
+   "across": -3.5
   },
   "limit": {
    "along": 15.0,
@@ -94,24 +94,24 @@
   "case": "hand, 20 N to the left at the tip, arm up",
   "kind": "rare",
   "size": 4.3,
-  "elements": 85927,
-  "displacement": 1.5987540802179327,
-  "tension": 9.106543489242553,
+  "elements": 87248,
+  "displacement": 1.605432945247195,
+  "tension": 8.861335736271755,
   "at": [
-   -165.9,
-   82.1,
+   -166.1,
+   80.8,
    -249.0
   ],
-  "across": 3.196601332973261,
+  "across": 3.5718479077176424,
   "across_at": [
    -162.7,
-   79.3,
-   -247.1
+   80.7,
+   -247.0
   ],
   "change": {
-   "displacement": 4.7,
-   "tension": 0.6,
-   "across": 50.6
+   "displacement": 5.3,
+   "tension": -1.7,
+   "across": 70.1
   },
   "limit": {
    "along": 15.0,

@@ -11,7 +11,7 @@ physics, three controllers in C++20, the safety layer and the operator screen.
 [Parts list](hardware/parts.csv) · [Wiring](docs/wiring.md) · [Does it hold?](docs/strength.md)
 
 <p align="center">
-  <img width="62%" alt="The robot: printed tower on a square base, two links in front, on a wooden board with rubber feet" src="docs/media/build/hero.jpg">
+  <img width="62%" alt="The robot: printed tower on a square base, two links in front, two rails with four printed feet" src="docs/media/build/hero.jpg">
   <img width="34%" alt="The links go up, fold, stretch out level and turn without end in MuJoCo" src="docs/media/tour.gif">
 </p>
 
@@ -45,14 +45,14 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | --- | --- |
 | Motors | Two 5010, 360 KV, each behind a printed 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed solid in PETG |
-| Printed parts | Thirteen designs, 17 pieces, about 1.6 kg of PETG, on a 220 mm printer. Nothing is machined: one steel rod is sawn and filed |
-| Bought mechanical parts | GT2 belts and pulleys, 6705 and 688 bearings, one 8 mm rod, screws and inserts |
+| Printed parts | Fifteen designs, 21 pieces, about 1.9 kg of PETG, on a 220 mm printer |
+| Bought mechanical parts | GT2 belts and pulleys, 6705 and 688 bearings, two 8 mm shafts, two rails, screws and inserts. All come in their final size: nothing is sawn, filed or drilled |
 | Sensors | One AS5048A magnetic encoder at each motor, in a pocket with a screwed clip. The magnet is locked in its own cap |
-| Mount | Two aluminium rails under the base, screwed to a wooden board of 600 x 500 mm with rubber feet. Nothing is fixed to the table |
+| Mount | Two aluminium rails of 500 mm under the base, with a printed foot and rubber on each end. Nothing is fixed to the table |
 | Electronics | ODrive 3.6 clone, Raspberry Pi with a CAN board, closed 24 V 5 A supply, all in the base |
 | Safety | Stop button that cuts the motor supply, brake resistor with a thermal cut-out. No screen: keep 2.5 m away |
-| Size and mass | Base 214 x 214 mm, about 550 mm high with the arm up. Robot 3.5 kg, board 3.5 kg, both from the 3D model with solid prints |
-| Cost | About 351 EUR in Spain without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
+| Size and mass | Base 214 x 214 mm, feet 508 x 298 mm, about 550 mm high with the arm up. About 3.8 kg, estimated from the 3D model |
+| Cost | About 319 EUR in Spain without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
 
 <p align="center">
   <img width="49%" alt="Electronics on the floor of the base with labels" src="docs/media/build/electronics_en.jpg">
@@ -68,7 +68,7 @@ differ in how they correct errors:
 | --- | --- | --- |
 | `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.31° |
 | `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.47° |
-| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.38° / 0.54° |
+| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.38° / 0.52° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
 turning in opposite ways at 5 rad/s. The numbers leave out belt stretch and encoder error, which add a
@@ -97,7 +97,7 @@ Read [docs/safety.md](docs/safety.md) before you connect a motor.
 - A stop takes the torque away. It does not brake: **the arm falls.**
 - There is no screen, and a broken link would fly sideways or up. Wear safety glasses, stand behind the robot beside the
   stop button, and keep everybody 2.5 m away in front and at the sides.
-- Always use the robot on its board. Without it a light pull at the raised arm tips it over.
+- It stands on its own feet. A pull of 0.9 kg at the tip of the raised arm tips it over, so nobody may lean on it.
 - This is a laboratory robot, not a certified machine.
 
 `pendulum_rig --backend odrive` moves real motors. It refuses to start until both encoder zeros have been

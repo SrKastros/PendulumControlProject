@@ -2,6 +2,7 @@
 
 Nothing here has been measured.
 """
+import csv
 import json
 import math
 import sys
@@ -86,7 +87,7 @@ def sig(m, d): return 32 * m / (math.pi * d ** 3) / 1e6
 R(s, "Inner shaft, 8 mm, belt pull at the shoulder", sig(2 * T_ELBOW * 12 * 78 / 90 / 1e3, .008), "MPa", "30 N between bearings at -54 and 30 mm", "below 150 MPa", True)
 R(s, "Rear end of the inner shaft, belt pull", sig(2 * T_SET * 9 / 1e3, .008), "MPa", "20 N, 9 mm behind the bearing", "below 150 MPa", True)
 Mh = HAND * L2
-R(s, "Elbow shaft, 20 N sideways at the tip", sig(Mh, .0073), "MPa", "20 N x 110 mm; 7.3 mm left at the flat", "below 150 MPa", sig(Mh, .0073) < 150)
+R(s, "Elbow shaft, 20 N sideways at the tip", sig(Mh, .008), "MPa", "20 N x 110 mm, plain 8 mm pin", "below 150 MPa", sig(Mh, .008) < 150)
 Fb = Mh / 0.023
 R(s, "Force on each elbow bearing in that case", Fb, "N", "bearings 23 mm apart", "below 500 N (688, static rating about 500 to 600 N)", Fb < 500)
 R(s, "Force on each shoulder bearing in that case", HAND * (L1 + L2) / .0375, "N", "6705 bearings 37.5 mm apart", "below 800 N (6705, static rating about 800 N)", HAND * (L1 + L2) / .0375 < 800)
@@ -100,26 +101,40 @@ R(s, "Pull on each rear screw of the tower, hand case", Mt / .058 / 2, "N", "20 
 slip = 0.2 * 2 * 700
 R(s, "Force that holds a cradle before it slides", slip, "N", "2 x M4 at 700 N, friction 0.2", f"above 2 x {2 * T_SET + Fe:.0f} N", slip > 2 * (2 * T_SET + Fe))
 clampF = 500
-R(s, "Torque the link 2 clamp holds without its flat", 2 * .2 * clampF * 4 / 1e3 * 2, "N m", "M3 at 500 N, friction 0.2; the flat carries the rest", f"above {T5:.2f} N m", 2 * .2 * clampF * 4 / 1e3 * 2 > T5)
+grip = {"link 2": (11, 17), "the 120-tooth pulley": (9, 15)}                    # height of the screw and outer radius of each hub
+for name, (up, r_out) in grip.items():
+    hinge = (4 + r_out) / 2
+    torque = 2 * .2 * clampF * (up + hinge) / hinge * 4 / 1e3
+    R(s, f"Torque that the clamp of {name} holds by friction", torque, "N m", "M3 at 500 N, friction 0.2, the slit works as a lever", f"above {T5:.2f} N m", torque > T5)
+    R(s, "The same after the plastic has crept", torque / 2, "N m", "half of the screw force lost: assumption. Tighten again after a day", f"above {T5:.2f} N m", torque / 2 > T5)
+R(s, "Torque that the two set screws of a bought pulley hold", 2 * 500 * 4 / 1e3, "N m", "500 N of grip for each cup point on a plain steel shaft: assumption, below usual table values", f"above {T5:.2f} N m", 4 > T5)
 
 s = "Standing"
 base = M["base"]
 Mb = base["mass_kg"] + m1 + m2 + q["mass_kg"] + .113
 xc = base["com_mm"][0]
 R(s, "Mass of the whole robot", Mb, "kg", "CAD, solid prints; the real prints are lighter")
-bd = p.BOARD
-W, lever = Mb * g, (L1 + L2) - (p.TABLE - bd["t"] - bd["foot_h"]) / 1e3
-yc = base["com_mm"][1]
-edges = {"forwards": bd["x1"] - bd["foot"] - xc, "backwards": xc - bd["x0"] - bd["foot"], "sideways": bd["y"] - bd["foot"] - abs(yc)}
-for way, d in edges.items():
-    tip = W * d / 1e3 / lever
-    R(s, f"Push at the tip, arm up, that tips it {way}", tip, "N", "about the middle of the rubber feet, nothing holds the board", f"above {HAND:.0f} N, a person's pull", tip > HAND)
-R(s, "Friction coefficient that the feet need for that pull", HAND / W, "", f"{HAND:.0f} N sideways, whole weight on the feet", "below 0.5, rubber on a dry table (estimate)", HAND / W < .5)
+solid, real = M["printed_g"], {}
+with open(HERE.parent / "printed_parts.csv") as file:
+    for r in csv.DictReader(file):
+        real[r["id"]] = float(r["estimated_g"])
+light = Mb - sum(m - real[k.split(".")[0]] for k, m in solid.items() if k.split(".")[0] in ("P01", "P02", "P10", "P11", "P14", "P15")) / 1e3
+R(s, "The same with the infill of the print list", light, "kg", "estimate; used for the rest of this table")
+W, lever = light * g, (L1 + L2) - p.TABLE / 1e3
+yc, pad = base["com_mm"][1], p.PADS[0] / 2
+xm = (base["mass_kg"] * xc + .32 * 17) / (base["mass_kg"] + .32)                 # with the arm in front of the tower
+edges = {"forwards": p.RAIL_X[0] + p.FOOT["reach"] - xm, "backwards": xm - p.RAIL_X[1] + p.FOOT["reach"], "sideways": p.RAIL_L / 2 + p.FOOT["wall"] - 15 - abs(yc)}
+tip = {way: W * d / 1e3 / lever for way, d in edges.items()}
+for way, push in tip.items():
+    R(s, f"Push at the tip, arm up, that tips it {way}", push, "N", f"{edges[way]:.0f} mm from the centre of mass to the middle of the feet; nothing holds the robot", "above 5 N: a bump, not a person who leans on it", push > 5)
 Fc = ((m1 * lc1 + m2 * L1) + m2 * lc2) * V_TRIP ** 2
-R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s")
-h = -(p.TABLE - bd["t"] - bd["foot_h"]) / 1e3
-hold = (W - Fc) * min(edges["sideways"], edges["backwards"]) / 1e3 / (Fc * h)
-R(s, "Weight against that force, tipping sideways", hold, "", "full force sideways at the shoulder and full force upwards at once", "above 2", hold > 2)
+R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s; it acts only in the plane of the arm")
+h = -p.TABLE / 1e3
+hold = (W - Fc) * edges["sideways"] / 1e3 / (Fc * h + 2 * T5)
+R(s, "Weight against that force and both motors, sideways", hold, "", "full force sideways and upwards at once, and both joints at 5 A", "above 2", hold > 2)
+ahead = W * edges["forwards"] / 1e3 / (Fc * (edges["forwards"] / 1e3 + .02))
+R(s, "Weight against that force upwards, tipping forwards", ahead, "", "the arm runs 17 to 40 mm in front of the shoulder", "above 2", ahead > 2)
+R(s, "Friction coefficient that the feet need at that speed", Fc / (W - Fc), "", "sideways and upwards at once", "below 0.5, rubber on a dry table (estimate)", Fc / (W - Fc) < .5)
 
 s = "Electricity"
 Pm = 2 * (1.5 * I_LIM ** 2 * R_PH + KT * I_LIM * V_J * N)

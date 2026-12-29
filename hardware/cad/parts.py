@@ -5,8 +5,8 @@ Motor parts use a local frame: x = 0 on the motor's base face, +x along its shaf
 import math
 from functools import lru_cache
 from build123d import (Axis, Box, Circle, Cone, Cylinder, Face, GridLocations, Location, Locations, Mode, Plane, Polygon,
-                       PolarLocations, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, SlotCenterToCenter, Solid,
-                       Vector, Wire, chamfer, extrude, fillet)
+                       PolarLocations, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, SlotCenterToCenter, Solid,
+                       Vector, Wire, chamfer, extrude, fillet, make_face)
 import params as p
 
 X = Axis.X
@@ -137,12 +137,9 @@ def elbow_belt():
     return one(solid(.38, x0, x1) - solid(-.254, x0 - 1, x1 + 1))
 
 
-def shaft(x0, x1, flats=()):
-    """8 mm rod; flats = (x0, x1) with a 0.7 mm deep flat on the +z side."""
-    s = cx(8, x0, x1)
-    for a, b in flats:
-        s -= bx(a, b, -4, 4, 3.3, 5)
-    return s
+def shaft(x0, x1):
+    """Plain 8 mm rod: nothing is cut or filed."""
+    return cx(8, x0, x1)
 
 
 def motor_stator():
@@ -333,7 +330,7 @@ def p05_quill():
 
 
 def clamp_cut(x0, x1, xs, off, half):
-    """Slit and M3 clamp screw across an 8 mm D bore: slit to +z, screw along y at height off."""
+    """Slit and M3 clamp screw across an 8 mm bore: slit to +z, screw along y at height off."""
     c = bx(x0 - 1, x1 + 1, -.8, .8, 0, 60)
     c += cy(p.D3, -60, 60, xs, off)
     c += cy(6.6, -60, -half, xs, off)                                                        # head
@@ -341,9 +338,9 @@ def clamp_cut(x0, x1, xs, off, half):
     return c
 
 
-def dbore(x0, x1):
-    """8 mm bore whose flat sits on the flat of the shaft, away from the slit (at -z)."""
-    return cx(8.12, x0, x1) - bx(x0 - 1, x1 + 1, -5, 5, -5, -3.32)
+def bore(x0, x1):
+    """Bore of a clamp for the plain 8 mm shaft; friction holds it."""
+    return cx(8.12, x0, x1)
 
 
 def p06_drive_pulley():
@@ -356,7 +353,7 @@ def p06_drive_pulley():
         pocket -= Rot(60 * k, 0, 0) * bx(xc - 5, xf, -1.3, 1.3, 0, 45)
     s -= pocket
     s += cx(30, xh, xf)
-    s -= dbore(xh - 1, xf + 1) + (clamp_cut(xh - 1, xc - 6, xc - 11, 9, 7.5) & cx(60, xh - 2, xc - 6))
+    s -= bore(xh - 1, xf + 1) + (clamp_cut(xh - 1, xc - 6, xc - 11, 9, 7.5) & cx(60, xh - 2, xc - 6))
     return one(s)
 
 
@@ -425,7 +422,7 @@ def p09_link2():
     q = [(9.5, e - 24), (5.2, tip + 14), (-5.2, tip + 14), (-9.5, e - 24)]                                     # pocket at the back
     s -= Solid.extrude(Face(Wire.make_polygon([Vector(x0 - 1, y, z) for y, z in q], close=True)), Vector(x1 - x0 - 2, 0, 0))
     s += cx(11, p.BL + 5, x0 + 1, 0, e)
-    s -= Pos(0, 0, e) * (dbore(0, 60) + clamp_cut(0, 60, (x0 + x1) / 2, 11, 9)) + cx(5.3, 0, 60, 0, tip)
+    s -= Pos(0, 0, e) * (bore(0, 60) + clamp_cut(0, 60, (x0 + x1) / 2, 11, 9)) + cx(5.3, 0, 60, 0, tip)
     return one(s)
 
 
@@ -601,13 +598,35 @@ def cable_routes():
     return r
 
 
+# --- printed: feet ------------------------------------------------------------------------------------------------------------
+def p14_foot(mirrored=False):
+    """Cap of a rail end with a leg and a pocket for a rubber foot. Printed as it stands.
+
+    Frame: rail along y with its end at y = 0 and its underside at z = 0; the leg points to +x, or to -x when mirrored."""
+    f, w = p.FOOT, p.FOOT["wall"]
+    r, y0 = 10 + w, -f["depth"]
+    s = bx(-r, r, y0, w, -w, 20 + w)
+    plan = Polygon((0, y0), (f["reach"] + f["tip"], w - 30), (f["reach"] + f["tip"], w), (0, w), align=None)
+    leg = Pos(0, 0, -w) * extrude(plan, 20 + 2 * w)
+    side = make_face(Polyline((0, -w), (f["reach"] + f["tip"], -w), (f["reach"] + f["tip"], f["tip_h"] - w), (r + 6, 20 + w), (0, 20 + w), close=True))
+    s += leg & (Pos(0, 50, 0) * Rot(90, 0, 0) * extrude(side, 120))
+    s = fillet(s.edges().filter_by(Axis.Z).filter_by(lambda e: e.center().X > f["reach"] or e.center().X < -r + 1), 5)
+    s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .6)
+    s -= bx(-10.2, 10.2, y0 - 1, 0, -.2, 20.2)
+    s -= cz(p.D5, 19, 30, 0, -f["screw"])
+    a, _, d = p.PADS
+    s -= bx(f["reach"] - a / 2 - .3, f["reach"] + a / 2 + .3, w - 15 - a / 2 - .3, w - 15 + a / 2 + .3, -w - 1, -w + d)
+    s = one(s)
+    return s.mirror(Plane.YZ) if mirrored else s
+
+
 # --- test print -------------------------------------------------------------------------------------------------------------------
 def coupon():
-    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes, the D-shaped bore and the pocket of the encoder board."""
+    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes, the bore for the shaft and the pocket of the encoder board."""
     s = bx(0, 7, 0, 112, 0, 40)
     for y, d in ((14, 16.0), (34, 16.1)):
         s -= cx(d, 2, 9, y, 12) + cx(12, -1, 9, y, 12)
     s -= cx(32.05, 2.5, 9, 68, 20) + cx(28, -1, 9, 68, 20)
-    s -= cx(p.INSERT3, -1, 9, 8, 32) + cx(p.INSERT4, -1, 9, 20, 32) + Pos(0, 34, 31) * dbore(-1, 9)
+    s -= cx(p.INSERT3, -1, 9, 8, 32) + cx(p.INSERT4, -1, 9, 20, 32) + Pos(0, 34, 31) * bore(-1, 9)
     s -= Pos(0, 101, 20) * (encoder_pocket(3, 9) + bx(-1, 9, -4.9, 4.9, -6, 6.4))
     return one(s)

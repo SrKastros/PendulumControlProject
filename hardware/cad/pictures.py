@@ -26,7 +26,7 @@ NAME = {  # id: English, Spanish
     "B03.1r": ("motor 1", "motor 1"), "B03.2r": ("motor 2", "motor 2"),
     "B04.1": ("magnet", "imán"), "B05.1": ("AS5048A", "AS5048A"), "B05.2": ("AS5048A", "AS5048A"), "B06": ("O-ring", "junta tórica"),
     "B07.1": ("bearing 688", "rodamiento 688"), "B07.2": ("bearing 688", "rodamiento 688"), "B07.3": ("bearing 688", "rodamiento 688"),
-    "B07.4": ("bearing 688", "rodamiento 688"), "B08": ("shaft 108 mm", "eje 108 mm"), "B13": ("shaft 39.5 mm", "eje 39,5 mm"),
+    "B07.4": ("bearing 688", "rodamiento 688"), "B08": ("shaft 110 mm", "eje 110 mm"), "B13": ("pin 8 x 40", "pasador 8 x 40"),
     "B09.1": ("pulley 60T", "polea 60T"), "B09.2": ("pulley 60T", "polea 60T"), "B10.1": ("shim 1 mm", "arandela 1 mm"),
     "B10.2": ("shim 1 mm", "arandela 1 mm"), "B10.3": ("shim 1 mm", "arandela 1 mm"), "B10.4": ("shim 1 mm", "arandela 1 mm"),
     "B14": ("idler 623", "tensor 623"), "B11": ("shim 0.5 mm", "arandela 0,5 mm"), "B12": ("belt 400", "correa 400"),
@@ -35,7 +35,8 @@ NAME = {  # id: English, Spanish
     "E07": ("relay", "relé"), "E08": ("5 V converter", "convertidor 5 V"), "E09": ("stop button", "botón de paro"), "E10": ("fuse", "fusible"),
     "E11": ("DC socket", "conector DC"), "E12": ("NTC 5D-20", "NTC 5D-20"), "E13": ("stacking header", "conector alto"),
     "H01": ("brass spacer", "separador de latón"), "H11": ("strap", "cinta"), "H12": ("strap", "cinta"),
-    "G01.1": ("rail", "riel"), "G01.2": ("rail", "riel"), "G02": ("board", "tablero"), "G03.1": ("rubber foot", "pata de goma")}
+    "G01.1": ("rail", "riel"), "G01.2": ("rail", "riel"), "G02.1": ("rubber foot", "goma"),
+    "P14.1": ("foot on the rail", "tapa con pata"), "P15.1": ("foot on the rail", "tapa con pata")}
 CABLE = {"W1": ("motor 1", "motor 1", "#e4572e"), "W2": ("motor 2", "motor 2", "#f2a541"), "W3": ("encoder 1", "encóder 1", "#2e6fdb"),
          "W4": ("encoder 2", "encóder 2", "#4fa3e3"), "W5": ("24 V in", "entrada 24 V", "#b8860b"), "W6": ("24 V fused", "24 V con fusible", "#d62728"),
          "W7a": ("24 V switched", "24 V conmutados", "#c2185b"), "W7b": ("24 V switched", "24 V conmutados", "#c2185b"), "W8": ("0 V", "0 V", "#222222"),
@@ -62,9 +63,9 @@ def draw(name, items, d, labels=(), lens=70, size=(1700, 1150), margin=1.06, sam
 
 # --- the whole robot ---------------------------------------------------------------------------------------------------------
 def table_top():
-    """The table on which the board stands."""
+    """The table on which the robot stands."""
     v, t = [], []
-    z = p.TABLE - p.BOARD["t"] - p.BOARD["foot_h"]
+    z = p.TABLE
     for x in (-900, 700):
         for y in (-900, 900):
             v += [(x, y, z - 25), (x, y, z)]
@@ -89,11 +90,13 @@ def exploded(name):
         if k == "P02" or "rear cover" in i["where"]: return (-150, 0, 0)
         if k in ("P05", "B07.1", "P06", "B08", "B10.1", "N01") or i["group"].startswith("rotor") or re.match(r"P03|P1[23]|B0[2-5]\.", k) or re.search("cradle|motor", i["where"]): return (-75, 0, 0)
         if k in ("P10", "E09") or "base to tower" in i["where"]: return (0, 0, -90)
+        if "foot to rail" in i["where"]: return (0, 80 if i["v"][:, 1].mean() > 0 else -80, -245)
+        if re.match("P1[45]|G02", k): return (0, 80 if i["v"][:, 1].mean() > 0 else -80, -260 if k[0] == "P" else -285)
         if k.startswith("G01") or "rail" in i["where"]: return (0, 0, -260)
         if k == "P11" or i["kind"] in ("elec",) or k.startswith("H") or re.search("floor|ODrive|Pi|relay|resistor", i["where"]): return (0, 0, -220)
         return None
-    s = [i for i in BODIES if i["kind"] != "wire" and not i["id"].startswith(("G02", "G03")) and "board to rail" not in i["where"]]
-    draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12.1", "P13.1", "G01.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
+    s = [i for i in BODIES if i["kind"] != "wire"]
+    draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P10", "P11", "P12.1", "P13.1", "G01.1", "P14.1", "G02.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
 
 
 def electronics(name):
@@ -124,7 +127,7 @@ STEPS = {  # new bodies, new screws, earlier steps, view, how far the new parts 
     "s10_floor": (r"P11 G01\.. H0.", "floor to rail|floor to brass", "", (.6, -.8, .8), lambda i: None),
     "s11_boards": (r"E0[1-8]c? E1. H1.", "ODrive to|Pi to|relay to|resistor to", "s10_floor", (.25, -.6, 1), lambda i: None),
     "s12_base": ("P10 E09", "base to tower", "", (-1, -.8, .6), None),
-    "s14_board": (r"G02 G03\..", "board to rail", "", (.6, -.8, -.7), lambda i: (0, 0, -60) if i["id"][:3] != "G01" else None),
+    "s14_feet": (r"P1[45]\.. G02\..", "foot to rail", "", (.8, -.75, .55), lambda i: (0, 45 if i["v"][:, 1].mean() > 0 else -45, -25 if i["id"][:3] == "G02" else 0)),
 }
 
 
@@ -150,7 +153,7 @@ def step(name):
             seen.add((text, k[:3]))
             names.append(k)
     k = dict(offset=lambda i: off(i) if i["id"] in key else None) if off else {}
-    if name == "s14_board": old = rx(r"G01\..", "P10", "P01")
+    if name == "s14_feet": old = rx(r"G01\..", "P1[01]", "P01", where="floor to rail")
     draw(name, list({i["id"]: i for i in [*old, *new]}.values()), d, lab(*names), ghost=(lambda i: i["id"] not in key) if old else None, samples=16, **k)
 
 

@@ -4,24 +4,24 @@
   "case": "belt tension and 5 A",
   "kind": "constant",
   "size": 2.9,
-  "elements": 30208,
-  "displacement": 0.017051031645683574,
-  "tension": 0.23620068899120583,
+  "elements": 29935,
+  "displacement": 0.016998546111729157,
+  "tension": 0.23751294194905254,
   "at": [
    -67.5,
    0.0,
    39.5
   ],
-  "across": 0.11115795075039965,
+  "across": 0.1121362416038556,
   "across_at": [
    -69.0,
    0.8,
    15.0
   ],
   "change": {
-   "displacement": -0.3,
-   "tension": 3.4,
-   "across": -1.1
+   "displacement": -0.0,
+   "tension": 0.8,
+   "across": 1.2
   },
   "limit": {
    "along": 6.0,

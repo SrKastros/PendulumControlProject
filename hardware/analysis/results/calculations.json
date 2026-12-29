@@ -12,7 +12,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Link 2 with elbow shaft and pulley",
-   "value": 86.59728655412226,
+   "value": 87.06547422228142,
    "unit": "g",
    "basis": "CAD, printed solid",
    "limit": "",
@@ -21,7 +21,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 1, horizontal",
-   "value": 0.23737686566732497,
+   "value": 0.23801849673446734,
    "unit": "N m",
    "basis": "(m1 lc1 + m2 L1) g",
    "limit": "",
@@ -30,7 +30,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 2, horizontal",
-   "value": 0.011383000643479042,
+   "value": 0.011392506899168422,
    "unit": "N m",
    "basis": "m2 lc2 g",
    "limit": "",
@@ -39,7 +39,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J1 at the shoulder, with rotor",
-   "value": 0.0033652247439825093,
+   "value": 0.0033743619366511934,
    "unit": "kg m2",
    "basis": "J + m2 L1^2 + ratio^2 Jr",
    "limit": "",
@@ -48,7 +48,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J2, link 2 with shaft, pulleys and rotor",
-   "value": 0.00036307537192488204,
+   "value": 0.0003630917595055655,
    "unit": "kg m2",
    "basis": "same",
    "limit": "",
@@ -57,7 +57,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Coupling m2 L1 lc2",
-   "value": 0.0001621004271043855,
+   "value": 0.00016223580161201103,
    "unit": "kg m2",
    "basis": "",
    "limit": "",
@@ -78,13 +78,13 @@
    "value": 0.4091927083333333,
    "unit": "N m",
    "basis": "ratio 3.75, 95 % belts",
-   "limit": "at least 1.5 x 0.237",
+   "limit": "at least 1.5 x 0.238",
    "verdict": "ok"
   },
   {
    "section": "Motors and belts",
    "quantity": "Current that holds link 1 horizontal",
-   "value": 2.9005510219643864,
+   "value": 2.9083912284743674,
    "unit": "A",
    "basis": "",
    "limit": "",
@@ -102,7 +102,7 @@
   {
    "section": "Motors and belts",
    "quantity": "Copper loss holding link 1 horizontal",
-   "value": 1.8298701802465558,
+   "value": 1.839775849485994,
    "unit": "W",
    "basis": "same",
    "limit": "",
@@ -210,7 +210,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy of a fall from upright",
-   "value": 0.49751973262160804,
+   "value": 0.49882200726727155,
    "unit": "J",
    "basis": "no friction",
    "limit": "",
@@ -219,7 +219,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Fastest free swing after that fall",
-   "value": 15.669624497883483,
+   "value": 15.67190659242098,
    "unit": "rad/s",
    "basis": "both links in line",
    "limit": "",
@@ -228,7 +228,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy at the speed trip",
-   "value": 0.5187201241748688,
+   "value": 0.5199264383207399,
    "unit": "J",
    "basis": "16 rad/s, both links in line",
    "limit": "",
@@ -246,7 +246,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Bus voltage if the capacitors took that energy",
-   "value": 42.837243464173845,
+   "value": 42.87140509202961,
    "unit": "V",
    "basis": "824 uF from the maker's schematic of the board",
    "limit": "why the brake resistor is needed",
@@ -273,9 +273,9 @@
   {
    "section": "Steel shafts and bearings",
    "quantity": "Elbow shaft, 20 N sideways at the tip",
-   "value": 57.604207495659224,
+   "value": 43.76760935027122,
    "unit": "MPa",
-   "basis": "20 N x 110 mm; 7.3 mm left at the flat",
+   "basis": "20 N x 110 mm, plain 8 mm pin",
    "limit": "below 150 MPa",
    "verdict": "ok"
   },
@@ -335,17 +335,53 @@
   },
   {
    "section": "Screws and inserts",
-   "quantity": "Torque the link 2 clamp holds without its flat",
-   "value": 1.6,
+   "quantity": "Torque that the clamp of link 2 holds by friction",
+   "value": 1.638095238095238,
    "unit": "N m",
-   "basis": "M3 at 500 N, friction 0.2; the flat carries the rest",
+   "basis": "M3 at 500 N, friction 0.2, the slit works as a lever",
+   "limit": "above 0.41 N m",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "The same after the plastic has crept",
+   "value": 0.819047619047619,
+   "unit": "N m",
+   "basis": "half of the screw force lost: assumption. Tighten again after a day",
+   "limit": "above 0.41 N m",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "Torque that the clamp of the 120-tooth pulley holds by friction",
+   "value": 1.5578947368421052,
+   "unit": "N m",
+   "basis": "M3 at 500 N, friction 0.2, the slit works as a lever",
+   "limit": "above 0.41 N m",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "The same after the plastic has crept",
+   "value": 0.7789473684210526,
+   "unit": "N m",
+   "basis": "half of the screw force lost: assumption. Tighten again after a day",
+   "limit": "above 0.41 N m",
+   "verdict": "ok"
+  },
+  {
+   "section": "Screws and inserts",
+   "quantity": "Torque that the two set screws of a bought pulley hold",
+   "value": 4.0,
+   "unit": "N m",
+   "basis": "500 N of grip for each cup point on a plain steel shaft: assumption, below usual table values",
    "limit": "above 0.41 N m",
    "verdict": "ok"
   },
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 7.037315872822643,
+   "value": 4.142111854558965,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -353,56 +389,74 @@
   },
   {
    "section": "Standing",
-   "quantity": "Push at the tip, arm up, that tips it forwards",
-   "value": 32.70486408472269,
-   "unit": "N",
-   "basis": "about the middle of the rubber feet, nothing holds the board",
-   "limit": "above 20 N, a person's pull",
-   "verdict": "ok"
-  },
-  {
-   "section": "Standing",
-   "quantity": "Push at the tip, arm up, that tips it backwards",
-   "value": 23.605143021631417,
-   "unit": "N",
-   "basis": "about the middle of the rubber feet, nothing holds the board",
-   "limit": "above 20 N, a person's pull",
-   "verdict": "ok"
-  },
-  {
-   "section": "Standing",
-   "quantity": "Push at the tip, arm up, that tips it sideways",
-   "value": 33.86844655829776,
-   "unit": "N",
-   "basis": "about the middle of the rubber feet, nothing holds the board",
-   "limit": "above 20 N, a person's pull",
-   "verdict": "ok"
-  },
-  {
-   "section": "Standing",
-   "quantity": "Friction coefficient that the feet need for that pull",
-   "value": 0.2897036342454786,
-   "unit": "",
-   "basis": "20 N sideways, whole weight on the feet",
-   "limit": "below 0.5, rubber on a dry table (estimate)",
-   "verdict": "ok"
-  },
-  {
-   "section": "Standing",
-   "quantity": "Largest centrifugal force at the trip speed",
-   "value": 6.491592841545955,
-   "unit": "N",
-   "basis": "both links in line at 16 rad/s",
+   "quantity": "The same with the infill of the print list",
+   "value": 3.830911854558965,
+   "unit": "kg",
+   "basis": "estimate; used for the rest of this table",
    "limit": "",
    "verdict": ""
   },
   {
    "section": "Standing",
-   "quantity": "Weight against that force, tipping sideways",
-   "value": 6.018168034022022,
+   "quantity": "Push at the tip, arm up, that tips it forwards",
+   "value": 8.553591732818948,
+   "unit": "N",
+   "basis": "120 mm from the centre of mass to the middle of the feet; nothing holds the robot",
+   "limit": "above 5 N: a bump, not a person who leans on it",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Push at the tip, arm up, that tips it backwards",
+   "value": 10.496481538571036,
+   "unit": "N",
+   "basis": "148 mm from the centre of mass to the middle of the feet; nothing holds the robot",
+   "limit": "above 5 N: a bump, not a person who leans on it",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Push at the tip, arm up, that tips it sideways",
+   "value": 16.430371470614027,
+   "unit": "N",
+   "basis": "231 mm from the centre of mass to the middle of the feet; nothing holds the robot",
+   "limit": "above 5 N: a bump, not a person who leans on it",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Largest centrifugal force at the trip speed",
+   "value": 6.50858480430283,
+   "unit": "N",
+   "basis": "both links in line at 16 rad/s; it acts only in the plane of the arm",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Standing",
+   "quantity": "Weight against that force and both motors, sideways",
+   "value": 2.72647761298386,
    "unit": "",
-   "basis": "full force sideways at the shoulder and full force upwards at once",
+   "basis": "full force sideways and upwards at once, and both joints at 5 A",
    "limit": "above 2",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Weight against that force upwards, tipping forwards",
+   "value": 4.9511924413871835,
+   "unit": "",
+   "basis": "the arm runs 17 to 40 mm in front of the shoulder",
+   "limit": "above 2",
+   "verdict": "ok"
+  },
+  {
+   "section": "Standing",
+   "quantity": "Friction coefficient that the feet need at that speed",
+   "value": 0.2094633900635433,
+   "unit": "",
+   "basis": "sideways and upwards at once",
+   "limit": "below 0.5, rubber on a dry table (estimate)",
    "verdict": "ok"
   },
   {
@@ -498,20 +552,20 @@
  ],
  "plant": {
   "m1": 0.23614355315198926,
-  "m2": 0.08659728655412226,
+  "m2": 0.08706547422228142,
   "lc1": 0.05123915852650352,
-  "lc2": 0.013399341906472075,
+  "lc2": 0.01333841799360954,
   "I1": 0.0008210892090891775,
-  "I2": 7.977008248774155e-05,
-  "J1": 0.0033652247439825093,
-  "J2": 0.00036307537192488204,
-  "h": 0.302,
-  "G1": 0.23737686566732497,
-  "G2": 0.011383000643479042,
+  "I2": 7.983318471230053e-05,
+  "J1": 0.0033743619366511934,
+  "J2": 0.0003630917595055655,
+  "h": 0.279,
+  "G1": 0.23801849673446734,
+  "G2": 0.011392506899168422,
   "KT": 0.02297222222222222,
   "ratio": 3.75,
   "T5": 0.4091927083333333,
-  "Jq": 3.3657672774228403e-05,
+  "Jq": 3.3668726592804346e-05,
   "Jr_joint": 0.00023409954384014632,
   "L1": 0.1397,
   "L2": 0.11

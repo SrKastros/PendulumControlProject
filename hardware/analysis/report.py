@@ -6,7 +6,8 @@ HERE = Path(__file__).resolve().parent
 NAMES = {
     "P01": "Tower", "P03": "Motor cradle", "P04": "Motor pulley", "P05": "Quill", "P06": "Pulley of motor 2",
     "P07": "Link 1, case alone", "P07_P08": "Link 1, case and lid as one piece", "P09": "Link 2", "P10": "Base housing",
-    "P11": "Base floor"}
+    "P11": "Base floor",
+    "P11_on_its_feet": "Base floor", "P14": "Foot on the rail"}
 HEAD = """# Does it hold?
 
 Calculated, never measured. Written by `hardware/analysis/report.py` from the results in
@@ -37,7 +38,7 @@ A change above about 20 % means that the number is a guide, not a result. Look a
 the arm. The case of link 1 alone is the worst case, as if its lid did not help at all. The real part lies between it and
 the case with a bonded lid.
 
-The magnet cap (P12) and the encoder clip (P13) were not studied: they carry only a magnet of half a gram and a board.
+P15 is the mirror image of P14. The magnet cap (P12) and the encoder clip (P13) were not studied: they carry only a magnet of half a gram and a board.
 
 "Hand" is a person who pulls the tip of link 2 with 20 N (2 kg). "5 A" is the full current of a motor against a
 blocked link.
@@ -51,8 +52,9 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails across the base, screwed to a board of 600 x 500 mm on rubber feet: 23 N or more. The floor was studied again with 20 N in four directions |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.6 N to the front, 10.5 N to the back, 16.4 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
+| The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
@@ -81,7 +83,7 @@ def main():
                 raise SystemExit(f"{part} fails: {case['case']}")
             limit, change = case["limit"], case["change"]
             low = case["tension"] < .15 * limit["along"] and case["across"] < .15 * limit["across"]
-            rows.append(f"| {part.replace('_', ' + ')} {name} | {case['case']} | {case['tension']:.1f} | {limit['along']:g} "
+            rows.append(f"| {part.removesuffix("_on_its_feet").replace("_", " + ")} {name} | {case['case']} | {case['tension']:.1f} | {limit['along']:g} "
                         f"| {case['across']:.1f} | {limit['across']:g} | {case['displacement']:.2f} "
                         f"| {'very low stress' if low else f'{change["tension"]:+.0f} % / {change["across"]:+.0f} %'} |")
     (HERE.parent.parent / "docs/strength.md").write_text(HEAD + "\n".join(rows) + "\n" + TAIL)

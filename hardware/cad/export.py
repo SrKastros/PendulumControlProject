@@ -8,6 +8,7 @@ OUT/printed_parts.csv      size, volume, plastic and overhang of each print
 import csv
 import math
 import sys
+from functools import partial
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,8 @@ PRINTS = {
     "P11": ("base_floor", P.p11_floor, "+z", 1, 30, 4),
     "P12": ("magnet_cap", P.p12_magnet_cap, "-x", 2, 100, 4),
     "P13": ("encoder_clip", P.p13_encoder_clip, "-x", 2, 100, 4),
+    "P14": ("rail_foot", P.p14_foot, "+z", 2, 40, 5),
+    "P15": ("rail_foot_mirrored", partial(P.p14_foot, True), "+z", 2, 40, 5),
 }
 TURN = {"+x": Rot(0, -90, 0), "-x": Rot(0, 90, 0), "+y": Rot(90, 0, 0), "+z": Rot(), "-z": Rot(180, 0, 0)}
 BED = (220.0, 220.0, 250.0)
@@ -93,7 +96,7 @@ def export_assembly(out):
         body.label = f"{item.id} {item.name}"
         body.color = Color(0.66, 0.83, 0.93, 0.3) if item.mat == "pc" else Color(item.color)
         groups.setdefault(item.group, []).append(body)
-    top = Compound(label="Double pendulum, revision E", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
+    top = Compound(label="Double pendulum, revision F", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
     file = out / "double_pendulum.step"
     export_step(top, str(file))
     print("assembly:", sum(map(len, groups.values())), "bodies,", file.stat().st_size // 10**6, "MB")

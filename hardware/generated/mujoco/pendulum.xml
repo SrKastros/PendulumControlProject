@@ -12,7 +12,7 @@
   </asset>
   <worldbody>
     <light pos="1.5 -0.8 1.2" dir="-1.5 0.8 -1.2"/>
-    <geom type="plane" size="0.6 0.6 0.1" pos="0 0 -0.269" rgba="0.8 0.78 0.74 1" contype="0" conaffinity="0"/>
+    <geom type="plane" size="0.6 0.6 0.1" pos="0 0 -0.279" rgba="0.8 0.78 0.74 1" contype="0" conaffinity="0"/>
     <geom type="mesh" mesh="base" pos="0 0 0" rgba="0.22 0.23 0.26 1" contype="0" conaffinity="0" mass="0"/>
     <body name="upper">
       <joint name="shoulder" type="hinge" axis="1 0 0" armature="0.000234099544" damping="0.000140625" frictionloss="0.01875"/>
@@ -20,13 +20,13 @@
       <geom type="mesh" mesh="upper" pos="0 0 0" rgba="0.17 0.18 0.2 1" contype="0" conaffinity="0" mass="0"/>
       <body name="lower" pos="0 0 -0.1397">
         <joint name="elbow" type="hinge" axis="1 0 0"/>
-        <inertial pos="0.0272083 4.70032e-05 -0.0133993" mass="0.0865972866" diaginertia="7.97700825e-05 7.97700825e-05 7.97700825e-05"/>
+        <inertial pos="0.0272652 4.67505e-05 -0.0133384" mass="0.0870654742" diaginertia="7.98331847e-05 7.98331847e-05 7.98331847e-05"/>
         <geom type="mesh" mesh="lower" pos="0 0 0.1397" rgba="0.95 0.42 0.1 1" contype="0" conaffinity="0" mass="0"/>
       </body>
     </body>
   </worldbody>
   <tendon>
-    <fixed name="lower_absolute" armature="0.000267757217" damping="0.000140625" frictionloss="0.01875">
+    <fixed name="lower_absolute" armature="0.00026776827" damping="0.000140625" frictionloss="0.01875">
       <joint joint="shoulder" coef="1"/>
       <joint joint="elbow" coef="1"/>
     </fixed>

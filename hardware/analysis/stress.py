@@ -173,7 +173,7 @@ study("P10", P.p10_base, (0, 0, 1), (7.0, 5.0), [(housing_feet, ALL), (both(plan
        ("stop button pressed with 60 N", "rare", [(ring_stop, (0, 0, -60), (0, 0, 0))])],
       refine=[(-80, -4, -64, 64, -175, -159, 4.5)])
 
-# the rails are screwed to the board; the tower pulls at the four screws of the floor or presses on its edge
+# somebody holds the rails down and pulls: the tower pulls at the four screws of the floor or presses on its edge
 bolts = any_of(*[both(plane(2, p.FLOOR_Z), lambda q, x=x, y=y: np.hypot(q[0] - x, q[1] - y) < 5) for x, y in p.RAIL_BOLTS])
 cone = [both(lambda x: x[2] < p.FLOOR_Z - .5, lambda x, q=q: np.hypot(x[0] - q[0], x[1] - q[1]) < 4.5, lambda x: x[2] > p.FLOOR_Z - 3.9) for q in P.FEET]
 top = plane(2, p.FLOOR_Z)
@@ -188,6 +188,39 @@ study("P11", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(bolts, ALL)],
        (f"hand, {HAND:.0f} N to the left at the tip, arm up", "rare", [(cone[0], (0, 0, fx), (0, 0, 0)), (cone[2], (0, 0, fx), (0, 0, 0)), (left, (0, 0, -2 * fx), (0, 0, 0))])],
       refine=[(-26, 0, 86, 108, -250, -244, 2.5), (-26, 0, -108, -86, -250, -244, 2.5), (-216, -150, 70, 108, -250, -244, 3.0), (-216, -150, -90, -15, -250, -244, 3.0),
               (-216, -208, -33, -20, -249, -240, 1.2), (-170, -150, -98, -66, -249, -241, 1.6), (-170, -150, 70, 90, -250, -244, 1.6)])
+
+# the robot stands on the legs of its feet, so each rail twists: its outer edge presses on the floor and its screws pull
+WEIGHT = 41.0                                                    # N, the whole robot with solid prints
+wall = any_of(cone[0], cone[1], cone[2], cone[3])
+rim_top = both(top, lambda x: (x[0] > -5) | (x[0] < -211) | (abs(x[1]) > 103))
+
+
+def twist(rail, load):
+    """Forces of one rail on the floor when its two feet carry this load."""
+    x = p.RAIL_X[rail]
+    edge = x + (10 if rail == 0 else -10)
+    press = load * p.FOOT["reach"] / 10
+    strip = both(plane(2, p.FLOOR_Z - p.FLOOR_T), lambda q: abs(q[0] - edge) < 1.6, lambda q: abs(q[1]) < 98)
+    mine = [both(plane(2, p.FLOOR_Z), lambda q, x=x, y=y: np.hypot(q[0] - x, q[1] - y) < 5) for a, y in p.RAIL_BOLTS if a == x]
+    return [(strip, (0, 0, press), (0, 0, 0))] + [(b, (0, 0, -(press - load) / len(mine)), (0, 0, 0)) for b in mine]
+
+
+study("P11 on its feet", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(wall, ALL), (rim_top, (2,))],
+      [("standing", "constant", twist(0, WEIGHT * .6) + twist(1, WEIGHT * .4)),
+       ("tipping forwards, all weight on the front feet", "rare", twist(0, WEIGHT)),
+       ("tipping backwards, all weight on the rear feet", "rare", twist(1, WEIGHT))],
+      refine=[(-45, -10, -92, -34, -250, -244, 1.8), (-45, -10, 34, 92, -250, -244, 1.8), (-172, -148, -102, -78, -250, -244, 1.8), (-172, -148, -44, -20, -250, -244, 1.8), (-172, -148, 68, 92, -250, -244, 1.8)])
+
+# --- foot on the rail: the rubber foot pushes up at the end of the leg, the rail holds the socket -------------------------------------------
+F_ = p.FOOT
+pocket = both(plane(2, -F_["wall"] + p.PADS[2]), lambda x: abs(x[0] - F_["reach"]) < 10.6)
+hold = [(both(plane(2, 20.2), lambda x: (x[0] > 6) & (x[0] < 10.3) & (x[1] < .1)), (2,)), (both(plane(2, -.2), lambda x: (x[0] < -6) & (x[0] > -10.3) & (x[1] < .1)), (2,)),
+        (both(plane(0, -10.2), lambda x: x[1] < .1), (0,)), (both(plane(2, 24.0), lambda x: np.hypot(x[0], x[1] + F_["screw"]) < 5), (0, 1))]
+study("P14", P.p14_foot, (0, 0, 1), (4.0, 2.9), hold,
+      [("standing", "constant", [(pocket, (0, 0, WEIGHT * .3), (0, 0, 0))]),
+       ("tipping, half of the weight on one foot", "rare", [(pocket, (0, 0, WEIGHT / 2), (0, 0, 0))]),
+       ("a push of 100 N down on one foot", "rare", [(pocket, (0, 0, 100.0), (0, 0, 0))])],
+      refine=[(-14, 18, -40, 4, -4, 24, 2.6)])
 
 
 def run(name):
@@ -215,7 +248,7 @@ def run(name):
         out.append(r)
         print(f"{'OK ' if r['ok'] else 'BAD'} {name} | {r['case']} | {r['kind']} | d {r['displacement']:.3f} mm | s1 {r['tension']:.2f}/{along} at {r['at']} | across {r['across']:.2f}/{across} at {r['across_at']} | change {r['change']}", flush=True)
     (HERE / "results").mkdir(exist_ok=True)
-    (HERE / "results" / f"stress_{name.replace('+', '_')}.json").write_text(json.dumps(out, indent=1))
+    (HERE / "results" / f"stress_{name.replace('+', '_').replace(' ', '_')}.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

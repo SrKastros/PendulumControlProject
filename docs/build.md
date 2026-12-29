@@ -9,8 +9,9 @@ Step by step, from an empty table to the first cautious movement. Spanish versio
 ![All parts in their order](media/build/exploded_en.jpg)
 
 You need: a printer of 220 x 220 x 250 mm, a soldering iron with a tip for inserts, hex keys 1.3 to
-3 mm, a small saw or cutting disc, a caliper, a multimeter, a luggage scale, safety glasses and epoxy. Allow about a
-week of printing and two days of work. The parts have the numbers of the [parts
+3 mm, a caliper, a multimeter, a luggage scale, safety glasses and epoxy. **Nothing has to be
+sawn, filed or drilled:** every part is printed or bought in its final size. Allow about a week of printing and two days
+of work. The parts have the numbers of the [parts
 list](../hardware/parts.csv). In the pictures, new parts have colours and earlier ones are grey.
 
 ## 1. Buy and measure
@@ -26,6 +27,7 @@ depend on them:
 | Encoder board | Outline; the chip sits in the middle and says AS5048**A** | Disc of 17.0 mm with flat sides 14.0 mm apart; chip within 0.25 mm of the middle between the two holes | `AS5048` |
 | Magnet | Diameter, thickness | 6.0 x 2.5 mm | `MAG` |
 | 60-tooth pulley | Flange, height | 44 mm at most, 16 mm | `PULLEY60` |
+| Shafts | Diameter and length. Each slides through a 688 bearing without force | 8 mm; 110 and 40 mm | Get one with tolerance h8 or h9. An m6 pin does not fit |
 | ODrive | Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
 | Supply | Size; plus is in the middle of the plug | 167 x 67 x 35 mm | `PSU` |
 
@@ -39,7 +41,7 @@ Print `P00_test_piece.stl` in the PETG and with the settings of the real parts.
   use 16.05 mm.
 - A 6705 bearing goes into the 32.05 mm seat in the same way.
 - Melt in one M3 and one M4 insert. Hang 25 kg on neither, but pull hard by a screw: they must hold.
-- The 8 mm rod with a flat goes through the D-shaped hole.
+- The 8 mm shaft goes into the hole of 8.12 mm by hand, without wobbling.
 - Your encoder board drops into the round pocket with two flat sides and does not move sideways by more than 0.2 mm. If it
   does not fit, measure it and change `AS5048`: this is the part whose size comes from a photo.
 
@@ -64,8 +66,10 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P11 floor | 1 | 4, 30 % | none | 230 g |
 | P12 magnet cap | 2 | 4, 100 % | none; 0.12 mm layers | 1 g each |
 | P13 encoder clip | 2 | 4, 100 % | none | 1 g each |
+| P14 foot on the rail | 2 | 5, 40 % | none | 60 g each |
+| P15 foot on the rail, mirrored | 2 | 5, 40 % | none | 60 g each |
 
-- Thirteen designs, 17 pieces, about 1.6 kg. The base fills a 220 mm bed, so print it without a brim.
+- Fifteen designs, 21 pieces, about 1.9 kg without supports. Buy 3 kg. The base fills a 220 mm bed, so print it without a brim.
 - **The arm must be solid** (P05 to P09): its weight is in the control program and its strength was
   calculated for solid parts.
 - Remove every thread of plastic from the pulley teeth. Try a belt on each pulley: it lies flat all
@@ -76,15 +80,10 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 1. Melt in the inserts, straight and level with the surface: **M3:** four in the rear edge of P01, four
    in the end of P05, four in the posts of P07, two in the encoder arm of each P03, four on the drive's posts of P11. **M4:** four in the
    pads inside P01, four in its feet, four in the corners of P10, one in the relay's post of P11.
-2. Cut the 8 mm rod: **108 mm** and **39.5 mm**. Wear eye protection. Break the edges.
-3. File flats 0.7 mm deep (7.3 mm left), all flats of a shaft on the same side. Distances from the rear
-   end: long shaft 0 to 18 mm and 96.5 to 102.5 mm; short shaft 15.5 to 21.5 mm and 27 mm to the front
-   end.
-4. Remove the burrs from two rails of 200 mm. They come in that length, so nothing has to be cut.
-5. Solder 320 mm of shielded cable to encoder 1 and 300 mm to encoder 2, as the [wiring
+2. Slide both shafts through a 688 bearing: they must pass without a hammer. The shaft of 110 mm may come a little longer.
+   Up to 112 mm is fine, and the rest goes to the back.
+3. Solder 320 mm of shielded cable to encoder 1 and 300 mm to encoder 2, as the [wiring
    guide](wiring.md#the-encoder-boards) shows. Solder the two thermistor wires to the same cable.
-
-![Where to file the shafts](media/build/cuts_en.svg)
 
 ## 5. Two motor modules
 
@@ -140,8 +139,8 @@ quill turns the motor 3.75 times.
 
 ![Inner shaft](media/build/s04_shaft_en.jpg)
 
-1. Clamp P06 to the long shaft with M3x20 and a nut, its flat on the flat of the bore, the end of
-   the shaft 3 mm inside the hub. Push a 1 mm shim on.
+1. Wipe shaft and bore with alcohol: the clamp holds by friction. Clamp P06 to the shaft of 110 mm with M3x20 and a nut,
+   the end of the shaft 3 mm inside the hub. Tighten until you see the slit close. Push a 1 mm shim on.
 2. Slide the shaft through the quill from behind.
 
 ![Motor 2](media/build/s05_motor2_en.jpg)
@@ -167,8 +166,8 @@ quill turns the motor 3.75 times.
 4. Put the 0.5 mm shim on the long shaft, and a 1 mm shim on the lower bearing.
 5. Lay the 400 mm belt round both 60-tooth pulleys, put the short shaft into one of them, and lower
    everything together, bending the belt past the idler. The hubs point to the front.
-6. Tighten the set screws on the flats, through the 3.4 mm holes at both ends of the case. Use
-   threadlocker on the metal, never on plastic.
+6. Tighten both set screws of each pulley hard on the shaft, through the 3.4 mm holes at both ends of the case. Use
+   threadlocker on the metal, never on plastic. Both pulleys must sit at the same height.
 7. Set the belt: hook a luggage scale to the idler's screw, pull it towards the middle with **2.8 N
    (0.29 kg)** and tighten the screw. A tap on the straight side sounds at about **155 Hz**.
 
@@ -183,8 +182,12 @@ quill turns the motor 3.75 times.
 
 ![Link 2](media/build/s09_link2_en.jpg)
 
-1. Let the arm hang. Clamp P09 on the short shaft with M3x25 and a nut, the flat on the flat.
+1. Let the arm hang. Wipe the 40 mm shaft with alcohol and clamp P09 on it with M3x25 and a nut.
 2. Turn both joints several full turns by hand.
+3. Paint a thin line from the shaft across the part at P06, at P09 and at both 60-tooth pulleys. If a line ever breaks,
+   something has slipped: clean, tighten and set the zeros again.
+4. **Tighten the screws of P06 and P09 again the next day,** and check the sound of all three belts. Plastic and belts
+   give a little in the first hours.
 
 **Check:** nothing touches. Link 1 falls back to hanging. Link 2 may stay where it is: the friction of the
 belts holds it, and that is normal.
@@ -201,8 +204,8 @@ belts holds it, and that is normal.
 ![Floor and rails](media/build/s10_floor_en.jpg)
 
 3. Screw the two brass spacers on with 2 x M3x5 from below. Do it first.
-4. Screw the two rails across under P11 with 5 x M5x10, washers and T-nuts. They end under the base, 7 mm inside its
-   sides. Check with a screwdriver that every T-nut has turned in its slot.
+4. Screw the two rails of 500 mm across under P11 with 7 x M5x10, washers and T-nuts: four in front, three behind. Centre
+   the rails: they stand out 143 mm on each side of the base. Check that every T-nut has turned in its slot.
 
 ## 12. Electronics
 
@@ -249,23 +252,25 @@ above, between tower and stop button, and fix it with 4 x M3x10 countersunk.
 
 If something smells, smokes or gets hot, pull the plug first and think afterwards.
 
-## 15. Screw it to its board
+## 15. Put the feet on the rails
 
-![Board](media/build/s14_board_en.jpg)
+![Feet with rubber](media/build/s14_feet_en.jpg)
 
-1. Take the board of 600 x 500 x 18 mm. Draw four points 110 mm apart from side to side and 128 mm apart from front to
-   back. The front pair lies **272 mm** from the front edge, and all four lie evenly about the middle of the long side.
-2. Drill 6 mm holes there. Screw a rubber foot near each corner, with screws shorter than the board is thick.
-3. Push two M5 T-nuts into the lower slot of each rail from its end. Set the robot on the board with
-   the arm towards the front edge, and let the board stand out over the table edge while you work from below.
-4. Put in 4 x M5x25 with a wide washer each. They should enter the rail 5 to 6 mm. If a screw touches the bottom of the
-   slot before it is tight, add a washer.
-5. Set everything on a dry, level table. Pull with a luggage scale at the top of the tower: at 2.5 kg to the front, to
-   the back and to both sides no foot may lift or slide. Hold the robot with the other hand.
-6. Turn both links a full circle by hand. They must not come near the board or anything on the table.
+1. Stick a rubber foot of 20.6 mm into the pocket of each printed foot. Wipe the plastic with alcohol first and press for
+   30 seconds.
+2. Push one M5 T-nut into the **upper** slot at each end of the rails.
+3. Push each foot onto its end up to the stop. The legs point outwards: the front ones forwards, the rear ones backwards.
+   P14 and P15 are mirror images: if a leg points to the base, use it at another end.
+4. Fix each foot from above with 1 x M5x10 and a washer. Check that the T-nut has turned.
+5. Stand it on a dry, level table. It must not rock. If it does, loosen the screws of one rail, let it settle and tighten.
+6. Hook the luggage scale to the top of the tower and pull slowly: at **1 kg** to the front, to the back and to both sides
+   no foot may lift or slide. Hold the robot with the other hand.
+7. Turn both links a full circle by hand. They must not come near anything on the table.
 
-**Always use the board.** Without it 4 N (0.4 kg) at the tip of the raised arm tip the robot over. With it the calculated
-values are 32 N to the front, 23 N to the back and 33 N to the side.
+**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 8.6 N (0.9 kg) to the front,
+10.5 N to the back and 16.4 N to the side. Its own fastest motion stays 2.7 times below that. It withstands its own motion
+and a light bump, not a person who leans on it or pulls it. Where someone could catch on it, fix the rails to the table.
+To carry it, lift it by the rails, or take off the four screws of the feet.
 
 **Nothing stands between the arm and you.** This version has no screen. Wear safety glasses, stand behind the
 robot beside the stop button, and keep everybody 2.5 m away in front and at the sides. A broken link would fly

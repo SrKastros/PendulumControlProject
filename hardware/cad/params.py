@@ -100,18 +100,19 @@ IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pus
 BL = 27.5                        # rear face of the two bearings in the lid
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
 X_L2 = (35.2, 45.2)              # link 2 bar
-INNER = (-76.0, 32.0)            # inner shaft, rear and front end
-ELBOW = (5.0, 44.5)              # elbow shaft
+INNER = (-78.0, 32.0)            # inner shaft, rear and front end: 110 mm, cut by the shop
+ELBOW = (5.0, 45.0)              # elbow shaft: a pin of 8 h8 x 40 mm, bought
 
 # --- base ------------------------------------------------------------------------------------------------
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0
 BASE_H, BASE_W, DECK_T, FLOOR_T = 85.0, 2.4, 4.0, 4.0
 FLOOR_Z = DECK_Z - BASE_H        # top of the floor plate, underside of the housing
-RAIL_X, RAIL_L = (-32.0, -160.0), 200.0      # two rails hidden under the base; they lift it so that the arm clears the board
-RAIL_BOLTS = [(-32.0, -80.0), (-32.0, 80.0), (-160.0, -90.0), (-160.0, -32.0), (-160.0, 80.0)]     # the third rear one holds the floor near its inner screw
-TABLE = FLOOR_Z - FLOOR_T - 20.0
-BOARD = dict(x0=-260.0, x1=240.0, y=300.0, t=18.0, foot=25.0, foot_h=15.0)      # wooden board under everything, with a rubber foot in each corner
-BOARD_BOLT_Y = 55.0              # screws from below the board into the lower slot of each rail
+RAIL_X, RAIL_L = (-32.0, -160.0), 500.0      # two bought rails across; as long as the circle of the arm is wide
+RAIL_BOLTS = [(-32.0, -80.0), (-32.0, -45.0), (-32.0, 45.0), (-32.0, 80.0), (-160.0, -90.0), (-160.0, -32.0), (-160.0, 80.0)]     # they carry the twist of the rails
+RAIL_Z = FLOOR_Z - FLOOR_T - 20.0             # underside of the rails
+FOOT = dict(wall=4.0, depth=40.0, reach=70.0, tip=15.0, tip_h=13.0, screw=20.0)    # printed cap on each rail end; its leg reaches forwards or backwards
+PADS = (20.6, 7.6, 1.6)                       # stick-on rubber foot 3M SJ5023: side, height, depth of its pocket
+TABLE = RAIL_Z - FOOT["wall"] - PADS[1] + PADS[2]
 
 DENSITY = dict(petg=1.27e-3, alu=2.70e-3, steel=7.85e-3, ndfeb=7.5e-3, fr4=1.85e-3,
                rubber=1.2e-3)    # g/mm3

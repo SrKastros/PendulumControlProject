@@ -4,13 +4,14 @@ Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versi�
 [../build.md](../build.md).
 
 > **Nadie lo ha construido todavía.** Cada ajuste, tornillo y recorrido se comprobó en el modelo 3D, y
-> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y la sujeción al tablero
+> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y el apoyo en la mesa
 > antes de usarlo.
 
 ![Todas las piezas en su orden](../media/build/exploded_es.jpg)
 
 Necesitas: impresora de 220 x 220 x 250 mm, soldador con punta para insertos, llaves Allen de 1,3 a 3 mm,
-sierra pequeña o disco de corte, calibre, multímetro, balanza de equipaje, gafas de seguridad y epoxi.
+calibre, multímetro, balanza de equipaje, gafas de seguridad y epoxi.
+**No hay que serrar, limar ni taladrar nada:** todo se imprime o se compra ya a medida.
 Calcula una semana de impresión y dos días de trabajo. Las piezas llevan los números de la [lista de
 piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo ya montado es gris.
 
@@ -27,6 +28,7 @@ impresas dependen de ello. La [auditoría](auditoria.md) dice de dónde sale cad
 | Placa del encóder | Contorno; el chip está en el centro y dice AS5048**A** | Disco de 17,0 mm con dos lados planos a 14,0 mm; chip a menos de 0,25 mm del centro entre los dos agujeros | `AS5048` |
 | Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Polea de 60 dientes | Brida y altura | 44 mm como máximo, 16 mm | `PULLEY60` |
+| Ejes | Diámetro y largo. Cada uno pasa por un rodamiento 688 sin fuerza | 8 mm; 110 y 40 mm | Pide otro con tolerancia h8 o h9. Uno m6 no entra |
 | ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
 | Fuente | Tamaño; el positivo está en el centro del conector | 167 x 67 x 35 mm | `PSU` |
 
@@ -41,7 +43,7 @@ Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
   usan 16,05 mm.
 - Un rodamiento 6705 entra igual en el asiento de 32,05 mm.
 - Mete un inserto M3 y uno M4 con el soldador y tira fuerte de un tornillo: deben aguantar.
-- La varilla de 8 mm con su plano pasa por el agujero en forma de D.
+- El eje de 8 mm entra a mano en el agujero de 8,12 mm, sin bailar.
 - La placa del encóder entra en el hueco redondo con dos lados planos y no se mueve de lado más de 0,2 mm. Si no entra,
   mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto.
 
@@ -66,8 +68,10 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P11 suelo | 1 | 4, 30 % | no | 230 g |
 | P12 tapa del imán | 2 | 4, 100 % | no; capas de 0,12 mm | 1 g cada una |
 | P13 puente del encóder | 2 | 4, 100 % | no | 1 g cada uno |
+| P14 tapa con pata | 2 | 5, 40 % | no | 60 g cada una |
+| P15 tapa con pata, simétrica | 2 | 5, 40 % | no | 60 g cada una |
 
-- Son trece diseños y 17 piezas, unos 1,6 kg. La base llena una cama de 220 mm: imprímela sin borde.
+- Son quince diseños y 21 piezas, unos 1,9 kg sin soportes. Compra 3 kg. La base llena una cama de 220 mm: imprímela sin borde.
 - **El brazo debe ser macizo** (P05 a P09): su peso está en el programa y su resistencia se calculó así.
 - Quita todos los hilos de plástico de los dientes. Prueba una correa en cada polea: debe asentar en toda
   la vuelta.
@@ -77,15 +81,10 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en el extremo de
    P05, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
    interiores de P01, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
-2. Corta la varilla de 8 mm: **108 mm** y **39,5 mm**. Usa gafas. Mata los cantos.
-3. Lima planos de 0,7 mm de profundidad (quedan 7,3 mm), todos los de un eje en el mismo lado. Medidas
-   desde el extremo trasero: eje largo de 0 a 18 mm y de 96,5 a 102,5 mm; eje corto de 15,5 a 21,5 mm y
-   desde 27 mm hasta el extremo delantero.
-4. Quita las rebabas de dos rieles de 200 mm. Se compran con ese largo y no hay que cortarlos.
-5. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
+2. Mete los dos ejes por un rodamiento 688: deben pasar sin golpes. Si el eje de 110 mm llega un poco más largo, hasta
+   112 mm vale: lo que sobra va hacia atrás.
+3. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
    Suelda los dos hilos del termistor al mismo cable.
-
-![Dónde limar los ejes](../media/build/cuts_es.svg)
 
 ## 5. Dos módulos de motor
 
@@ -142,8 +141,9 @@ vuelta del eje hueco son 3,75 del motor.
 
 ![Eje interior](../media/build/s04_shaft_es.jpg)
 
-1. Fija P06 al eje largo con M3x20 y tuerca, plano con plano, el extremo del eje 3 mm dentro del cubo. Pon
-   una arandela de 1 mm.
+1. Limpia el eje y el agujero con alcohol: la abrazadera sujeta por rozamiento. Fija P06 al eje de 110 mm con M3x20 y
+   tuerca, el extremo del eje 3 mm dentro del cubo. Aprieta hasta que la ranura se cierre a la vista. Pon una arandela de
+   1 mm.
 2. Pasa el eje por el eje hueco desde atrás.
 
 ![Motor 2](../media/build/s05_motor2_es.jpg)
@@ -170,8 +170,8 @@ vuelta del eje hueco son 3,75 del motor.
 4. Pon la arandela de 0,5 mm en el eje largo y una de 1 mm sobre el rodamiento inferior.
 5. Pon la correa de 400 mm en las dos poleas de 60 dientes, mete el eje corto en una de ellas y baja todo
    junto, doblando la correa para pasar el tensor. Los cubos miran al frente.
-6. Aprieta los prisioneros sobre los planos, por los agujeros de 3,4 mm de los extremos de la caja. Usa
-   fijador de roscas en el metal, nunca en el plástico.
+6. Aprieta fuerte los dos prisioneros de cada polea sobre el eje, por los agujeros de 3,4 mm de los extremos de la caja.
+   Usa fijador de roscas en el metal, nunca en el plástico. Las dos poleas deben quedar a la misma altura.
 7. Tensa la correa: engancha la balanza en el tornillo del tensor, tira hacia el centro con **2,8 N
    (0,29 kg)** y aprieta el tornillo. Un golpecito en el lado recto suena a unos **155 Hz**.
 
@@ -186,8 +186,12 @@ vuelta del eje hueco son 3,75 del motor.
 
 ![Eslabón 2](../media/build/s09_link2_es.jpg)
 
-1. Deja colgar el brazo. Fija P09 al eje corto con M3x25 y tuerca, plano con plano.
+1. Deja colgar el brazo. Limpia el eje de 40 mm con alcohol y fija P09 en él con M3x25 y tuerca.
 2. Da varias vueltas completas a mano a las dos articulaciones.
+3. Pinta una raya fina que cruce del eje a la pieza en P06, en P09 y en las dos poleas de 60 dientes. Si un día la raya
+   se parte, algo ha resbalado: limpia, aprieta y vuelve a fijar los ceros.
+4. **Al día siguiente, aprieta otra vez** los tornillos de P06 y P09 y comprueba el sonido de las tres correas. El
+   plástico y las correas ceden un poco las primeras horas.
 
 **Comprueba:** nada se toca. El eslabón 1 vuelve a colgar solo. El eslabón 2 puede quedarse donde está: lo
 sujeta el rozamiento de las correas, y es normal.
@@ -204,8 +208,9 @@ sujeta el rozamiento de las correas, y es normal.
 ![Suelo y rieles](../media/build/s10_floor_es.jpg)
 
 3. Atornilla los dos separadores de latón con 2 x M3x5 desde abajo. Hazlo primero.
-4. Atornilla los dos rieles atravesados bajo P11 con 5 x M5x10, arandelas y tuercas en T. Terminan debajo
-   de la base, 7 mm antes de sus lados. Comprueba que cada tuerca en T ha girado dentro de la ranura.
+4. Atornilla los dos rieles de 500 mm atravesados bajo P11 con 7 x M5x10, arandelas y tuercas en T: cuatro delante y
+   tres detrás. Centra los rieles: sobresalen 143 mm a cada lado de la base. Comprueba que cada tuerca en T ha girado
+   dentro de la ranura.
 
 ## 12. Electrónica
 
@@ -293,24 +298,25 @@ desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avella
 
 Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
 
-## 15. Atornillarlo al tablero
+## 15. Poner las tapas en los rieles
 
-![Tablero](../media/build/s14_board_es.jpg)
+![Tapas con pata y goma](../media/build/s14_feet_es.jpg)
 
-1. Usa el tablero de 600 x 500 x 18 mm. Marca cuatro puntos: 110 mm entre izquierda y derecha, y 128 mm entre delante y
-   detrás. Los dos de delante quedan a **272 mm** del borde delantero, y los cuatro centrados en el lado de 600 mm.
-2. Taladra ahí agujeros de 6 mm. Atornilla una pata de goma cerca de cada esquina, con tornillos más cortos que el
-   grosor del tablero.
-3. Mete dos tuercas en T de M5 en la ranura inferior de cada riel, por su extremo. Pon el robot sobre el tablero, con el
-   brazo hacia el borde delantero, y deja que el tablero sobresalga de la mesa para trabajar desde abajo.
-4. Pon 4 x M5x25, cada uno con una arandela ancha. Deben entrar en el riel de 5 a 6 mm. Si un tornillo toca el fondo de la
-   ranura antes de apretar, añade una arandela.
-5. Pon todo en una mesa seca y nivelada. Tira con la balanza de equipaje de lo alto de la torre: con 2,5 kg hacia
-   delante, hacia atrás y hacia los lados ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
-6. Da una vuelta completa a mano a los dos eslabones. No deben acercarse al tablero ni a nada que esté en la mesa.
+1. Pega una goma de 20,6 mm en el hueco de cada tapa. Limpia antes el plástico con alcohol y aprieta 30 segundos.
+2. Mete una tuerca en T de M5 en la ranura **superior** de cada extremo de los rieles.
+3. Empuja cada tapa sobre su extremo hasta el tope. Las patas miran hacia fuera: las dos de delante hacia delante, las dos
+   de detrás hacia atrás. P14 y P15 son simétricas: si una pata mira hacia la base, cámbiala de extremo.
+4. Fija cada tapa desde arriba con 1 x M5x10 y arandela. Comprueba que la tuerca en T ha girado.
+5. Ponlo en una mesa seca y nivelada. No debe cojear. Si cojea, afloja los tornillos de un riel, deja que se asiente y
+   aprieta.
+6. Engancha la balanza en lo alto de la torre y tira despacio: con **1 kg** hacia delante, hacia atrás y hacia los lados
+   ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
+7. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a nada que esté en la mesa.
 
-**Usa siempre el tablero.** Sin él, 4 N (0,4 kg) en la punta del brazo levantado vuelcan el robot. Con él, los valores
-calculados son 32 N hacia delante, 23 N hacia atrás y 33 N hacia los lados.
+**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 8,6 N (0,9 kg)
+hacia delante, 10,5 N hacia atrás y 16,4 N hacia los lados. Su propio movimiento más rápido queda 2,7 veces por debajo.
+Aguanta sus movimientos y un golpe ligero, no a una persona que se apoya o tira de él. Si va a estar donde alguien puede
+engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los cuatro tornillos de las tapas o cógelo por los rieles.
 
 **No hay nada entre el brazo y tú.** Esta versión no lleva pantalla. Usa gafas de seguridad, ponte detrás del robot,
 junto al botón de paro, y que nadie esté a menos de 2,5 m por delante ni por los lados. Un eslabón roto saldría
@@ -335,6 +341,7 @@ que seguir completo:
 | --- | --- |
 | El eslabón 1 tiene juego a lo largo del eje | Falta la junta tórica o un rodamiento no está al fondo |
 | El motor mueve el eslabón a saltos | Correa floja o un tornillo de polea suelto |
+| La raya de pintura de una abrazadera se ha partido | Ha resbalado: limpia eje y agujero con alcohol, aprieta y repite los ceros |
 | La correa del codo sigue floja con el tensor al máximo | Correa más larga de 400 mm o distancia impresa corta. Mídela: 139,7 mm |
 | La correa del codo está tensa con el tensor hacia fuera | La distancia impresa es larga. Corrige la escala o agranda la ranura |
 | El encóder salta | Imán no magnetizado por el diámetro, más de 1,6 mm de aire hasta la tapa, o el cable va junto a las fases |
