@@ -13,7 +13,7 @@ namespace pendulum {
 /// Limits of a planned motion, the same for both links.
 struct MotionLimits {
     double speed = 6.0;          ///< [rad/s]
-    double acceleration = 20.0;  ///< [rad/s^2]
+    double acceleration = 18.0;  ///< [rad/s^2]
 };
 
 /**

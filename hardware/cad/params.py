@@ -67,6 +67,7 @@ AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=
 AIR_GAP = 1.1                    # magnet cap to chip; the magnet itself is MAG_LIP further away
 ORING = (25.0, 1.0)
 SHIM = (8.0, 12.0, 1.0)
+HUB = dict(bore=8.0, od=32.0, t=3.0, hub_d=16.0, h=13.0, pcd=24.0, hole=4.0, screw=4.0)       # flange coupling for an 8 mm shaft, aluminium: four holes, two M4 set screws in its hub
 PSU = (167.0, 67.0, 35.0)
 BUCK = (63.0, 32.0, 18.0)
 RESISTOR = (50.0, 30.0, 16.0)
@@ -96,16 +97,17 @@ QUILL_END = 5.0
 PAD_TOP = 9.9
 PUL0, PUL1 = 10.5, 26.5           # bought 60T pulley, belt end first, hub to the front
 X_ELBOW = PUL0 + 5.0
-LID0, LID1, LID_BOSS = 27.3, 30.3, 34.2
+LID0, LID1, LID_BOSS = 27.3, 30.3, 33.0
 IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pushes the belt inwards; slot from y0 to y1
-BL = 27.5                        # rear face of the two bearings in the lid
+BL = 27.0                        # rear face of the two bearings in the lid
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
-X_L2 = (35.2, 47.0)              # link 2 bar; its front stands 0.5 mm over the end of the shaft, so that the end screw pulls on it
-REX = dict(d=8.0, af=7.0, groove=(3.3, 4.0, 6.0), clip=12.3, tap=(3.3, 12.0), fit_d=.14, fit_af=.14)    # bought shaft: 8 mm round with the six flats of a 7 mm hexagon; groove of its
-                                 # clip, from the end, and its diameter; the clip (DIN 6799 size 6: estimate); core and depth of the thread in each end (M4: estimate); room in a printed bore: tune with the coupon
-INNER = (-80.0, 32.0)            # inner shaft, rear and front end: goBILDA 2106-4008-1120, 112 mm, clip at the rear, behind P06
+X_L2 = (35.2, 43.5)              # link 2 bar, bolted behind the flange of its metal hub
+REX = dict(d=8.0, af=7.0, groove=(3.3, 4.0, 6.0), clip=12.3, tap=(3.3, 12.0))    # bought shaft: 8 mm round with the six flats of a 7 mm hexagon; groove of its
+                                 # clip, from the end, and its diameter; the clip (DIN 6799 size 6: estimate); core and depth of the thread in each end (M4: estimate)
+INNER = (-80.0, 32.0)            # inner shaft, rear and front end: goBILDA 2106-4008-1120, 112 mm, clip at the rear, behind the metal hub
 SHAFT_STOP = 1.0                 # from the rear end of the inner shaft to the knob in the rear cover
-ELBOW = (6.5, 46.5)              # elbow shaft: goBILDA 2106-4008-0400, 40 mm, its clip between the rear bearing and the pulley
+ELBOW = (6.5, 46.5)              # elbow shaft: goBILDA 2106-4008-0400, 40 mm, its clip behind the pulley, its front end level with the flange
+HUB1, HUB2 = -63.0, X_L2[1]      # face of each flange that lies on the printed part: on P06, whose hub ends at the clip, and on link 2
 CASE_SEAT = 4.7                  # rear face of the elbow bearing in the case: 0.1 mm of air to the clip
 
 # --- base ------------------------------------------------------------------------------------------------

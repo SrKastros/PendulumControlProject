@@ -64,7 +64,7 @@ Until coupons from the real printer and spool are broken, use 30 MPa along and 1
 4. **Use the peak at real holes and fillets, not the 99th percentile** that `quick-fea` suggests for its margin. On a plate with a hole the percentile gave 8.3 MPa where the true peak was 16. Leave out a peak only at a perfectly sharp corner that has no fillet in the model, and then add the fillet.
 5. Check stiffness too: sag at the tip, belt centre distance under tension, and the first natural frequency against the control bandwidth.
 6. Screws: check insert pull-out, bearing pressure in the plastic, and preload lost by creep. Add washers or metal sleeves on constant loads. Test inserts in a coupon.
-7. Couplings: pass torque by shape, such as flats, screws or teeth, never by a printed clamp on a round shaft alone. Creep loosens it, and a slip there is not seen by the encoders on the motors.
+7. Couplings: screw a bought metal hub to the shaft, a set screw on a flat, and bolt the printed part to its flange. Never let a printed clamp or bore hold a shaft: creep loosens it, and a slip there is not seen by the encoders on the motors.
 
 `quick-fea` is linear, isotropic and has no contact. It says nothing about fatigue, creep or impact.
 

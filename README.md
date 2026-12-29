@@ -46,13 +46,13 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | Motors | Two 5010, 360 KV, each behind a printed 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed solid in PETG |
 | Printed parts | Fifteen designs, 21 pieces, about 1.9 kg of PETG, on a 220 mm printer |
-| Bought mechanical parts | GT2 belts and pulleys, 6705 and 688 bearings, two 8 mm shafts with six flats, two rails, screws and inserts. All come in their final size: nothing is sawn, filed or drilled |
+| Bought mechanical parts | GT2 belts and pulleys, 6705 and 688 bearings, two 8 mm shafts with six flats, two metal hubs screwed to them, two rails, screws and inserts. All come in their final size: nothing is sawn, filed or drilled |
 | Sensors | One AS5048A magnetic encoder at each motor, in a pocket with a screwed clip. The magnet is locked in its own cap |
 | Mount | Two aluminium rails of 500 mm under the base, with a printed foot and rubber on each end. Nothing is fixed to the table |
 | Electronics | ODrive 3.6 clone, Raspberry Pi with a CAN board, closed 24 V 5 A supply, all in the base |
 | Safety | Stop button that cuts the motor supply, brake resistor with a thermal cut-out. No screen: keep 2.5 m away |
 | Size and mass | Base 214 x 214 mm, feet 508 x 298 mm, about 550 mm high with the arm up. About 3.8 kg, estimated from the 3D model |
-| Cost | About 325 EUR in Spain without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
+| Cost | About 333 EUR in Spain without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
 
 <p align="center">
   <img width="49%" alt="Electronics on the floor of the base with labels" src="docs/media/build/electronics_en.jpg">
@@ -66,9 +66,9 @@ differ in how they correct errors:
 
 | Controller | Idea | Largest error, link 1 / link 2 |
 | --- | --- | --- |
-| `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.32° |
-| `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.50° |
-| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.39° / 0.49° |
+| `pid` | A PID on each angle, through the mass matrix of the model | 0.30° / 0.28° |
+| `mpc` | Plans 0.1 s ahead within the torque limits | 0.35° / 0.40° |
+| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.34° / 0.39° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
 turning in opposite ways at 5 rad/s. The numbers leave out belt stretch and encoder error, which add a

@@ -7,7 +7,6 @@ NAMES = {
     "P01": "Tower", "P03": "Motor cradle", "P04": "Motor pulley", "P05": "Quill", "P06": "Pulley of motor 2",
     "P07": "Link 1, case alone", "P07_P08": "Link 1, case and lid as one piece", "P09": "Link 2", "P10": "Base housing",
     "P11": "Base floor",
-    "P06_with_a_loose_clamp": "Pulley of motor 2", "P09_with_a_loose_clamp": "Link 2",
     "P11_on_its_feet": "Base floor", "P14": "Foot on the rail"}
 HEAD = """# Does it hold?
 
@@ -57,14 +56,15 @@ blocked link.
 | Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.5 N to the front, 10.5 N to the back, 16.4 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
-| Plain shafts held link 2 and the pulley of motor 2 by friction alone, twice the torque after creep | Bought shafts with six flats. With both clamps loose the flats still carry the full torque |
-| Nothing but clamps and set screws set where the parts sit along the shafts | The clip on each shaft is a stop. A screw in the end of the elbow shaft holds link 2, and a knob in the rear cover holds the inner shaft |
+| Plain shafts held link 2 and the pulley of motor 2 by friction alone, twice the torque after creep | Bought shafts with six flats, and since revision I bought metal hubs with set screws instead of printed clamps: no plastic holds a shaft any more |
+| Nothing but clamps and set screws set where the parts sit along the shafts | The clip on each shaft is a stop. A screw in the end of the elbow shaft holds the hub of link 2, and a knob in the rear cover holds the inner shaft |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
 
-At 16 rad/s the arm holds 0.52 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
-stiffness of the arm. That is about ten times the hand load, so **link 2 breaks** close to the elbow shaft. The
+At 16 rad/s the arm holds 0.53 J. Stopped by a rigid object at the tip, it would push with about 200 N, found from the
+stiffness of the arm. That is about ten times the hand load and close to all the strength assumed for the plastic, so
+**expect link 2 to break**. The
 supervisor stops the motors, but it cannot take the energy out. So:
 
 - Wear safety glasses, stand behind the robot and keep everybody 2.5 m away at the sides: a piece flies in the plane of
@@ -73,7 +73,7 @@ supervisor stops the motors, but it cannot take the energy out. So:
 
 ## What to look at
 
-Before each session: white lines or cracks at the elbow end of link 1, at the clamp of link 2 and at the arms of both
+Before each session: white lines or cracks at the elbow end of link 1, round the four screws of link 2 and at the arms of both
 motor cradles. Printed PETG gets weaker with time and heat. Replace links 1 and 2 after a year of use or after the first
 crash.
 """
@@ -87,7 +87,7 @@ def main():
                 raise SystemExit(f"{part} fails: {case['case']}")
             limit, change = case["limit"], case["change"]
             low = case["tension"] < .15 * limit["along"] and case["across"] < .15 * limit["across"]
-            rows.append(f"| {part.removesuffix("_on_its_feet").removesuffix("_with_a_loose_clamp").replace("_", " + ")} {name} | {case['case']} | {case['tension']:.1f} | {limit['along']:g} "
+            rows.append(f"| {part.removesuffix("_on_its_feet").replace("_", " + ")} {name} | {case['case']} | {case['tension']:.1f} | {limit['along']:g} "
                         f"| {case['across']:.1f} | {limit['across']:g} | {case['displacement']:.2f} "
                         f"| {'very low stress' if low else f'{change["tension"]:+.0f} % / {change["across"]:+.0f} %'} |")
     (HERE.parent.parent / "docs/strength.md").write_text(HEAD + "\n".join(rows) + "\n" + TAIL)

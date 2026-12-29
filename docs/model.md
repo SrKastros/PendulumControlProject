@@ -69,8 +69,8 @@ From `hardware/generated/plant_parameters.json`, computed from the 3D model:
 
 | Quantity | Value |
 | --- | --- |
-| $`J_1, J_2, h`$ | 3.43, 0.377 and 0.187 g·m² |
-| $`G_1, G_2`$ | 0.242 and 0.0132 N·m |
+| $`J_1, J_2, h`$ | 3.51, 0.351 and 0.134 g·m² |
+| $`G_1, G_2`$ | 0.245 and 0.0094 N·m |
 | Torque limit at each link | 0.40 N·m, which is 5 A |
 | Dry friction, estimated | 0.019 N·m at each link |
 
@@ -92,7 +92,7 @@ the speeds.
 ## Motion
 
 `ReferenceGenerator` turns "go to 90°" or "turn at 5 rad/s" into smooth motion with limited speed (6 rad/s) and
-acceleration (20 rad/s²). It takes the shorter way round. Because both links turn without end, there is no travel limit.
+acceleration (18 rad/s²). It takes the shorter way round. Because both links turn without end, there is no travel limit.
 
 ## Following it
 
@@ -150,9 +150,9 @@ used in training go far beyond those seen in motion.
 
 | Controller | Largest error, link 1 / link 2 | With 20 % more mass and friction |
 | --- | --- | --- |
-| `pid` | 0.33° / 0.31° | 0.80° / 0.46° |
-| `mpc` | 0.39° / 0.47° | 0.81° / 0.91° |
-| `neural` | 0.38° / 0.54° | 0.79° / 1.04° |
+| `pid` | 0.30° / 0.28° | 0.73° / 0.46° |
+| `mpc` | 0.35° / 0.40° | 0.74° / 0.78° |
+| `neural` | 0.34° / 0.39° | 0.71° / 0.81° |
 
 `./build/pendulum_mujoco` repeats this on a MuJoCo model of the same masses. The accelerations differ by less than 1 % and the motion by
 less than 0.2°.

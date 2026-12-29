@@ -138,7 +138,7 @@ def elbow_belt():
 
 
 def rex(d, af, x0, x1):
-    """8 mm round with six flats. Two flats face +y and -y, so a corner points to the slit of a clamp."""
+    """8 mm round with six flats. Two flats face +y and -y."""
     hexagon = Rot(0, 90, 0) * extrude(RegularPolygon(af / math.sqrt(3), 6), x1 - x0)
     return cx(d, x0, x1) & Pos(x0, 0, 0) * hexagon
 
@@ -155,6 +155,31 @@ def shaft_clip(x0):
     """The clip that comes on the shaft, in its groove: the stop that sets where the parts sit."""
     g0, g1, gd = p.REX["groove"]
     return one(cx(p.REX["clip"], x0 + g0, x0 + g1) - cx(gd, x0, x0 + 9) - bx(x0, x0 + 9, -gd / 2, gd / 2, 0, 20))
+
+
+def flange_hub(x, way, y=0.0, z=0.0):
+    """Bought metal hub for an 8 mm shaft; its round hub always points to the rear. The printed part touches the flange at x:
+    way = +1: the part lies behind the flange and the hub passes through it; -1: the part lies in front of the flange."""
+    h = p.HUB
+    a, b = (x, x + h["t"]) if way > 0 else (x - h["t"], x)                 # flange
+    c0, c1 = b - h["h"], b
+    s = cx(h["od"], a, b) + cx(h["hub_d"], c0, c1)
+    for u, v in HUB_HOLES:
+        s -= cx(h["hole"], a - 1, b + 1, u, v)
+    s -= cx(h["bore"], c0 - 1, c1 + 1)
+    xs = c0 + (h["h"] - h["t"]) / 2                                        # two set screws: one on a flat, one a quarter turn further
+    af = p.REX["af"] / 2
+    s = s - cy(3.9, af, 20, xs) - cz(3.9, 3, 20, xs) + cy(3.9, af, af + 4, xs) + cz(3.9, h["bore"] / 2, h["bore"] / 2 + 3.5, xs)
+    return Pos(0, y, z) * s
+
+
+HUB_HOLES = [pol(p.HUB["pcd"] / 2, 45 + 90 * k) for k in range(4)]
+
+
+def nut_room(x0, x1, u, v):
+    """Pocket that takes an M4 nut or the head of an M4 cap screw, two sides along the circle of the holes."""
+    turn = math.degrees(math.atan2(v, u))
+    return Pos(x0, u, v) * Rot(turn, 0, 0) * Rot(0, 90, 0) * extrude(RegularPolygon(7.3 / math.sqrt(3), 6), x1 - x0)
 
 
 def motor_stator():
@@ -349,36 +374,23 @@ def p05_quill():
     return one(s)
 
 
-def clamp_cut(x0, x1, xs, off, half):
-    """Slit and M3 clamp screw across an 8 mm bore: slit to +z, screw along y at height off."""
-    c = bx(x0 - 1, x1 + 1, -.8, .8, 0, 60)
-    c += cy(p.D3, -60, 60, xs, off)
-    c += cy(6.6, -60, -half, xs, off)                                                        # head
-    c += Pos(xs, half + 20, off) * Rot(90, 0, 0) * extrude(RegularPolygon(5.6 / math.sqrt(3), 6), 20)   # nut
-    return c
-
-
-def bore(x0, x1):
-    """Bore of a clamp for the shaft with six flats. The flats carry the torque, the clamp takes the play out."""
-    return rex(p.REX["d"] + p.REX["fit_d"], p.REX["af"] + p.REX["fit_af"], x0, x1)
-
-
-P06_SCREW = p.BELT_X[2] - 10.0
-
-
 def p06_drive_pulley():
-    """120-tooth pulley of motor 2, on the six flats of the inner shaft, between its clip and the bearing. Printed flat side down, hub up."""
+    """120-tooth pulley of motor 2, bolted to the metal hub on the inner shaft. Printed flat side down."""
     xc, r = p.BELT_X[2], p.pitch_d(120) / 2 - .254
-    xf, xh = xc + 5.0, xc - 16.0
+    xf = xc + 5.0
     s = cx(79, xc + 3.6, xf) + rim(120, xc - 3.4, xc + 3.7) + conex(79, 2 * r - .1, xc - 4.5, xc - 3.2) + cx(79, xc - 5, xc - 4.5)
-    pocket = cx(2 * r - 7, xc - 9, xf - 3) - cx(33, xc - 10, xf)
+    pocket = cx(2 * r - 7, xc - 9, xf - 3) - cx(42, xc - 10, xf)
     for k in range(6):
         pocket -= Rot(60 * k, 0, 0) * bx(xc - 5, xf, -1.3, 1.3, 0, 45)
     s -= pocket
-    s += cx(30, xh, xf)
-    s -= cx(15, xh - 1, p.INNER[0] + p.REX["groove"][1])         # the clip of the shaft lands on the floor of this recess
-    s -= bore(xh - 1, xf + 1) + (clamp_cut(xh - 1, xc - 6, P06_SCREW, 9, 7.5) & cx(60, xh - 2, xc - 6))
+    s -= cx(8.4, xc - 9, xf + 1) + cx(p.HUB["od"] + .4, xc - 9, p.HUB1)        # the rim of the flange centres the pulley
+    for u, v in HUB_HOLES:
+        s -= cx(p.D4, xc - 9, xf + 1, u, v) + cx(8.2, xf - P06_HEAD, xf + 1, u, v)
     return one(s)
+
+
+P06_HEAD = 2.3                   # depth of the heads in the front of the pulley, so that nothing stands out towards the bearing
+P09_NUT = 3.6                    # depth of the pockets in the back of link 2
 
 
 # --- printed: arm -----------------------------------------------------------------------------------------------------------
@@ -402,6 +414,8 @@ def p07_link1():
     s += cx(31, f1 - 1, p.PAD_TOP) + cx(22, f1 - 1, 9.5, 0, -p.L1)
     for y, z in LID_SCREWS:
         s += cx(9, f1 - 1, p.LID0, y, z)
+    for y0, y1, z0, z1 in ((-17.5, -9.6, -107, -33), (-6.4, 6.4, -107, -33), (9.6, 17.5, -107, -82), (9.6, 17.5, -58, -33)):       # thinner floor where little load passes
+        s -= fillet(bx(f1 - 2.2, f1 + 1, y0, y1, z0, z1).edges().filter_by(X), 2)
     for y in (-8, 8):                                                                                         # webs between the screw posts
         s += bx(f1 - 1, p.LID0 - 5, y - 1.2, y + 1.2, -112, -28)
     s -= cx(25.1, p.TUB0 - 1, p.QUILL_END) + cx(11, 0, 20)
@@ -428,25 +442,32 @@ def p08_lid():
     for z in (0, -p.L1):
         s -= cx(16 + p.FIT, 0, p.BL + 5, 0, z)
     s -= cx(13, 0, 50, 0, -p.L1)
+    s -= fillet(bx(p.LID1 - 1.2, p.LID1 + 1, -20.5, 20.5, -104, -36).edges().filter_by(X), 6)      # sunk panel: less weight at the arm
+    a, b = p.IDLER["y0"], p.IDLER["y1"]
+    for sy in (-1, 1):                                   # the key reaches the idler through one opening, a tap on the belt goes through the other
+        s -= slotx(7, 0, 50, sy * a, IDLER_Z, sy * b, IDLER_Z)
     for y, z in LID_SCREWS:
         s -= cx(p.D3, 0, 50, y, z) + conex(p.D3, 6.8, p.LID1 - 1.7, p.LID1 + .01, y, z)
     return one(s)
 
 
 def p09_link2():
-    """Forearm, on the six flats of the elbow shaft: its nose stops at the bearing, a screw in the end of the shaft holds it there. Printed on its front face."""
+    """Forearm, bolted behind the flange of the metal hub, which passes through it. Printed on its front face."""
     x0, x1 = p.X_L2
-    e, tip = -p.L1, -p.L1 - p.L2 + 9
-    s = cx(34, x0, x1, 0, e) + cx(18, x0, x1, 0, tip)
-    a = math.asin((17 - 9) / (e - tip))
-    pts = [(17 * math.cos(a), e - 17 * math.sin(a)), (9 * math.cos(a), tip - 9 * math.sin(a)),
-           (-9 * math.cos(a), tip - 9 * math.sin(a)), (-17 * math.cos(a), e - 17 * math.sin(a))]
+    e, tip, r = -p.L1, -p.L1 - p.L2 + 9, 19.0
+    s = cx(2 * r, x0, x1, 0, e) + cx(18, x0, x1, 0, tip)
+    a = math.asin((r - 9) / (e - tip))
+    pts = [(r * math.cos(a), e - r * math.sin(a)), (9 * math.cos(a), tip - 9 * math.sin(a)),
+           (-9 * math.cos(a), tip - 9 * math.sin(a)), (-r * math.cos(a), e - r * math.sin(a))]
     s += Solid.extrude(Face(Wire.make_polygon([Vector(x0, y, z) for y, z in pts], close=True)), Vector(x1 - x0, 0, 0))
     s = chamfer(s.faces().sort_by(X)[-1].edges(), 1)
-    q = [(9.5, e - 24), (5.2, tip + 14), (-5.2, tip + 14), (-9.5, e - 24)]                                     # pocket at the back
-    s -= Solid.extrude(Face(Wire.make_polygon([Vector(x0 - 1, y, z) for y, z in q], close=True)), Vector(x1 - x0 - 2, 0, 0))
-    s += cx(11, p.BL + 5, x0 + 1, 0, e)
-    s -= Pos(0, 0, e) * (bore(0, 60) + clamp_cut(0, 60, (x0 + x1) / 2, 11, 9)) + cx(5.3, 0, 60, 0, tip)
+    q = [(11.0, e - 27), (6.0, tip + 14), (-6.0, tip + 14), (-11.0, e - 27)]                                    # pocket at the back
+    room = Solid.extrude(Face(Wire.make_polygon([Vector(x0 - 1, y, z) for y, z in q], close=True)), Vector(x1 - x0 - 1, 0, 0))
+    room = fillet(room.edges().filter_by(X), 3)
+    s -= fillet(room.faces().sort_by(X)[-1].edges(), 1.5)
+    s -= cx(p.HUB["hub_d"] + .3, 0, 60, 0, e) + cx(5.3, 0, 60, 0, tip)
+    for u, v in HUB_HOLES:
+        s -= Pos(0, 0, e) * (cx(p.D4, 0, 60, u, v) + nut_room(x0 - 1, x0 + P09_NUT, u, v))
     return one(s)
 
 
@@ -561,7 +582,6 @@ def slotz(d, z0, z1, xa, ya, xb, yb):
 
 
 RES_HOLES = [(-10.7, -19.85), (10.7, 19.85)]
-L2_SIDE = 1                                  # the clamp screw of link 2 lies above the elbow shaft
 NTC0 = (-87.0, 22.0, -200.0)
 PSU_RAILS = (PSU0[0] + 25, PSU0[0] + p.PSU[0] - 50)
 
@@ -646,11 +666,11 @@ def p14_foot(mirrored=False):
 
 # --- test print -------------------------------------------------------------------------------------------------------------------
 def coupon():
-    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes, the bore for the shaft and the pocket of the encoder board."""
+    """Print first: seats of 16.0, 16.1 and 32.05 mm, both insert holes, the bore for the metal hub and the pocket of the encoder board."""
     s = bx(0, 7, 0, 112, 0, 40)
     for y, d in ((14, 16.0), (34, 16.1)):
         s -= cx(d, 2, 9, y, 12) + cx(12, -1, 9, y, 12)
     s -= cx(32.05, 2.5, 9, 68, 20) + cx(28, -1, 9, 68, 20)
-    s -= cx(p.INSERT3, -1, 9, 8, 32) + cx(p.INSERT4, -1, 9, 20, 32) + Pos(0, 34, 31) * bore(-1, 9)
+    s -= cx(p.INSERT3, -1, 9, 8, 32) + cx(p.INSERT4, -1, 9, 20, 32) + cx(p.HUB["hub_d"] + .3, -1, 9, 34, 31)
     s -= Pos(0, 101, 20) * (encoder_pocket(3, 9) + bx(-1, 9, -4.9, 4.9, -6, 6.4))
     return one(s)

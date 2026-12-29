@@ -92,7 +92,7 @@ links below 17.7 rad/s.
 
 | Risk | What to do |
 | --- | --- |
-| **A belt that slips, or a screw that comes loose, is not noticed while running** (test S6): the angles are wrong until the next start | Set the tension as the building guide says, and tighten both clamps again after a day. Look at the marks over belts, pulleys and shafts before each run |
+| **A belt that slips, or a screw that comes loose, is not noticed while running** (test S6): the angles are wrong until the next start | Set the tension as the building guide says, and tighten the screws of both metal hubs again after a day. Look at the marks over belts, pulleys and shafts before each run |
 | Another program on the CAN bus or USB keeps the drive's watchdog fed after a crash (test P3) | Close `odrivetool` before you start the program |
 | A blocked link is pushed with up to 0.40 N·m for 0.2 s | Keep hands and objects out |
 | The relay contact welds | Press the button before each session: the lamp of the ODrive must go out |

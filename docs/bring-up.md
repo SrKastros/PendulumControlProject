@@ -117,7 +117,7 @@ Pull the plug, put the belts back and tension them.
    the tower's middle.
 3. Give the program real-time priority: add `<user> - rtprio 90` and `<user> - memlock unlimited` to
    `/etc/security/limits.conf`, then sign in again.
-4. Check the screws of the four feet and the paint marks on the clamps, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
+4. Check the screws of the four feet and the paint marks on the metal hubs, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
    program:
 
    ```sh
@@ -142,7 +142,7 @@ Pull the plug, put the belts back and tension them.
 1. Weigh link 1 and link 2 before you mount them, or compare the holding torque in the log with the model. Correct
    the model if they differ by more than 10 %.
 2. Run the setup script with `--stage final --watchdog --apply`, which allows 5 A and 10 turn/s.
-3. Put the limits of `config/drive.json` back to 5 A, 6 rad/s and 20 rad/s², in two or three steps.
+3. Put the limits of `config/drive.json` back to 5 A, 6 rad/s and 18 rad/s², in two or three steps.
 4. Repeat the stop tests. Then use **Turn without end**, first slowly.
 5. After ten minutes check motors, cradles, ODrive and brake resistor. The motors must stay below 50 °C, because PETG
    softens at about 70 °C.

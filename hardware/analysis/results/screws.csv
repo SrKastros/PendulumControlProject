@@ -35,39 +35,45 @@ F033,M3,10,csk,lid to case of link 1,M3 insert in P07,P08 1.6,,8.4,,
 F034,M3,10,csk,lid to case of link 1,M3 insert in P07,P08 1.6,,8.4,,
 F035,M3,10,csk,lid to case of link 1,M3 insert in P07,P08 1.6,,8.4,,
 F036,M3,10,csk,lid to case of link 1,M3 insert in P07,P08 1.6,,8.4,,
-F037,M3,20,cap,clamp of the 120-tooth pulley,M3 nut,P06 13.4,N01 2.4,6.6,,P01@54
-F038,M3,16,button,idler of the elbow belt,M3 nut,P07 1.4 + B16 6.0 + B15 0.5 + B14 4.0,N02 2.4,4.1,,P08@6
-F039,M3,25,cap,clamp of link 2,M3 nut,P09 16.4,N03 2.4,8.6,,
-F040,M4,8,button,link 2 to the end of its shaft,M4 thread of the shaft,B17 1.0,B13 6.5,7.0,,
-F041,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,
-F042,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E10@60
-F043,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E07@44
-F044,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E01@32
-F045,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F046,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F047,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F048,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
-F049,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@60
-F050,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@50
-F051,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@60
-F052,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@50
-F053,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E04@19
-F054,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,
-F055,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E04@19
-F056,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E09@33
-F057,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H01 2.9,2.9,,
-F058,M3,6,button,brake resistor to spacer,M3 brass spacer,E05 2.5,H01 3.5,3.5,,
-F059,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H02 2.9,2.9,,
-F060,M3,6,button,brake resistor to spacer,M3 brass spacer,E05 2.5,H02 3.5,3.5,,
-F061,M4,10,button,relay to floor,M4 insert in P11,,,9.2,,
-F062,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F063,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F064,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F065,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F066,M5,10,button,foot to rail,M5 T-nut,P14.1 3.8,,5.2,,
-F067,M5,10,button,foot to rail,M5 T-nut,P15.1 3.8,,5.2,,
-F068,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E01@0 E01c@38
+F037,M4,10,button,pulley of motor 2 to its metal hub,M4 nut,P06 2.7 + B18.1 3.0,N01 3.2,4.3,,B01.1@53 B01.2@16 P05@1 B06@57 P07@58
+F038,M4,10,button,pulley of motor 2 to its metal hub,M4 nut,P06 2.7 + B18.1 3.0,N02 3.2,4.3,,B01.1@53 B01.2@16 P05@1 B06@57 P07@58
+F039,M4,10,button,pulley of motor 2 to its metal hub,M4 nut,P06 2.7 + B18.1 3.0,N03 3.2,4.3,,B01.1@53 B01.2@16 P05@1 B06@57 P07@58
+F040,M4,10,button,pulley of motor 2 to its metal hub,M4 nut,P06 2.7 + B18.1 3.0,N04 3.2,4.3,,B01.1@53 B01.2@16 P05@1 B06@57 P07@58
+F041,M3,16,button,idler of the elbow belt,M3 nut,P07 1.4 + B16 6.0 + B15 0.5 + B14 4.0,N05 2.4,4.1,,
+F042,M4,12,button,link 2 to its metal hub,M4 nut,B18.2 3.0 + P09 4.7,N06 3.2,4.3,,
+F043,M4,12,button,link 2 to its metal hub,M4 nut,B18.2 3.0 + P09 4.7,N07 3.2,4.3,,
+F044,M4,12,button,link 2 to its metal hub,M4 nut,B18.2 3.0 + P09 4.7,N08 3.2,4.3,,
+F045,M4,12,button,link 2 to its metal hub,M4 nut,B18.2 3.0 + P09 4.7,N09 3.2,4.3,,
+F046,M4,8,button,hub of link 2 to the end of its shaft,M4 thread of the shaft,B17 1.0,B13 7.0,7.0,,
+F047,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,
+F048,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E10@60
+F049,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E07@44
+F050,M4,16,cap,"base to tower, from below",M4 insert in P01,P10 7.0,,8.2,,E01@32
+F051,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
+F052,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
+F053,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
+F054,M4,12,csk,floor to housing,M4 insert in P10,P11 1.9,,10.1,,
+F055,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@60
+F056,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@50
+F057,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@60
+F058,M3,8,button,ODrive to floor,M3 insert in P11,E02 1.7,,6.3,,P10@50
+F059,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E04@19
+F060,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,
+F061,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E04@19
+F062,M2.5,8,button,Raspberry Pi to floor,PETG hole of 2.2 mm,E03 1.8,P11 6.2,6.2,,E09@33
+F063,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H01 2.9,2.9,,
+F064,M3,6,button,brake resistor to spacer,M3 brass spacer,E05 2.5,H01 3.5,3.5,,
+F065,M3,5,button,floor to brass spacer,M3 brass spacer,P11 2.1,H02 2.9,2.9,,
+F066,M3,6,button,brake resistor to spacer,M3 brass spacer,E05 2.5,H02 3.5,3.5,,
+F067,M4,10,button,relay to floor,M4 insert in P11,,,9.2,,
+F068,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
 F069,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
-F070,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E03@0 E09@31
-F071,M5,10,button,foot to rail,M5 T-nut,P15.2 3.8,,5.2,,
-F072,M5,10,button,foot to rail,M5 T-nut,P14.2 3.8,,5.2,,
+F070,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
+F071,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
+F072,M5,10,button,foot to rail,M5 T-nut,P14.1 3.8,,5.2,,
+F073,M5,10,button,foot to rail,M5 T-nut,P15.1 3.8,,5.2,,
+F074,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E01@0 E01c@38
+F075,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,
+F076,M5,10,button,floor to rail,M5 T-nut,P11 4.0,,5.0,,E03@0 E09@31
+F077,M5,10,button,foot to rail,M5 T-nut,P15.2 3.8,,5.2,,
+F078,M5,10,button,foot to rail,M5 T-nut,P14.2 3.8,,5.2,,

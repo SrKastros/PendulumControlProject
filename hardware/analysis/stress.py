@@ -81,7 +81,7 @@ study("P05", P.p05_quill, (1, 0, 0), (4.0, 2.9),
 # --- link 1: case alone, then case and lid as one piece ----------------------------------------------------------------
 heads = any_of(both(plane(0, p.PAD_TOP - 1.9), lambda x: rr(x) < 13), both(plane(0, p.QUILL_END), lambda x: rr(x) < 12.6))      # the screws keep the joint closed
 seat = cyl(8.025, 0, -p.L1, x0=4.5, x1=9.5)
-shoulder_seat = both(plane(0, 4.5), lambda x: rr(x, 0, -p.L1) < 8.1)
+shoulder_seat = both(plane(0, p.CASE_SEAT), lambda x: rr(x, 0, -p.L1) < 8.1)
 arm_moment = HAND * p.L2
 
 
@@ -94,34 +94,35 @@ link1_cases = [("belt tension", "constant", [(seat, (0, 0, 2 * T_ELBOW), (0, 0, 
                (f"hand, {HAND:.0f} N sideways at the tip, arm straight", "rare", [(any_of(seat, shoulder_seat), (HAND, 0, 0), (0, arm_moment, 0))]),
                (f"hand, {HAND:.0f} N sideways at the tip, elbow at 90 degrees", "rare", [(any_of(seat, shoulder_seat), (HAND, 0, 0), (0, 0, -arm_moment))]),
                (f"hand, {HAND:.0f} N in the plane of the arm", "rare", [(seat, (0, HAND, 0), (0, 0, 0))])]
+# With the lid on, the two bearings of the elbow share the moment as a pair of forces, and the lip of the lid takes the pull forwards.
+lid_seat = cyl(8.025, 0, -p.L1, x0=p.BL + .2, x1=p.BL + 5)
+lip = both(plane(0, p.BL + 5), lambda x: rr(x, 0, -p.L1) < 8.1)
+pair = arm_moment / (p.BL - p.CASE_SEAT)
+closed_cases = [link1_cases[0],
+                (link1_cases[1][0], "rare", [(lip, (HAND, 0, 0), (0, 0, 0)), (seat, (0, 0, pair), (0, 0, 0)), (lid_seat, (0, 0, -pair), (0, 0, 0))]),
+                (link1_cases[2][0], "rare", [(lip, (HAND, 0, 0), (0, 0, 0)), (seat, (0, pair, 0), (0, 0, 0)), (lid_seat, (0, -pair, 0), (0, 0, 0))]),
+                link1_cases[3]]
 # finer where the first runs found the peaks: the seat of the elbow and the foot of the side walls
 LINK1 = [(2, 12, -16, 16, -20, 16, 2.0), (3, 11, -11, 11, -149, -128, 1.2), (6, 13, 20, 28, -12, 6, 1.2), (6, 13, -28, -20, -12, 6, 1.2)]
 study("P07", P.p07_link1, (1, 0, 0), (4.0, 2.9), [(heads, ALL)], link1_cases, refine=LINK1)
-study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], link1_cases, refine=LINK1)
+study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], closed_cases, refine=[*LINK1, (26, 34, -13, 13, -153, -126, 1.2)])
 
 # --- link 2 -------------------------------------------------------------------------------------------------------------------
 e, tip = -p.L1, -p.L1 - p.L2
 tip_side = both(lambda x: x[2] < tip + 9.5, lambda x: rr(x, 0, tip + 9) > 8.8)
-bore = both(lambda x: rr(x, 0, e) < 4.2)
-study("P09", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(bore, ALL)],
+
+
+def bolted(faces, z=0.0):
+    """Rings of 4.5 mm radius round the four screws of a metal hub, on the faces that flange, heads or nuts press on."""
+    near = any_of(*[lambda x, u=u, v=v: rr(x, u, z + v) < 4.5 for u, v in P.HUB_HOLES])
+    return both(any_of(*[plane(0, f) for f in faces]), near)
+
+
+study("P09", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(bolted((p.X_L2[1], p.X_L2[0] + P.P09_NUT), e), ALL)],
       [(f"hand, {HAND:.0f} N sideways at the tip", "rare", [(tip_side, (HAND, 0, 0), (0, 0, 0))]),
        (f"hand, {HAND:.0f} N across the tip in the plane", "rare", [(tip_side, (0, HAND, 0), (0, 0, 0))]),
        ("5 A, link blocked at the tip", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0))])],
-      refine=[(34, 46, -14, 14, -160, -124, 1.6), (34, 40, -5, 5, -149, -141, .8), (34, 41, -8, 8, -231, -223, .8)])
-
-
-
-def flats(z0=0.0):
-    """The six strips of a bore that the shaft's flats press on when the clamp is loose: from 12 degrees to the corner, on one side."""
-    def pick(x):
-        turn = np.degrees(np.arctan2(x[2] - z0, x[1])) % 60
-        return np.logical_and(rr(x, 0, z0) < 4.2, np.logical_and(turn > 12, turn < 31))
-    return pick
-
-
-study("P09 with a loose clamp", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(flats(e), ALL)],
-      [("5 A, link blocked at the tip, flats alone", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0))])],
-      refine=[(30, 46, -9, 9, -149, -131, 1.0)])
+      refine=[(34, 46, -18, 18, -162, -122, 1.3), (34, 41, -8, 8, -231, -223, .8)])
 
 # --- motor pulley and 120-tooth pulley of motor 2 ---------------------------------------------------------------------------
 f0, c0 = p.MOTOR["face"], p.MOTOR["face"] + 10.7
@@ -129,15 +130,10 @@ study("P04", P.p04_motor_pulley, (1, 0, 0), (1.6, 1.15), [(plane(0, f0), ALL)],
       [("belt tension and 5 A", "constant", [(both(lambda x: abs(x[0] - c0) < 3, lambda x: rr(x) > 8.4, lambda x: x[2] < 0), (0, 0, 2 * T_SET + FE), (0, 0, 0)),
                                              (both(lambda x: abs(x[0] - c0) < 3, lambda x: rr(x) > 8.4), (0, 0, 0), (TORQUE * 1e3 / p.RATIO, 0, 0))])])
 x2 = p.BELT_X[2]
-study("P06", P.p06_drive_pulley, (1, 0, 0), (4.0, 2.9), [(lambda x: rr(x) < 4.2, ALL)],
+study("P06", P.p06_drive_pulley, (1, 0, 0), (4.0, 2.9), [(bolted((p.HUB1, x2 + 5 - P.P06_HEAD)), ALL)],
       [("belt tension and 5 A", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] > 5), (0, 0, -2 * T_SET), (0, 0, 0)),
                                              (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))])],
-      refine=[(-80, -57, -9, 9, -9, 9, 1.8)])
-study("P06 with a loose clamp", P.p06_drive_pulley, (1, 0, 0), (4.0, 2.9), [(flats(), ALL)],
-      [("belt tension and 5 A, flats alone", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] > 5), (0, 0, -2 * T_SET), (0, 0, 0)),
-                                                         (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))])],
-      refine=[(-80, -57, -9, 9, -9, 9, 1.4)])
-
+      refine=[(-69, -57, -17, 17, -17, 17, 1.4)])
 # --- cradle: the belt pulls the motor 32 mm in front of the plate -----------------------------------------------------------------
 a, b = P.CRADLE_SCREW
 arm = p.MOTOR["face"] + 10.7

@@ -10,6 +10,6 @@
     "bus_min_v": 20.0,
     "bus_max_v": 27.0,
     "motion_speed_rad_s": 6.0,
-    "motion_acceleration_rad_s2": 20.0
+    "motion_acceleration_rad_s2": 18.0
   }
 }
