@@ -4,24 +4,24 @@
   "case": "hand, 20 N sideways at the tip",
   "kind": "rare",
   "size": 2.3,
-  "elements": 60170,
-  "displacement": 2.9958653046823756,
-  "tension": 11.634221313883385,
+  "elements": 61427,
+  "displacement": 2.9658622296961203,
+  "tension": 11.603851518774466,
   "at": [
-   24.8,
+   28.5,
    10.6,
    -172.8
   ],
-  "across": 3.7153926331661014,
+  "across": 3.725148650298332,
   "across_at": [
-   24.8,
+   28.5,
    -8.7,
    -165.3
   ],
   "change": {
    "displacement": 0.4,
-   "tension": -0.6,
-   "across": 6.7
+   "tension": -0.8,
+   "across": 6.4
   },
   "limit": {
    "along": 15.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N across the tip in the plane",
   "kind": "rare",
   "size": 2.3,
-  "elements": 60170,
-  "displacement": 0.2862040960562856,
-  "tension": 2.6607151697041687,
+  "elements": 61427,
+  "displacement": 0.28541492410528374,
+  "tension": 2.644501966957945,
   "at": [
-   25.4,
-   -5.9,
-   -225.0
+   28.5,
+   -6.1,
+   -224.7
   ],
-  "across": 0.46595279230800773,
+  "across": 0.4442433329321759,
   "across_at": [
-   29.6,
+   33.3,
    -17.9,
    -159.9
   ],
   "change": {
    "displacement": 0.3,
-   "tension": -0.3,
-   "across": 25.6
+   "tension": 4.0,
+   "across": 30.4
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "belt tension and 5 A, link blocked at the tip",
   "kind": "constant",
   "size": 2.3,
-  "elements": 60170,
-  "displacement": 0.05614826986084818,
-  "tension": 0.519956457517429,
+  "elements": 61427,
+  "displacement": 0.0559901373523984,
+  "tension": 0.5168035899171345,
   "at": [
-   25.4,
-   -5.9,
-   -225.0
+   28.5,
+   -6.1,
+   -224.7
   ],
-  "across": 0.0931559103539548,
+  "across": 0.08895555503711813,
   "across_at": [
-   29.6,
+   33.3,
    -17.9,
    -159.9
   ],
   "change": {
    "displacement": 0.3,
-   "tension": -0.3,
-   "across": 25.5
+   "tension": 4.0,
+   "across": 33.7
   },
   "limit": {
    "along": 6.0,

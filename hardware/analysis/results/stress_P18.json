@@ -1,0 +1,122 @@
+[
+ {
+  "part": "P18",
+  "case": "belt tension and 5 A",
+  "kind": "constant",
+  "size": 2.4,
+  "elements": 16343,
+  "displacement": 0.07639693159247772,
+  "tension": 0.7368372535827346,
+  "at": [
+   -63.0,
+   54.9,
+   12.9
+  ],
+  "across": 0.3306266079883332,
+  "across_at": [
+   -55.5,
+   22.7,
+   10.4
+  ],
+  "change": {
+   "displacement": 1.7,
+   "tension": 1.7,
+   "across": 4.0
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P18",
+  "case": "somebody pulls the shaft out with 100 N",
+  "kind": "rare",
+  "size": 2.4,
+  "elements": 16343,
+  "displacement": 0.8696471743513038,
+  "tension": 8.283218861992399,
+  "at": [
+   -63.0,
+   -54.2,
+   9.9
+  ],
+  "across": 2.6532597143800802,
+  "across_at": [
+   -55.5,
+   22.7,
+   10.4
+  ],
+  "change": {
+   "displacement": 1.5,
+   "tension": 0.2,
+   "across": -3.2
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P18",
+  "case": "hand, 20 N forward at the tip, arm up",
+  "kind": "rare",
+  "size": 2.4,
+  "elements": 16343,
+  "displacement": 0.2636716462558262,
+  "tension": 2.0878445547693714,
+  "at": [
+   -63.0,
+   54.9,
+   12.9
+  ],
+  "across": 0.8092378121947201,
+  "across_at": [
+   -55.5,
+   16.0,
+   -15.2
+  ],
+  "change": {
+   "displacement": 2.1,
+   "tension": 2.5,
+   "across": 14.4
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P18",
+  "case": "hand, 20 N forward at the tip, arm level",
+  "kind": "rare",
+  "size": 2.4,
+  "elements": 16343,
+  "displacement": 0.04320533920080273,
+  "tension": 2.008480870030459,
+  "at": [
+   -58.0,
+   25.9,
+   17.0
+  ],
+  "across": 1.095805095635802,
+  "across_at": [
+   -55.5,
+   24.7,
+   3.6
+  ],
+  "change": {
+   "displacement": -0.1,
+   "tension": 2.3,
+   "across": 23.2
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

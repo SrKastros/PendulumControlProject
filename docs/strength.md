@@ -22,26 +22,33 @@ speed, link 2 is meant to break first, and its piece can fly 2 m to the side. No
 
 | Part | Load | Along layers, MPa | Limit | Across layers, MPa | Limit | Bends, mm | Along / across, change with the finer mesh |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| P01 Tower | belt tension and 5 A, both motors | 2.1 | 6 | 1.2 | 3 | 0.25 | -4 % / -25 % |
-| P01 Tower | hand, 20 N forward at the tip, arm up | 3.3 | 15 | 2.5 | 7.5 | 0.36 | +28 % / +18 % |
-| P01 Tower | hand, 20 N to the side at the shoulder | 0.2 | 15 | 0.2 | 7.5 | 0.05 | very low stress |
+| P01 Tower | belt tension and 5 A, both motors | 1.9 | 6 | 1.2 | 3 | 0.19 | -9 % / -12 % |
+| P01 Tower | hand, 20 N forward at the tip, arm up | 1.1 | 15 | 0.5 | 7.5 | 0.05 | very low stress |
+| P01 Tower | hand, 20 N to the side at the shoulder | 0.2 | 15 | 0.2 | 7.5 | 0.04 | very low stress |
 | P03 Motor cradle | belt tension | 3.2 | 6 | 1.3 | 3 | 0.12 | +17 % / +2 % |
 | P03 Motor cradle | belt tension and 5 A | 5.0 | 6 | 2.1 | 3 | 0.18 | +17 % / +2 % |
 | P04 Motor pulley | belt tension and 5 A | 0.7 | 6 | 0.6 | 3 | 0.01 | +11 % / +17 % |
-| P05 Hollow shaft | belt tension and 5 A | 0.2 | 6 | 0.1 | 3 | 0.01 | very low stress |
-| P05 Hollow shaft | hand, 20 N sideways at the tip | 1.5 | 15 | 1.1 | 7.5 | 0.02 | very low stress |
-| P06 Inner shaft | both belts and 5 A | 2.9 | 6 | 1.7 | 3 | 0.03 | +15 % / +15 % |
-| P16 Front pulley | belt tension and 5 A | 0.3 | 6 | 0.1 | 3 | 0.01 | very low stress |
-| P07 Link 1, case alone | belt tension | 0.5 | 6 | 0.2 | 3 | 0.33 | very low stress |
-| P07 Link 1, case alone | hand, 20 N sideways at the tip, arm straight | 6.8 | 15 | 2.9 | 7.5 | 5.08 | +8 % / +3 % |
-| P07 Link 1, case alone | hand, 20 N sideways at the tip, elbow at 90 degrees | 11.9 | 15 | 5.7 | 7.5 | 5.14 | +24 % / +14 % |
-| P07 Link 1, case alone | hand, 20 N in the plane of the arm | 3.0 | 15 | 1.1 | 7.5 | 0.90 | +22 % / +8 % |
-| P07 + P08 Link 1, case and lid as one piece | belt tension | 0.5 | 6 | 0.2 | 3 | 0.14 | very low stress |
-| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, arm straight | 6.9 | 15 | 3.1 | 7.5 | 2.45 | +29 % / +5 % |
-| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, elbow at 90 degrees | 6.8 | 15 | 3.8 | 7.5 | 1.41 | +13 % / +30 % |
-| P07 + P08 Link 1, case and lid as one piece | hand, 20 N in the plane of the arm | 2.0 | 15 | 0.7 | 7.5 | 0.22 | very low stress |
-| P09 Link 2 | hand, 20 N sideways at the tip | 11.6 | 15 | 3.7 | 7.5 | 3.00 | -1 % / +7 % |
-| P09 Link 2 | hand, 20 N across the tip in the plane | 2.7 | 15 | 0.5 | 7.5 | 0.29 | -0 % / +26 % |
+| P05 Hollow shaft | belt tension and 5 A | 0.3 | 6 | 0.1 | 3 | 0.01 | very low stress |
+| P05 Hollow shaft | hand, 20 N sideways at the tip | 1.6 | 15 | 1.0 | 7.5 | 0.02 | very low stress |
+| P06 Inner shaft | belt of motor 2 and 5 A | 1.1 | 6 | 0.3 | 3 | 0.03 | +21 % / +22 % |
+| P16 Front pulley | belt tension and 5 A | 1.0 | 6 | 0.4 | 3 | 0.02 | +22 % / +97 % |
+| P18 Central bench | belt tension and 5 A | 0.7 | 6 | 0.3 | 3 | 0.08 | very low stress |
+| P18 Central bench | somebody pulls the shaft out with 100 N | 8.3 | 15 | 2.7 | 7.5 | 0.87 | +0 % / -3 % |
+| P18 Central bench | hand, 20 N forward at the tip, arm up | 2.1 | 15 | 0.8 | 7.5 | 0.26 | very low stress |
+| P18 Central bench | hand, 20 N forward at the tip, arm level | 2.0 | 15 | 1.1 | 7.5 | 0.04 | very low stress |
+| P19 Rear bench | belt tension and 5 A | 1.0 | 6 | 0.5 | 3 | 0.04 | -4 % / -5 % |
+| P19 Rear bench | somebody pulls the shaft out with 100 N | 11.6 | 15 | 4.3 | 7.5 | 0.72 | +0 % / +11 % |
+| P08 Lid of link 1, alone | belt tension; four screws, and the rim leans on the case | 0.9 | 6 | 0.5 | 3 | 0.02 | +16 % / +23 % |
+| P07 Link 1, case alone | belt tension | 0.5 | 6 | 0.2 | 3 | 0.28 | very low stress |
+| P07 Link 1, case alone | hand, 20 N sideways at the tip, arm straight | 8.3 | 15 | 3.0 | 7.5 | 4.06 | +6 % / +2 % |
+| P07 Link 1, case alone | hand, 20 N sideways at the tip, elbow at 90 degrees | 9.5 | 15 | 5.0 | 7.5 | 4.49 | +1 % / -4 % |
+| P07 Link 1, case alone | hand, 20 N in the plane of the arm | 2.9 | 15 | 1.5 | 7.5 | 0.96 | -1 % / +27 % |
+| P07 + P08 Link 1, case and lid as one piece | belt tension | 0.9 | 6 | 0.4 | 3 | 0.04 | very low stress |
+| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, arm straight | 3.8 | 15 | 2.7 | 7.5 | 2.04 | +3 % / +2 % |
+| P07 + P08 Link 1, case and lid as one piece | hand, 20 N sideways at the tip, elbow at 90 degrees | 5.8 | 15 | 3.8 | 7.5 | 1.21 | +3 % / +30 % |
+| P07 + P08 Link 1, case and lid as one piece | hand, 20 N in the plane of the arm | 2.0 | 15 | 0.9 | 7.5 | 0.24 | very low stress |
+| P09 Link 2 | hand, 20 N sideways at the tip | 11.6 | 15 | 3.7 | 7.5 | 2.97 | -1 % / +6 % |
+| P09 Link 2 | hand, 20 N across the tip in the plane | 2.6 | 15 | 0.4 | 7.5 | 0.29 | +4 % / +30 % |
 | P09 Link 2 | belt tension and 5 A, link blocked at the tip | 0.5 | 6 | 0.1 | 3 | 0.06 | very low stress |
 | P10 Base housing | hand, 20 N forward at the tip, arm up | 8.7 | 15 | 3.6 | 7.5 | 1.33 | +1 % / -1 % |
 | P10 Base housing | stop button pressed with 60 N | 4.6 | 15 | 1.9 | 7.5 | 0.65 | +10 % / +10 % |
@@ -49,11 +56,11 @@ speed, link 2 is meant to break first, and its piece can fly 2 m to the side. No
 | P11 Base floor | hand, 20 N backward at the tip, arm up | 9.6 | 15 | 5.9 | 7.5 | 1.56 | +37 % / +36 % |
 | P11 Base floor | hand, 20 N to the right at the tip, arm up | 7.8 | 15 | 3.7 | 7.5 | 1.11 | +8 % / -4 % |
 | P11 Base floor | hand, 20 N to the left at the tip, arm up | 8.9 | 15 | 3.6 | 7.5 | 1.61 | -2 % / +70 % |
-| P11 Base floor | standing | 4.5 | 6 | 1.1 | 3 | 0.26 | +0 % / +30 % |
-| P11 Base floor | tipping forwards, all weight on the front feet | 7.5 | 15 | 1.6 | 7.5 | 0.20 | +1 % / +39 % |
-| P11 Base floor | tipping backwards, all weight on the rear feet | 10.9 | 15 | 2.8 | 7.5 | 0.68 | +6 % / +30 % |
+| P11 Base floor | standing | 4.7 | 6 | 1.1 | 3 | 0.27 | +0 % / +30 % |
+| P11 Base floor | tipping forwards, all weight on the front feet | 7.8 | 15 | 1.7 | 7.5 | 0.21 | +1 % / +39 % |
+| P11 Base floor | tipping backwards, all weight on the rear feet | 11.3 | 15 | 2.9 | 7.5 | 0.70 | +6 % / +30 % |
 | P14 Foot on the rail | standing | 0.3 | 6 | 0.2 | 3 | 0.03 | very low stress |
-| P14 Foot on the rail | tipping, half of the weight on one foot | 0.4 | 15 | 0.3 | 7.5 | 0.05 | very low stress |
+| P14 Foot on the rail | tipping, half of the weight on one foot | 0.5 | 15 | 0.3 | 7.5 | 0.06 | very low stress |
 | P14 Foot on the rail | a push of 100 N down on one foot | 2.1 | 15 | 1.3 | 7.5 | 0.27 | +2 % / +139 % |
 
 A change above about 20 % means that the number is a guide, not a result. Look at those places first when you inspect
@@ -75,17 +82,19 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.4 N to the front, 10.3 N to the back, 16.1 N to the side. That covers its own motion and a bump, not a person who leans on it |
+| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 8.8 N to the front, 10.9 N to the back, 17.0 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
 | A printed shaft of 8 mm would see 44 MPa across its layers, against 7.5 | Printed shafts of 15, 25 and 35 mm. The pulley is part of the shaft or of the link, and a steel M5 runs through the two thinner ones |
 | The first link 2 with its pulley in one piece reached 16.2 and 11.0 MPa beside its head, against 15 and 7.5 | That place is solid now: the table above |
 | In revision I, the case "hand sideways, arm straight" had a moment with the wrong sign, which took load away | Corrected, and every part of the arm studied again: the table above |
+| Revision J: every belt pulled 10 to 12.5 mm beside its bearing, and the owner saw that the pulleys had no support of their own | Each pulley turns round its bearing, held by a bench screwed to the tower or by the lid of link 1: 1.8, 2.3 and 3.0 mm |
+| With that, the first case of link 1 reached 14.5 MPa along and 7.0 MPa across the layers at the foot of the elbow post and at the shoulder, against 15 and 7.5 | Both places got a cone at their foot and were studied again: the table above |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed
 
-At 16 rad/s the arm holds 0.44 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
+At 16 rad/s the arm holds 0.46 J. Stopped by a rigid object at the tip, it would push with about 190 N, found from the
 stiffness of the arm. That is about ten times the hand load and close to all the strength assumed for the plastic, so
 **expect link 2 to break**. The
 supervisor stops the motors, but it cannot take the energy out. So:

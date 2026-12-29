@@ -145,6 +145,11 @@ def callouts(im, pts):
         if ys[-1] > H - m - fs:
             ys[-1] = H - m - fs
             for j in range(k - 2, -1, -1): ys[j] = min(ys[j], ys[j + 1] - gap)
+        xs = W * (.18 if side == 0 else .82); turn = lambda a, b, c: (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])  # noqa: E731
+        for _ in range(k):                                 # two lines that still cross change places
+            for i in range(k - 1):
+                a, b, c, e = (xs, ys[i]), col[i], (xs, ys[i + 1]), col[i + 1]
+                if turn(a, b, c) * turn(a, b, e) < 0 and turn(c, e, a) * turn(c, e, b) < 0: col[i], col[i + 1] = e, b
         for (x, y, t), yy in zip(col, ys):
             a, _, b = t.partition(" "); wa, wb = d.textlength(a, font=bold), d.textlength(" " + b, font=font); tw = wa + wb
             x0 = m if side == 0 else W - m - tw; xe = x0 + tw + fs * .5 if side == 0 else x0 - fs * .5

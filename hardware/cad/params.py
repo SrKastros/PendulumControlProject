@@ -64,11 +64,12 @@ MAG_RIB = dict(w=.5, l=1.2, n=3, r=1.7, squeeze=.15)    # ribs on the end of the
 # where a circle fits the edge within 0.04 mm and its centre lies between the two holes.
 AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=5.55, hole_z=0.13)
 AIR_GAP = 1.1                    # magnet cap to chip; the magnet itself is MAG_LIP further away
-ORING = 1.0                      # thickness of the three O-rings (15, 25 and 35 mm inside); each sits in a gap of ORING_GAP
-ORING_GAP = 0.7                  # on the drawing; bearings run up to 0.12 mm narrow, so 0.65 to 1.0 mm in 997 of 1000 prints of +-0.1 mm: a light squeeze
+ORING = 1.0                      # thickness of the four O-rings (15, 25 and twice 35 mm inside); each sits in a gap of ORING_GAP
+ORING_GAP = 0.7                  # on the drawing; bearings run up to 0.12 mm narrow, so 0.6 to 0.9 mm in 997 of 1000 prints of +-0.1 mm: a light squeeze
 CAP5 = dict(d=8.5, h=5.0)         # head of the M5 that runs through the inner shaft (ISO 4762)
 NUT5 = dict(af=8.0, h=5.0)        # M5 lock nut (ISO 7040 or DIN 985)
-WASHER5 = (15.0, 1.2)            # large washer M5 (DIN 9021)
+WASHER5 = (15.0, 1.2)            # large washer M5 (DIN 9021), under the lock nut at the rear of the inner shaft
+WASHER5S = (10.0, 1.0)           # plain washer M5 (DIN 125), under the head of that screw
 PSU = (167.0, 67.0, 35.0)
 BUCK = (63.0, 32.0, 18.0)
 RESISTOR = (50.0, 30.0, 16.0)
@@ -84,36 +85,52 @@ D3, D4, D5 = 3.4, 4.5, 5.5       # clearance holes
 # --- tower ------------------------------------------------------------------------------------------------
 PLATE = 6.0
 TOP, DECK_Z = 45.0, -160.0
-TOWER_Y, TOWER_X, WALL = 68.0, -84.0, 3.0
-TUBE_OD, TUBE_END = 51.0, -40.0
+TOWER_Y, TOWER_X, WALL = 68.0, -91.0, 3.0
+HUB = (51.0, -10.0)              # ring behind the front bearing: diameter and rear end
 B_FRONT = -3.45                 # rear face of the front bearing: it stands 1.55 mm out of the tower
 CRADLE_T = 8.0
-PAD = {1: 4.0, 2: 17.0}           # pads in the tower behind the two cradles, so both cradles are equal
+PAD = {1: 4.0, 2: 24.0}           # pads in the tower behind the two cradles, so both cradles are equal
 MOTOR_X = {i: -PLATE - t - CRADLE_T for i, t in PAD.items()}    # base face of each motor
 BELT_X = {i: x - MOTOR["face"] - 10.7 for i, x in MOTOR_X.items()}
 PULLEY_L = 17.2                  # motor pulley with its magnet cap, bell face to end
 CAP_T = 3.2                      # magnet cap: also the rear flange of the motor pulley
+# Two benches screwed to posts of the tower. Each reaches with a boss into the pulley in front of it, so that every pulley turns
+# round its own bearing. Both open to the rear; a lip at the front stops the bearing.
+BENCH_T = 6.0
+BENCH = {1: BELT_X[1] - 7.0, 2: BELT_X[2] - 7.0}       # front faces, 2 mm behind the pulleys
+ORING_LONG = 0.75                # the gap at the central bench: posts, bench and shaft add up there, 0.5 to 1.1 mm in 997 of 1000 prints
+B_MID = BELT_X[1] - 5.0 + ORING_LONG       # rear face of the 6707 in the central bench
+B_REAR = BELT_X[2] - 4.3         # rear face of the 6702 in the rear bench
+LIP = 2.0                        # thickness of the lip in front of the 6707; 1.5 mm at the 6702
+BOSS = {1: 50.0, 2: 27.0}        # outside diameters of the bosses
 
 # --- link 1, stations along x ------------------------------------------------------------------------------
 TUB0, TUB_FLOOR = 2.25, 5.0
-QUILL_END = 5.0                  # front of the quill and of the front bearing of the inner shaft
-QUILL_PCD = 27.6                 # circle of the four M3 between quill and link 1
+QUILL_END = 5.0                  # front of the hollow shaft
+QUILL_PCD = 27.6                 # circle of the four M3 at each end of the hollow shaft
 PAD_TOP = 9.9
-X_ELBOW = 15.5                   # plane of the elbow belt
-PUL0, PUL1 = 10.6, 20.2          # both 60-tooth rims with their flanges
-LID0, LID1 = 21.0, 23.6
+X_ELBOW = 16.4                   # plane of the elbow belt
+PUL0, PUL1 = 11.4, 21.4          # both 60-tooth rims with their flanges
+LID0, LID1 = 22.9, 25.5
+B_LID = 17.4                     # rear face of the 6702 in the lid; the lip in front of it is the lid itself
 IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pushes the belt inwards; slot from y0 to y1
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
-X_L2 = (24.8, 33.5)              # bar of link 2, in front of the lid
-HEAD2 = (21.7, 27.0)             # back and radius of the head of link 2: it covers the case at the elbow
+X_L2 = (28.5, 37.2)              # bar of link 2, 3 mm in front of the lid
+HEAD2 = (24.4, 27.0)             # back and radius of the head of link 2: it covers the case at the elbow
 
 # --- printed shafts ----------------------------------------------------------------------------------------
-# Inner shaft: one print with the pulley of motor 2. An M5 x 90 runs through it, from the front pulley to a lock nut at the rear.
-INNER = dict(body=14.6, hole=5.4, hex=12.4, step=8.0, end=14.3, lip=16.4)       # hexagon from step to end carries the front pulley
-PULLEY_WEB = 16.6                # front of the web that the washer presses on the end of the hexagon
+# Hollow shaft: a ring with four M3 behind the central bearing keeps it from coming out forwards, link 1 keeps it from going back.
+QUILL_BORE = 20.4
+STOP1 = dict(d=37.5, t=4.0)
+# Inner shaft: held at the rear bearing only, by a shoulder in front and a cap with washer and lock nut behind; the front one floats.
+# An M5 x 100 runs through it, from the recess in the front pulley to the lock nut.
+INNER = dict(body=16.8, hole=5.4, hex=12.4, step=QUILL_END, end=12.5)       # hexagon from step to end carries the front pulley
+NOSE = dict(web=14.0, head=10.4)     # front pulley: seat of the washer, room for the head
+STOP2 = dict(d=16.6, t=2.4)          # cap at the end of the inner shaft
+KEEP = dict(d=38.0, t=3.0, bore=18.9, pcd=30.5)      # ring screwed on the rear bench: its collar presses only the outer ring of the 6702
 # Elbow: a post of the case that does not turn; link 2 turns on it with two bearings. An M5 x 30 runs through it.
-POST = dict(root=26.6, bore=5.4, top=29.3, nut=8.8)      # shoulder behind the rear bearing, top, bottom of the pocket of the nut
-EB = (11.1, 25.5)                # rear faces of the two bearings of link 2: the first in the plane of the belt
+POST = dict(root=26.6, bore=5.4, top=33.0, nut=12.5)     # shoulder behind the rear bearing, top, bottom of the pocket of the nut
+EB = (12.0, 29.2)                # rear faces of the two bearings of link 2: the first in the plane of the belt
 
 # --- base ------------------------------------------------------------------------------------------------
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0

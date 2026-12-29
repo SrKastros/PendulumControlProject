@@ -44,10 +44,10 @@ Generate everything again after a change: see [hardware/README.md](../hardware/R
 | 0.0230 N·m per ampere | Known weight on a lever | `setup_odrive.py`, `config` |
 | 5 A is safe for the motors | Their temperature after ten minutes | Lower the current |
 | Dry friction 0.019 N·m at each joint, viscous 0.00014 N·m·s | Turn slowly and read the torque in the log | `plant.py` |
-| Links weigh 236 g and 61 g with their shafts, pulleys and bearings | Scale | Prints are not solid |
+| Links weigh 248 g and 64 g with their shafts, pulleys and bearings | Scale | Prints are not solid |
 | The belts do not slip at 10 and 15 N of tension | Step tests with paint marks | More tension |
-| The two M5 screws stay tight | Paint marks from the head to the plastic | Tighten them gently again, 0.5 N·m. The hexagon carries the torque even when that screw has lost its preload |
-| The bearings take 12 N·mm at the shoulder and 9 N·mm at the elbow | Read the torque while a link turns slowly | Loosen the M5 a little, or sand the seat |
+| The two M5 screws stay tight | Paint marks from the head to the plastic | Tighten them gently again, 0.3 N·m. The hexagon carries the torque even when that screw has lost its preload |
+| The bearings take 8 N·mm at the shoulder and 8 N·mm at the elbow | Read the torque while a link turns slowly | Loosen the M5 a little, or sand the seat |
 | Rubber on the table has a friction coefficient above 0.17 | Pull at the base with a luggage scale: more than 0.8 kg | Clean the feet, or fix the rails to the table |
 
 ## How much this matters

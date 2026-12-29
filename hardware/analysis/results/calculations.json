@@ -3,7 +3,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Link 1 with its hollow shaft",
-   "value": 235.59865836092604,
+   "value": 248.30841415326486,
    "unit": "g",
    "basis": "CAD, printed solid",
    "limit": "",
@@ -12,7 +12,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Link 2 with its pulley and bearings",
-   "value": 61.27163301576177,
+   "value": 64.18785428865324,
    "unit": "g",
    "basis": "CAD, printed solid",
    "limit": "",
@@ -21,7 +21,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 1, horizontal",
-   "value": 0.19251110379618466,
+   "value": 0.203398596540663,
    "unit": "N m",
    "basis": "(m1 lc1 + m2 L1) g",
    "limit": "",
@@ -30,7 +30,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 2, horizontal",
-   "value": 0.00987200810864049,
+   "value": 0.00991636086112494,
    "unit": "N m",
    "basis": "m2 lc2 g",
    "limit": "",
@@ -39,7 +39,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J1 at the shoulder, with rotor",
-   "value": 0.002790984316234213,
+   "value": 0.0029453564021859,
    "unit": "kg m2",
    "basis": "J + m2 L1^2 + ratio^2 Jr",
    "limit": "",
@@ -48,7 +48,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J2, link 2 with shaft, pulleys and rotor",
-   "value": 0.00035158200006041914,
+   "value": 0.00035290911340114746,
    "unit": "kg m2",
    "basis": "same",
    "limit": "",
@@ -57,7 +57,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Coupling m2 L1 lc2",
-   "value": 0.00014058303086412604,
+   "value": 0.00014121463937809926,
    "unit": "kg m2",
    "basis": "",
    "limit": "",
@@ -78,13 +78,13 @@
    "value": 0.4091927083333333,
    "unit": "N m",
    "basis": "ratio 3.75, 95 % belts",
-   "limit": "at least 1.5 x 0.193",
+   "limit": "at least 1.5 x 0.203",
    "verdict": "ok"
   },
   {
    "section": "Motors and belts",
    "quantity": "Current that holds link 1 horizontal",
-   "value": 2.3523281314114084,
+   "value": 2.485364382091727,
    "unit": "A",
    "basis": "",
    "limit": "",
@@ -102,7 +102,7 @@
   {
    "section": "Motors and belts",
    "quantity": "Copper loss holding link 1 horizontal",
-   "value": 1.2035248612279137,
+   "value": 1.3435053543100166,
    "unit": "W",
    "basis": "same",
    "limit": "",
@@ -210,7 +210,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy of a fall from upright",
-   "value": 0.4047662238096503,
+   "value": 0.42662991480357587,
    "unit": "J",
    "basis": "no friction",
    "limit": "",
@@ -219,7 +219,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Fastest free swing after that fall",
-   "value": 15.376844602197915,
+   "value": 15.436790052844673,
    "unit": "rad/s",
    "basis": "both links in line",
    "limit": "",
@@ -228,7 +228,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy at the speed trip",
-   "value": 0.4382377443869292,
+   "value": 0.4583289336759355,
    "unit": "J",
    "basis": "16 rad/s, both links in line",
    "limit": "",
@@ -246,7 +246,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Bus voltage if the capacitors took that energy",
-   "value": 40.493009836258686,
+   "value": 41.090739445104596,
    "unit": "V",
    "basis": "824 uF from the maker's schematic of the board",
    "limit": "why the brake resistor is needed",
@@ -282,7 +282,7 @@
   {
    "section": "Printed shafts",
    "quantity": "Hollow shaft of 35 mm at its front bearing",
-   "value": 1.3650360787740472,
+   "value": 1.3412296453291224,
    "unit": "MPa",
    "basis": "20 N sideways, 250 mm",
    "limit": "below 7.5 MPa",
@@ -290,44 +290,71 @@
   },
   {
    "section": "Printed shafts",
-   "quantity": "Inner shaft at its front bearing, elbow belt",
-   "value": 1.1511025874441594,
+   "quantity": "Inner shaft at the root of its hexagon, elbow belt",
+   "value": 0.39102442776518315,
    "unit": "MPa",
-   "basis": "30 N, 12.5 mm in front of the bearing",
+   "basis": "30 N, 3.0 mm beside the front bearing, without the help of the screw",
    "limit": "below 3 MPa, constant",
    "verdict": "ok"
   },
   {
    "section": "Printed shafts",
-   "quantity": "Inner shaft at the root of its hexagon, elbow belt",
-   "value": 1.0106240142634526,
+   "quantity": "Belt of motor 1 from the middle of the central bearing",
+   "value": 1.75,
+   "unit": "mm",
+   "basis": "revision J: 12.5 mm",
+   "limit": "below 4 mm",
+   "verdict": "ok"
+  },
+  {
+   "section": "Printed shafts",
+   "quantity": "Belt of motor 2 from the middle of the rear bearing",
+   "value": 2.299999999999997,
+   "unit": "mm",
+   "basis": "revision J: 10 mm",
+   "limit": "below 4 mm",
+   "verdict": "ok"
+  },
+  {
+   "section": "Printed shafts",
+   "quantity": "Elbow belt from the middle of the bearing in the lid",
+   "value": 3.0,
+   "unit": "mm",
+   "basis": "revision J: 12.5 mm",
+   "limit": "below 4 mm",
+   "verdict": "ok"
+  },
+  {
+   "section": "Printed shafts",
+   "quantity": "Hollow shaft at its central bearing, belt of motor 1",
+   "value": 0.009399887382162452,
    "unit": "MPa",
-   "basis": "30 N, 7.5 mm in front of it, without the help of the screw",
+   "basis": "20 N, constant",
    "limit": "below 3 MPa, constant",
    "verdict": "ok"
   },
   {
    "section": "Printed shafts",
    "quantity": "Shear in the inner shaft at 5 A",
-   "value": 0.6824074642533688,
+   "value": 0.4442534854502778,
    "unit": "MPa",
-   "basis": "0.41 N m, body of 14.6 mm",
+   "basis": "0.41 N m, body of 16.8 mm",
    "limit": "below 1.7 MPa, constant (3 MPa / 1.73)",
    "verdict": "ok"
   },
   {
    "section": "Printed shafts",
    "quantity": "Twist of the inner shaft at 5 A",
-   "value": 0.6559805897983182,
+   "value": 0.39203473945739814,
    "unit": "deg",
-   "basis": "36 N m/rad over 71 mm; the encoder does not see it",
+   "basis": "60 N m/rad over 75 mm; the encoder does not see it",
    "limit": "",
    "verdict": ""
   },
   {
    "section": "Printed shafts",
    "quantity": "The same while link 2 is held horizontal",
-   "value": 0.01582590688865469,
+   "value": 0.009500555282108802,
    "unit": "deg",
    "basis": "its weight only",
    "limit": "",
@@ -336,7 +363,7 @@
   {
    "section": "Printed shafts",
    "quantity": "Twisting frequency of link 2 on that shaft",
-   "value": 100.50518518695233,
+   "value": 129.19057185292294,
    "unit": "Hz",
    "basis": "shaft alone; the elbow belt lowers it",
    "limit": "above 20 Hz, about ten times the bandwidth of the loops (estimate)",
@@ -345,16 +372,16 @@
   {
    "section": "Printed shafts",
    "quantity": "Front pulley gives way to the belt by",
-   "value": 0.0273786552916406,
+   "value": 0.0019752493601327237,
    "unit": "mm",
-   "basis": "bending of the inner shaft",
+   "basis": "bending of the inner shaft between its bearings, taken as 15 mm thick all along",
    "limit": "below 0.1 mm",
    "verdict": "ok"
   },
   {
    "section": "Printed shafts",
    "quantity": "Pressure on the six sides of the hexagon at 5 A",
-   "value": 1.126452021244771,
+   "value": 0.946219697845608,
    "unit": "MPa",
    "basis": "torque on the outer half of each side",
    "limit": "below 6 MPa, constant",
@@ -363,25 +390,25 @@
   {
    "section": "Bearings and free rotation",
    "quantity": "Force on each elbow bearing, 20 N sideways at the tip",
-   "value": 152.77777777777777,
+   "value": 127.90697674418605,
    "unit": "N",
-   "basis": "bearings 14.4 mm apart",
+   "basis": "bearings 17.2 mm apart",
    "limit": "below 420 N (6705, half of its static rating of 841 N)",
    "verdict": "ok"
   },
   {
    "section": "Bearings and free rotation",
    "quantity": "Force on each shoulder bearing in that case",
-   "value": 136.63474692202465,
+   "value": 98.30708661417323,
    "unit": "N",
-   "basis": "6707 bearings 36.5 mm apart",
+   "basis": "6707 bearings 50.8 mm apart",
    "limit": "below 815 N (6707, half of its static rating of 1630 N)",
    "verdict": "ok"
   },
   {
    "section": "Bearings and free rotation",
    "quantity": "Force on the front bearing of the inner shaft",
-   "value": 36.69642857142857,
+   "value": 29.018538713195202,
    "unit": "N",
    "basis": "elbow belt, constant",
    "limit": "below 290 N (6702, half of its static rating of 583 N)",
@@ -390,7 +417,7 @@
   {
    "section": "Bearings and free rotation",
    "quantity": "Friction of the shoulder bearings",
-   "value": 12.243251843587888,
+   "value": 7.503251843587889,
    "unit": "N mm",
    "basis": "belt pull and O-ring; coefficient 0.002, doubled: estimates",
    "limit": "below 5 % of the 409 N mm of the motor",
@@ -399,7 +426,7 @@
   {
    "section": "Bearings and free rotation",
    "quantity": "Friction of the elbow and of the inner shaft",
-   "value": 8.878757639294829,
+   "value": 8.325949569502026,
    "unit": "N mm",
    "basis": "same",
    "limit": "below 5 % of the 409 N mm of the motor; the weight of link 2 gives 9.9",
@@ -416,26 +443,80 @@
   },
   {
    "section": "What keeps the shafts in",
-   "quantity": "Shoulder of the inner shaft if it is pulled forwards with 50 N",
-   "value": 1.4481796459681113,
+   "quantity": "Stop ring of the hollow shaft if link 1 is pulled off with 100 N",
+   "value": 0.7024769901987105,
    "unit": "MPa",
-   "basis": "ring of 0.7 mm that touches the bearing",
+   "basis": "ring of 1.25 mm that touches the inner ring",
+   "limit": "below 15 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "What keeps the shafts in",
+   "quantity": "Pull on each of its four M3 inserts",
+   "value": 25.0,
+   "unit": "N",
+   "basis": "same",
+   "limit": "below 250 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "What keeps the shafts in",
+   "quantity": "Stop cap of the inner shaft if it is pulled forwards with 100 N",
+   "value": 2.5182744160109993,
+   "unit": "MPa",
+   "basis": "ring of 0.8 mm that touches the inner ring; a steel washer of 15 mm backs it",
+   "limit": "below 15 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "What keeps the shafts in",
+   "quantity": "Shear in that cap round the washer",
+   "value": 0.8841941282883076,
+   "unit": "MPa",
+   "basis": "same",
+   "limit": "below 7.5 MPa",
+   "verdict": "ok"
+  },
+  {
+   "section": "What keeps the shafts in",
+   "quantity": "Pull on each M3 of the bearing keeper, inner shaft pushed backwards with 100 N",
+   "value": 33.333333333333336,
+   "unit": "N",
+   "basis": "three screws",
+   "limit": "below 250 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "What keeps the shafts in",
+   "quantity": "Pressure on the collar of the keeper in that case",
+   "value": 1.5995471667527166,
+   "unit": "MPa",
+   "basis": "collar of 1 mm on the outer ring",
    "limit": "below 15 MPa",
    "verdict": "ok"
   },
   {
    "section": "What keeps the shafts in",
    "quantity": "Pressure of the M5 on the end of the hexagon",
-   "value": 4.534984932662909,
+   "value": 2.7209909595977457,
    "unit": "MPa",
-   "basis": "500 N, about 0.5 N m with a short key",
+   "basis": "300 N, about 0.3 N m with a short key",
+   "limit": "below 6 MPa, constant",
+   "verdict": "ok"
+  },
+  {
+   "section": "What keeps the shafts in",
+   "quantity": "Pressure of the washer under its head",
+   "value": 5.476299117140485,
+   "unit": "MPa",
+   "basis": "washer of 10 mm on the front pulley",
    "limit": "below 6 MPa, constant",
    "verdict": "ok"
   },
   {
    "section": "What keeps the shafts in",
    "quantity": "Torque that this screw holds by friction, before the hexagon works",
-   "value": 0.42,
+   "value": 0.252,
    "unit": "N m",
    "basis": "friction 0.2 at 4.2 mm: assumption",
    "limit": "above the 0.010 N m that link 2 needs",
@@ -444,9 +525,9 @@
   {
    "section": "What keeps the shafts in",
    "quantity": "Preload in the elbow post",
-   "value": 1.2318494047360318,
+   "value": 0.7391096428416191,
    "unit": "MPa",
-   "basis": "same 500 N",
+   "basis": "same 300 N",
    "limit": "below 6 MPa, constant",
    "verdict": "ok"
   },
@@ -534,7 +615,7 @@
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 4.064053496423378,
+   "value": 4.300933437612545,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -543,7 +624,7 @@
   {
    "section": "Standing",
    "quantity": "The same with the infill of the print list",
-   "value": 3.7624534964233782,
+   "value": 3.964833437612545,
    "unit": "kg",
    "basis": "estimate; used for the rest of this table",
    "limit": "",
@@ -552,7 +633,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it forwards",
-   "value": 8.401135853786602,
+   "value": 8.817455603428595,
    "unit": "N",
    "basis": "120 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -561,7 +642,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it backwards",
-   "value": 10.308512790769434,
+   "value": 10.89857294614279,
    "unit": "N",
    "basis": "148 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -570,16 +651,16 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it sideways",
-   "value": 16.13682558055754,
+   "value": 17.048953114384805,
    "unit": "N",
-   "basis": "231 mm from the centre of mass to the middle of the feet; nothing holds the robot",
+   "basis": "232 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
    "verdict": "ok"
   },
   {
    "section": "Standing",
    "quantity": "Largest centrifugal force at the trip speed",
-   "value": 5.2813533789638365,
+   "value": 5.566628857783661,
    "unit": "N",
    "basis": "both links in line at 16 rad/s; it acts only in the plane of the arm",
    "limit": "",
@@ -588,7 +669,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force and both motors, sideways",
-   "value": 3.1898545691239377,
+   "value": 3.256933140285963,
    "unit": "",
    "basis": "full force sideways and upwards at once, and both joints at 5 A",
    "limit": "above 2",
@@ -597,7 +678,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force upwards, tipping forwards",
-   "value": 5.992707097141872,
+   "value": 5.987978075167877,
    "unit": "",
    "basis": "the arm runs 17 to 40 mm in front of the shoulder",
    "limit": "above 2",
@@ -606,7 +687,7 @@
   {
    "section": "Standing",
    "quantity": "Friction coefficient that the feet need at that speed",
-   "value": 0.16698181071843143,
+   "value": 0.1670236495451196,
    "unit": "",
    "basis": "sideways and upwards at once",
    "limit": "below 0.5, rubber on a dry table (estimate)",
@@ -704,21 +785,21 @@
   }
  ],
  "plant": {
-  "m1": 0.23559865836092603,
-  "m2": 0.06127163301576177,
-  "lc1": 0.046962570471039175,
-  "lc2": 0.016423928310502618,
-  "I1": 0.0008414792686234683,
-  "I2": 7.309595494225288e-05,
-  "J1": 0.002790984316234213,
-  "J2": 0.00035158200006041914,
+  "m1": 0.24830841415326485,
+  "m2": 0.06418785428865324,
+  "lc1": 0.0473876758706538,
+  "lc2": 0.015748183156206155,
+  "I1": 0.0009009476736434768,
+  "I2": 7.484318453250625e-05,
+  "J1": 0.0029453564021859,
+  "J2": 0.00035290911340114746,
   "h": 0.279,
-  "G1": 0.19251110379618466,
-  "G2": 0.00987200810864049,
+  "G1": 0.203398596540663,
+  "G2": 0.00991636086112494,
   "KT": 0.02297222222222222,
   "ratio": 3.75,
   "T5": 0.4091927083333333,
-  "Jq": 2.7860516409754488e-05,
+  "Jq": 2.8049216304264334e-05,
   "Jr_joint": 0.00023409778625611697,
   "L1": 0.1397,
   "L2": 0.11

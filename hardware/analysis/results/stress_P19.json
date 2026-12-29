@@ -1,0 +1,62 @@
+[
+ {
+  "part": "P19",
+  "case": "belt tension and 5 A",
+  "kind": "constant",
+  "size": 2.4,
+  "elements": 25478,
+  "displacement": 0.04293584877705786,
+  "tension": 1.0055478890275622,
+  "at": [
+   -77.0,
+   -2.1,
+   14.9
+  ],
+  "across": 0.45757184887358465,
+  "across_at": [
+   -75.5,
+   -10.3,
+   8.7
+  ],
+  "change": {
+   "displacement": -0.9,
+   "tension": -4.0,
+   "across": -4.9
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P19",
+  "case": "somebody pulls the shaft out with 100 N",
+  "kind": "rare",
+  "size": 2.4,
+  "elements": 25478,
+  "displacement": 0.715341359368987,
+  "tension": 11.64370060256392,
+  "at": [
+   -77.0,
+   -13.9,
+   -5.6
+  ],
+  "across": 4.3000382062146345,
+  "across_at": [
+   -75.5,
+   13.5,
+   0.0
+  ],
+  "change": {
+   "displacement": 0.9,
+   "tension": 0.1,
+   "across": 10.6
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

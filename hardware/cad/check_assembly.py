@@ -27,38 +27,50 @@ FASTENERS = {f["where"]: [] for f in A.FASTENERS}
 for item, f in zip([i for i in A.ITEMS if i.kind == "fastener"], A.FASTENERS, strict=True):
     FASTENERS[f["where"]].append(item.id)
 
-IDLER = ["B14", "B15", "B16", "N02", *FASTENERS["idler of the elbow belt"]]
+IDLER = ["B14", "B15.1", "B15.2", "B16", "N02", *FASTENERS["idler of the elbow belt"]]
 ENCODER = {i: [f"P03.{i}", f"B03.{i}s", f"B03.{i}r", f"P04.{i}", f"P12.{i}", f"B04.{i}"] for i in (1, 2)}
-HOLLOW = ["P05", "B07.1", "B07.2"]
+HOLLOW = ["P05"]
+BENCH1 = ["P18", "B18.2"]
+BENCH2 = ["P19", "B07.1", "P20", *FASTENERS["bearing keeper to rear bench"]]
+STOP1 = ["P21", "B06.4", *FASTENERS["stop ring to hollow shaft"]]
+STOP2 = ["P22", "B06.2", "B08", "N01"]
+SCREWS1, SCREWS2 = FASTENERS["central bench to tower"], FASTENERS["rear bench to tower"]
+LID = ["P08", "B07.2"]
 CASE = ["P07", "N03", "B06.1", *IDLER]
 WHEEL = ["P09", "B01.1", "B01.2"]
 CAP = ["P17", "B06.3", *FASTENERS["through the elbow post"]]
-BOLT = ["B08", *FASTENERS["through the inner shaft"]]
+BOLT = FASTENERS["through the inner shaft"]
 
 STEPS = [  # name, what moves, direction it comes from, what is already there
-    ("hollow shaft into the tower, from behind", HOLLOW, (-1, 0, 0), ["P01", "B18.1", "B18.2"]),
+    ("hollow shaft into the tower, from behind", HOLLOW, (-1, 0, 0), ["P01", "B18.1"]),
     ("encoder board into the cradle, from behind", ["B05.1", "P13.1"], (-1, 0, 0), ENCODER[1]),
-    ("motor 1 into the tower, from behind", motor(1), (-1, 0, 0), ["P01", "B18.1", "B18.2", *HOLLOW]),
-    ("inner shaft with its pulley, from behind", ["P06", "N01"], (-1, 0, 0), ["P01", *HOLLOW, "B02.1", *motor(1)]),
-    ("motor 2 into the tower, from behind", motor(2), (-1, 0, 0), ["P01", "P05", "P06", "B02.1", *motor(1)]),
+    ("motor 1 into the tower, from behind", motor(1), (-1, 0, 0), ["P01", "B18.1", *HOLLOW]),
+    ("central bench over the hollow shaft, from behind", [*BENCH1, *SCREWS1], (-1, 0, 0), ["P01", *HOLLOW, "B02.1", *motor(1)]),
+    ("stop ring of the hollow shaft, from behind", STOP1, (-1, 0, 0), ["P01", *HOLLOW, *BENCH1, *SCREWS1, *motor(1)]),
+    ("inner shaft with its pulley, from behind", ["P06"], (-1, 0, 0), ["P01", *HOLLOW, *BENCH1, *SCREWS1, *STOP1, "B02.1", *motor(1)]),
+    ("motor 2 into the tower, from behind", motor(2), (-1, 0, 0), ["P01", "P05", "P06", *BENCH1, *SCREWS1, "B02.1", *motor(1)]),
+    ("rear bench over the inner shaft, from behind", [*BENCH2, *SCREWS2], (-1, 0, 0), ["P01", "P06", *BENCH1, "B02.1", "B02.2", *motor(1), *motor(2)]),
+    ("stop cap, washer and lock nut of the inner shaft, from behind", STOP2, (-1, 0, 0), ["P01", "P06", *BENCH2, *SCREWS2, *motor(2)]),
     ("case of link 1 with the O-ring, from the front", CASE, (1, 0, 0), ["P01", *HOLLOW, "B18.1", "P06"]),
     ("link 2 and the front pulley with the belt, from the front", [*WHEEL, "P16", "B12"], (1, 0, 0),
-     ["P01", *CASE, *HOLLOW, "P06", "B06.2", *FASTENERS["link 1 to its hollow shaft"]]),
+     ["P01", *CASE, *HOLLOW, "P06", *FASTENERS["link 1 to its hollow shaft"]]),
     ("hub cap with its O-ring and screw, from the front", CAP, (1, 0, 0), [*CASE, *WHEEL]),
-    ("screw through the inner shaft, from the front", BOLT, (1, 0, 0), [*CASE, *WHEEL, "P16", "P06", "P08"]),
-    ("lid, from the front, with link 2 hanging", ["P08"], (1, 0, 0), [*CASE, *WHEEL, *CAP, *BOLT, "P16", "B12"]),
+    ("screw through the inner shaft, from the front", BOLT, (1, 0, 0), [*CASE, *WHEEL, "P16", "P06", *LID]),
+    ("lid with its bearing, from the front, with link 2 hanging", LID, (1, 0, 0), [*CASE, *WHEEL, *CAP, *BOLT, "P16", "B12"]),
+    ("motor 2 out again without its belt, benches in place", motor(2), (-1, 0, 0), ["P01", *BENCH1, *SCREWS1, *BENCH2, *SCREWS2, *STOP2, "P06"]),
+    ("motor 1 out again without its belt, benches in place", motor(1), (-1, 0, 0), ["P01", *BENCH1, *SCREWS1, *BENCH2, *SCREWS2, *motor(2)]),
     ("tower onto the base", ["P01"], (0, 0, 1), ["P10"]),
     ("floor with the electronics, from below", ["P11"] + [k for k in S if k[0] in "EH" and k != "E09"], (0, 0, -1), ["P10", "P01", "E09"]),
-    ("rear cover, from behind and above", ["P02"], (-1, 0, 1), ["P10", "E09", "P01", "P06", *BOLT, "B02.1", "B02.2", *motor(1), *motor(2)]),
+    ("rear cover, from behind and above", ["P02"], (-1, 0, 1), ["P10", "E09", "P01", "P06", *BOLT, *BENCH2, *SCREWS2, *STOP2, "B02.1", "B02.2", *motor(1), *motor(2)]),
 ]
 
 SHORT_KEY = 25                   # mm behind the head that the short leg of a hex key and a finger need
 # What is on the same piece when a group of screws is tightened: the module, the tower, or the open floor.
 MODULE = {k: {*motor(k)} for k in (1, 2)}
-TOWER = {"P01", "B18.1", "B18.2", *HOLLOW}
-INNER = {"P06", "N01"}
+TOWER = {"P01", "B18.1", *HOLLOW, *BENCH1, "P21", "B06.4", *(k for k in BENCH2 if k[0] != "F")}
+INNER = {"P06", "P22", "B06.2", "B08", "N01"}
 ARM = TOWER | MODULE[1] | MODULE[2] | INNER | {k for k in CASE if k[0] != "F"}
-FULL_ARM = ARM | {*WHEEL, "P16", "B12", "B06.2", "B06.3", "P17", "P08", "B08"}
+FULL_ARM = ARM | {*WHEEL, "P16", "B12", "B06.3", "P17", *LID}
 RAILS = {"G01.1", "G01.2"}
 FLOOR = {"P11", "H01", "H02"} | RAILS | {k for k in S if k[0] in "EH" and k != "E09"}
 CLOSED = FULL_ARM | {"P10", "E09"} | FLOOR
@@ -66,6 +78,10 @@ KEY_ORDER = {
     "encoder clip to cradle": MODULE[1] | MODULE[2],
     "pulley and magnet cap to motor bell": {f"{k}.{i}{s}" for i in (1, 2) for k, s in (("B03", "s"), ("B03", "r"), ("P04", ""), ("P12", ""), ("B04", ""))},
     "motor to cradle, two washers": MODULE[1] | MODULE[2],
+    "central bench to tower": {"P01", *HOLLOW, *BENCH1} | MODULE[1],
+    "stop ring to hollow shaft": {"P01", *HOLLOW, *BENCH1, "P21"} | MODULE[1],
+    "rear bench to tower": TOWER | MODULE[1] | MODULE[2] | {"P06"},
+    "bearing keeper to rear bench": {k for k in BENCH2 if k[0] != "F"},
     "cradle to tower, through the belt slot": TOWER | MODULE[1] | MODULE[2] | INNER,
     "through the inner shaft": FULL_ARM, "through the elbow post": FULL_ARM,
     "idler of the elbow belt": FULL_ARM,

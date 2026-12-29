@@ -10,7 +10,7 @@ Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versi�
 ![Todas las piezas en su orden](../media/build/exploded_es.jpg)
 
 Necesitas: impresora de 220 x 220 x 250 mm, soldador con punta para insertos, llaves Allen de 1,3 a 4 mm,
-calibre, multímetro, balanza de equipaje, gafas de seguridad y epoxi.
+llave de vaso de 8 mm para la tuerca M5, calibre, multímetro, balanza de equipaje, gafas de seguridad y epoxi.
 **No hay que serrar, limar ni taladrar nada:** todo se imprime o se compra ya a medida.
 Calcula una semana de impresión y dos días de trabajo. Las piezas llevan los números de la [lista de
 piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo ya montado es gris.
@@ -55,25 +55,30 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 
 | Archivo | Piezas | Paredes, relleno | Soportes | Peso |
 | --- | --- | --- | --- | --- |
-| P01 torre | 1 | 5, 30 % | bajo los apoyos y las orejas | 440 g |
+| P01 torre | 1 | 5, 30 % | bajo los apoyos y las orejas | 482 g |
 | P02 tapa trasera | 1 | 3, 20 % | no | 80 g |
 | P03 cuna del motor | 2 | 6, 100 % | sí | 48 g cada una |
 | P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 6 g cada una |
-| P05 eje hueco con 120 dientes | 1 | 6, 100 % | no | 84 g |
-| P06 eje interior con 120 dientes | 1 | 6, 100 % | no | 47 g |
-| P07 caja del eslabón 1 con el poste del codo | 1 | 6, 100 % | solo en el hueco redondo del hombro | 104 g |
-| P08 tapa del eslabón 1 | 1 | 6, 100 % | no | 22 g |
-| P09 eslabón 2 con 60 dientes | 1 | 6, 100 % | no | 41 g |
+| P05 eje hueco con 120 dientes | 1 | 6, 100 % | no | 86 g |
+| P06 eje interior con 120 dientes | 1 | 6, 100 % | no | 52 g |
+| P07 caja del eslabón 1 con el poste del codo | 1 | 6, 100 % | solo en el hueco redondo del hombro | 111 g |
+| P08 tapa del eslabón 1 | 1 | 6, 100 % | no | 24 g |
+| P09 eslabón 2 con 60 dientes | 1 | 6, 100 % | no | 44 g |
 | P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 450 g |
 | P11 suelo | 1 | 4, 30 % | no | 230 g |
 | P12 tapa del imán | 2 | 4, 100 % | no; capas de 0,12 mm | 1 g cada una |
 | P13 puente del encóder | 2 | 4, 100 % | no | 1 g cada uno |
 | P14 tapa con pata | 2 | 5, 40 % | no | 60 g cada una |
 | P15 tapa con pata, simétrica | 2 | 5, 40 % | no | 60 g cada una |
-| P16 polea de 60 dientes | 1 | 4, 100 % | no; capas de 0,12 mm | 13 g |
+| P16 polea de 60 dientes | 1 | 4, 100 % | no; capas de 0,12 mm | 10 g |
 | P17 tapa del codo | 1 | 4, 100 % | no | 3 g |
+| P18 bancada central | 1 | 6, 100 % | no | 42 g |
+| P19 bancada trasera | 1 | 6, 100 % | no | 64 g |
+| P20 anillo del rodamiento trasero | 1 | 4, 100 % | no | 4 g |
+| P21 anillo de tope del eje hueco | 1 | 4, 100 % | no | 3 g |
+| P22 tapa de tope del eje interior | 1 | 4, 100 % | no | 1 g |
 
-- Son diecisiete diseños y 23 piezas, unos 1,9 kg sin soportes. Compra 3 kg. La base llena una cama de 220 mm: imprímela sin borde.
+- Son veintidós diseños y 28 piezas, unos 2,1 kg sin soportes. Compra 3 kg. La base llena una cama de 220 mm: imprímela sin borde.
 - **Los ejes se imprimen de pie** (P05, P06, el poste de P07 y el cubo de P09): así salen redondos, pero un tirón de lado abre
   sus capas. Imprímelos macizos, despacio (40 mm/s como máximo por fuera), con temperatura alta y poco ventilador, y pon la
   costura en una sola línea. Raspa esa línea donde va un rodamiento. En P06 deja al menos 10 s por capa.
@@ -83,11 +88,12 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 
 ## 4. Preparar
 
-1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en el extremo de
-   P05, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
-   interiores de P01, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
+1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en cada extremo de
+   P05, tres en P19, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
+   interiores de P01, ocho en sus postes para las bancadas, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
 2. Prueba cada rodamiento en su eje impreso y en su asiento antes de montar nada. Si un eje queda grueso, líjalo con una tira
-   de papel de grano 240, dando la vuelta. Rompe con un tornillo M5 la piel de 0,3 mm que cierra el agujero de P16.
+   de papel de grano 240, dando la vuelta. Los cuatro asientos que más cuidado
+   piden son los de los ejes: 6707 en P05, 6702 en P06 y en P16, y 6705 en el poste de P07. Rompe con un tornillo M5 la piel de 0,3 mm que cierra el agujero de P16.
 3. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
    Suelda los dos hilos del termistor al mismo cable.
 
@@ -124,45 +130,55 @@ sujeta el motor y gira otro imán delante de la tapa. El imán de la tapa no deb
 
 ## 6. Torre y eje hueco
 
-![Rodamientos y eje hueco, desde atrás](../media/build/s02_quill_es.jpg)
+![Rodamiento delantero y eje hueco, desde atrás](../media/build/s02_quill_es.jpg)
 
-1. Mete un 6707 en cada extremo del tubo del hombro de P01, hasta el escalón. El delantero sobresale 1,5 mm más o menos.
-   Empuja solo por el aro exterior.
-2. Mete un 6702 en cada extremo de P05, hasta el escalón. Los dos quedan a ras del plástico.
-3. Pasa P05 por los dos rodamientos grandes desde atrás, hasta que su collar toque el trasero.
+1. Mete un 6707 en la parte delantera de P01, hasta el escalón. Empuja solo por el aro exterior.
+2. Pasa P05 desde atrás hasta que su escalón toque el rodamiento.
 
-**Comprueba:** el eje hueco gira libre y sale por su peso al inclinarlo. Si va duro, lija un poco el tubo.
+**Comprueba:** el eje hueco gira libre. Todavía se inclina: su segundo rodamiento llega en el paso siguiente.
 
-## 7. Motor 1
+## 7. Motor 1 y bancada central
 
 ![Motor 1, desde atrás](../media/build/s03_motor1_es.jpg)
 
 1. Pasa el lado libre de la correa 1 por la polea del eje hueco y mete el módulo desde atrás sobre el
-   **apoyo delgado**, a la derecha visto desde atrás.
-2. Fíjalo sin apretar con 2 x M4x16 y arandelas.
-3. Empuja el motor hacia abajo hasta que un golpecito en la correa suene a unos **280 Hz** (lo muestra una
-   aplicación de afinador) y aprieta.
+   **apoyo delgado**, a la derecha visto desde atrás. Fíjalo con 2 x M4x16 y arandelas, **sin apretar y empujado hacia el eje**. Las
+   correas se tensan al final del paso 10, cuando cada eje ya tiene sus dos rodamientos.
 
-**Comprueba:** da una vuelta completa al eje hueco. La correa se queda en el centro de las dos poleas. Una
-vuelta del eje hueco son 3,75 del motor.
+![Bancada central con su rodamiento y el anillo de tope](../media/build/s04_bench1_es.jpg)
 
-## 8. Eje interior y motor 2
+2. Mete el otro 6707 en P18 por su cara trasera, la plana, hasta el labio.
+3. Pasa P18 por el eje hueco desde atrás. Su cubo entra **dentro** de la polea, y dos pivotes redondos de los postes de la torre entran
+   en sus agujeros. Aprieta 4 x M4x16 con arandelas.
+4. Pon una junta tórica de 35 mm contra el rodamiento y atornilla el anillo de tope P21 al extremo del eje con 4 x M3x8. Desde ahora el eje no
+   puede salirse hacia delante.
+
+**Comprueba:** empuja y tira del eje: no notas juego, 0,2 mm como mucho. Gira libre y la polea no toca la bancada ni la torre: hay al menos
+1,4 mm alrededor, y 0,7 mm junto a los rodamientos. Una tira de cartulina pasa.
+
+## 8. Eje interior, motor 2 y bancada trasera
 
 ![Todo lo que va en los dos ejes impresos](../media/build/shafts_es.jpg)
 
-En el hombro hay dos ejes impresos, uno dentro del otro, y en el codo un poste impreso. **Un tornillo M5 de acero atraviesa el
-eje interior y otro atraviesa el poste.** Aprietan las capas entre sí y sujetarían las piezas si el plástico se agrietara. Cada eje tiene un
-escalón a un lado de sus rodamientos y una pieza atornillada al otro, así que no puede salirse hacia ningún lado.
+En el hombro hay dos ejes impresos, uno dentro del otro, y en el codo un poste impreso. **Cada polea gira alrededor de su propio
+rodamiento**, así que la correa no dobla el eje. Cada eje tiene un escalón a un lado de un rodamiento y un tope atornillado al
+otro. **Un tornillo M5 de acero con tuerca autoblocante atraviesa el eje interior y otro atraviesa el poste.**
 
-![Eje interior](../media/build/s04_shaft_es.jpg)
+![Eje interior](../media/build/s05_shaft_es.jpg)
 
-1. Mete una tuerca M5 autoblocante en el hueco de seis lados de atrás de P06, con el anillo de nailon hacia atrás.
-2. Pasa P06 por el eje hueco desde atrás, hasta que su escalón toque el rodamiento trasero.
+1. Pasa P06 por el eje hueco desde atrás.
 
-![Motor 2](../media/build/s05_motor2_es.jpg)
+![Motor 2](../media/build/s06_motor2_es.jpg)
 
-3. Monta el módulo 2 en el apoyo grueso, a la izquierda visto desde atrás, como en el paso 7: correa 2
-   sobre P06, 2 x M4x16, 280 Hz.
+2. Monta el módulo 2 en el apoyo grueso, a la izquierda visto desde atrás: correa 2 sobre P06, 2 x M4x16 con arandelas, sin apretar, como en el paso 7.
+
+![Bancada trasera, anillo del rodamiento, tapa de tope, arandela y tuerca](../media/build/s07_bench2_es.jpg)
+
+3. Mete un 6702 en P19 por su cara trasera, hasta el labio. Atornilla detrás el anillo P20 con 3 x M3x8 avellanados. Su borde sujeta el
+   aro exterior.
+4. Pasa P19 por el eje interior desde atrás, sobre sus dos pivotes, y aprieta 4 x M4x16 con arandelas.
+5. Deja a mano la junta tórica de 15 mm, la tapa de tope P22, la arandela grande y una tuerca M5 autoblocante. Entran en ese orden en
+   el paso 10, junto con el tornillo largo.
 
 **Comprueba:** los dos ejes giran por separado. Si sujetas uno, el otro no lo sigue.
 
@@ -170,29 +186,30 @@ escalón a un lado de sus rodamientos y una pieza atornillada al otro, así que 
 
 ## 9. Eslabón 1
 
-![Caja del eslabón 1](../media/build/s06_link1_es.jpg)
+![Caja del eslabón 1](../media/build/s08_link1_es.jpg)
 
-1. Mete la segunda tuerca M5 autoblocante en el hueco de atrás de P07, detrás del poste, con el nailon hacia atrás.
-2. Monta el tensor en P07: M3x16 por el rodamiento 623, la arandela y el separador, hasta una tuerca en la
+1. Mete una tuerca M5 autoblocante en el hueco de atrás de P07, detrás del poste, con el nailon hacia atrás.
+2. Monta el tensor en P07: M3x16 por el rodamiento 623, las dos arandelas finas y el separador, hasta una tuerca en la
    ranura de atrás. Déjalo flojo y empujado **hacia fuera**.
-3. Pon la junta tórica de 35 mm en el extremo del eje hueco, contra el rodamiento. Sujeta el eje hueco desde atrás,
-   pon P07 y aprieta 4 x M3x10 en cruz. La junta quita el juego.
+3. Pon la otra junta tórica de 35 mm en el extremo delantero del eje hueco, contra el rodamiento. Sujeta el eje hueco por su polea,
+   pon P07 y aprieta 4 x M3x10 en cruz. Desde ahora el eje tampoco puede irse hacia atrás.
 
 **Comprueba:** no hay juego a lo largo del eje y el eslabón gira libre.
 
-## 10. Eslabón 2, correa del codo y tapa
+## 10. Eslabón 2, correa del codo, tapa y tensión
 
-![El eslabón 2 es una rueda con dos rodamientos](../media/build/s07_link2_es.jpg)
+![El eslabón 2 es una rueda con dos rodamientos](../media/build/s09_link2_es.jpg)
 
 1. Mete un 6705 en cada lado de P09, hasta el escalón. Empuja solo por el aro exterior.
-2. Pon la junta tórica de 15 mm en la punta del eje interior, contra el rodamiento pequeño.
 
-![La polea, la correa y el eslabón 2 entran juntos](../media/build/s08_front_es.jpg)
+![La polea, la correa y el eslabón 2 entran juntos](../media/build/s10_front_es.jpg)
 
-3. Tumba la torre sobre su espalda, con el brazo hacia arriba. Pon la correa de 400 mm en P16 y en los dientes de P09. Baja las dos piezas a la
+2. Tumba la torre sobre su espalda, encima de dos libros, con el brazo hacia arriba y el centro libre por debajo. Pon la correa de 400 mm en P16 y en los dientes de P09. Baja las dos piezas a la
    vez: P16 en el hexágono del eje interior y P09 en el poste. El tensor queda por fuera de la correa.
-4. Pon la arandela grande en el M5x90, pásalo por P16 y por el eje interior y enróscalo en la tuerca de atrás con una llave de
-   4 mm. Sujeta P16. Aprieta **suave, 0,5 N·m**: el lado corto de la llave y un dedo. Lo que cede es el plástico, no el tornillo.
+3. Pon una arandela M5 de 10 mm en el M5x100 y pásalo desde delante por P16 y por el eje interior.
+4. Pon la torre de pie. Por detrás, mete en la punta del tornillo, en este orden: la junta tórica de 15 mm, la tapa de tope P22, la arandela grande y la tuerca
+   autoblocante. Sujeta la tuerca con una llave de vaso de 8 mm y gira el tornillo con una Allen de 4 mm. Aprieta **suave, 0,3 N·m**: el lado corto de la llave y un dedo. Lo que
+   cede es el plástico, no el tornillo. Desde ahora el eje interior está sujeto en los dos sentidos.
 5. Pon la junta tórica de 25 mm sobre el rodamiento delantero del eslabón 2 y encima la tapa P17, y atorníllala con M5x30
    avellanado, igual de suave. La tapa apoya en la punta del poste, no en el rodamiento.
 
@@ -201,15 +218,19 @@ Si gira duro, la tapa aprieta el rodamiento: mira la tabla del final.
 
 ![Corte del codo: el eslabón 2 gira en el poste como una rueda](../media/build/elbow_es.jpg)
 
-![Tapa](../media/build/s09_lid_es.jpg)
+![Tapa con el rodamiento delantero del eje interior](../media/build/s11_lid_es.jpg)
 
-6. Estira el eslabón 2 en línea con el 1: si está doblado, la tapa no entra. Pon la tapa P08, con su arco alrededor de la cabeza del eslabón 2, y aprieta 4 x M3x10 avellanados. El tornillo del eje interior se ve
+6. Mete el segundo 6702 en el cubo que tiene la tapa P08 por detrás.
+7. Estira el eslabón 2 en línea con el 1: si está doblado, la tapa no entra. Pon la tapa: su cubo entra en la polea delantera y el rodamiento se
+   desliza sobre la punta redonda de esa polea. No la fuerces: gira un poco el eslabón 2 mientras empujas. Aprieta 4 x M3x10 avellanados. El tornillo largo se ve
    por el agujero redondo: puedes apretarlo más adelante sin desmontar nada.
-7. Tensa la correa por las dos aberturas de la tapa: mete la llave en el tornillo del tensor, engancha la balanza a la llave,
+8. **Tensa ahora las correas, primero las de los dos motores:** empuja el motor 1 hacia abajo hasta que un golpecito en la correa suene a unos
+   **280 Hz** (lo muestra una aplicación de afinador) y aprieta sus dos M4. Haz lo mismo con el motor 2.
+9. Tensa la correa del codo por las dos aberturas de la tapa: mete la llave en el tornillo del tensor, engancha la balanza a la llave,
    cerca de la tapa, tira hacia el centro con **2,8 N (0,29 kg)** y aprieta el tornillo. Da un golpecito a la correa con un
    palillo por la otra abertura: suena a unos **155 Hz**.
-8. Da varias vueltas completas a mano a las dos articulaciones.
-9. Pinta una raya fina entre la cabeza de cada M5 y el plástico de al lado. **Al día siguiente aprieta otra vez los dos M5**, igual de suave,
+10. Da varias vueltas completas a mano a las dos articulaciones. Las correas se quedan en el centro de sus poleas. Una vuelta de la articulación son 3,75 del motor.
+11. Pinta una raya fina entre la cabeza de cada M5 y el plástico de al lado. **Al día siguiente aprieta otra vez los dos M5**, igual de suave,
    repasa las rayas y comprueba el sonido de las tres correas: el plástico y las correas ceden un poco las primeras horas. Las tuercas
    autoblocantes no se aflojan solas, y el hexágono lleva el par aunque se pierda ese apriete.
 
@@ -218,14 +239,14 @@ sujetan el motor y las correas, y es normal.
 
 ## 11. Base
 
-![Torre sobre la base](../media/build/s12_base_es.jpg)
+![Torre sobre la base](../media/build/s14_base_es.jpg)
 
 1. Pon la torre sobre P10 y fíjala desde abajo con 4 x M4x16 y arandelas. Hazlo ahora: después estorba la
    electrónica.
 2. Quita el bloque de contactos del botón de paro. Mete la cabeza en el agujero de 22 mm desde arriba y pon
    desde abajo la tuerca y el bloque de contactos.
 
-![Suelo y rieles](../media/build/s10_floor_es.jpg)
+![Suelo y rieles](../media/build/s12_floor_es.jpg)
 
 3. Atornilla los dos separadores de latón con 2 x M3x5 desde abajo. Hazlo primero.
 4. Atornilla los dos rieles de 500 mm atravesados bajo P11 con 7 x M5x10, arandelas y tuercas en T: cuatro delante y
@@ -237,6 +258,8 @@ sujetan el motor y las correas, y es normal.
 ![Electrónica sobre el suelo](../media/build/electronics_es.jpg)
 
 **El enchufe sigue fuera de la red hasta el paso 14.**
+
+![Placas sobre el suelo](../media/build/s13_boards_es.jpg)
 
 1. Fija el ODrive (4 x M3x8), la Raspberry Pi (4 x M2.5x8), el relé (M4x10 con arandela) y la resistencia
    de freno sobre sus separadores (2 x M3x6).
@@ -309,7 +332,8 @@ encóderes se conectan al final, antes de cerrar.
 | Cualquier fase y los tornillos o 0 V | Abierto |
 
 Cierra el suelo con 4 x M4x12 avellanados, sin pillar cables. Después baja la tapa trasera
-desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avellanados.
+desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avellanados. Solo tapa: ningún eje se apoya en ella, así que
+puedes quitarla cuando quieras para mirar las correas.
 
 ## 14. Primera tensión, con los motores sin conectar al ODrive
 
@@ -320,7 +344,7 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
 
 ## 15. Poner las tapas en los rieles
 
-![Tapas con pata y goma](../media/build/s14_feet_es.jpg)
+![Tapas con pata y goma](../media/build/s15_feet_es.jpg)
 
 1. Pega una goma de 20,6 mm en el hueco de cada tapa. Limpia antes el plástico con alcohol y aprieta 30 segundos.
 2. Mete una tuerca en T de M5 en la ranura **superior** de cada extremo de los rieles.
@@ -333,8 +357,8 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
    ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
 7. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a nada que esté en la mesa.
 
-**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 8,4 N (0,9 kg)
-hacia delante, 10,3 N hacia atrás y 16,1 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
+**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 8,8 N (0,9 kg)
+hacia delante, 10,9 N hacia atrás y 17,0 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
 Aguanta sus movimientos y un golpe ligero, no a una persona que se apoya o tira de él. Si va a estar donde alguien puede
 engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los cuatro tornillos de las tapas o cógelo por los rieles.
 
@@ -359,9 +383,9 @@ que seguir completo:
 
 | Lo que ves | Causa probable |
 | --- | --- |
-| El eslabón 1 tiene juego a lo largo del eje | Falta la junta tórica o un rodamiento no está al fondo |
-| El eslabón 2 tiene juego al girarlo | La correa del codo o el M5x90 están flojos, o el hexágono de P16 queda ancho: cambia `FIT` y repite P16 |
-| Un eje gira duro | El rodamiento entró torcido, el eje es grueso o el plástico toca los dos aros. Afloja el M5 o los cuatro M3: si entonces gira libre, falta sitio para la junta: rebaja 0,2 mm el borde de P17 o de P16 con lija sobre una mesa plana |
+| El eslabón 1 tiene juego a lo largo del eje | Falta una junta tórica, la de P07 o la de P21, o un rodamiento no está al fondo |
+| El eslabón 2 tiene juego al girarlo | La correa del codo o el M5x100 están flojos, o el hexágono de P16 queda ancho: cambia `FIT` y repite P16 |
+| Un eje gira duro | El rodamiento entró torcido, el eje es grueso o el plástico toca los dos aros. Afloja su tope (P17, P21 o P22): si entonces gira libre, falta sitio para la junta. Rebaja 0,2 mm la cara de ese tope, o el borde de P17, con lija sobre una mesa plana |
 | Un eje se mueve a lo largo más de 0,2 mm | Falta la junta tórica o le sobra sitio: pon otra junta o un aro fino de papel debajo |
 | El motor mueve el eslabón a saltos | Correa floja o un tornillo de polea suelto |
 | Una raya de pintura se ha partido | Ese tornillo está flojo. Apriétalo con fijador y repite los ceros |

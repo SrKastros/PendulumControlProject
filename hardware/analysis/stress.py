@@ -72,12 +72,12 @@ xc = p.BELT_X[1]
 ins = P.QUILL_SCREWS
 rim_side = both(lambda x: abs(x[0] - xc) < 3.0, lambda x: rr(x) > 36, lambda x: x[1] * -math.sin(A) + x[2] * -math.cos(A) < -5)
 study("P05", P.p05_quill, (1, 0, 0), (4.0, 2.9),
-      [(cyl(17.485, x0=p.B_FRONT, x1=p.B_FRONT + 5), (1, 2)), (cyl(17.485, x0=-40, x1=-35), (1, 2)), (plane(0, p.TUBE_END), (0,)),
+      [(cyl(17.485, x0=p.B_FRONT, x1=p.B_FRONT + 5), (1, 2)), (cyl(17.485, x0=p.B_MID, x1=p.B_MID + 5), (1, 2)), (both(plane(0, p.BELT_X[1] - 5), lambda x: rr(x) < 17.6), (0,)),
        (any_of(*[cyl(2.1, y, z, x0=-3) for y, z in ins]), (1, 2))],
       [("belt tension and 5 A", "constant", [(rim_side, (0, -math.sin(A) * 2 * T_SET, -math.cos(A) * 2 * T_SET), (0, 0, 0)), (both(lambda x: abs(x[0] - xc) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))]),
        (f"hand, {HAND:.0f} N sideways at the tip", "rare", [(any_of(*[cyl(2.1, y, z, x0=-3) for y, z in ins if z > 0]), (2 * PULL, 0, 0), (0, 0, 0)),
                                                               (both(plane(0, p.QUILL_END), lambda x: x[2] < -11), (-2 * PULL + HAND, 0, 0), (0, 0, 0))])],
-      refine=[(-55, -38, -23, 23, -23, 23, 2.6), (-6, 6, -18, 18, -18, 18, 1.9)])
+      refine=[(-56, -32, -31, 31, -31, 31, 2.6), (-6, 6, -18, 18, -18, 18, 1.9)])
 
 # --- link 1: case alone, then case and lid as one piece ----------------------------------------------------------------
 heads = any_of(*[both(plane(0, p.PAD_TOP - 1.9), lambda x, y=y, z=z: rr(x, y, z) < 3.3) for y, z in ins], both(plane(0, p.QUILL_END), lambda x: rr(x) < 17.6))      # the screws keep the joint closed
@@ -93,14 +93,20 @@ def link1_bonded():
     return P.p07_link1().fuse(P.p08_lid()).solids()[0]
 
 
+Q_REAR, Q_FRONT = p.B_REAR + 2, p.B_LID + 2
+LID_PULL = 2 * T_ELBOW * (p.X_ELBOW - Q_REAR) / (Q_FRONT - Q_REAR)        # the front end of the inner shaft hangs in the lid
+lid_seat = cyl((p.B6702[1] + p.FIT) / 2, x0=p.B_LID, x1=p.B_LID + 4)
 link1_cases = [("belt tension", "constant", [(rear_seat, (0, 0, 2 * T_ELBOW * near), (0, 0, 0)), (front_seat, (0, 0, 2 * T_ELBOW * (1 - near)), (0, 0, 0))]),
                (f"hand, {HAND:.0f} N sideways at the tip, arm straight", "rare", [(shoulder, (HAND, 0, 0), (0, 0, 0)), (rear_seat, (0, 0, -pair), (0, 0, 0)), (front_seat, (0, 0, pair), (0, 0, 0))]),
                (f"hand, {HAND:.0f} N sideways at the tip, elbow at 90 degrees", "rare", [(shoulder, (HAND, 0, 0), (0, 0, 0)), (rear_seat, (0, pair, 0), (0, 0, 0)), (front_seat, (0, -pair, 0), (0, 0, 0))]),
                (f"hand, {HAND:.0f} N in the plane of the arm", "rare", [(front_seat, (0, HAND, 0), (0, 0, 0))])]
 # finer at the foot of the post and at the foot of the side walls
-LINK1 = [(3, 13, -19, 19, -159, -120, 1.8), (3, 12, -21, 21, -21, 21, 1.9), (6, 13, 20, 28, -12, 6, 1.3), (6, 13, -28, -20, -12, 6, 1.3)]
+LINK1 = [(3, 13, -19, 19, -159, -120, 1.8), (3, 12, -24, 24, -24, 24, 1.8), (6, 13, 20, 28, -12, 6, 1.3), (6, 13, -28, -20, -12, 6, 1.3)]
 study("P07", P.p07_link1, (1, 0, 0), (4.0, 2.9), [(heads, ALL)], link1_cases, refine=LINK1)
-study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], link1_cases, refine=LINK1)
+both_cases = [(link1_cases[0][0], "constant", [*link1_cases[0][2], (lid_seat, (0, 0, -LID_PULL), (0, 0, 0))]), *link1_cases[1:]]
+study("P07+P08", link1_bonded, (1, 0, 0), (4.2, 3.1), [(heads, ALL)], both_cases, refine=LINK1)
+study("P08", P.p08_lid, (-1, 0, 0), (2.4, 1.7), [(any_of(*[cyl(p.D3 / 2, y, z) for y, z in P.LID_SCREWS]), ALL), (both(plane(0, p.LID0), lambda x: x[2] > 0, lambda x: rr(x) > 25.4), (0,))],
+      [("belt tension; four screws, and the rim leans on the case", "constant", [(lid_seat, (0, 0, -LID_PULL), (0, 0, 0))])])
 
 # --- link 2 -------------------------------------------------------------------------------------------------------------------
 e, tip = -p.L1, -p.L1 - p.L2
@@ -117,7 +123,7 @@ study("P09", P.p09_link2, (-1, 0, 0), (3.2, 2.3), [(rings, ALL)],
       [(f"hand, {HAND:.0f} N sideways at the tip", "rare", [(tip_side, (HAND, 0, 0), (0, 0, 0))]),
        (f"hand, {HAND:.0f} N across the tip in the plane", "rare", [(tip_side, (0, HAND, 0), (0, 0, 0))]),
        ("belt tension and 5 A, link blocked at the tip", "constant", [(tip_side, (0, TORQUE * 1e3 / p.L2, 0), (0, 0, 0)), (teeth(e), (0, 0, 2 * T_ELBOW), (TORQUE * 1e3, 0, 0))])],
-      refine=[(24, 34, -20, 20, -172, -155, 1.4), (24, 32, -8, 8, -231, -223, .8)])
+      refine=[(27.7, 37.7, -20, 20, -172, -155, 1.4), (27.7, 35.7, -8, 8, -231, -223, .8)])
 
 # --- motor pulley and 120-tooth pulley of motor 2 ---------------------------------------------------------------------------
 f0, c0 = p.MOTOR["face"], p.MOTOR["face"] + 10.7
@@ -126,14 +132,26 @@ study("P04", P.p04_motor_pulley, (1, 0, 0), (1.6, 1.15), [(plane(0, f0), ALL)],
                                              (both(lambda x: abs(x[0] - c0) < 3, lambda x: rr(x) > 8.4), (0, 0, 0), (TORQUE * 1e3 / p.RATIO, 0, 0))])])
 x2 = p.BELT_X[2]
 jr = p.B6702[0] / 2 - p.JOURNAL / 2
+sides = both(lambda x: (x[0] > p.INNER["step"] + 1.6) & (x[0] < p.INNER["end"] - .1), lambda x: (rr(x) > 6.1) & (rr(x) < 7.3))      # of the hexagon
 study("P06", P.p06_inner_shaft, (1, 0, 0), (4.0, 2.9),
-      [(any_of(cyl(jr, x0=-55, x1=-51), cyl(jr, x0=1, x1=5)), (1, 2)), (both(plane(0, p.BELT_X[1] - 5), lambda x: rr(x) < 8.3), (0,))],
-      [("both belts and 5 A", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] < -5), (0, 0, -2 * T_SET), (0, 0, 0)),
-                                           (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0)),
-                                           (both(lambda x: x[0] > p.INNER["step"] + .2, lambda x: rr(x) > 6), (0, 0, -2 * T_ELBOW), (TORQUE * 1e3, 2 * T_ELBOW * (p.X_ELBOW - 11.2), 0))])],
-      refine=[(-69, -48, -13, 13, -13, 13, 1.5), (0, 15, -8, 8, -8, 8, 1.1)])
-study("P16", P.p16_pulley60, (-1, 0, 0), (2.2, 1.6), [(both(lambda x: (x[0] > p.INNER["step"] + .4) & (x[0] < p.INNER["end"] - .05), lambda x: (rr(x) > 6.1) & (rr(x) < 7.3)), ALL)],
+      [(cyl(jr, x0=p.B_REAR, x1=p.B_REAR + 4), (1, 2)), (sides, (1, 2)), (both(plane(0, x2 - 5), lambda x: rr(x) < 8), (0,))],
+      [("belt of motor 2 and 5 A", "constant", [(both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36, lambda x: x[2] < -5), (0, 0, -2 * T_SET), (0, 0, 0)),
+                                           (both(lambda x: abs(x[0] - x2) < 3, lambda x: rr(x) > 36), (0, 0, 0), (TORQUE * 1e3, 0, 0))])],
+      refine=[(-76, -58, -19, 19, -19, 19, 1.8), (2, 13, -8, 8, -8, 8, 1.1)])
+study("P16", P.p16_pulley60, (-1, 0, 0), (2.0, 1.4), [(sides, ALL), (cyl(jr, x0=p.B_LID, x1=p.PUL1), (1, 2))],
       [("belt tension and 5 A", "constant", [(both(teeth(0), lambda x: x[2] > 0), (0, 0, -2 * T_ELBOW), (0, 0, 0)), (teeth(0), (0, 0, 0), (TORQUE * 1e3, 0, 0))])])
+
+# --- benches: four screws hold the plate, the bearing pulls at the boss -------------------------------------------------------------
+couple = HAND * (p.L1 + p.L2) / (p.B_FRONT - p.B_MID)              # share of the central bearing when somebody pulls at the tip
+for i, name, r_, x0, b_ in ((1, "P18", (p.B6707[1] + p.FIT) / 2, p.B_MID, 5), (2, "P19", (p.B6702[1] + p.FIT) / 2, p.B_REAR, 4)):
+    seat, s_ = cyl(r_, x0=x0, x1=x0 + b_), -1 if i == 1 else 1
+    F = 2 * T_SET + FE
+    lip = both(plane(0, x0 + b_), lambda x, r_=r_: rr(x) < r_ + .1)
+    cases = [("belt tension and 5 A", "constant", [(seat, (0, s_ * F * math.sin(A), -F * math.cos(A)), (0, 0, 0))]),
+             ("somebody pulls the shaft out with 100 N", "rare", [(lip, (100.0, 0, 0), (0, 0, 0))])]
+    if i == 1:
+        cases += [(f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(seat, (0, 0, -couple), (0, 0, 0))]), (f"hand, {HAND:.0f} N forward at the tip, arm level", "rare", [(seat, (0, -couple, 0), (0, 0, 0))])]
+    study(name, (P.p18_central_bench, P.p19_rear_bench)[i - 1], (1, 0, 0), (3.4, 2.4), [(any_of(*[cyl(p.D4 / 2, y, z) for y, z in P.BENCH_SCREWS[i]]), ALL)], cases)
 # --- cradle: the belt pulls the motor 32 mm in front of the plate -----------------------------------------------------------------
 a, b = P.CRADLE_SCREW
 arm = p.MOTOR["face"] + 10.7
@@ -146,8 +164,7 @@ study("P03", P.p03_cradle, (0, 1, 0), (3.6, 2.6),
 # --- tower ------------------------------------------------------------------------------------------------------------------------------
 feet = any_of(*[zcyl(p.INSERT4 / 2, x, y, z0=p.DECK_Z, z1=p.DECK_Z + 9) for x, y in P.TOWER_SCREWS])
 fs = both(lambda x: abs(rr(x) - (22 + p.FIT / 2)) < .1, lambda x: x[0] > p.B_FRONT)
-bs = both(lambda x: abs(rr(x) - (22 + p.FIT / 2)) < .1, lambda x: x[0] < p.TUBE_END + 5)
-couple = HAND * (p.L1 + p.L2 + 0) / (p.B_FRONT + 2 - p.TUBE_END - 2)
+bs = {i: any_of(*[cyl(p.INSERT4 / 2, y, z, x1=p.BENCH[i] + 11) for y, z in P.BENCH_SCREWS[i]]) for i in (1, 2)}      # inserts of the posts that carry the benches
 
 
 def pad(i):
@@ -167,13 +184,13 @@ def pad_loads():
         o, face = T.position, -p.PLATE - p.PAD[i]
         edge = both(plane(0, face), lambda x, o=o, up=up, s=s: (abs((x[1] - o.Y) * up[1] + (x[2] - o.Z) * up[2] + 16.5) < 2.6)
                     & (abs((x[1] - o.Y) * up[2] - (x[2] - o.Z) * up[1]) < 18.1))
-        out += [(pad(i), tuple(up * F + np.array([-N, 0, 0])), (0, 0, 0)), (edge, (N, 0, 0), (0, 0, 0)), (bs, tuple(-up * F * .9), (0, 0, 0))]
+        out += [(pad(i), tuple(up * F + np.array([-N, 0, 0])), (0, 0, 0)), (edge, (N, 0, 0), (0, 0, 0)), (bs[i], tuple(-up * F * .95), (0, 0, 0))]
     return out
 
 
 study("P01", P.p01_tower, (1, 0, 0), (7.0, 5.0), [(feet, ALL)],
       [("belt tension and 5 A, both motors", "constant", pad_loads()),
-       (f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(fs, (HAND, 0, couple), (0, 0, 0)), (bs, (0, 0, -couple), (0, 0, 0))]),
+       (f"hand, {HAND:.0f} N forward at the tip, arm up", "rare", [(fs, (HAND, 0, couple), (0, 0, 0)), (bs[1], (0, 0, -couple), (0, 0, 0))]),
        (f"hand, {HAND:.0f} N to the side at the shoulder", "rare", [(fs, (0, HAND, 0), (TORQUE * 1e3, 0, 0))])],
       refine=[(-14, 1, -34, 34, -34, 34, 4.0), (-14, 0, 40, 68, -105, -70, 1.8), (-14, 0, -68, -40, -105, -70, 1.8), (-14, -3, -12, 12, 20, 33, 1.8)])
 
@@ -204,7 +221,7 @@ study("P11", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(bolts, ALL)],
               (-216, -208, -33, -20, -249, -240, 1.2), (-170, -150, -98, -66, -249, -241, 1.6), (-170, -150, 70, 90, -250, -244, 1.6)])
 
 # the robot stands on the legs of its feet, so each rail twists: its outer edge presses on the floor and its screws pull
-WEIGHT = 41.0                                                    # N, the whole robot with solid prints
+WEIGHT = 42.5                                                    # N, the whole robot with solid prints
 wall = any_of(cone[0], cone[1], cone[2], cone[3])
 rim_top = both(top, lambda x: (x[0] > -5) | (x[0] < -211) | (abs(x[1]) > 103))
 

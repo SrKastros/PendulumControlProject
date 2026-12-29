@@ -24,10 +24,10 @@ drawn from datasheets and sellers' drawings. The clone of the ODrive may differ 
 | | Link 1 | Link 2 |
 | --- | --- | --- |
 | Length | 139.7 mm, shoulder to elbow | 110 mm, elbow to tip |
-| Mass with its shafts, pulleys and bearings | 236 g | 61 g |
-| Centre of mass from its joint | 47.0 mm | 16.4 mm |
+| Mass with its shafts, pulleys and bearings | 248 g | 64 g |
+| Centre of mass from its joint | 47.4 mm | 15.7 mm |
 
-Holding link 1 level takes 0.193 N·m of the 0.40 N·m that a motor gives.
+Holding link 1 level takes 0.203 N·m of the 0.40 N·m that a motor gives.
 
 ## Change something
 
@@ -45,6 +45,7 @@ Holding link 1 level takes 0.193 N·m of the 0.40 N·m that a motor gives.
    | --- | --- | --- |
    | Do any two bodies overlap? | `python cad/check_static.py 0 1` | 5 min |
    | Does anything touch while both links turn? | `python cad/check_motion.py 0 1` | 7 min |
+   | How much air is there between moving parts? | `python cad/check_gaps.py 0 1` | 3 min |
    | Does every screw reach, and not too far? | `python cad/check_screws.py` | 1 min |
    | Can every part get to its place? | `python cad/check_assembly.py` | 2 min |
    | Parts list and cables against the model | `python cad/lists.py` | 1 min |
@@ -55,7 +56,7 @@ Holding link 1 level takes 0.193 N·m of the 0.40 N·m that a motor gives.
    | Summary of the stresses | `python analysis/report.py` | 1 s |
    | Printable files | `python cad/export.py OUT` | 1 min |
 
-   A check prints every problem it finds. `check_static.py K N` and `check_motion.py K N` do only part K of N, so several can
+   A check prints every problem it finds. `check_static.py K N`, `check_motion.py K N` and `check_gaps.py K N` do only part K of N, so several can
    run side by side.
 
 4. Train the network again with `./build/train_policy`, and run the tests of the program.

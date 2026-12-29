@@ -4,18 +4,18 @@
   "gravity": 9.80665,
   "gear_ratio": 3.75,
   "upper": {
-    "mass": 0.23559865836092603,
-    "joint_to_com": 0.046962570471039175,
-    "inertia_about_com": 0.0008414792686234683,
+    "mass": 0.24830841415326485,
+    "joint_to_com": 0.0473876758706538,
+    "inertia_about_com": 0.0009009476736434768,
     "drive_inertia": 0.00023409778625611697,
     "friction_viscous": 0.00014062500000000002,
     "friction_coulomb": 0.01875
   },
   "lower": {
-    "mass": 0.06127163301576177,
-    "joint_to_com": 0.016423928310502618,
-    "inertia_about_com": 7.309595494225288e-05,
-    "drive_inertia": 0.0002619583026658713,
+    "mass": 0.06418785428865324,
+    "joint_to_com": 0.015748183156206155,
+    "inertia_about_com": 7.484318453250625e-05,
+    "drive_inertia": 0.00026214700256038117,
     "friction_viscous": 0.00014062500000000002,
     "friction_coulomb": 0.01875
   },

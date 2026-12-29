@@ -69,8 +69,8 @@ From `hardware/generated/plant_parameters.json`, computed from the 3D model:
 
 | Quantity | Value |
 | --- | --- |
-| $`J_1, J_2, h`$ | 2.79, 0.352 and 0.141 g·m² |
-| $`G_1, G_2`$ | 0.193 and 0.0099 N·m |
+| $`J_1, J_2, h`$ | 2.95, 0.353 and 0.141 g·m² |
+| $`G_1, G_2`$ | 0.203 and 0.0099 N·m |
 | Torque limit at each link | 0.40 N·m, which is 5 A |
 | Dry friction, estimated | 0.019 N·m at each link |
 
@@ -141,7 +141,7 @@ v(e, p) = \tfrac12 S\left(g(e, p) - g(-e, p)\right),
 ```
 
 so without an error it adds exactly nothing. `train_policy` asks the MPC what it would do for 120,000 random errors at random
-poses, and fits the network to the answers with Adam. Its error on new examples is 0.06 and 0.02 N·m for the two motors. The errors
+poses, and fits the network to the answers with Adam. Its error on new examples is 0.05 and 0.02 N·m for the two motors. The errors
 used in training go far beyond those seen in motion.
 
 ## Results
@@ -150,9 +150,9 @@ used in training go far beyond those seen in motion.
 
 | Controller | Largest error, link 1 / link 2 | With 20 % more mass and friction |
 | --- | --- | --- |
-| `pid` | 0.30° / 0.28° | 0.72° / 0.46° |
-| `mpc` | 0.35° / 0.37° | 0.73° / 0.74° |
-| `neural` | 0.36° / 0.37° | 0.73° / 0.72° |
+| `pid` | 0.30° / 0.28° | 0.73° / 0.46° |
+| `mpc` | 0.36° / 0.38° | 0.73° / 0.70° |
+| `neural` | 0.35° / 0.39° | 0.72° / 0.71° |
 
 `./build/pendulum_mujoco` repeats this on a MuJoCo model of the same masses. The accelerations differ by less than 1 % and the motion by
 less than 0.2°.

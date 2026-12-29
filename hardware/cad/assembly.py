@@ -137,7 +137,16 @@ def build_tower():
     for y, z in P.COVER_SCREWS:
         screw(3, 10, (p.TOWER_X - 3, y, z), (1, 0, 0), "base", "rear cover to tower", "M3 insert in P01", "csk")
     add("B18.1", "Bearing 6707, front", "base", P.bearing(p.B6707, p.B_FRONT), "steel", "alu", mass=16, basis="typical list value")
-    add("B18.2", "Bearing 6707, rear", "base", P.bearing(p.B6707, p.TUBE_END), "steel", "alu", mass=16, basis="typical list value")
+    add("B18.2", "Bearing 6707, central bench", "base", P.bearing(p.B6707, p.B_MID), "steel", "alu", mass=16, basis="typical list value")
+    add("P18", "Central bench", "base", P.p18_central_bench(), "petg", "accent")
+    add("P19", "Rear bench", "base", P.p19_rear_bench(), "petg", "accent")
+    for i, name in ((1, "central"), (2, "rear")):
+        for y, z in P.BENCH_SCREWS[i]:
+            screw(4, 16, (p.BENCH[i] - p.BENCH_T, y, z), (1, 0, 0), "base", f"{name} bench to tower", "M4 insert in P01", "cap", washer=True)
+    add("B07.1", "Bearing 6702, rear bench", "base", P.bearing(p.B6702, p.B_REAR), "steel", "alu", mass=4, basis="estimate")
+    add("P20", "Bearing keeper", "base", P.p20_bearing_keeper(), "petg", "petg")
+    for y, z in P.KEEP_SCREWS:
+        screw(3, 8, (p.BENCH[2] - p.BENCH_T - p.KEEP["t"], y, z), (1, 0, 0), "base", "bearing keeper to rear bench", "M3 insert in P19", "csk")
     for i in (1, 2):
         T = motor_loc(i)
         add(f"P03.{i}", f"Cradle of motor {i}", "base", T * P.p03_cradle(), "petg", "petg")
@@ -165,28 +174,31 @@ def build_tower():
 
 def build_arm():
     E = Pos(0, 0, -p.L1)
-    b = p.B6702[2]
     # link 1
     add("P05", "Hollow shaft of link 1 with 120-tooth pulley", "link1", P.p05_quill(), "petg", "accent")
     add("B06.1", "O-ring 35x1, shoulder", "link1", P.oring(35, p.B_FRONT + p.B6707[2]), "rubber", "rubber")
+    add("P21", "Stop ring of the hollow shaft", "link1", P.p21_hollow_stop(), "petg", "petg")
+    add("B06.4", "O-ring 35x1, central bearing", "link1", P.oring(35, p.B_MID - p.ORING_LONG, p.ORING_LONG), "rubber", "rubber")
+    for y, z in P.QUILL_SCREWS:
+        screw(3, 8, (p.B_MID - p.ORING_LONG - p.STOP1["t"] + 1.9, y, z), (1, 0, 0), "link1", "stop ring to hollow shaft", "M3 insert in P05", "button")
     add("P07", "Case of link 1 with the elbow post", "link1", P.p07_link1(), "petg", "petg")
     for y, z in P.QUILL_SCREWS:
         screw(3, 10, (p.PAD_TOP - 1.9, y, z), (-1, 0, 0), "link1", "link 1 to its hollow shaft", "M3 insert in P05", "button")
     add("P08", "Lid of link 1", "link1", P.p08_lid(), "petg", "accent")
     for y, z in P.LID_SCREWS:
         screw(3, 10, (p.LID1, y, z), (-1, 0, 0), "link1", "lid to case of link 1", "M3 insert in P07", "csk")
-    rear = p.BELT_X[1] - 5.0
-    add("B07.1", "Bearing 6702, rear of the inner shaft", "link1", P.bearing(p.B6702, rear), "steel", "alu", mass=4, basis="estimate")
-    add("B07.2", "Bearing 6702, front of the inner shaft", "link1", P.bearing(p.B6702, p.QUILL_END - b), "steel", "alu", mass=4, basis="estimate")
+    add("B07.2", "Bearing 6702, lid of link 1", "link1", P.bearing(p.B6702, p.B_LID), "steel", "alu", mass=4, basis="estimate")
     # inner shaft
-    x = p.BELT_X[2] - 5.0
     add("P06", "Inner shaft with 120-tooth pulley", "inner", P.p06_inner_shaft(), "petg", "accent")
     add("P16", "60-tooth pulley of the inner shaft", "inner", P.p16_pulley60(), "petg", "accent")
-    add("B06.2", "O-ring 15x1, inner shaft", "inner", P.oring(15, p.QUILL_END), "rubber", "rubber")
+    x = p.B_REAR - p.ORING_GAP
+    add("B06.2", "O-ring 15x1, inner shaft", "inner", P.oring(15, x), "rubber", "rubber")
+    add("P22", "Stop cap of the inner shaft", "inner", P.p22_inner_stop(), "petg", "petg")
+    x -= p.STOP2["t"]
     od, t = p.WASHER5
-    add("B08", "Large washer M5x15x1.2, inner shaft", "inner", ring(5.3, od, p.PULLEY_WEB, p.PULLEY_WEB + t), "steel", "steel")
-    screw(5, 90, (p.PULLEY_WEB + t, 0, 0), (-1, 0, 0), "inner", "through the inner shaft", "M5 lock nut", "cap")
-    nut(5, "through the inner shaft", "inner", (x + p.NUT5["h"], 0, 0), (-1, 0, 0), corner=(0, 0, 1))
+    add("B08", "Large washer M5x15x1.2, under the lock nut", "inner", ring(5.3, od, x - t, x), "steel", "steel")
+    nut(5, "through the inner shaft", "inner", (x - t, 0, 0), (-1, 0, 0), corner=(0, 0, 1))
+    screw(5, 100, (p.NOSE["web"], 0, 0), (-1, 0, 0), "inner", "through the inner shaft", "M5 lock nut", "cap", washer=p.WASHER5S[1])
     # elbow
     add("B12", "Belt 400 mm GT2 of the elbow", "link1", P.elbow_belt(), "rubber", "belt")
     build_idler()
@@ -204,9 +216,10 @@ def build_idler():
     y, z, floor = p.idler_place(), P.IDLER_Z, p.TUB0 + p.TUB_FLOOR
     T = Pos(0, y, z)
     add("B16", "Round spacer M3x6 of the idler", "link1", T * ring(3.2, 6, floor, floor + 6), "alu", "alu")
-    add("B15", "Shim 3x6x0.5 of the idler", "link1", T * ring(3, 6, floor + 6, floor + 6.5), "steel", "steel")
-    add("B14", "Bearing 623, idler of the elbow belt", "link1", T * P.bearing((3.0, p.IDLER["d"], p.IDLER["w"]), floor + 6.5), "steel", "alu", mass=1.6, basis="typical list value")
-    screw(3, 16, (floor + 10.5, y, z), (-1, 0, 0), "link1", "idler of the elbow belt", "M3 nut", "button")
+    for n in (0, 1):
+        add(f"B15.{n + 1}", "Shim 3x6x0.5 of the idler", "link1", T * ring(3, 6, floor + 6 + n / 2, floor + 6.5 + n / 2), "steel", "steel")
+    add("B14", "Bearing 623, idler of the elbow belt", "link1", T * P.bearing((3.0, p.IDLER["d"], p.IDLER["w"]), floor + 7), "steel", "alu", mass=1.6, basis="typical list value")
+    screw(3, 16, (floor + 11, y, z), (-1, 0, 0), "link1", "idler of the elbow belt", "M3 nut", "button")
     nut(3, "idler of the elbow belt", "link1", (p.TUB0 + 2.2, y, z), (-1, 0, 0), corner=(0, 1, 0))
 
 

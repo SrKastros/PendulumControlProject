@@ -6,7 +6,7 @@ import math
 from functools import lru_cache
 from build123d import (Axis, Box, Circle, Cone, Cylinder, Face, GridLocations, Location, Locations, Mode, Plane, Polygon,
                        PolarLocations, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, SlotCenterToCenter, Solid,
-                       Vector, Wire, chamfer, extrude, fillet, make_face)
+                       Vector, Wire, chamfer, extrude, fillet, make_face, revolve)
 import params as p
 
 X = Axis.X
@@ -144,9 +144,9 @@ def rim60():
     return conex(40, 37.2, p.PUL0 + .3, p.PUL0 + 1.7) + cx(40, p.PUL0, p.PUL0 + .31) + rim(60, p.PUL0 + 1.6, p.PUL1 - 1.4) + cx(40, p.PUL1 - 1.5, p.PUL1)
 
 
-def oring(d, x0):
+def oring(d, x0, gap=p.ORING_GAP):
     """O-ring drawn as the flat ring to which its gap presses it."""
-    return ring(d, d + math.pi / 2 * p.ORING ** 2 / p.ORING_GAP, x0, x0 + p.ORING_GAP)
+    return ring(d, d + math.pi / 2 * p.ORING ** 2 / gap, x0, x0 + gap)
 
 
 def motor_stator():
@@ -182,7 +182,9 @@ def encoder_board(x_chip):
 # --- printed: tower -------------------------------------------------------------------------------------------------
 CRADLE_SCREW = (12.0, -41.0)                  # +/- y and z of the two M4 in the motor frame
 TOWER_SCREWS = [(-13.0, 57.0), (-13.0, -57.0), (-71.0, 57.0), (-71.0, -57.0)]
-COVER_SCREWS = [(58.5, 27.0), (-58.5, 27.0), (57.0, -152.0), (-57.0, -152.0)]
+COVER_SCREWS = [(44.0, 37.0), (-44.0, 37.0), (57.0, -152.0), (-57.0, -152.0)]
+BENCH_SCREWS = {1: [(59.5, 11.0), (-59.5, 11.0), (59.5, -22.0), (-59.5, -22.0)], 2: [(59.0, 26.0), (-59.0, 26.0), (59.5, -36.0), (-59.5, -36.0)]}
+PIN = (10.0, 2.0)                             # round end of a post that sets the bench: diameter, height
 CABLE_HOLE = (-64.0, -26.0, 18.0)             # x0, x1, half width
 
 
@@ -198,22 +200,30 @@ def p01_tower():
     s = chamfer(s.faces().sort_by(X)[-1].edges(), .8)
     inner = outline(p.TOWER_X - 1, -p.PLATE, p.WALL)
     s -= fillet(inner.faces().sort_by(X)[-1].edges(), 4)     # the pads of the cradles bend the plate where it meets the wall
-    s += cx(p.TUBE_OD, p.TUBE_END, -1) + conex(p.TUBE_OD, 65, -13, -p.PLATE)
+    s += cx(p.HUB[0], p.HUB[1], -1) + conex(p.HUB[0], 65, -13, -p.PLATE) - cx(80, -20, p.HUB[1])
     for i in (1, 2):                                   # pads behind the cradles
         s += motor_loc(i, -p.PLATE) * bx(-1, p.PAD[i], -18, 18, -46.5, -14)
         a, b = (17, 34) if i == 1 else (-34, -17)      # on its outer side the pad runs on into the wall
         s += (motor_loc(i, -p.PLATE) * bx(-1, p.PAD[i], a, b, -46.5, -14)) & outline(p.TOWER_X, 0)
     for x, y in TOWER_SCREWS:                          # foot blocks
         s += bx(x - 7, x + 7, y - 6 if y > 0 else -66, 66 if y > 0 else y + 6, p.DECK_Z, p.DECK_Z + 14)
-    for y, z in COVER_SCREWS:
-        a, b = (y - 5, 66) if y > 0 else (-66, y + 5)
-        s += bx(p.TOWER_X, -3, a, b, z - 5, z + 5) & outline(p.TOWER_X, 0)
+    for y, z in COVER_SCREWS:                          # the upper two hang from the roof, the lower two lean on the walls
+        block = bx(p.TOWER_X, -3, y - 5, y + 5, z - 5, 44) if z > 0 else bx(p.TOWER_X, -3, y - 5 if y > 0 else -66, 66 if y > 0 else y + 5, z - 5, z + 5)
+        s += block & outline(p.TOWER_X, 0)
+    for i, places in BENCH_SCREWS.items():             # posts along the walls that carry the two benches
+        for k, (y, z) in enumerate(places):
+            a, b = (y - 5.5, 66) if y > 0 else (-66, y + 5.5)
+            s += bx(p.BENCH[i], -3, a, b, z - 5.5, z + 5.5) & outline(p.TOWER_X, 0)
+            if k in (0, 3):                            # two opposite ones end in a round pin: they set the bench, the screws only hold it
+                s += cx(p.INSERT4 + 4.4, p.BENCH[i] - PIN[1], p.BENCH[i] + 1, y, z)
     # cuts
     D, b = p.B6707[1:]
-    s -= cx(D - 2 * p.LAND, -60, 5) + cx(D + p.FIT, p.B_FRONT, 5) + cx(D + p.FIT, -60, p.TUBE_END + b)
+    s -= cx(D - 2 * p.LAND, -60, 5) + cx(D + p.FIT, p.B_FRONT, 5)
     for i in (1, 2):
         for sy in (-1, 1):
             s -= motor_loc(i, -p.PLATE) * cx(p.INSERT4, p.PAD[i] - 8.2, p.PAD[i] + 1, sy * CRADLE_SCREW[0], CRADLE_SCREW[1])
+        for y, z in BENCH_SCREWS[i]:
+            s -= cx(p.INSERT4, p.BENCH[i] - 5, p.BENCH[i] + 11, y, z)
     for x, y in TOWER_SCREWS:
         s -= cz(p.INSERT4, p.DECK_Z - 1, p.DECK_Z + 10, x, y)
     for y, z in COVER_SCREWS:
@@ -221,6 +231,68 @@ def p01_tower():
     x0, x1, w = CABLE_HOLE
     s -= bx(x0, x1, -w, w, p.DECK_Z - 1, p.DECK_Z + 8)
     return one(s)
+
+
+def bench(i):
+    """Plate with a boss that carries the bearing in the plane of the belt. Printed on its rear face, boss up."""
+    x1, x0 = p.BENCH[i], p.BENCH[i] - p.BENCH_T
+    ys, zs = zip(*BENCH_SCREWS[i])
+    s = bx(x0, x1, -65, 65, -28, 17) if i == 1 else bx(x0, x1, -65, 65, -33, 32) + bx(x0, x1, 53, 65, -42, 0) + bx(x0, x1, -65, -53, -42, 0)
+    s &= outline(x0 - 1, x1 + 1, p.WALL + .5)
+    if i == 1:
+        s += cx(62, x0, x1)                             # full round about the bearing
+    s = chamfer(s.faces().sort_by(X)[-1].edges(), 1)
+    for y, z in BENCH_SCREWS[i]:
+        s -= cx(p.D4, x0 - 1, x1 + 1, y, z)
+    y, z = BENCH_SCREWS[i][0]
+    s -= cx(PIN[0] + .15, x1 - PIN[1] - .3, x1 + 1, y, z)
+    y, z = BENCH_SCREWS[i][3]
+    s -= slotx(PIN[0] + .15, x1 - PIN[1] - .3, x1 + 1, y - .4, z, y + .4, z)         # long across, so that two pins never fight
+    dims, xb, lip = (p.B6707, p.B_MID, p.LIP) if i == 1 else (p.B6702, p.B_REAR, 1.5)
+    D, b = dims[1:]
+    top = xb + b + lip
+    s += cx(p.BOSS[i], x0 + 1, top) + conex(p.BOSS[i] + 4, p.BOSS[i], x1 - .5, x1 + 1.5)
+    s -= cx(D + p.FIT, x0 - 1, xb + b) + cx(D - 2 * (1.25 if i == 1 else 1.05), x0 - 1, top + 1)
+    if i == 2:                                          # inserts for the ring that keeps the bearing
+        for y, z in KEEP_SCREWS:
+            s -= cx(p.INSERT3, x0 - 1, x1 + 1, y, z)
+    return one(s)
+
+
+def p18_central_bench():
+    return bench(1)
+
+
+def p19_rear_bench():
+    return bench(2)
+
+
+KEEP_SCREWS = [pol(p.KEEP["pcd"] / 2, 90 + 120 * k) for k in range(3)]
+
+
+def p20_bearing_keeper():
+    """Ring behind the rear bearing: its collar presses on the outer ring only, the nut turns freely inside. Printed on its rear face."""
+    k, x = p.KEEP, p.BENCH[2] - p.BENCH_T
+    s = chamfer(cx(k["d"], x - k["t"], x).faces().sort_by(X)[0].edges(), .8) + cx(p.B6702[1] - .1, x - 1, p.B_REAR - .05)
+    s -= cx(k["bore"], x - 9, x + 20)
+    for y, z in KEEP_SCREWS:
+        s -= cx(p.D3, x - 9, x + 1, y, z) + conex(6.8, p.D3, x - k["t"] - .01, x - k["t"] + 1.7, y, z)
+    return one(s)
+
+
+def p21_hollow_stop():
+    """Ring screwed on the rear end of the hollow shaft: the shaft cannot come out forwards. Printed on its rear face."""
+    k, x = p.STOP1, p.B_MID - p.ORING_LONG
+    s = chamfer(cx(k["d"], x - k["t"], x).faces().sort_by(X)[0].edges(), .6) - cx(p.QUILL_BORE + 1.6, x - 9, x + 1)
+    for y, z in QUILL_SCREWS:
+        s -= cx(p.D3, x - 9, x + 1, y, z) + cx(6.4, x - 9, x - k["t"] + 1.9, y, z)
+    return one(s)
+
+
+def p22_inner_stop():
+    """Cap on the rear end of the inner shaft, under a steel washer and a lock nut: it presses on the inner ring only. Printed flat."""
+    x = p.B_REAR - p.ORING_GAP
+    return one(cx(p.STOP2["d"], x - p.STOP2["t"], x) - cx(p.INNER["hole"], x - 9, x + 1))
 
 
 def p02_cover():
@@ -324,52 +396,57 @@ def p12_magnet_cap():
     return one(s)
 
 
-def pulley120(xc, hub):
-    """120-tooth pulley, flat on its rear, with six ribs and a hub of the given diameter."""
-    r, xr = p.pitch_d(120) / 2 - .254, xc - 5.0
+def pulley120(xc, shaft, room, h):
+    """120-tooth pulley round its own bearing: flat on its rear, six ribs in front, and in the rear a round room for the boss of a bench.
+    shaft: radius in the middle; room: radius of the room; h: its depth at both walls. Its ceiling slopes by 45 degrees,
+    so that it prints without supports."""
+    r, xr, wall = p.pitch_d(120) / 2 - .254, xc - 5.0, room + 3.0
     s = cx(79, xr, xc - 3.6) + rim(120, xc - 3.7, xc + 3.4) + conex(2 * r - .1, 79, xc + 3.2, xc + 4.5) + cx(79, xc + 4.5, xc + 5)
-    pocket = cx(2 * r - 7, xr + 3, xc + 9) - cx(hub, xr, xc + 10)
+    pocket = cx(2 * r - 7, xr + 3, xc + 9) - cx(2 * wall, xr, xc + 10)
     for k in range(6):
         pocket -= Rot(60 * k, 0, 0) * bx(xr, xc + 5, -1.3, 1.3, 0, 45)
-    return s - pocket
+    s = s - pocket
+    top = max(h + 3.5, 10.0)
+    s += cx(2 * wall, xr, xr + top) + conex(2 * wall, 2 * shaft, xr + top - .01, xr + top + .62 * (wall - shaft))
+    m = (room - shaft) / 2
+    hole = Polyline((shaft - 1, -1), (room, -1), (room, h), (room - m, h + m), (shaft, h), (shaft - 1, h), close=True)
+    s -= Pos(xr, 0, 0) * Rot(0, 90, 0) * revolve(Plane.XZ * make_face(hole), Axis.Z)
+    return s
 
 
 QUILL_SCREWS = [pol(p.QUILL_PCD / 2, 45 + 90 * k) for k in range(4)]
 
 
 def p05_quill():
-    """Hollow shaft of link 1 with the 120-tooth pulley of motor 1. Printed pulley down, tube up."""
-    xr = p.BELT_X[1] - 5.0                                # rear face
-    d, D, b = p.B6707
-    s = pulley120(p.BELT_X[1], 44) + cx(d + 2 * p.LAND, xr, p.TUBE_END) + cx(d - p.JOURNAL, xr, p.QUILL_END)
-    s -= cx(16.4, xr - 1, 20) + seat(p.B6702, xr + 4, 1) + seat(p.B6702, p.QUILL_END - 4, -1)
+    """Hollow shaft of link 1 with the 120-tooth pulley of motor 1. Printed pulley down, tube up. Both ends carry four inserts."""
+    xr = p.BELT_X[1] - 5.0                                # rear face, level with the pulley
+    d = p.B6707[0]
+    s = pulley120(p.BELT_X[1], d / 2, 27.5, 7.6) + cx(d - p.JOURNAL, xr, p.QUILL_END) + cx(d + 2 * p.LAND, xr + 12, p.B_FRONT)
+    s -= cx(p.QUILL_BORE, xr - 1, 20)
     for y, z in QUILL_SCREWS:
-        s -= cx(p.INSERT3, p.QUILL_END - 9, 20, y, z)
+        s -= cx(p.INSERT3, p.QUILL_END - 9, 20, y, z) + cx(p.INSERT3, xr - 1, xr + 9, y, z)
     return one(s)
 
 
 def p06_inner_shaft():
-    """Inner shaft in one piece with the 120-tooth pulley of motor 2. Printed pulley down, shaft up; an M5 x 90 runs through it."""
-    xc, q, d = p.BELT_X[2], p.INNER, p.B6702[0]
-    xr, xb = xc - 5.0, p.BELT_X[1] - 5.0                  # rear face, rear face of the rear bearing
-    s = pulley120(xc, 30) + cx(q["lip"], xr, xb) + cx(d - p.JOURNAL, xr, xb + 5) + cx(q["body"], xr, 1) + cx(d - p.JOURNAL, 0, q["step"])
-    s += conex(24, q["lip"], xr + 3, xb - .6) + hexagon(q["hex"], 0, q["end"])
-    s -= cx(q["hole"], xr - 1, 50) + hexagon(p.NUT5["af"] + .15, xr - 1, xr + p.NUT5["h"])
-    return one(s)
+    """Inner shaft in one piece with the 120-tooth pulley of motor 2. Printed pulley down, shaft up; an M5 x 100 runs through it."""
+    xc, q, d, b = p.BELT_X[2], p.INNER, p.B6702[0], p.B6702[2]
+    xr = xc - 5.0
+    s = pulley120(xc, q["body"] / 2, 15.0, 6.2) + cx(d - p.JOURNAL, xr, xr + 9) + cx(q["body"], p.B_REAR + b, q["step"]) + hexagon(q["hex"], 0, q["end"])
+    return one(s - cx(q["hole"], xr - 1, 50))
 
 
 def p16_pulley60(skin=0.0):
-    """60-tooth pulley on the hexagon of the inner shaft. Printed on its front, hub up. The print has a skin across the hole of
-    the screw, so that the bottom of the washer's room bridges cleanly; the screw or a 5 mm drill goes through it."""
-    q = p.INNER
-    s = rim60() + cx(21, p.QUILL_END + 1.4, p.PUL0 + 1) + cx(q["lip"], p.QUILL_END + p.ORING_GAP, p.PUL0)
-    s -= cx(p.B6702[0] + .08, 0, q["step"] + .3) + hexagon(q["hex"] + p.FIT, 0, q["end"]) + cx(q["hole"], 0, 40)
-    s -= cx(p.WASHER5[0] + .6, p.PULLEY_WEB, 40)
+    """60-tooth pulley on the hexagon of the inner shaft, with the journal for the bearing in the lid. Printed on its front, hub up.
+    The print has a skin across the hole of the screw, so that the seat of the washer bridges cleanly; the screw goes through it."""
+    q, n, j = p.INNER, p.NOSE, p.B6702[0]
+    s = rim60() + cx(19, q["step"] + 1.5, p.PUL0 + 1)
+    s -= cx(29, 15.4, 40) + conex(26.6, 29, 14.2, 15.41) - cx(j - 1, 10, 40) - conex(j + 4.2, j, 14.2, 16.3)
+    s += cx(j - p.JOURNAL, 13, p.PUL1) + cx(j + 1.8, 13, p.B_LID - .6)
+    s -= hexagon(q["hex"] + p.FIT, 0, q["end"]) + cx(q["hole"], 0, 40) + cx(n["head"], n["web"], 40)
     if skin:
-        s += cx(q["hole"] + 1, p.PULLEY_WEB - skin, p.PULLEY_WEB)
+        s += cx(q["hole"] + 1, n["web"] - skin, n["web"])
     return one(s)
-
-
 
 
 # --- printed: arm -----------------------------------------------------------------------------------------------------------
@@ -390,7 +467,7 @@ def p07_link1():
     s -= fillet(room.faces().sort_by(X)[0].edges(), 6)     # a pull at the elbow bends the walls where they meet the floor
     s += stadium(r0 + 1.2, p.LID0 - 2, p.LID0 + 1.2) - stadium(r0, f1, 40) - cx(2 * p.HEAD2[1] + 3, p.LID0, 40, 0, -p.L1)       # tongue in the lid's groove
     s -= slotx(7, f1, 20, p.IDLER["y0"], IDLER_Z, p.IDLER["y1"], IDLER_Z)                                  # flat seat for the idler's spacer
-    s += cx(35, f1 - 1, p.PAD_TOP) + conex(39.4, 35, f1, f1 + 2.2)      # sloped foot: the pull at the tip bends the floor here
+    s += cx(35, f1 - 1, p.PAD_TOP) + conex(47, 36, f1, f1 + 2.5)      # sloped foot: the pull at the tip bends the floor here
     for y, z in LID_SCREWS:
         s += cx(9, f1 - 1, p.LID0, y, z)
     for y0, y1, z0, z1 in ((-17.5, -9.6, -100, -33), (-6.4, 6.4, -100, -33), (9.6, 17.5, -100, -82), (9.6, 17.5, -58, -33)):       # thinner floor where little load passes
@@ -398,10 +475,11 @@ def p07_link1():
     for y in (-8, 8):                                                                                         # webs between the screw posts
         s += bx(f1 - 1, p.LID0 - 5, y - 1.2, y + 1.2, -104, -28)
     s -= cx(p.B6707[0] + .1, p.TUB0 - 1, p.QUILL_END) + cx(22, 0, 20)
+    s -= ring(p.B6707[0] + 2 * p.LAND + 1.5, 47.5, p.TUB0 - 1, p.TUB0 + .9)                                    # room in front of the ring that stands still
     for y, z in QUILL_SCREWS:
         s -= cx(p.D3, 0, 20, y, z) + cx(6.4, p.PAD_TOP - 1.9, 20, y, z)
     q, d = p.POST, p.B6705[0]                             # the post: its shoulder touches only the inner ring of the rear bearing
-    post = conex(35, q["root"], f1, f1 + 3) + cx(q["root"], f1 - 1, p.EB[0]) + cx(d - p.JOURNAL, f1, q["top"])
+    post = conex(38, q["root"], f1, f1 + 4.2) + cx(q["root"], f1 - 1, p.EB[0]) + cx(d - p.JOURNAL, f1, q["top"])
     post = chamfer(post.faces().sort_by(X)[-1].edges(), .5)
     s += Pos(0, 0, -p.L1) * post
     s -= Pos(0, 0, -p.L1) * (cx(q["bore"], 0, 40) + hexagon(p.NUT5["af"] + .15, 0, q["nut"]))
@@ -413,13 +491,15 @@ def p07_link1():
 
 
 def p08_lid():
-    """Flat front of link 1. It carries nothing, and ends in an arc round the head of link 2. Printed on its outer face."""
-    r1 = p.TUB_IN + p.TUB_W
+    """Front of link 1. Its boss reaches into the front pulley and holds the front end of the inner shaft in a bearing. It ends in an arc
+    round the head of link 2. Printed on its outer face."""
+    r1, D, b = p.TUB_IN + p.TUB_W, *p.B6702[1:]
     s = stadium(r1, p.LID0, p.LID1)
     s = chamfer(s.faces().sort_by(X)[-1].edges(), .8)
     s -= stadium(p.TUB_IN + 1.35, p.LID0 - 1, p.LID0 + 1.4) - stadium(p.TUB_IN - .15, p.LID0 - 2, p.LID0 + 2)
-    s -= cx(2 * p.HEAD2[1] + 2, 0, 50, 0, -p.L1)
-    s -= cx(17, 0, 50)                                   # the screw of the inner shaft shows here and takes its key
+    s -= cx(2 * p.HEAD2[1] + 3, 0, 50, 0, -p.L1)
+    s += cx(26, p.B_LID - .4, p.LID0 + 1) + conex(26, 30, p.LID0 - 1.2, p.LID0 + .8)
+    s -= cx(D + p.FIT, 0, p.B_LID + b) + cx(D - 2.1, 0, 50)                # bearing from behind; the screw behind it takes its key from the front
     a, b = p.IDLER["y0"], p.IDLER["y1"]
     for sy in (-1, 1):                                   # the key reaches the idler through one opening, a tap on the belt goes through the other
         s -= slotx(7, 0, 50, sy * a, IDLER_Z, sy * b, IDLER_Z)
@@ -443,7 +523,7 @@ def p09_link2():
     room = fillet(room.edges().filter_by(X), 3)
     s -= fillet(room.faces().sort_by(X)[-1].edges(), 1.5)
     E = Pos(0, 0, e)
-    s -= E * (cx(50, 0, 28) - cx(43, 0, 28) - bx(0, 40, -40, 40, -40, -8))        # lighter head, solid where the bar meets it
+    s -= E * (cx(50, 0, x1 - 5.5) - cx(43, 0, x1 - 5.5) - bx(0, 40, -40, 40, -40, -8))        # lighter head, solid where the bar meets it
     s += E * (rim60() + cx(40, p.PUL1 - .5, p.X_L2[0] + 1))
     D, b = p.B6705[1:]
     s -= E * (cx(D - 2 * p.LAND, 0, 60) + cx(D + p.FIT, 0, p.EB[0] + b) + cx(D + p.FIT, p.EB[1], 60)) + cx(5.3, 0, 60, 0, tip)

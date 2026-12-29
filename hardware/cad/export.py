@@ -38,6 +38,11 @@ PRINTS = {
     "P15": ("rail_foot_mirrored", partial(P.p14_foot, True), "+z", 2, 40, 5),
     "P16": ("elbow_belt_pulley_60", partial(P.p16_pulley60, .3), "-x", 1, 100, 4),
     "P17": ("elbow_hub_cap", P.p17_elbow_cap, "-x", 1, 100, 4),
+    "P18": ("central_bench", P.p18_central_bench, "+x", 1, 100, 5),
+    "P19": ("rear_bench", P.p19_rear_bench, "+x", 1, 100, 5),
+    "P20": ("bearing_keeper", P.p20_bearing_keeper, "+x", 1, 100, 4),
+    "P21": ("hollow_shaft_stop_ring", P.p21_hollow_stop, "+x", 1, 100, 4),
+    "P22": ("inner_shaft_stop_cap", P.p22_inner_stop, "+x", 1, 100, 4),
 }
 TURN = {"+x": Rot(0, -90, 0), "-x": Rot(0, 90, 0), "+y": Rot(90, 0, 0), "+z": Rot(), "-z": Rot(180, 0, 0)}
 BED = (220.0, 220.0, 250.0)
@@ -98,7 +103,7 @@ def export_assembly(out):
         body.label = f"{item.id} {item.name}"
         body.color = Color(0.66, 0.83, 0.93, 0.3) if item.mat == "pc" else Color(item.color)
         groups.setdefault(item.group, []).append(body)
-    top = Compound(label="Double pendulum, revision J", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
+    top = Compound(label="Double pendulum, revision K", children=[Compound(label=GROUPS[g], children=v) for g, v in groups.items()])
     file = out / "double_pendulum.step"
     export_step(top, str(file))
     print("assembly:", sum(map(len, groups.values())), "bodies,", file.stat().st_size // 10**6, "MB")
