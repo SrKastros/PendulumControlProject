@@ -61,10 +61,10 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P03 cuna del motor | 2 | 6, 100 % | sí | 48 g cada una |
 | P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 6 g cada una |
 | P05 eje hueco con 120 dientes | 1 | 6, 100 % | dentro de la polea | 60 g |
-| P06 polea de 120 dientes | 1 | 6, 100 % | no | 43 g |
+| P06 polea de 120 dientes | 1 | 6, 100 % | no | 42 g |
 | P07 caja del eslabón 1 | 1 | 6, 100 % | bajo el asiento del rodamiento | 113 g |
 | P08 tapa del eslabón 1 | 1 | 6, 100 % | bajo los dos salientes | 38 g |
-| P09 eslabón 2 | 1 | 6, 100 % | no | 31 g |
+| P09 eslabón 2 | 1 | 6, 100 % | no | 36 g |
 | P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 450 g |
 | P11 suelo | 1 | 4, 30 % | no | 230 g |
 | P12 tapa del imán | 2 | 4, 100 % | no; capas de 0,12 mm | 1 g cada una |
@@ -82,8 +82,9 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en el extremo de
    P05, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
    interiores de P01, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
-2. Quita el clip pequeño de los dos ejes y mételos por un rodamiento 688: deben pasar sin golpes. No se corta nada. La
-   ranura del clip se queda vacía.
+2. **Deja puesto el clip pequeño de los dos ejes:** es el tope que da todas las posiciones, así que no hay que medir. Mete
+   cada eje por su extremo largo en un rodamiento 688: debe pasar sin golpes. Prueba a mano un tornillo M4 en el extremo
+   largo del eje de 40 mm. El fabricante dice que los extremos llevan rosca, pero no da la medida: no la fuerces, mídela.
 3. Suelda 320 mm de cable apantallado al encóder 1 y 300 mm al encóder 2, según la tabla del paso 13.
    Suelda los dos hilos del termistor al mismo cable.
 
@@ -94,10 +95,13 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 Hazlo dos veces. Los módulos son iguales.
 
 1. Comprueba el imán: pon otro imán plano encima. Debe hacerlo girar, no solo atraerlo.
-2. Mete el imán a presión en P12 por el lado **sin** labio, hasta que apoye en el labio. Tres nervios pequeños
-   lo sujetan y no necesita pegamento. El labio y la polea lo encierran por los dos lados.
+![El imán va entre los nervios de la polea y el labio de su tapa](../media/build/magnet_es.jpg)
+
+2. Fija el imán. Límpialo con alcohol, pon una gota **muy pequeña** de epoxi de dos componentes en la pared del hueco de
+   P12 y mete el imán a presión por el lado **sin** labio, hasta que apoye en el labio. Sobresale 0,1 mm por detrás. Limpia
+   lo que rebose y deja limpio el frente del labio. Sigue con el punto 3 con el epoxi fresco y después déjalo curar.
 3. Pon P04 en la campana y P12 sobre P04, con el lado del labio hacia fuera. Los mismos 4 x M3x20 avellanados
-   sujetan las dos piezas. Aprieta en cruz, a mano. Gira el motor: ninguna debe bailar a la vista.
+   sujetan las dos piezas, y tres nervios pequeños en el extremo de P04 aprietan el imán contra su labio. Aprieta en cruz, a mano. Gira el motor: ninguna debe bailar a la vista.
 4. **Pon ahora una correa de 300 mm en la polea.** Después no cabe entre la polea y el encóder.
 5. Mete el motor en la cuna de lado, entre la placa y el brazo del encóder, con los cables en la muesca.
    Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
@@ -112,7 +116,8 @@ Hazlo dos veces. Los módulos son iguales.
 
 **Comprueba:** alrededor de 1,1 mm de aire entre el chip y la tapa (de 0,8 a 1,6 mm vale; una tarjeta de banco
 pasa, tres juntas no). La placa no se mueve al empujarla con un dedo. La campana gira libre. Ningún tornillo toca el
-cobre: más de 1 megaohmio entre cualquier fase y los tornillos.
+cobre: más de 1 megaohmio entre cualquier fase y los tornillos. **Imán:** con el epoxi curado, y antes de poner la placa,
+sujeta el motor y gira otro imán delante de la tapa. El imán de la tapa no debe moverse.
 
 ## 6. Torre y eje hueco
 
@@ -144,10 +149,11 @@ vuelta del eje hueco son 3,75 del motor.
 
 ![Eje interior](../media/build/s04_shaft_es.jpg)
 
-1. Mete el eje de 112 mm en P06, cara plana con cara plana, con el extremo de la ranura hacia atrás. Asoma 1 mm del cubo.
+1. Mete el eje de 112 mm en P06 por el lado del cubo, cara plana con cara plana, **hasta que su clip apoye en el fondo del
+   hueco**. Ese es su sitio. Asoma 1 mm del cubo.
    Aprieta M3x20 con su tuerca hasta que nada se mueva. Las caras planas llevan la fuerza de giro; el tornillo solo quita
    el juego. Pon una arandela de 1 mm.
-2. Pasa el eje por el eje hueco desde atrás.
+2. Pasa el eje por el eje hueco desde atrás, hasta que P06 y su arandela toquen el rodamiento.
 
 ![Motor 2](../media/build/s05_motor2_es.jpg)
 
@@ -170,9 +176,10 @@ vuelta del eje hueco son 3,75 del motor.
 
 ![Poleas y correa](../media/build/s07_pulleys_es.jpg)
 
-4. Pon la arandela de 0,5 mm en el eje largo y una de 1 mm sobre el rodamiento inferior.
-5. Pon la correa de 400 mm en las dos poleas de 60 dientes, mete el eje corto en una de ellas y baja todo
-   junto, doblando la correa para pasar el tensor. Los cubos miran al frente.
+4. Pon la arandela de 0,5 mm en el eje largo. El rodamiento inferior no lleva arandela: su lugar lo ocupa el clip del eje corto.
+5. Mete el eje corto en una polea de 60 dientes por el lado de los dientes, **hasta que su clip toque la polea**. Pon la
+   correa de 400 mm en las dos poleas y baja todo junto, doblando la correa para pasar el tensor. Los cubos miran al
+   frente. La polea de arriba apoya en su arandela, la de abajo en el clip y el clip en el rodamiento.
 6. Gira cada polea hasta que un prisionero quede sobre una **cara plana** del eje y apriétalo: así la polea no puede girar
    aunque el tornillo pierda agarre. Después aprieta el segundo. Se llega por los agujeros de 3,4 mm de los extremos de la caja.
    Usa fijador de roscas en el metal, nunca en el plástico. Las dos poleas deben quedar a la misma altura.
@@ -190,11 +197,17 @@ vuelta del eje hueco son 3,75 del motor.
 
 ![Eslabón 2](../media/build/s09_link2_es.jpg)
 
-1. Deja colgar el brazo. Mete P09 en el eje de 40 mm, cara plana con cara plana, y aprieta M3x25 con su tuerca hasta que nada se mueva.
-2. Da varias vueltas completas a mano a las dos articulaciones.
-3. Pinta una raya fina que cruce del eje a la pieza en P06, en P09 y en las dos poleas de 60 dientes. Si un día la raya
+![Corte del codo: el clip, los rodamientos y el tornillo de la punta dan todas las posiciones](../media/build/stops_es.jpg)
+
+1. Deja colgar el brazo. Mete P09 en el eje de 40 mm, cara plana con cara plana, **hasta que su saliente haga tope en el
+   rodamiento**. Ese es su sitio. La punta del eje queda unos 0,5 mm por debajo del frente de P09.
+2. Pon la arandela grande de 12 mm y M4x8 con fijador de roscas en la punta del eje. Aprieta con suavidad, hasta que P09 no
+   tenga juego a lo largo del eje. Que el fijador no toque el plástico. Así P09 no puede salirse aunque se afloje su abrazadera.
+3. Aprieta M3x25 con su tuerca hasta que P09 no tenga juego al girarlo.
+4. Da varias vueltas completas a mano a las dos articulaciones.
+5. Pinta una raya fina que cruce del eje a la pieza en P06, en P09 y en las dos poleas de 60 dientes, y otra sobre el tornillo de la punta. Si un día la raya
    se parte, un tornillo está flojo: apriétalo y vuelve a fijar los ceros.
-4. **Al día siguiente, aprieta otra vez** los tornillos de P06 y P09 y comprueba el sonido de las tres correas. El
+6. **Al día siguiente, aprieta otra vez** los tornillos de P06 y P09 y comprueba el sonido de las tres correas. El
    plástico y las correas ceden un poco las primeras horas.
 
 **Comprueba:** nada se toca. El eslabón 1 vuelve a colgar solo. El eslabón 2 puede quedarse donde está: lo
@@ -344,6 +357,7 @@ que seguir completo:
 | Lo que ves | Causa probable |
 | --- | --- |
 | El eslabón 1 tiene juego a lo largo del eje | Falta la junta tórica o un rodamiento no está al fondo |
+| El eslabón 2 tiene juego a lo largo del eje | El tornillo M4 de la punta del eje está flojo |
 | El motor mueve el eslabón a saltos | Correa floja o un tornillo de polea suelto |
 | La raya de pintura de una abrazadera se ha partido | Su tornillo está flojo. La pieza puede tener unos 4° de juego, pero no girar más: aprieta y repite los ceros |
 | La correa del codo sigue floja con el tensor al máximo | Correa más larga de 400 mm o distancia impresa corta. Mídela: 139,7 mm |

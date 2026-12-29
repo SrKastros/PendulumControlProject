@@ -39,7 +39,8 @@ A change above about 20 % means that the number is a guide, not a result. Look a
 the arm. The case of link 1 alone is the worst case, as if its lid did not help at all. The real part lies between it and
 the case with a bonded lid.
 
-P15 is the mirror image of P14. The magnet cap (P12) and the encoder clip (P13) were not studied: they carry only a magnet of half a gram and a board.
+P15 is the mirror image of P14. The encoder clip (P13) was not studied: it carries only a board. The lip of the magnet cap (P12)
+is calculated by hand in the [table of calculations](../hardware/analysis/results/calculations.md).
 
 "Hand" is a person who pulls the tip of link 2 with 20 N (2 kg). "5 A" is the full current of a motor against a
 blocked link.
@@ -57,6 +58,7 @@ blocked link.
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
 | Plain shafts held link 2 and the pulley of motor 2 by friction alone, twice the torque after creep | Bought shafts with six flats. With both clamps loose the flats still carry the full torque |
+| Nothing but clamps and set screws set where the parts sit along the shafts | The clip on each shaft is a stop. A screw in the end of the elbow shaft holds link 2, and a knob in the rear cover holds the inner shaft |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
 ## If the arm is stopped at full speed

@@ -144,9 +144,17 @@ def rex(d, af, x0, x1):
 
 
 def shaft(x0, x1):
-    """Bought shaft with six flats, its clip taken off. The groove of the clip lies near x0."""
+    """Bought shaft with six flats. The groove of its clip lies near x0."""
     g0, g1, gd = p.REX["groove"]
-    return one(rex(p.REX["d"], p.REX["af"], x0, x1) - (cx(12, x0 + g0, x0 + g1) - cx(gd, x0 + g0 - 1, x0 + g1 + 1)))
+    d, deep = p.REX["tap"]
+    return one(rex(p.REX["d"], p.REX["af"], x0, x1) - cx(d, x0 - 1, x0 + deep) - cx(d, x1 - deep, x1 + 1) - (cx(12, x0 + g0, x0 + g1) - cx(gd, x0 + g0 - 1, x0 + g1 + 1)))
+
+
+
+def shaft_clip(x0):
+    """The clip that comes on the shaft, in its groove: the stop that sets where the parts sit."""
+    g0, g1, gd = p.REX["groove"]
+    return one(cx(p.REX["clip"], x0 + g0, x0 + g1) - cx(gd, x0, x0 + 9) - bx(x0, x0 + 9, -gd / 2, gd / 2, 0, 20))
 
 
 def motor_stator():
@@ -231,6 +239,7 @@ def p02_cover():
         s -= cx(p.D3, x0 - 1, x1 + 1, y, z) + conex(6.8, p.D3, x0 - .01, x0 + 1.7, y, z)
     for z in range(-130, 15, 12):                      # vents
         s -= slotx(4, x0 - 1, x1 + 1, -28, z, 28, z)
+    s += cx(14, x0, p.INNER[0] - p.SHAFT_STOP)         # the inner shaft cannot slide back further than to this knob
     return one(s)
 
 
@@ -305,6 +314,10 @@ def p04_motor_pulley():
     c = f + 10.7
     s = cx(23, f, c - 3.7) + rim(32, c - 3.8, f + L - p.CAP_T)
     s -= cx(4.15, f - 1, f + 5.4) + pulley_screws(L)
+    e, r = f + L - p.CAP_T, p.MAG_RIB                    # end of the pulley: a shallow round room with ribs that press on the magnet
+    s -= cx(p.MAG[0] + .7, e - .6, e + 1)
+    for k in range(r["n"]):
+        s += Rot(360 / r["n"] * k, 0, 0) * bx(e - .7, f + L - p.MAG_LIP - p.MAG[1] + r["squeeze"], r["r"] - r["l"] / 2, r["r"] + r["l"] / 2, -r["w"] / 2, r["w"] / 2)
     return one(s)
 
 
@@ -350,8 +363,11 @@ def bore(x0, x1):
     return rex(p.REX["d"] + p.REX["fit_d"], p.REX["af"] + p.REX["fit_af"], x0, x1)
 
 
+P06_SCREW = p.BELT_X[2] - 10.0
+
+
 def p06_drive_pulley():
-    """120-tooth pulley of motor 2, on the six flats of the inner shaft. Printed flat side down, hub up."""
+    """120-tooth pulley of motor 2, on the six flats of the inner shaft, between its clip and the bearing. Printed flat side down, hub up."""
     xc, r = p.BELT_X[2], p.pitch_d(120) / 2 - .254
     xf, xh = xc + 5.0, xc - 16.0
     s = cx(79, xc + 3.6, xf) + rim(120, xc - 3.4, xc + 3.7) + conex(79, 2 * r - .1, xc - 4.5, xc - 3.2) + cx(79, xc - 5, xc - 4.5)
@@ -360,7 +376,8 @@ def p06_drive_pulley():
         pocket -= Rot(60 * k, 0, 0) * bx(xc - 5, xf, -1.3, 1.3, 0, 45)
     s -= pocket
     s += cx(30, xh, xf)
-    s -= bore(xh - 1, xf + 1) + (clamp_cut(xh - 1, xc - 6, xc - 11, 9, 7.5) & cx(60, xh - 2, xc - 6))
+    s -= cx(15, xh - 1, p.INNER[0] + p.REX["groove"][1])         # the clip of the shaft lands on the floor of this recess
+    s -= bore(xh - 1, xf + 1) + (clamp_cut(xh - 1, xc - 6, P06_SCREW, 9, 7.5) & cx(60, xh - 2, xc - 6))
     return one(s)
 
 
@@ -391,7 +408,7 @@ def p07_link1():
     for k in range(4):
         y, z = pol(8.75, 45 + 90 * k)
         s -= cx(p.D3, 0, 20, y, z) + cx(6.4, p.PAD_TOP - 1.9, 20, y, z)
-    s -= cx(16 + p.FIT, 4.5, 20, 0, -p.L1) + cx(10, 3.5, 5, 0, -p.L1)
+    s -= cx(16 + p.FIT, p.CASE_SEAT, 20, 0, -p.L1) + cx(10, 3.5, 5, 0, -p.L1)
     for y, z in LID_SCREWS:
         s -= cx(p.INSERT3, p.LID0 - 9, p.LID0 + 1, y, z)
     s -= cz(3.4, 20, 30, p.PUL0 + 13) + cz(3.4, -p.L1 - 30, -p.L1 - 20, p.PUL0 + 13)                     # hex key for the set screws
@@ -417,7 +434,7 @@ def p08_lid():
 
 
 def p09_link2():
-    """Forearm, on the six flats of the elbow shaft. Printed on its front face."""
+    """Forearm, on the six flats of the elbow shaft: its nose stops at the bearing, a screw in the end of the shaft holds it there. Printed on its front face."""
     x0, x1 = p.X_L2
     e, tip = -p.L1, -p.L1 - p.L2 + 9
     s = cx(34, x0, x1, 0, e) + cx(18, x0, x1, 0, tip)

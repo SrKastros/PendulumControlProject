@@ -52,7 +52,7 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | Electronics | ODrive 3.6 clone, Raspberry Pi with a CAN board, closed 24 V 5 A supply, all in the base |
 | Safety | Stop button that cuts the motor supply, brake resistor with a thermal cut-out. No screen: keep 2.5 m away |
 | Size and mass | Base 214 x 214 mm, feet 508 x 298 mm, about 550 mm high with the arm up. About 3.8 kg, estimated from the 3D model |
-| Cost | About 324 EUR in Spain without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
+| Cost | About 325 EUR in Spain without motors, ODrive, Raspberry Pi, belts, bearings and shipping. Most prices are estimates |
 
 <p align="center">
   <img width="49%" alt="Electronics on the floor of the base with labels" src="docs/media/build/electronics_en.jpg">
@@ -66,9 +66,9 @@ differ in how they correct errors:
 
 | Controller | Idea | Largest error, link 1 / link 2 |
 | --- | --- | --- |
-| `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.31° |
-| `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.47° |
-| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.38° / 0.52° |
+| `pid` | A PID on each angle, through the mass matrix of the model | 0.33° / 0.32° |
+| `mpc` | Plans 0.1 s ahead within the torque limits | 0.39° / 0.50° |
+| `neural` | Network of 1,408 weights trained to imitate the MPC | 0.39° / 0.49° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
 turning in opposite ways at 5 rad/s. The numbers leave out belt stretch and encoder error, which add a

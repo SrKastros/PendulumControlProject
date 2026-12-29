@@ -175,13 +175,14 @@ def build_arm():
     add("B07.1", "Bearing 688, rear of the quill", "link1", P.bearing(p.B688, rear - 2), "steel", "alu", mass=4, basis="typical list value")
     add("B07.2", "Bearing 688, lid at the shoulder", "link1", P.bearing(p.B688, p.BL), "steel", "alu", mass=4, basis="typical list value")
     E = Pos(0, 0, -p.L1)
-    add("B07.3", "Bearing 688, case at the elbow", "link1", E * P.bearing(p.B688, 4.5), "steel", "alu", mass=4, basis="typical list value")
+    add("B07.3", "Bearing 688, case at the elbow", "link1", E * P.bearing(p.B688, p.CASE_SEAT), "steel", "alu", mass=4, basis="typical list value")
     add("B07.4", "Bearing 688, lid at the elbow", "link1", E * P.bearing(p.B688, p.BL), "steel", "alu", mass=4, basis="typical list value")
     # inner shaft
     x0, x1 = p.INNER
     add("B08", f"Inner shaft, 8 mm REX, {x1 - x0:.0f} mm", "inner", P.shaft(x0, x1), "steel", "steel")
     add("P06", "120-tooth pulley of motor 2", "inner", Rot(180, 0, 0) * P.p06_drive_pulley(), "petg", "accent")
-    xs = p.BELT_X[2] - 11
+    xs = P.P06_SCREW
+    add("B08c", "Clip of the inner shaft", "inner", P.shaft_clip(x0), "steel", "red")
     screw(3, 20, (xs, 7.5, -9), (0, -1, 0), "inner", "clamp of the 120-tooth pulley", "M3 nut", "cap")
     nut3("clamp of P06", "inner", (xs, -7.5, -9), (0, -1, 0))
     add("B09.1", "Pulley 60 teeth, 8 mm bore, shoulder", "inner", P.pulley60(), "alu", "alu")
@@ -192,13 +193,15 @@ def build_arm():
     add("B12", "Belt 400 mm GT2 of the elbow", "link1", P.elbow_belt(), "rubber", "belt")
     build_idler()
     x0, x1 = p.ELBOW
-    add("B13", f"Elbow shaft, 8 mm REX, {x1 - x0:g} mm", "link2", E * Pos(x0 + x1, 0, 0) * Rot(0, 0, 180) * P.shaft(x0, x1), "steel", "steel")
+    add("B13", f"Elbow shaft, 8 mm REX, {x1 - x0:g} mm", "link2", E * P.shaft(x0, x1), "steel", "steel")
+    add("B13c", "Clip of the elbow shaft", "link2", E * P.shaft_clip(x0), "steel", "red")
     add("B09.2", "Pulley 60 teeth, 8 mm bore, elbow", "link2", E * Rot(180, 0, 0) * P.pulley60(), "alu", "alu")
-    add("B10.3", "Shim 8x12x1, case at the elbow", "link2", E * ring(8, 12, 9.5, p.PUL0), "steel", "steel")
-    add("B10.4", "Shim 8x12x1, lid at the elbow", "link2", E * ring(8, 12, p.PUL1, p.BL), "steel", "steel")
+    add("B10.3", "Shim 8x12x1, lid at the elbow", "link2", E * ring(8, 12, p.PUL1, p.BL), "steel", "steel")
     add("P09", "Link 2", "link2", P.p09_link2(), "petg", "accent")
     xm = sum(p.X_L2) / 2
     screw(3, 25, (xm, -9, -p.L1 + 11 * P.L2_SIDE), (0, 1, 0), "link2", "clamp of link 2", "M3 nut", "cap")
+    add("B17", "Washer M4x12x1, end of the elbow shaft", "link2", E * ring(4.3, 12, p.X_L2[1], p.X_L2[1] + 1), "steel", "steel")
+    screw(4, 8, (p.X_L2[1] + 1, 0, -p.L1), (-1, 0, 0), "link2", "link 2 to the end of its shaft", "M4 thread of the shaft", "button")
     nut3("clamp of P09", "link2", (xm, 9, -p.L1 + 11 * P.L2_SIDE), (0, 1, 0))
 
 

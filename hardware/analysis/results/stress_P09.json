@@ -4,24 +4,24 @@
   "case": "hand, 20 N sideways at the tip",
   "kind": "rare",
   "size": 2.3,
-  "elements": 60384,
-  "displacement": 3.0770748868402307,
-  "tension": 11.19516251071934,
+  "elements": 62479,
+  "displacement": 1.9129876136864894,
+  "tension": 8.592461823360463,
   "at": [
    35.2,
-   -1.1,
+   1.1,
    -145.1
   ],
-  "across": 5.2469550995961995,
+  "across": 4.062000630011151,
   "across_at": [
    35.2,
-   0.4,
-   -145.2
+   1.1,
+   -145.1
   ],
   "change": {
-   "displacement": 0.3,
-   "tension": 17.0,
-   "across": 28.1
+   "displacement": 0.2,
+   "tension": 21.0,
+   "across": 22.9
   },
   "limit": {
    "along": 15.0,
@@ -34,24 +34,24 @@
   "case": "hand, 20 N across the tip in the plane",
   "kind": "rare",
   "size": 2.3,
-  "elements": 60384,
-  "displacement": 0.5784063579588536,
-  "tension": 3.1663907691394435,
+  "elements": 62479,
+  "displacement": 0.5105284863123775,
+  "tension": 3.0632329643294627,
   "at": [
-   36.6,
+   35.9,
    -5.2,
    -226.7
   ],
-  "across": 0.9180628232677039,
+  "across": 0.9461735388295256,
   "across_at": [
-   36.6,
+   38.2,
    -5.2,
    -226.7
   ],
   "change": {
    "displacement": 1.2,
-   "tension": 11.2,
-   "across": 14.5
+   "tension": 10.6,
+   "across": 21.5
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "5 A, link blocked at the tip",
   "kind": "constant",
   "size": 2.3,
-  "elements": 60384,
-  "displacement": 0.11305215178298232,
-  "tension": 0.618885468513189,
+  "elements": 62479,
+  "displacement": 0.0997851132336216,
+  "tension": 0.5987228066633307,
   "at": [
-   36.6,
+   35.9,
    -5.2,
    -226.7
   ],
-  "across": 0.17943955182040489,
+  "across": 0.1849339189526078,
   "across_at": [
-   36.6,
+   38.2,
    -5.2,
    -226.7
   ],
   "change": {
    "displacement": 1.2,
-   "tension": 11.2,
-   "across": 14.5
+   "tension": 10.6,
+   "across": 21.5
   },
   "limit": {
    "along": 6.0,

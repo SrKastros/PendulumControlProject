@@ -102,7 +102,7 @@ R(s, "Pull on each rear screw of the tower, hand case", Mt / .058 / 2, "N", "20 
 slip = 0.2 * 2 * 700
 R(s, "Force that holds a cradle before it slides", slip, "N", "2 x M4 at 700 N, friction 0.2", f"above 2 x {2 * T_SET + Fe:.0f} N", slip > 2 * (2 * T_SET + Fe))
 AF, half = p.REX["af"] / 2, math.sqrt((p.REX["d"] / 2) ** 2 - (p.REX["af"] / 2) ** 2)      # shaft with six flats: distance and half width of a flat
-grip = {"link 2": (11, 17, p.X_L2[1] - p.BL - 5 - .7), "the 120-tooth pulley": (9, 15, 20.3)}      # height of the screw, outer radius of the hub, bore less the groove
+grip = {"link 2": (11, 17, p.ELBOW[1] - p.BL - 5), "the 120-tooth pulley": (9, 15, 18.0)}      # height of the screw, outer radius of the hub, length of the bore on the shaft
 clampF = 500
 for name, (up, r_out, long) in grip.items():
     press = T5 * 1e3 / (2 * long * half ** 2)                                       # pressure grows from the middle of each flat to its corner
@@ -114,6 +114,18 @@ room = (p.REX["fit_af"] / 2) / half
 R(s, "Play of link 2 if its clamp is loose", 2 * math.degrees(room), "deg", f"{p.REX['fit_af']} mm of room across the flats; it cannot turn further")
 Fs = T5 / 1e-3
 R(s, "Push on a set screw that sits on a flat", Fs, "N", "joint torque on the edge of a cup point of 2 mm, no friction", "below 1500 N (M3 thread in 4 mm of aluminium: estimate)", Fs < 1500)
+
+s = "Magnets"
+rib = p.MAG_RIB["n"] * p.MAG_RIB["w"] * p.MAG_RIB["l"] * 45
+R(s, "Force of the three ribs on the magnet when new", rib, "N", "ribs crushed at 45 MPa: assumption")
+lip = math.pi * (p.MAG[0] + .2) * p.MAG_LIP
+R(s, "Shear in the lip that holds the magnet, when new", rib / lip, "MPa", "that force on the edge of the lip", "below 7.5 MPa, short load", rib / lip < 7.5)
+R(s, "The same after half of it is lost to creep", rib / 2 / lip, "MPa", "same", "below 3 MPa, constant load", rib / 2 / lip < 3)
+hold = .2 * rib / 2 * (p.MAG_RIB["r"] + 2.8) / 1e3
+moment = 1.2 / (4e-7 * math.pi) * math.pi / 4 * p.MAG[0] ** 2 * p.MAG[1] / 1e9
+turn = moment * .010
+R(s, "Torque that could turn the magnet in its cap", turn * 1e3, "mN m", "remanence 1.2 T in a stray field of 10 mT from the motor: assumption")
+R(s, "Torque that holds it by friction alone, without glue", hold * 1e3, "mN m", "half of the force, friction 0.2 on both faces", "above 10 times that", hold > 10 * turn)
 
 s = "Standing"
 base = M["base"]

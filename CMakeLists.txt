@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PendulumControl VERSION 3.4.0 LANGUAGES CXX
+project(PendulumControl VERSION 3.5.0 LANGUAGES CXX
         DESCRIPTION "Model, control and safe operation of a double pendulum with two motors in its base")
 
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})

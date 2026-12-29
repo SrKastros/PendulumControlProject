@@ -8,22 +8,22 @@ Written by `calc.py`. Calculated, never measured.
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
 | Link 1 with quill | 236 | g | CAD, printed solid |  |  |
-| Link 2 with elbow shaft and pulley | 84.6 | g | CAD, printed solid |  |  |
-| Gravity torque of link 1, horizontal | 0.235 | N m | (m1 lc1 + m2 L1) g |  |  |
-| Gravity torque of link 2, horizontal | 0.0114 | N m | m2 lc2 g |  |  |
-| J1 at the shoulder, with rotor | 0.00333 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
-| J2, link 2 with shaft, pulleys and rotor | 0.000363 | kg m2 | same |  |  |
-| Coupling m2 L1 lc2 | 0.000162 | kg m2 |  |  |  |
+| Link 2 with elbow shaft and pulley | 90 | g | CAD, printed solid |  |  |
+| Gravity torque of link 1, horizontal | 0.242 | N m | (m1 lc1 + m2 L1) g |  |  |
+| Gravity torque of link 2, horizontal | 0.0132 | N m | m2 lc2 g |  |  |
+| J1 at the shoulder, with rotor | 0.00343 | kg m2 | J + m2 L1^2 + ratio^2 Jr |  |  |
+| J2, link 2 with shaft, pulleys and rotor | 0.000377 | kg m2 | same |  |  |
+| Coupling m2 L1 lc2 | 0.000187 | kg m2 |  |  |  |
 
 ## Motors and belts
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
 | Torque constant | 0.023 | N m/A | 8.27 / KV, KV of the listing: measure it |  |  |
-| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.235 | ok |
-| Current that holds link 1 horizontal | 2.87 | A |  |  |  |
+| Joint torque at 5 A | 0.409 | N m | ratio 3.75, 95 % belts | at least 1.5 x 0.242 | ok |
+| Current that holds link 1 horizontal | 2.96 | A |  |  |  |
 | Copper loss of one motor at 5 A | 5.44 | W | 0.145 ohm per phase is an estimate |  |  |
-| Copper loss holding link 1 horizontal | 1.79 | W | same |  |  |
+| Copper loss holding link 1 horizontal | 1.9 | W | same |  |  |
 | Motor speed at the joint speed limit | 573 | rpm | 16 rad/s at the joint, the speed trip |  |  |
 | Back EMF at that speed | 1.59 | V |  | below 21 V | ok |
 | Working pull of a motor belt at 5 A | 11.3 | N | motor torque / 10.19 mm | below 26.3 N | ok |
@@ -40,11 +40,11 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Energy of a fall from upright | 0.492 | J | no friction |  |  |
-| Fastest free swing after that fall | 15.7 | rad/s | both links in line |  |  |
-| Energy at the speed trip | 0.514 | J | 16 rad/s, both links in line |  |  |
+| Energy of a fall from upright | 0.511 | J | no friction |  |  |
+| Fastest free swing after that fall | 15.6 | rad/s | both links in line |  |  |
+| Energy at the speed trip | 0.536 | J | 16 rad/s, both links in line |  |  |
 | Speed of the tip at the trip | 4 | m/s | arm straight |  |  |
-| Bus voltage if the capacitors took that energy | 42.7 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
+| Bus voltage if the capacitors took that energy | 43.3 | V | 824 uF from the maker's schematic of the board | why the brake resistor is needed |  |
 
 ## Steel shafts and bearings
 
@@ -64,26 +64,36 @@ Written by `calc.py`. Calculated, never measured.
 | Pull on each upper insert of the quill, hand case | 134 | N | 20 N x 250 mm over 18.7 mm, two screws | below 250 N (M3 insert in PETG, half of 500 N: check on the coupon) | ok |
 | Pull on each rear screw of the tower, hand case | 70.6 | N | 20 N forward, 410 mm above the deck | below 400 N (M4 insert) | ok |
 | Force that holds a cradle before it slides | 280 | N | 2 x M4 at 700 N, friction 0.2 | above 2 x 31 N | ok |
-| Pressure of the flats on link 2, clamp loose | 4.55 | MPa | six flats of 3.9 mm x 12 mm carry 0.41 N m, no friction | below 6 MPa, constant load in PETG | ok |
+| Pressure of the flats on link 2, clamp loose | 3.9 | MPa | six flats of 3.9 mm x 14 mm carry 0.41 N m, no friction | below 6 MPa, constant load in PETG | ok |
 | Torque that the clamp of link 2 adds by friction | 0.717 | N m | M3 at 500 N, friction 0.2, half lost to creep: assumption. It only takes the play out | above 0.41 N m | ok |
-| Pressure of the flats on the 120-tooth pulley, clamp loose | 2.69 | MPa | six flats of 3.9 mm x 20 mm carry 0.41 N m, no friction | below 6 MPa, constant load in PETG | ok |
+| Pressure of the flats on the 120-tooth pulley, clamp loose | 3.03 | MPa | six flats of 3.9 mm x 18 mm carry 0.41 N m, no friction | below 6 MPa, constant load in PETG | ok |
 | Torque that the clamp of the 120-tooth pulley adds by friction | 0.682 | N m | M3 at 500 N, friction 0.2, half lost to creep: assumption. It only takes the play out | above 0.41 N m | ok |
 | Play of link 2 if its clamp is loose | 4.14 | deg | 0.14 mm of room across the flats; it cannot turn further |  |  |
 | Push on a set screw that sits on a flat | 409 | N | joint torque on the edge of a cup point of 2 mm, no friction | below 1500 N (M3 thread in 4 mm of aluminium: estimate) | ok |
+
+## Magnets
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Force of the three ribs on the magnet when new | 81 | N | ribs crushed at 45 MPa: assumption |  |  |
+| Shear in the lip that holds the magnet, when new | 5.2 | MPa | that force on the edge of the lip | below 7.5 MPa, short load | ok |
+| The same after half of it is lost to creep | 2.6 | MPa | same | below 3 MPa, constant load | ok |
+| Torque that could turn the magnet in its cap | 0.675 | mN m | remanence 1.2 T in a stray field of 10 mT from the motor: assumption |  |  |
+| Torque that holds it by friction alone, without glue | 36.4 | mN m | half of the force, friction 0.2 on both faces | above 10 times that | ok |
 
 ## Standing
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 4.13 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| The same with the infill of the print list | 3.82 | kg | estimate; used for the rest of this table |  |  |
-| Push at the tip, arm up, that tips it forwards | 8.53 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Mass of the whole robot | 4.14 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| The same with the infill of the print list | 3.83 | kg | estimate; used for the rest of this table |  |  |
+| Push at the tip, arm up, that tips it forwards | 8.54 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Push at the tip, arm up, that tips it backwards | 10.5 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Push at the tip, arm up, that tips it sideways | 16.4 | N | 231 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Largest centrifugal force at the trip speed | 6.42 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
-| Weight against that force and both motors, sideways | 2.75 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
-| Weight against that force upwards, tipping forwards | 5.01 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
-| Friction coefficient that the feet need at that speed | 0.207 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
+| Largest centrifugal force at the trip speed | 6.66 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
+| Weight against that force and both motors, sideways | 2.67 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
+| Weight against that force upwards, tipping forwards | 4.83 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
+| Friction coefficient that the feet need at that speed | 0.216 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
 
 ## Electricity
 

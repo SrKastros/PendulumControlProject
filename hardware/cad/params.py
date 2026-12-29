@@ -59,7 +59,8 @@ PULLEY60 = dict(bore=8.0, flange=44.0, hub=25.0, hub_l=6.0, h=16.0, drum=37.5)  
 MOTOR = dict(d=50.0, l=26.0, face=21.3, shaft=4.0, base_d=24.8, base_l=3.0, bell_0=7.7, cone_0=17.0,
              hub_d=26.0, hole_a=16.0, hole_b=19.0, bell_pcd=12.0)
 MAG = (6.0, 2.5)
-MAG_LIP = 0.6                    # plastic in front of the magnet that keeps it from coming out
+MAG_LIP = 0.8                    # plastic in front of the magnet that keeps it from coming out
+MAG_RIB = dict(w=.5, l=1.2, n=3, r=1.7, squeeze=.15)    # ribs on the end of the motor pulley that press the magnet on that lip
 # Encoder board: a disc with two flat sides and a flat bottom. The seller gives 14 and 17 mm; the rest is scaled from the owner's photo,
 # where a circle fits the edge within 0.04 mm and its centre lies between the two holes.
 AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=5.55, hole_z=0.13)
@@ -99,11 +100,13 @@ LID0, LID1, LID_BOSS = 27.3, 30.3, 34.2
 IDLER = dict(d=10.0, w=4.0, y0=15.8, y1=19.0, back=0.4)   # bearing 623 that pushes the belt inwards; slot from y0 to y1
 BL = 27.5                        # rear face of the two bearings in the lid
 TUB_IN, TUB_W = 24.0, 3.0        # inside half width, wall
-X_L2 = (35.2, 45.2)              # link 2 bar
-REX = dict(d=8.0, af=7.0, groove=(3.3, 4.0, 6.0), fit_d=.14, fit_af=.14)    # bought shaft: 8 mm round with the six flats of a 7 mm hexagon; groove of its
-                                 # clip, from the end, and its diameter (estimate); room in a printed bore: tune with the coupon
-INNER = (-80.0, 32.0)            # inner shaft, rear and front end: goBILDA 2106-4008-1120, 112 mm, groove at the rear
-ELBOW = (5.0, 45.0)              # elbow shaft: goBILDA 2106-4008-0400, 40 mm, groove in link 2
+X_L2 = (35.2, 47.0)              # link 2 bar; its front stands 0.5 mm over the end of the shaft, so that the end screw pulls on it
+REX = dict(d=8.0, af=7.0, groove=(3.3, 4.0, 6.0), clip=12.3, tap=(3.3, 12.0), fit_d=.14, fit_af=.14)    # bought shaft: 8 mm round with the six flats of a 7 mm hexagon; groove of its
+                                 # clip, from the end, and its diameter; the clip (DIN 6799 size 6: estimate); core and depth of the thread in each end (M4: estimate); room in a printed bore: tune with the coupon
+INNER = (-80.0, 32.0)            # inner shaft, rear and front end: goBILDA 2106-4008-1120, 112 mm, clip at the rear, behind P06
+SHAFT_STOP = 1.0                 # from the rear end of the inner shaft to the knob in the rear cover
+ELBOW = (6.5, 46.5)              # elbow shaft: goBILDA 2106-4008-0400, 40 mm, its clip between the rear bearing and the pulley
+CASE_SEAT = 4.7                  # rear face of the elbow bearing in the case: 0.1 mm of air to the clip
 
 # --- base ------------------------------------------------------------------------------------------------
 BASE_X0, BASE_D, BASE_Y, BASE_R = -1.0, 214.0, 107.0, 14.0

@@ -59,10 +59,10 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P03 motor cradle | 2 | 6, 100 % | yes | 48 g each |
 | P04 pulley, 32 teeth | 2 | 4, 100 % | none; 0.12 mm layers | 6 g each |
 | P05 quill with 120 teeth | 1 | 6, 100 % | inside the pulley | 60 g |
-| P06 pulley, 120 teeth | 1 | 6, 100 % | none | 43 g |
+| P06 pulley, 120 teeth | 1 | 6, 100 % | none | 42 g |
 | P07 case of link 1 | 1 | 6, 100 % | under the bearing seat | 113 g |
 | P08 lid of link 1 | 1 | 6, 100 % | under the two bosses | 38 g |
-| P09 link 2 | 1 | 6, 100 % | none | 31 g |
+| P09 link 2 | 1 | 6, 100 % | none | 36 g |
 | P10 base housing | 1 | 4, 20 % | in the openings | 450 g |
 | P11 floor | 1 | 4, 30 % | none | 230 g |
 | P12 magnet cap | 2 | 4, 100 % | none; 0.12 mm layers | 1 g each |
@@ -81,8 +81,9 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 1. Melt in the inserts, straight and level with the surface: **M3:** four in the rear edge of P01, four
    in the end of P05, four in the posts of P07, two in the encoder arm of each P03, four on the drive's posts of P11. **M4:** four in the
    pads inside P01, four in its feet, four in the corners of P10, one in the relay's post of P11.
-2. Take the small clip off both shafts and slide them through a 688 bearing: they must pass without a hammer. Nothing is
-   cut. The groove of the clip stays empty.
+2. **Leave the small clip on both shafts:** it is the stop that sets every position, so nothing is measured. Slide each
+   shaft, long end first, through a 688 bearing: it must pass without a hammer. Try an M4 screw by hand in the long end of
+   the 40 mm shaft. The maker says the ends are threaded but gives no size: never force it, measure it.
 3. Solder 320 mm of shielded cable to encoder 1 and 300 mm to encoder 2, as the [wiring
    guide](wiring.md#the-encoder-boards) shows. Solder the two thermistor wires to the same cable.
 
@@ -93,10 +94,13 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 Do this twice. The modules are equal.
 
 1. Check the magnet: hold another magnet flat over it. It must turn it, not only attract it.
-2. Press the magnet into P12 from the side **without** the lip, until it rests on the lip. Three small ribs
-   hold it, so it needs no glue. The lip and the pulley keep it in place from both sides.
+![The magnet goes between the ribs of the pulley and the lip of its cap](media/build/magnet_en.jpg)
+
+2. Fix the magnet. Clean it with alcohol, put a **very small** drop of two-part epoxy on the wall of the pocket of P12 and
+   press the magnet in from the side **without** the lip until it rests on the lip. It stands 0.1 mm out at the back. Wipe
+   off what comes out and keep the front of the lip clean. Go on with step 3 while the glue is wet, then let it cure.
 3. Put P04 on the bell and P12 on P04, its closed side with the lip outwards. One set of 4 x M3x20
-   countersunk holds both. Tighten crosswise by hand. Turn the motor: neither may wobble visibly.
+   countersunk holds both, and three small ribs on the end of P04 press the magnet on its lip. Tighten crosswise by hand. Turn the motor: neither may wobble visibly.
 4. **Lay a 300 mm belt round the pulley now.** Later it does not fit between pulley and encoder.
 5. Slide the motor sideways into the cradle, between plate and encoder arm, its wires in the notch. Fix it with 4 x M3x12 and **two washers each**. Turn the motor by hand. **If it scrapes or gets harder to turn, take the screws out at once.** Look
    through the empty pocket: the magnet must sit in the middle between its two flat sides. Move the motor within the play
@@ -109,7 +113,8 @@ Do this twice. The modules are equal.
 
 **Check:** about 1.1 mm of air between chip and cap (0.8 to 1.6 mm is good; a strip of three bank cards is too
 thick, one fits). The board does not move when you push it with a finger. The bell turns freely. No screw end touches
-copper: more than 1 megaohm between any phase and the screws.
+copper: more than 1 megaohm between any phase and the screws. **Magnet:** when the epoxy has cured, and before the board goes
+in, hold the motor still and turn another magnet in front of the cap. The magnet in the cap must not move.
 
 ## 6. Tower and quill
 
@@ -142,10 +147,11 @@ quill turns the motor 3.75 times.
 
 ![Inner shaft](media/build/s04_shaft_en.jpg)
 
-1. Push the shaft of 112 mm into P06, flats on flats, the end with the groove at the back. It stands 1 mm out of the hub.
+1. Push the shaft of 112 mm into P06 from the side of the hub, flats on flats, **until its clip rests on the floor of the
+   recess**. That is its place. It stands 1 mm out of the hub.
    Tighten M3x20 with its nut until nothing moves. The flats carry the turning force, the screw only takes the play out.
    Push a 1 mm shim on.
-2. Slide the shaft through the quill from behind.
+2. Slide the shaft through the quill from behind, until P06 and its shim touch the bearing.
 
 ![Motor 2](media/build/s05_motor2_en.jpg)
 
@@ -167,9 +173,10 @@ quill turns the motor 3.75 times.
 
 ![Pulleys and belt](media/build/s07_pulleys_en.jpg)
 
-4. Put the 0.5 mm shim on the long shaft, and a 1 mm shim on the lower bearing.
-5. Lay the 400 mm belt round both 60-tooth pulleys, put the short shaft into one of them, and lower
-   everything together, bending the belt past the idler. The hubs point to the front.
+4. Put the 0.5 mm shim on the long shaft. The lower bearing gets no shim: the clip of the short shaft takes its place.
+5. Push the short shaft into a 60-tooth pulley from the side of the teeth **until its clip touches the pulley**. Lay the
+   400 mm belt round both pulleys and lower everything together, bending the belt past the idler. The hubs point to the
+   front. The upper pulley rests on its shim, the lower one on the clip, and the clip on the bearing.
 6. Turn each pulley until a set screw stands over a **flat** of the shaft and tighten it: then the pulley cannot turn even if
    the screw loses grip. Tighten the second one after it, through the 3.4 mm holes at both ends of the case. Use
    threadlocker on the metal, never on plastic. Both pulleys must sit at the same height.
@@ -187,11 +194,17 @@ quill turns the motor 3.75 times.
 
 ![Link 2](media/build/s09_link2_en.jpg)
 
-1. Let the arm hang. Push P09 onto the 40 mm shaft, flats on flats, and tighten M3x25 with its nut until nothing moves.
-2. Turn both joints several full turns by hand.
-3. Paint a thin line from the shaft across the part at P06, at P09 and at both 60-tooth pulleys. If a line ever breaks,
+![Section of the elbow: the clip, the bearings and the end screw set every position](media/build/stops_en.jpg)
+
+1. Let the arm hang. Push P09 onto the 40 mm shaft, flats on flats, **until its nose stops at the bearing**. That is its
+   place. The end of the shaft stays about 0.5 mm below the front of P09.
+2. Put the large 12 mm washer and M4x8 with threadlocker into the end of the shaft. Tighten gently, until P09 has no play
+   along the shaft. Keep the threadlocker off the plastic. Now P09 cannot come off, even if its clamp loosens.
+3. Tighten M3x25 with its nut until P09 has no play when you turn it.
+4. Turn both joints several full turns by hand.
+5. Paint a thin line from the shaft across the part at P06, at P09 and at both 60-tooth pulleys, and one across the end screw. If a line ever breaks,
    a screw is loose: tighten it and set the zeros again.
-4. **Tighten the screws of P06 and P09 again the next day,** and check the sound of all three belts. Plastic and belts
+6. **Tighten the screws of P06 and P09 again the next day,** and check the sound of all three belts. Plastic and belts
    give a little in the first hours.
 
 **Check:** nothing touches. Link 1 falls back to hanging. Link 2 may stay where it is: the friction of the
