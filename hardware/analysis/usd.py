@@ -69,9 +69,9 @@ def write(q, masses, meshes, folder):
     def moving(name, link, z, joint_z, mesh_z):
         values = q[name]
         x, y, com_z = masses[link]["com_mm"]
-        i = values["inertia_about_com"]
+        i = values["inertia_about_com"] + values["drive_inertia"]
         body(name, z, mesh_z, values["mass"], (x / 1e3, y / 1e3, com_z / 1e3 - joint_z),
-             (i + values["drive_inertia"], i, i))
+             (i, i, i))
 
     body("base", 0.0, 0.0, 4.0, (0.0, 0.0, 0.0), (0.03, 0.03, 0.03))
     moving("upper", "link1", 0.0, 0.0, 0.0)

@@ -4,6 +4,7 @@ project(PendulumControl VERSION 3.9.0 LANGUAGES CXX
 
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(PENDULUM_BUILD_RIG "Build pendulum_rig, the operator program (needs cpp-httplib)" ON)
+option(PENDULUM_BUILD_GAZEBO "Build the Gazebo plug-in (needs Gazebo Harmonic or later)" OFF)
 option(PENDULUM_BUILD_DOCS "Add the 'docs' target (needs Doxygen)" OFF)
 set(PENDULUM_MUJOCO_DIR "" CACHE PATH "MuJoCo folder, such as the one of its Python package")
 option(PENDULUM_WARNINGS_AS_ERRORS "Fail the build on a compiler warning" OFF)
@@ -110,6 +111,11 @@ if(PENDULUM_MUJOCO_DIR)
   add_executable(pendulum_mujoco apps/pendulum_mujoco.cpp)
   target_link_libraries(pendulum_mujoco PRIVATE pendulum_mujoco_plant pendulum_options
                                                 pendulum_paths)
+endif()
+
+if(PENDULUM_BUILD_GAZEBO)
+  add_subdirectory(simulators/gazebo)
+  set_target_properties(pendulum_gazebo PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR})
 endif()
 
 if(PENDULUM_BUILD_TESTS)

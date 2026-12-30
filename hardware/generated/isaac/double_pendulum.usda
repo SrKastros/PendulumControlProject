@@ -36,7 +36,7 @@ def Xform "double_pendulum" (
     )
     {
         point3f physics:centerOfMass = (-0.0042142877, 0.00025110142, -0.047387674)
-        float3 physics:diagonalInertia = (0.0011350454, 0.00090094766, 0.00090094766)
+        float3 physics:diagonalInertia = (0.0011350454, 0.0011350454, 0.0011350454)
         float physics:mass = 0.24830842
         quatf physics:principalAxes = (1, 0, 0, 0)
         double3 xformOp:translate = (0, 0, 0)
@@ -56,7 +56,7 @@ def Xform "double_pendulum" (
     )
     {
         point3f physics:centerOfMass = (0.027614644, 2.2299878e-13, -0.015748182)
-        float3 physics:diagonalInertia = (0.0003369902, 0.000074843185, 0.000074843185)
+        float3 physics:diagonalInertia = (0.0003369902, 0.0003369902, 0.0003369902)
         float physics:mass = 0.064187855
         quatf physics:principalAxes = (1, 0, 0, 0)
         double3 xformOp:translate = (0, 0, -0.1397)

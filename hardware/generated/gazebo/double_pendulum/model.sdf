@@ -18,7 +18,7 @@
       <inertial>
         <pose>-0.00421429 0.000251101 -0.0473877 0 0 0</pose>
         <mass>0.248308414</mass>
-        <inertia><ixx>0.00113504546</ixx><iyy>0.000900947674</iyy><izz>0.000900947674</izz></inertia>
+        <inertia><ixx>0.00113504546</ixx><iyy>0.00113504546</iyy><izz>0.00113504546</izz></inertia>
       </inertial>
       <visual name="upper">
         <pose>0 0 0 0 0 0</pose>
@@ -31,7 +31,7 @@
       <inertial>
         <pose>0.0276146 2.22999e-13 -0.0157482 0 0 0</pose>
         <mass>0.0641878543</mass>
-        <inertia><ixx>0.000336990187</ixx><iyy>7.48431845e-05</iyy><izz>7.48431845e-05</izz></inertia>
+        <inertia><ixx>0.000336990187</ixx><iyy>0.000336990187</iyy><izz>0.000336990187</izz></inertia>
       </inertial>
       <visual name="lower">
         <pose>0 0 0.1397 0 0 0</pose>

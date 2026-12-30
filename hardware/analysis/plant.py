@@ -107,7 +107,8 @@ def mjcf(q):
 
 def sdf(q):
     """The same machine for Gazebo. SDF has no tendons, so what motor 2 does on the absolute angle is written differently:
-    its inertia belongs to the lower link, which gives the same motion, and the plug-in applies its torque and friction."""
+    its inertia belongs to the lower link, which gives the same motion, and the plug-in applies its torque and friction.
+    Nothing turns about y or z; the inertia about them only has to be one that a real body could have."""
     m = json.loads((HERE / "mass_properties.json").read_text())
     up, low = q["upper"], q["lower"]
     e = p.L1 / 1e3
@@ -115,13 +116,13 @@ def sdf(q):
 
     def link(name, values, com, joint_z, mesh_z, pose):
         x, y, z = com[0] / 1e3, com[1] / 1e3, (com[2] - joint_z) / 1e3
-        i = values["inertia_about_com"]
+        i = values["inertia_about_com"] + values["drive_inertia"]
         return f"""    <link name="{name}">
       <pose>{pose}</pose>
       <inertial>
         <pose>{x:.6g} {y:.6g} {z:.6g} 0 0 0</pose>
         <mass>{values["mass"]:.9g}</mass>
-        <inertia><ixx>{i + values["drive_inertia"]:.9g}</ixx><iyy>{i:.9g}</iyy><izz>{i:.9g}</izz></inertia>
+        <inertia><ixx>{i:.9g}</ixx><iyy>{i:.9g}</iyy><izz>{i:.9g}</izz></inertia>
       </inertial>
 {visual(name, mesh_z)}
     </link>"""
