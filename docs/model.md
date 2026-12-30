@@ -96,7 +96,7 @@ acceleration (18 rad/s²). It takes the shorter way round. Because both links tu
 
 ## Following it
 
-Every controller is the same `TrackingController` with another law for the errors:
+`pid`, `mpc` and `neural` are the same `TrackingController` with another law for the errors:
 
 ```math
 \tau = \underbrace{M\ddot\theta_r + n(\theta_r, \dot\theta_r)}_{\text{torque of the wanted motion}} +
@@ -143,6 +143,24 @@ v(e, p) = \tfrac12 S\left(g(e, p) - g(-e, p)\right),
 so without an error it adds exactly nothing. `train_policy` asks the MPC what it would do for 120,000 random errors at random
 poses, and fits the network to the answers with Adam. Its error on new examples is 0.05 and 0.02 N·m for the two motors. The errors
 used in training go far beyond those seen in motion.
+
+### Loops inside the drive
+
+`cascade` sends the wanted angle, speed and model torque, and leaves the errors to the ODrive. Its firmware runs, at 8 kHz and in turns
+of the motor,
+
+```math
+\dot q_w = \dot q_{in} + k_p (q_{in} - q), \qquad
+\tau = \tau_{in} + k_v(\dot q_w - \dot q) + k_i\!\int\!(\dot q_w - \dot q)\,dt,
+```
+
+with limits on speed and torque. `AxisLaw` repeats it in the simulations, and `pendulum_lab/drive.py` for training. The gains are
+in `config/drive.json`. The second motor turns a link that is eight times lighter, so its $`k_v`$ and $`k_i`$ are four times lower.
+
+### Reinforcement learning
+
+`rl` is a network of two layers of 64 neurons that gives the torque itself, without the model. PPO trained it on robots that all
+differ from the model. [simulation.md](simulation.md#the-task) has the observations, rewards and ranges.
 
 ## Results
 

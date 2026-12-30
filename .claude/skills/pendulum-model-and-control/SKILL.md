@@ -5,7 +5,7 @@ description: Derive, check or simulate a single, double or rotary pendulum model
 
 # Pendulum model and control
 
-In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The robot is a double pendulum with both joints driven by motors in the tower, through belts, and both links turn without end. It follows reference angles with `pid`, `mpc` or `neural`. There is no swing-up, because each motor can lift its link. The other layouts below are for new mechanisms and for the first version in the git history.
+In this repository the derivation is in `docs/model.md`, the code in `src/`, the tuning in `src/controllers.cpp`, and the checks in `tests/`. The robot is a double pendulum with both joints driven by motors in the tower, through belts, and both links turn without end. It follows reference angles with `pid`, `mpc`, `neural`, `cascade` (loops inside the ODrive) or `rl` (trained with `python/pendulum_lab`, see `docs/simulation.md`). There is no swing-up, because each motor can lift its link. The other layouts below are for new mechanisms and for the first version in the git history.
 
 One model feeds everything: the C++ plant, the MuJoCo and Gazebo files and the controller design. A sign or unit mistake here reaches the motor, so every result below ends with a check that can fail.
 

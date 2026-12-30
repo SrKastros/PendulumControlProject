@@ -1,6 +1,6 @@
 ---
 name: pendulum-cpp-repo
-description: Change, test, document or audit the C++ code, the operator screen, the CI or the README of this pendulum repository.
+description: Change, test, document or audit the C++ code, the Python training package, the simulators, the operator screen, the CI or the README of this pendulum repository.
 ---
 
 # Pendulum C++ repository
@@ -10,7 +10,9 @@ Read `docs/architecture.md` first. It has the folders, the control cycle and whe
 ## Rules that must hold
 
 - The same `ControlLoop`, controllers and supervisor run on the simulated and the real rig. Never add a branch on "real" above the `Backend`.
-- `SafetySupervisor` decides every torque. `MotorDrive::send()` is called with its decision, or with a stop. Nothing else may transmit on CAN: on firmware 0.5.1 even a request feeds the drive's watchdog.
+- Every algorithm returns a `JointCommand`, whose modes are those of the ODrive. Every backend, simulated or real, receives it through `CanDrive` as the same CAN messages. A new simulator gets a `LinkServer`, not a driver of its own.
+- Speed and position modes stay locked on real motors until `allowed_on_real_motors` in `config/drive.json` says otherwise. Never set it yourself.
+- `SafetySupervisor` decides every command. `MotorDrive::send()` is called with its decision, or with a stop. Nothing else may transmit on CAN: on firmware 0.5.1 even a request feeds the drive's watchdog.
 - No allocation, lock, file or network access in the control loop. Pass data out through `RingBuffer`.
 - SI units, zero hanging down, counter-clockwise positive. Convert only in the driver.
 - Both links turn without end, and no cable crosses a joint. Angles keep their full turns in the state, logs and supervisor. Do not add a travel limit.
@@ -32,6 +34,10 @@ When the design moves to other motors, links or sensors, change in this order an
 | `hardware/cad/params.py` or `parts.py` | Every step of the table in `hardware/README.md`, then `./build/train_policy`, the tests and `./build/pendulum_mujoco` |
 | Controller tuning | `./build/pendulum_sim --controller all` and `./build/pendulum_mujoco`, then update the results in `docs/model.md` and the README. After a change to the MPC, also run `./build/train_policy`: the network imitates it |
 | Public header | Build the `docs` target. Undocumented items fail it. Give units as `[N m]` |
+| `drive_law.cpp`, `policy_controller.cpp`, `reference_generator.cpp` | The same in `python/pendulum_lab/drive.py` or `task.py`, then `pytest python/tests`. If the observations change, also change the name of the file format and train again |
+| `python/pendulum_lab` | `ruff format`, `ruff check`, `pytest python/tests` and `tools/check_link.sh pendulum-lab serve` |
+| Mechanism or friction, for the policy of `rl` | `pendulum-lab train --install`, then `pendulum-lab evaluate` and `./build/pendulum_sim --controller all` |
+| Gazebo plug-in | `tools/check_link.sh simulators/gazebo/run.sh -s` |
 | Operator screen | Look at it in a browser, light and dark, wide and narrow |
 
 ## Checks
@@ -43,7 +49,7 @@ cmake --build build --target docs
 git ls-files '*.cpp' '*.hpp' ':!.claude' | xargs clang-format-18 --dry-run --Werror
 ```
 
-`.github/workflows/ci.yml` also runs sanitizers, `clang-tidy`, 64-bit Arm, the 3D model and MuJoCo.
+`.github/workflows/ci.yml` also runs sanitizers, `clang-tidy`, 64-bit Arm, the 3D model, the Python package and the control program on MuJoCo, Isaac Lab and Gazebo.
 
 ## Audit order
 

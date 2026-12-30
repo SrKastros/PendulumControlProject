@@ -7,7 +7,8 @@ import pytest
 import torch
 
 from pendulum_lab.drive import DriveStage, JointCommand
-from pendulum_lab.link import Controller, Drive
+from pendulum_lab.link import Controller, Drive, Observer
+from pendulum_lab.model import StateObserver
 from pendulum_lab.mujoco_env import MujocoEnv
 from pendulum_lab.policy import Policy
 from pendulum_lab.robot import MODES, PERIOD, SUBSTEPS, Robot, repository
@@ -51,6 +52,24 @@ def test_the_drive_equals_the_one_in_cpp(mode):
 
 
 @needs_library
+def test_the_observer_equals_the_one_in_cpp():
+    random = np.random.default_rng(4)
+    observer = StateObserver(Robot.load(), 1)
+    with Observer() as expected:
+        start = np.array([0.3, -0.2])
+        expected.reset(start)
+        observer.reset(slice(None), torch.tensor(start, dtype=torch.float32)[None])
+        for k in range(400):
+            angles = start + np.array([0.8 * np.sin(0.02 * k), -0.5 * np.sin(0.05 * k)])
+            torque = random.uniform(-0.2, 0.2, 2)
+            want = expected.update(angles, torque)
+            observer.update(*(torch.tensor(x, dtype=torch.float32)[None] for x in (angles, torque)))
+            got = torch.cat((observer.angle, observer.rate), dim=1)[0].numpy()
+            np.testing.assert_allclose(got[:2], want[:2], atol=1e-4)
+            np.testing.assert_allclose(got[2:], want[2:], atol=5e-3)
+
+
+@needs_library
 @pytest.mark.parametrize("mode", MODES)
 def test_a_policy_gives_the_same_commands_in_cpp(mode, tmp_path):
     policy = random_policy(mode)
@@ -60,14 +79,16 @@ def test_a_policy_gives_the_same_commands_in_cpp(mode, tmp_path):
     random = np.random.default_rng(2)
     with Controller("rl", tmp_path / "policy.json") as expected:
         for _ in range(300):
-            reference = torch.cat(
-                (task.reference.angle, task.reference.rate, task.reference.acceleration), dim=1
-            )
-            state = reference[0, :4].numpy() + random.uniform(-1, 1, 4) * [0.1, 0.1, 2.0, 2.0]
-            angle, rate = (torch.tensor(x, dtype=torch.float32)[None] for x in np.split(state, 2))
+            wanted = (task.reference.angle, task.reference.rate, task.reference.acceleration)
+            reference = torch.cat(wanted, dim=1)[0].double().numpy()
+            angle = task.reference.angle + 0.02 * torch.tensor(random.uniform(-1, 1, (1, 2)))
+            angle, rate = angle.float(), task.reference.rate
             action = policy(task.observe(angle, rate)["policy"])
             sent = task.command(action)
-            got_mode, want = expected.compute(state, reference[0].double().numpy())
+            for substep in range(SUBSTEPS):
+                task.torque(substep, angle, rate)
+            seen = torch.cat((task.observer.angle, task.observer.rate), dim=1)[0]
+            got_mode, want = expected.compute(seen.double().numpy(), reference)
             assert got_mode == mode
             got = torch.cat((sent.position, sent.velocity, sent.torque), dim=1)[0]
             if mode != "position":
@@ -100,6 +121,10 @@ def test_a_new_command_arrives_after_its_delay():
     task.command(torch.full((1, 2), 0.5))
     torques = [float(task.torque(k, zero, zero)[0, 0]) for k in range(SUBSTEPS)]
     assert torques == pytest.approx([0.0] * 3 + [0.2] * 5)
+    task._delay[:] = 10
+    task.command(torch.full((1, 2), -0.5))
+    torques = [float(task.torque(k, zero, zero)[0, 0]) for k in range(SUBSTEPS)]
+    assert torques == pytest.approx([0.0] * 2 + [0.2] * 6)
 
 
 def test_the_policy_file_keeps_the_numbers(tmp_path):

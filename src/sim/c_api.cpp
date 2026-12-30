@@ -13,6 +13,7 @@
 #include "pendulum/drive_law.hpp"
 #include "pendulum/hw/drive_config.hpp"
 #include "pendulum/sim/link.hpp"
+#include "pendulum/state_observer.hpp"
 
 #define PENDULUM_API extern "C" __attribute__((visibility("default")))
 
@@ -138,6 +139,37 @@ PENDULUM_API int pendulum_controller_compute(Controller* controller, const doubl
         Eigen::Map<Vector<2>>(command + 2, 2) = result.velocity;
         Eigen::Map<Vector<2>>(command + 4, 2) = result.torque;
         return static_cast<int>(result.mode);
+    });
+}
+
+/// Creates the state observer for a rig file; null on failure.
+PENDULUM_API StateObserver* pendulum_observer_open(const char* rig_file) {
+    return opened([&] {
+        return std::make_unique<StateObserver>(DoublePendulum(loadRig(rig_file).pendulum),
+                                               ControllerOptions{}.period);
+    });
+}
+
+/// Deletes an observer.
+PENDULUM_API void pendulum_observer_close(StateObserver* observer) {
+    const std::unique_ptr<StateObserver> owner(observer);
+}
+
+/// Starts an observer again at two measured angles [rad].
+PENDULUM_API int pendulum_observer_reset(StateObserver* observer, const double* angles) {
+    return guarded([&] {
+        observer->reset(Eigen::Map<const Vector<2>>(angles));
+        return 0;
+    });
+}
+
+/// Takes in two angles [rad] and the torques since the last call [N m]; writes the 4 states.
+PENDULUM_API int pendulum_observer_update(StateObserver* observer, const double* angles,
+                                          const double* torque, double* state) {
+    return guarded([&] {
+        Eigen::Map<Vector<4>>(state, 4) = observer->update(Eigen::Map<const Vector<2>>(angles),
+                                                           Eigen::Map<const Vector<2>>(torque));
+        return 0;
     });
 }
 

@@ -23,7 +23,8 @@ from PIL import Image  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 MODEL = ROOT / "hardware/generated/mujoco/pendulum.xml"
-TITLES = {"pid": "PID", "mpc": "MPC", "neural": "Neural network"}
+TITLES = {"pid": "PID", "mpc": "MPC", "neural": "Imitation",
+          "cascade": "Drive loops", "rl": "Reinforcement"}
 TORQUE_LIMIT = 0.4
 THEMES = {
     "light": {"upper": "#0077a3", "lower": "#c2410c", "ink": "#1f2328", "quiet": "#59636e", "grid": "#d1d9e0"},
@@ -78,7 +79,7 @@ def plot(runs, out):
         plt.rcParams.update({"font.size": 9, "text.color": c["ink"], "axes.labelcolor": c["quiet"],
                              "xtick.color": c["quiet"], "ytick.color": c["quiet"],
                              "svg.hashsalt": "pendulum", "svg.fonttype": "path"})
-        figure, axes = plt.subplots(2, len(TITLES), figsize=(9, 4.4), sharex=True, sharey="row")
+        figure, axes = plt.subplots(2, len(TITLES), figsize=(12, 4.4), sharex=True, sharey="row")
         for column, (name, title) in enumerate(TITLES.items()):
             time, _, _, *angles, upper_torque, lower_torque = runs[name]
             top, bottom = axes[:, column]

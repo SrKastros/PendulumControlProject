@@ -36,6 +36,10 @@ class Robot:
     velocity_limit: float
     motion_speed: float
     motion_acceleration: float
+    gravity: float
+    upper_length: float
+    upper: dict[str, float]
+    lower: dict[str, float]
     friction_coulomb: tuple[float, float]
     friction_viscous: tuple[float, float]
     axes: tuple[DriveAxis, DriveAxis]
@@ -54,6 +58,10 @@ class Robot:
             velocity_limit=plant["velocity_limit"],
             motion_speed=limits["motion_speed_rad_s"],
             motion_acceleration=limits["motion_acceleration_rad_s2"],
+            gravity=plant["gravity"],
+            upper_length=plant["upper_length"],
+            upper=plant["upper"],
+            lower=plant["lower"],
             friction_coulomb=tuple(link["friction_coulomb"] for link in links),
             friction_viscous=tuple(link["friction_viscous"] for link in links),
             axes=tuple(

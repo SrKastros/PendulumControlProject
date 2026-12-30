@@ -7,11 +7,17 @@ name = "pendulum-lab"
 version = "4.0.0"
 description = "Training and simulation of the double pendulum in MuJoCo and Isaac Lab"
 requires-python = ">=3.11"
-dependencies = ["numpy>=2.0", "torch>=2.7", "mujoco>=4.1"]
+dependencies = ["numpy>=2.0", "torch>=2.7"]
 
 [project.optional-dependencies]
-train = ["rsl-rl-lib>=6.0", "tensorboard>=2.18", "gymnasium>=1.0"]
-isaac = ["isaaclab[newton,rsl-rl]>=3.1,<4"]
+# Do not install both of these in one environment: Isaac Lab brings its own MuJoCo and RSL-RL.
+mujoco = [
+  "mujoco>=4.1",
+  "rsl-rl-lib>=6.0",
+  "tensorboard>=2.18",
+  "gymnasium>=1.0",
+]
+isaac = ["isaaclab>=3.1,<4"]
 test = ["pytest>=8", "ruff>=0.9"]
 
 [project.scripts]

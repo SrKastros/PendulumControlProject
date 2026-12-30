@@ -114,7 +114,7 @@ Arguments parse(const std::vector<std::string>& words) {
         if (name == "--backend") {
             const auto& known = backendNames();
             if (std::find(known.begin(), known.end(), value) == known.end()) {
-                throw std::invalid_argument("unknown value for " + name + ": " + value);
+                throw std::invalid_argument("unknown backend: " + value);
             }
             a.backend = value;
         } else if (name == "--link-port") {

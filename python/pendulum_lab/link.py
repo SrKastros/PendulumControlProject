@@ -25,6 +25,10 @@ _SIGNATURES = {
     "pendulum_controller_close": (None, [_POINTER]),
     "pendulum_controller_reset": (ctypes.c_int, [_POINTER]),
     "pendulum_controller_compute": (ctypes.c_int, [_POINTER, _NUMBERS, _NUMBERS, _NUMBERS]),
+    "pendulum_observer_open": (_POINTER, [_TEXT]),
+    "pendulum_observer_close": (None, [_POINTER]),
+    "pendulum_observer_reset": (ctypes.c_int, [_POINTER, _NUMBERS]),
+    "pendulum_observer_update": (ctypes.c_int, [_POINTER, _NUMBERS, _NUMBERS, _NUMBERS]),
     "pendulum_drive_open": (_POINTER, [_TEXT, _TEXT]),
     "pendulum_drive_close": (None, [_POINTER]),
     "pendulum_drive_torque": (
@@ -159,6 +163,31 @@ class Controller(_Handle):
             command,
         )
         return MODES[mode - 1], command
+
+
+class Observer(_Handle):
+    """State observer of the C++ program."""
+
+    _kind = "observer"
+
+    def __init__(self, library: Path | None = None) -> None:
+        """Creates the observer with the model of the robot."""
+        super().__init__(library, _file("hardware/generated/plant_parameters.json"))
+
+    def reset(self, angles: np.ndarray) -> None:
+        """Starts again at measured angles [rad] with zero speed."""
+        self._call("reset", np.ascontiguousarray(angles, np.float64))
+
+    def update(self, angles: np.ndarray, torque: np.ndarray) -> np.ndarray:
+        """Moves one period ahead. Returns the estimated angles [rad] and speeds [rad/s]."""
+        state = np.zeros(4)
+        self._call(
+            "update",
+            np.ascontiguousarray(angles, np.float64),
+            np.ascontiguousarray(torque, np.float64),
+            state,
+        )
+        return state
 
 
 class Drive(_Handle):

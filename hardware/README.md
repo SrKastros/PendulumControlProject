@@ -16,7 +16,7 @@ The printed parts, the bought parts, the wiring and the calculations of the robo
 | The robot: every body, screw and cable in its place | [`cad/assembly.py`](cad/assembly.py) |
 | Wires and cables | [`electrical/`](electrical) |
 | Loads, stresses, screws | [`analysis/results/`](analysis/results) |
-| Masses for the controllers, MuJoCo model | [`generated/`](generated) |
+| Masses for the controllers, models for MuJoCo, Gazebo and Isaac Lab | [`generated/`](generated) |
 
 **Models of bought parts:** the [`vendor`](cad/vendor) folder holds published 3D models: the ODrive 3.5 board, the stop button, and
 the sockets, terminals and chips of the boards. Its README names their sources. [`cad/boards.py`](cad/boards.py) puts the electronic
@@ -53,7 +53,7 @@ Holding link 1 level takes 0.203 N·m of the 0.40 N·m that a motor gives.
    | Parts list and cables against the model | `python cad/lists.py` | 1 min |
    | Masses | `python analysis/massprops.py` | 1 min |
    | Hand calculations | `python analysis/calc.py` | 1 s |
-   | Values for the controllers and MuJoCo | `python analysis/plant.py --meshes` | 1 min |
+   | Values for the controllers, models for the simulators | `python analysis/plant.py --meshes --usd` | 1 min |
    | Stresses, one part or all | `python analysis/stress.py P07` | 1 to 5 min a part |
    | Summary of the stresses | `python analysis/report.py` | 1 s |
    | Printable files | `python cad/export.py OUT` | 1 min |
@@ -61,7 +61,7 @@ Holding link 1 level takes 0.203 N·m of the 0.40 N·m that a motor gives.
    A check prints every problem it finds. `check_static.py K N`, `check_motion.py K N` and `check_gaps.py K N` do only part K of N, so several can
    run side by side.
 
-4. Train the network again with `./build/train_policy`, and run the tests of the program.
+4. Train both networks again, `./build/train_policy` and `pendulum-lab train --install`, and run the tests of the program.
 
 The pictures of the guide need Blender's Python package, `pip install bpy`:
 `python cad/meshdump.py robot.pkl && python cad/pictures.py robot.pkl OUT 0 1`.
@@ -76,4 +76,5 @@ that a seller got wrong.
   front face of the tower.
 - Both angles are 0 hanging down. Positive is counter-clockwise seen from the front.
 - `P` is printed, `B` is bought and mechanical, `E` electronics, `G` table mount, `F` a screw, `W` a cable.
-- In MuJoCo the joints are `shoulder` and `elbow`, and the elbow is measured from link 1. Motor 2 acts on their sum.
+- In the models for the simulators the joints are `shoulder` and `elbow`, and the elbow is measured from link 1. Motor 2 acts on
+  their sum.

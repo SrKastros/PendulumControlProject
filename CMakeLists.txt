@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.22)
-project(PendulumControl VERSION 3.9.0 LANGUAGES CXX
+project(PendulumControl VERSION 4.0.0 LANGUAGES CXX
         DESCRIPTION "Model, control and safe operation of a double pendulum with two motors in its base")
 
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
@@ -135,5 +135,5 @@ if(PENDULUM_BUILD_DOCS)
   set(DOXYGEN_IMAGE_PATH ${PROJECT_SOURCE_DIR})
   set(DOXYGEN_HTML_EXTRA_FILES ${PROJECT_SOURCE_DIR}/docs/media/operator-screen-light.png
                                ${PROJECT_SOURCE_DIR}/docs/media/controllers-light.svg)
-  doxygen_add_docs(docs README.md docs include WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
+  doxygen_add_docs(docs README.md docs include simulators/gazebo WORKING_DIRECTORY ${PROJECT_SOURCE_DIR})
 endif()

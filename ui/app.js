@@ -10,7 +10,9 @@ const DEGREES = 180 / Math.PI;
 const CONTROLLERS = {
   pid: "PID",
   mpc: "Model predictive (MPC)",
-  neural: "Neural network",
+  neural: "Neural network, imitates the MPC",
+  cascade: "Loops inside the drive",
+  rl: "Neural network, reinforcement learning",
 };
 
 const FAULTS = {
@@ -26,7 +28,7 @@ const FAULTS = {
     "its belt before you start again.",
   BusVoltage: "The supply voltage is out of range. Check the supply and the stop button.",
   LoopOverrun: "The control loop was late. Close other programs on this computer.",
-  BadCommand: "The controller returned an invalid torque.",
+  BadCommand: "The controller returned an invalid command.",
   ArmTimeout: "The motor drive did not start in time.",
   OperatorStop: "You stopped the motors.",
   OperatorLost: "This screen was closed or hidden, so the motors stopped.",

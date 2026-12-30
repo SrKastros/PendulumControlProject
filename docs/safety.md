@@ -86,7 +86,7 @@ Simulated with firmware 0.5.1. "Moved" is how far a link went before the motors 
 | Stop button with a dead Pi | Relay | 16 ms | 5° | E2 |
 
 The tests also show 80 s without a false stop, 80 s with 0.5 % of all CAN messages lost, and that the drive alone holds the
-links below 17.7 rad/s.
+links below 17.7 rad/s. All cases run for both firmware versions, and with torque and with position commands.
 
 ## Risks that remain
 
@@ -106,8 +106,10 @@ links below 17.7 rad/s.
 | Check | Result |
 | --- | --- |
 | Can anything reach the motors without the supervisor? | No. `MotorDrive::send()` is called with the supervisor's decision, or with a stop when the program ends |
+| Age of an encoder reading | **Found and corrected:** readings were stamped when the program read them, up to 4 ms late, so a late angle looked fresh. The time now comes from the kernel |
+| Speed and position commands | Limited by the supervisor to 34° from the reference, 16 rad/s and the torque limit. A change of mode while the motors run stops them |
 | Units and signs at the CAN boundary | Tested with known messages and both mounting directions |
 | Memory in the controllers during a cycle | None: a test fails otherwise |
-| Agreement between 3D model, C++ model and MuJoCo | Accelerations within 1 %, motion within 0.2° |
+| Agreement between 3D model, C++ model and the simulators | Accelerations within 1 %, motion within 0.2° |
 | Wiring against pin tables and software settings | Tested by `hardware/electrical/test_wiring.py` |
 | Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |

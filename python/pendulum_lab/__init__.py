@@ -6,6 +6,7 @@ so a policy file moves to the program, and later to the robot, without a change.
 Modules:
     robot: Masses, friction and drive settings, read from the files that the C++ program reads.
     drive: The control law inside the ODrive, for many robots at once.
+    model: Equations of motion and state observer, for many robots at once.
     task: Motion to follow, observations, rewards and random differences between robots.
     mujoco_env: The task in MuJoCo.
     isaac_env: The task in Isaac Lab.

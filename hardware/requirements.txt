@@ -12,3 +12,5 @@ scipy>=1.18
 mujoco==4.2.0
 matplotlib>=3.11
 Pillow>=13
+# Model for Isaac Lab
+usd-core>=25.11

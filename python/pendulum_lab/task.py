@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 import torch
 
 from .drive import DriveStage, JointCommand
+from .model import StateObserver
 from .robot import MODES, PERIOD, SUBSTEPS, Robot
 
 OBSERVATIONS = 16
@@ -40,22 +41,21 @@ class Randomization:
     """Factor for the friction of each drive."""
     torque: tuple[float, float] = (0.9, 1.1)
     """Factor for the torque of each motor."""
-    delay: tuple[int, int] = (0, SUBSTEPS)
-    """Physics steps until a new command arrives."""
+    delay: tuple[int, int] = (0, 12)
+    """Physics steps until a new command arrives, at most ``2 * SUBSTEPS``. One control period is
+    the worst case expected; the policies need room beyond it, or they shake just there."""
     push: tuple[float, float] = (0.03, 0.01)
     """Largest constant outside torque on each link [N m]."""
     zero: float = 0.005
     """Largest error of the zero of an encoder, at the link [rad]."""
     angle_noise: float = 0.0003
     """Noise of the measured angles, RMS [rad]."""
-    rate_noise: float = 0.05
-    """Noise of the estimated speeds, RMS [rad/s]."""
 
     @staticmethod
     def none() -> "Randomization":
         """Returns the settings of a robot that equals the model."""
         one = (1.0, 1.0)
-        return Randomization(one, one, one, (0, 0), (0.0, 0.0), 0.0, 0.0, 0.0)
+        return Randomization(one, one, one, (0, 0), (0.0, 0.0), 0.0, 0.0)
 
 
 @dataclass
@@ -68,7 +68,7 @@ class Rewards:
     """Gain for being within a fraction of a degree."""
     rate: float = 0.1
     """Cost of the squared error of the speed [1/(rad/s)^2]."""
-    change: float = 1.0
+    change: float = 3.0
     """Cost of the squared change of the action; keeps the motors quiet."""
     lost: float = 10.0
     """Cost of losing the motion, once."""
@@ -159,6 +159,7 @@ class TrackingTask:
         self.device = device
         self.reference = ReferenceGenerator(self.robot, robots, device)
         self.drive = DriveStage(self.robot, robots, device)
+        self.observer = StateObserver(self.robot, robots, device)
         draw = self.config.randomization
         self.mass = self._uniform(draw.mass, robots)
         self.friction = self._uniform(draw.friction, robots)
@@ -172,8 +173,10 @@ class TrackingTask:
         self._clock = torch.zeros(robots, 2, device=device)
         self.action = torch.zeros(robots, 2, device=device)
         self._change = torch.zeros(robots, 2, device=device)
-        self._held = JointCommand.zeros(self.config.mode, robots, device)
-        self._latest = JointCommand.zeros(self.config.mode, robots, device)
+        # The command of this period and the two before it, newest first.
+        self._sent = [JointCommand.zeros(self.config.mode, robots, device) for _ in range(3)]
+        self._started = torch.ones(robots, dtype=torch.bool, device=device)
+        self._drive_torque = torch.zeros(robots, 2, device=device)
         self._error = torch.zeros(robots, 2, device=device)
         self._rate_error = torch.zeros(robots, 2, device=device)
 
@@ -209,7 +212,8 @@ class TrackingTask:
         self._integral[robots] = 0.0
         self.action[robots] = 0.0
         self._change[robots] = 0.0
-        for command in (self._held, self._latest):
+        self._started[robots] = True
+        for command in self._sent:
             command.position[robots] = ref.angle[robots]
             command.velocity[robots] = 0.0
             command.torque[robots] = 0.0
@@ -229,7 +233,6 @@ class TrackingTask:
         action = action.clamp(-1.0, 1.0)
         self._change = action - self.action
         self.action = action
-        self._held = self._latest
         command = JointCommand.zeros(self.config.mode, self.robots, self.device)
         if self.config.mode == "torque":
             command.torque = action * self.robot.torque_limit
@@ -238,14 +241,19 @@ class TrackingTask:
         else:
             command.position = self.reference.angle + POSITION_ACTION * action
             command.velocity = self.reference.rate
-        self._latest = command
+        self._sent = [command, *self._sent[:2]]
+        self._drive_torque = torch.zeros_like(action)
         return command
 
     def torque(self, substep: int, angle: torch.Tensor, rate: torch.Tensor) -> torch.Tensor:
         """Computes the torque of motors and pushes on both links for one physics step [N m]."""
-        command = self._latest.where(self._delay <= substep, self._held)
+        newest, previous, oldest = self._sent
+        command = newest.where(
+            self._delay <= substep, previous.where(self._delay <= substep + SUBSTEPS, oldest)
+        )
         # The drive measures with the same wrong zero as the program.
         torque = self.drive.torque(command, angle + self._zero, rate, PERIOD / SUBSTEPS)
+        self._drive_torque = self._drive_torque + torque / SUBSTEPS
         return self._gain * torque + self._push
 
     def friction_torque(self, rate: torch.Tensor) -> torch.Tensor:
@@ -292,25 +300,37 @@ class TrackingTask:
         """Error of both angles after the last ``advance`` [rad]."""
         return self._error
 
+    def _measure(self, angle: torch.Tensor, everyone: bool) -> None:
+        """Reads the encoders and lets the observer estimate the state from them."""
+        noise = self.config.randomization.angle_noise * torch.randn_like(angle)
+        seen = angle + self._zero + noise
+        if everyone:
+            # Like the program, which knows its torque command, and otherwise the motor current.
+            known = self._sent[0].torque if self.config.mode == "torque" else self._drive_torque
+            self.observer.update(seen, known)
+        self.observer.reset(self._started, seen[self._started])
+        self._started = torch.zeros_like(self._started)
+
     def observe(
-        self, angle: torch.Tensor, rate: torch.Tensor, robots: torch.Tensor | slice = slice(None)
+        self, angle: torch.Tensor, rate: torch.Tensor, robots: torch.Tensor | None = None
     ) -> dict[str, torch.Tensor]:
         """Computes what the policy and the critic see. Call it once per control period.
 
         Args:
             angle: Absolute angles of all links [rad].
             rate: Their speeds [rad/s].
-            robots: Robots to observe; all by default.
+            robots: Only these, which have just been reset; all by default.
 
         Returns:
             ``policy`` with ``OBSERVATIONS`` numbers per robot and ``critic`` with those plus
             ``PRIVILEGED`` numbers that a real robot cannot know.
         """
-        draw, ref = self.config.randomization, self.reference
+        self._measure(angle, robots is None)
+        robots = slice(None) if robots is None else robots
+        ref = self.reference
+        seen, speed = self.observer.angle[robots], self.observer.rate[robots]
         angle, rate, zero = angle[robots], rate[robots], self._zero[robots]
         wanted, wanted_rate = ref.angle[robots], ref.rate[robots]
-        seen = angle + zero + draw.angle_noise * torch.randn_like(angle)
-        speed = rate + draw.rate_noise * torch.randn_like(rate)
         error = seen - wanted
         integral = self._integral[robots] + PERIOD * error
         integral = integral.clamp(-INTEGRAL_LIMIT, INTEGRAL_LIMIT)
@@ -336,7 +356,7 @@ class TrackingTask:
                 self._gain[robots] - 1.0,
                 self._push[robots] * 30.0,
                 zero * 100.0,
-                self._delay[robots].unsqueeze(1) / SUBSTEPS - 0.5,
+                self._delay[robots].unsqueeze(1) / SUBSTEPS - 0.75,
                 ref.spinning[robots].float().mean(dim=1, keepdim=True),
             ),
             dim=1,

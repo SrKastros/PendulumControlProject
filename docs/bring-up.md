@@ -147,6 +147,19 @@ Pull the plug, put the belts back and tension them.
 5. After ten minutes check motors, cradles, ODrive and brake resistor. The motors must stay below 50 °C, because PETG
    softens at about 70 °C.
 
+## Later: speed and position commands
+
+The program starts with torque commands only. The controllers `cascade`, and `rl` if its policy uses another mode, need the loops inside
+the drive, whose gains so far come from simulation. Do this only after stage 5, with a second person at the stop button:
+
+1. Check that the drive has the gains of `config/drive.json`: run the setup script without `--apply`.
+2. Lower `vel_gain` and `vel_integrator_gain` of both axes to a quarter in that file, and write them with the script.
+3. Set `"allowed_on_real_motors": true` and the first limits of stage 4, and choose **Loops inside the drive** on the screen.
+4. Raise the gains in small steps until the arm follows well. Stop at the first hum, and go back by a third.
+
+- [ ] In position mode, "Clear fault" and a new start leave the arm where it is. The drive counts its position from its own
+  start, and `CanDrive` converts it; this conversion was only tested in simulation.
+
 ## If something fails
 
 | Symptom | Likely cause |
