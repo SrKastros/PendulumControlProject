@@ -175,6 +175,9 @@ The policy in `config/policy_rl.json` learned in MuJoCo with 26 million samples,
 random robots of the table above, half of all errors stay below 0.2° and 99 % below 1.2°, in MuJoCo and equally in Isaac Lab, which it
 had never seen.
 
+Training in Isaac Lab works as well: 120 iterations with 2048 robots took five minutes without a GPU, and gave half of all errors below
+0.23° and 99 % below 1.3° in Isaac Lab.
+
 **What the policy does worse:** its torque changes about ten times as much from one period to the next as that of the MPC on
 link 2, which would make a real motor hum and warm up. Raise `Rewards.change` in `task.py` if you hear it.
 

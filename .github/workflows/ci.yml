@@ -62,13 +62,15 @@ jobs:
         with:
           persist-credentials: false
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y $PACKAGES doxygen clang-format-18 clang-tidy-18
+        run: |
+          sudo apt-get update && sudo apt-get install -y $PACKAGES doxygen clang-format-18 clang-tidy-18
+          python3 -m pip install --no-deps --target "$RUNNER_TEMP/python" mujoco-core
       - name: Check formatting
         run: git ls-files '*.cpp' '*.hpp' ':!.claude' | xargs clang-format-18 --dry-run --Werror
       - name: Configure
-        run: cmake -S . -B build -G Ninja -DPENDULUM_BUILD_DOCS=ON
+        run: cmake -S . -B build -G Ninja -DPENDULUM_BUILD_DOCS=ON -DPENDULUM_MUJOCO_DIR="$RUNNER_TEMP/python/mujoco"
       - name: Lint
-        run: git ls-files 'src/*.cpp' 'apps/*.cpp' ':!apps/pendulum_mujoco.cpp' | xargs -P 4 -n 1 clang-tidy-18 -p build --quiet
+        run: git ls-files 'src/*.cpp' 'apps/*.cpp' | xargs -P 4 -n 1 clang-tidy-18 -p build --quiet
       - name: Build documentation
         run: cmake --build build --target docs
 
