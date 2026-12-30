@@ -10,9 +10,9 @@ const DEGREES = 180 / Math.PI;
 const CONTROLLERS = {
   pid: "PID",
   mpc: "Model predictive (MPC)",
-  neural: "Neural network, imitates the MPC",
-  cascade: "Loops inside the drive",
-  rl: "Neural network, reinforcement learning",
+  neural: "Neural network (imitation)",
+  cascade: "Loops inside the ODrive",
+  rl: "Neural network (reinforced)",
 };
 
 const FAULTS = {

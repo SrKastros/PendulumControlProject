@@ -80,7 +80,7 @@ def make_env(simulator: str, robots: int, config: TaskConfig, device: str, seed:
 def train(
     simulator: str = "mujoco",
     robots: int = 2048,
-    iterations: int = 600,
+    iterations: int = 400,
     mode: str = "torque",
     seed: int = 1,
     device: str = "cpu",

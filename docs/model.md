@@ -171,6 +171,11 @@ differ from the model. [simulation.md](simulation.md#the-task) has the observati
 | `pid` | 0.30° / 0.28° | 0.73° / 0.46° |
 | `mpc` | 0.36° / 0.38° | 0.73° / 0.70° |
 | `neural` | 0.35° / 0.39° | 0.72° / 0.71° |
+| `cascade` | 1.39° / 1.39° | 1.56° / 1.44° |
+| `rl` | 0.59° / 0.69° | 0.72° / 0.61° |
+
+Here every command arrives a whole period late, the worst case expected. At 6 rad/s a link moves 1.4° in that time, which is the error of
+`cascade`: it cannot correct for the delay. Without it, its error is 0.3°.
 
 `./build/pendulum_mujoco` repeats this on a MuJoCo model of the same masses. The accelerations differ by less than 1 % and the motion by
 less than 0.2°.

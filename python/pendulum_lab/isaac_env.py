@@ -184,7 +184,7 @@ class PendulumRunnerCfg(RslRlOnPolicyRunnerCfg):
     """Settings of ``pendulum_lab.train`` in the form that ``isaaclab train`` expects."""
 
     num_steps_per_env = ppo_config()["num_steps_per_env"]
-    max_iterations = 600
+    max_iterations = 400
     save_interval = ppo_config()["save_interval"]
     experiment_name = "pendulum_tracking"
     obs_groups = ppo_config()["obs_groups"]

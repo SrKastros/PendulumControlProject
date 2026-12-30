@@ -53,5 +53,5 @@ Generate everything again after a change: see [hardware/README.md](../hardware/R
 
 ## How much this matters
 
-In simulation all controllers still follow the tour with 20 % more mass and 20 % more friction, with errors of up to 1°.
+In simulation all controllers still follow the tour with 20 % more mass and 20 % more friction, with errors of up to 1.6°.
 Peak torque then reaches the limit of 0.40 N·m, so heavier links leave no reserve.

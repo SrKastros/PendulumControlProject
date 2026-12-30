@@ -155,5 +155,6 @@ canvas { display: block; width: 100%; height: 10.5rem; }
 
 @media (max-width: 34rem) {
   header { flex-wrap: wrap; gap: 0.4rem 1rem; }
-  .controller { margin-left: 0; }
+  .controller { margin-left: 0; min-width: 0; }
+  .controller select { max-width: 60vw; }
 }

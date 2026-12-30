@@ -106,6 +106,9 @@ jobs:
       - name: Hand calculations
         working-directory: hardware/analysis
         run: python calc.py && git diff --exit-code results/calculations.md
+      - name: Models for the simulators match the 3D model
+        working-directory: hardware/analysis
+        run: python plant.py && git diff --exit-code ../generated
       - name: Run the controllers on the MuJoCo model
         run: |
           folder=$(python -c "import mujoco, pathlib; print(pathlib.Path(mujoco.__file__).parent)")

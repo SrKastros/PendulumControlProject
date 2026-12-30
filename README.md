@@ -93,6 +93,8 @@ All follow the same smooth reference. All but `rl` start from the torque that th
 | `pid` | A PID on each angle, through the mass matrix of the model | 0.30° / 0.28° |
 | `mpc` | Plans 0.1 s ahead within the torque limits | 0.36° / 0.38° |
 | `neural` | Network of 1,408 weights trained to imitate the MPC | 0.35° / 0.39° |
+| `cascade` | Sends angles; the loops inside the ODrive do the rest | 1.39° / 1.39° |
+| `rl` | Network trained by reinforcement learning, without the model | 0.59° / 0.69° |
 
 Simulated with encoder noise and one period of delay, during a tour of 14 s: up, folded, level, and
 turning in opposite ways at 5 rad/s. The numbers leave out belt stretch and encoder error, which add a
@@ -155,7 +157,7 @@ measured. Follow [docs/bring-up.md](docs/bring-up.md) stage by stage.
 | MuJoCo comparison | configure with `-DPENDULUM_MUJOCO_DIR=<folder of the mujoco Python package>`, run `./build/pendulum_mujoco` |
 | Python package | `pip install -e "python[mujoco,test]"`, then `pytest python/tests` |
 | The control program on a simulator | `tools/check_link.sh pendulum-lab serve` |
-| Train the networks again | `./build/train_policy` (one minute), `pendulum-lab train --install` (TRAINTIME) |
+| Train the networks again | `./build/train_policy` (one minute), `pendulum-lab train --install` (20 minutes on four cores) |
 | 3D model, printable files, checks | see [hardware/README.md](hardware/README.md) |
 | Film and charts on this page | `./build/pendulum_mujoco runs && python tools/make_media.py runs` |
 
