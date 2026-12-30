@@ -56,7 +56,7 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | --- | --- | --- | --- | --- |
 | P01 tower | 1 | 5, 30 % | under the pads and ears | 482 g |
 | P02 rear cover | 1 | 3, 20 % | none | 80 g |
-| P03 motor cradle | 2 | 6, 100 % | yes | 48 g each |
+| P03 motor cradle | 2 | 6, 100 % | yes | 49 g each |
 | P04 pulley, 32 teeth | 2 | 4, 100 % | none; 0.12 mm layers | 6 g each |
 | P05 hollow shaft with 120 teeth | 1 | 6, 100 % | none | 86 g |
 | P06 inner shaft with 120 teeth | 1 | 6, 100 % | none | 52 g |
@@ -71,8 +71,8 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P15 foot on the rail, mirrored | 2 | 5, 40 % | none | 60 g each |
 | P16 pulley, 60 teeth | 1 | 4, 100 % | none; 0.12 mm layers | 10 g |
 | P17 hub cap of the elbow | 1 | 4, 100 % | none | 3 g |
-| P18 central bench | 1 | 6, 100 % | none | 42 g |
-| P19 rear bench | 1 | 6, 100 % | none | 64 g |
+| P18 central bench | 1 | 5, 100 % | none | 42 g |
+| P19 rear bench | 1 | 5, 100 % | none | 64 g |
 | P20 keeper of the rear bearing | 1 | 4, 100 % | none | 4 g |
 | P21 stop ring of the hollow shaft | 1 | 4, 100 % | none | 3 g |
 | P22 stop cap of the inner shaft | 1 | 4, 100 % | none | 1 g |

@@ -1,27 +1,19 @@
 # Safety
 
-This is a laboratory design, not a certified safety function, and it has never run on hardware. All times below are
-simulated. Have a qualified person check the design, the wiring and the mount before first use.
+A laboratory design, not a certified machine. It has never run: all times below are simulated. Have a qualified person check it
+before first use.
 
 ## What can hurt
 
-- **The links** sweep a circle of 250 mm radius, and their tip can reach 4 m/s. Two links that turn opposite ways can
-  trap fingers between them and against the tower. Keep hands, hair and cables 0.5 m away.
-- **A broken link flies in the plane of the arm:** to the sides and up. From a tip at 4 m/s it can land
-  about 2.3 m away. Wear safety glasses, keep the space at both sides clear for 2.5 m, and stand behind the robot, where
-  you also reach the stop button without crossing the path of the arm.
-- **There is no screen.** Its owner chose a version without one, so distance, safety glasses and the stop button are the
-  only protection. Keep everybody 2.5 m away in front as well. Where children or visitors can come near, add an enclosure.
-- **The robot can tip over.** Calculated for a pull at the tip of the raised arm: 9.3 N to the front, 11.4 N to the back,
-  17.9 N to the side. Its own motion stays 3 times below that, but a person who leans on it or a cable that catches
-  passes it. Stand it on a dry, level table, check the screws of its four feet and of the crosspiece before each session, and fix the rails to
-  the table where someone could catch on it.
+- **Moving links.** They sweep a circle of 250 mm radius at up to 4 m/s and can trap fingers. Stay 0.5 m away with hands, hair and cables.
+- **A broken link** can land about 2.3 m away, to the sides or up. There is no screen: wear safety glasses, stand behind the robot beside
+  the stop button, and keep everybody 2.5 m away in front and at the sides. Where children or visitors can come near, add an enclosure.
+- **Tipping over.** A pull at the tip of the raised arm of 9.3 N to the front, 11.4 N to the back or 17.9 N to the side tips it. Nobody
+  may lean on it. Use a dry, level table, check the screws of feet and crosspiece before each session, and fix the rails where someone could catch on it.
 - **After a stop the arm falls.** Stopping means no torque, not a brake. To end a normal run, use **Lower and switch
   off**.
-- **A printed part can break.** The loads are calculated in [strength.md](strength.md), not tested. After a crash,
-  replace link 2.
-- **Heat.** A motor at 5 A makes about 5 W of heat beside plastic that softens at about 70 °C. The brake resistor can
-  burn you if braking never ends; a thermal cut-out at 80 °C is meant to switch the ODrive off.
+- **Printed parts can break.** Loads are [calculated](strength.md), not tested. After a crash, replace link 2.
+- **Heat.** The motors sit beside plastic that softens at about 70 °C, and the brake resistor can burn you.
 - **Mains.** The supply is a closed desktop supply. Never open it.
 
 ## Four independent layers
@@ -99,17 +91,3 @@ links below 17.7 rad/s. All cases run for both firmware versions, and with torqu
 | The board is a clone with unknown parts | Stay at 5 A, and watch its temperature |
 | The CAN board is not isolated, so motor and computer share their ground | Follow the wiring exactly. Do not add other ground wires |
 | Ten equal readings count as a frozen encoder | Relies on sensor noise. Confirm with `--monitor` |
-| The simulator leaves out heat, cogging, belt stretch and flexing plastic | The bring-up tests them in small steps |
-
-## Audit of this version
-
-| Check | Result |
-| --- | --- |
-| Can anything reach the motors without the supervisor? | No. `MotorDrive::send()` is called with the supervisor's decision, or with a stop when the program ends |
-| Age of an encoder reading | **Found and corrected:** readings were stamped when the program read them, up to 4 ms late, so a late angle looked fresh. The time now comes from the kernel |
-| Speed and position commands | Limited by the supervisor to 34° from the reference, 16 rad/s and the torque limit. A change of mode while the motors run stops them |
-| Units and signs at the CAN boundary | Tested with known messages and both mounting directions |
-| Memory in the controllers during a cycle | None: a test fails otherwise |
-| Agreement between 3D model, C++ model and the simulators | Accelerations within 1 %, motion within 0.2° |
-| Wiring against pin tables and software settings | Tested by `hardware/electrical/test_wiring.py` |
-| Control from another computer or web page | The server listens on this computer only and refuses foreign host names and requests without its own header |

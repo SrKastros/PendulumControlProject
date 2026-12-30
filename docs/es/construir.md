@@ -18,7 +18,7 @@ piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo y
 ## 1. Comprar y medir
 
 Pide lo de la [lista de piezas](../../hardware/parts.csv). Mide esto antes de imprimir, porque las piezas
-impresas dependen de ello. La [auditoría](auditoria.md) dice de dónde sale cada medida:
+impresas dependen de ello:
 
 | Pieza | Mide | El modelo usa | Si es distinto |
 | --- | --- | --- | --- |
@@ -58,7 +58,7 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | --- | --- | --- | --- | --- |
 | P01 torre | 1 | 5, 30 % | bajo los apoyos y las orejas | 482 g |
 | P02 tapa trasera | 1 | 3, 20 % | no | 80 g |
-| P03 cuna del motor | 2 | 6, 100 % | sí | 48 g cada una |
+| P03 cuna del motor | 2 | 6, 100 % | sí | 49 g cada una |
 | P04 polea de 32 dientes | 2 | 4, 100 % | no; capas de 0,12 mm | 6 g cada una |
 | P05 eje hueco con 120 dientes | 1 | 6, 100 % | no | 86 g |
 | P06 eje interior con 120 dientes | 1 | 6, 100 % | no | 52 g |
@@ -73,8 +73,8 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P15 tapa con pata, simétrica | 2 | 5, 40 % | no | 60 g cada una |
 | P16 polea de 60 dientes | 1 | 4, 100 % | no; capas de 0,12 mm | 10 g |
 | P17 tapa del codo | 1 | 4, 100 % | no | 3 g |
-| P18 bancada central | 1 | 6, 100 % | no | 42 g |
-| P19 bancada trasera | 1 | 6, 100 % | no | 64 g |
+| P18 bancada central | 1 | 5, 100 % | no | 42 g |
+| P19 bancada trasera | 1 | 5, 100 % | no | 64 g |
 | P20 anillo del rodamiento trasero | 1 | 4, 100 % | no | 4 g |
 | P21 anillo de tope del eje hueco | 1 | 4, 100 % | no | 3 g |
 | P22 tapa de tope del eje interior | 1 | 4, 100 % | no | 1 g |

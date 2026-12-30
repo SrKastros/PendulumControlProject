@@ -3,8 +3,8 @@
 C++20 model, controllers, safety layer and operator screen for a double pendulum, and a Python package
 that trains policies in MuJoCo and Isaac Lab. Two motors in the
 tower drive both joints through belts, so both links turn without end. The structure is 3D printed
-and all electronics sit in the base. Start with `README.md`, `docs/architecture.md` and
-`docs/HANDOFF.md`. `docs/simulation.md` explains the simulators and the training.
+and all electronics sit in the base. Start with `README.md` and
+`docs/architecture.md`; open work is in `docs/assumptions.md`. `docs/simulation.md` explains the simulators and the training.
 
 - **Never move a real motor** without a yes from the person beside it: no `--backend odrive`, and no
   `odrivetool` command that turns the motor on.

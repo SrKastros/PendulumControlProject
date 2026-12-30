@@ -18,10 +18,7 @@ The printed parts, the bought parts, the wiring and the calculations of the robo
 | Loads, stresses, screws | [`analysis/results/`](analysis/results) |
 | Masses for the controllers, models for MuJoCo, Gazebo and Isaac Lab | [`generated/`](generated) |
 
-**Models of bought parts:** the [`vendor`](cad/vendor) folder holds published 3D models: the ODrive 3.5 board, the stop button, and
-the sockets, terminals and chips of the boards. Its README names their sources. [`cad/boards.py`](cad/boards.py) puts the electronic
-parts together from them, with outlines and holes from datasheets. No maker's model was found for the supply, relay, brake resistor,
-converter, fuse holder and CAN board: those bodies are drawn from their dimensions. The clone of the ODrive may differ from the original.
+Published models of bought parts, with their sources, are in [`cad/vendor`](cad/vendor). The others are drawn from their dimensions.
 
 | | Link 1 | Link 2 |
 | --- | --- | --- |
@@ -68,6 +65,17 @@ The pictures of the guide need Blender's Python package, `pip install bpy`:
 
 **What the checks cannot see:** the slack of real prints, bent parts, cables that lie otherwise than drawn, and any size
 that a seller got wrong.
+
+## Why it is built like this
+
+| Rejected | Reason |
+| --- | --- |
+| Motor or encoder at the elbow | Wires through the shoulder, or a slip ring |
+| Printed shaft of 8 mm | 44 MPa across its layers against 7.5 allowed. It needs 14.4 mm at least |
+| Metal hubs, set screws, bought steel shafts | More parts that can come loose. Pulley and shaft are one printed part |
+| Bearing in the rear cover | The shafts would lose their support when it is open |
+| Clamped thrust bearings | Friction. A soft O-ring takes up the play instead |
+| Clamps on the table | The owner wanted a robot that stands by itself |
 
 ## Conventions
 

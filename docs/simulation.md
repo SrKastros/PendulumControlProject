@@ -1,16 +1,14 @@
 # Simulate and train
 
-The robot exists in four simulators. All of them take the same commands, and the ODrive takes them too, so an algorithm that
-you try here can go to the robot without a change.
+All simulators take the same commands as the ODrive, so an algorithm that you try here can go to the robot without a change.
+En español: [es/simular.md](es/simular.md).
 
-| Simulator | Use it for | Starts with |
-| --- | --- | --- |
-| Built in | The operator screen and quick comparisons | `./build/pendulum_rig`, `./build/pendulum_sim` |
-| MuJoCo | Training on a computer without GPU, an independent check of the physics | `pendulum-lab`, `./build/pendulum_mujoco` |
-| Isaac Lab | Training with thousands of robots on an NVIDIA GPU | `pendulum-lab --sim isaac`, `isaaclab train` |
-| Gazebo | A world with other models and sensors, and ROS | `simulators/gazebo/run.sh` |
-
-En español: [docs/es/simular.md](es/simular.md).
+| Simulator | Use it for |
+| --- | --- |
+| Built in | The operator screen and quick comparisons |
+| MuJoCo | Training on a computer without GPU |
+| Isaac Lab | Training with thousands of robots on an NVIDIA GPU |
+| Gazebo | A world with other models and sensors, and ROS |
 
 ## One command for everything
 
@@ -23,9 +21,8 @@ the same meaning as `control_mode` in the ODrive:
 | `velocity`, 2 | `velocity` | `torque` is added | `0x00D` Set_Input_Vel |
 | `position`, 3 | `position` | `velocity` and `torque` are added | `0x00C` Set_Input_Pos |
 
-`0x00B` Set_Controller_Mode announces the mode before the motors start. `CanDrive` converts to turns and torque of the motor and
-writes the messages. In a simulation it writes them to a simulated CAN cable, on which a simulated ODrive listens. So everything
-above the motors is the code of the real robot: supervisor, driver, messages and drive loops.
+`CanDrive` writes these messages, and in a simulation a simulated ODrive reads them. So supervisor, driver, messages and drive loops are
+those of the real robot.
 
 ```mermaid
 flowchart LR
@@ -35,9 +32,7 @@ flowchart LR
     model -->|torque at the links| physics["built in, MuJoCo,<br>Gazebo or Isaac Lab"]
 ```
 
-The gains of the loops inside the drive are in `config/drive.json`, section `drive_loops`. The simulations and
-`setup_odrive.py` read them from there. On the real robot only `torque` is allowed until someone has tuned these
-loops with the motors: see `allowed_on_real_motors`.
+On the real robot only `torque` is allowed until someone has tuned the loops inside the drive.
 
 ## Install
 
@@ -147,21 +142,13 @@ centre these ranges on them before a policy trained here moves a motor.
 | Load a network that you trained elsewhere | Write a `Policy` with `policy.save()`. It takes any number of dense layers with `elu`, `tanh` or `relu` |
 | Connect another simulator | Use `LinkServer` in C++, or `pendulum_lab.link.Server` in Python. `serve.py` is an example of a few lines |
 
-## How the models agree
+## Results
 
-The masses, sizes and friction of all simulators come from the 3D model through `hardware/analysis/plant.py`. MuJoCo describes motor 2
-with a tendon. Gazebo and Isaac Lab have none, so there the inertia of each drive is part of its link, and the torque of motor 2
-also acts on the shoulder, which cancels the reaction of a motor at the elbow. Both ways give the same equations as [model.md](model.md).
+The masses, sizes and friction of all simulators come from the 3D model through `hardware/analysis/plant.py`. MuJoCo and the equations
+agree within 1 % in acceleration and 0.2° in motion.
 
-| Check | Result | Reproduce it |
-| --- | --- | --- |
-| MuJoCo and the C++ equations | Accelerations within 1 %, motion within 0.2° | `./build/pendulum_mujoco` |
-| Isaac Lab (Newton) and the equations | Within 0.6° after 0.1 s of free motion | `pytest python/tests` |
-| Python and C++ drive and policy | Equal to rounding | `pytest python/tests` |
-| Tour with the whole program in MuJoCo, Isaac Lab and Gazebo | See the results below | `tools/check_link.sh` |
-
-Largest error of either link on the tour of 14 s: up, folded, level, turning in opposite ways, and down. The complete program ran, with
-its safety layer, the simulated ODrive and noisy encoders:
+Largest error of either link on a tour of 14 s: up, folded, level, turning in opposite ways, and down. The whole program ran, with its
+safety layer and noisy encoders:
 
 | Controller | MuJoCo | Isaac Lab | Gazebo |
 | --- | --- | --- | --- |
@@ -171,12 +158,13 @@ its safety layer, the simulated ODrive and noisy encoders:
 | `cascade` | 0.30° | 0.30° | 0.30° |
 | `rl` | 0.59° | 0.59° | 0.62° |
 
-The policy in `config/policy_rl.json` learned in MuJoCo with 26 million samples, in about 20 minutes on four processor cores. With the
-random robots of the table above, half of all errors stay below 0.2° and 99 % below 1.2°, in MuJoCo and equally in Isaac Lab, which it
-had never seen.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="media/controllers-dark.svg">
+  <img width="100%" alt="Angles of both links and torques over time for every controller, simulated in MuJoCo" src="media/controllers-light.svg">
+</picture>
 
-Training in Isaac Lab works as well: 120 iterations with 2048 robots took five minutes without a GPU, and gave half of all errors below
-0.23° and 99 % below 1.3° in Isaac Lab.
+`config/policy_rl.json` learned in MuJoCo in about 20 minutes on four processor cores. On random robots half of its errors stay below 0.2°
+and 99 % below 1.2°, also in Isaac Lab, which it had never seen. A short training in Isaac Lab gave a policy of similar quality.
 
 **What the policy does worse:** its torque changes about ten times as much from one period to the next as that of the MPC on
 link 2, which would make a real motor hum and warm up. Raise `Rewards.change` in `task.py` if you hear it.

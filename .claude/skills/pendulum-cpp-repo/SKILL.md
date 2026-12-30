@@ -32,7 +32,7 @@ When the design moves to other motors, links or sensors, change in this order an
 | --- | --- |
 | Supervisor or driver | Add a case to `tests/fault_injection.cpp`. Remove the check and see that the case fails. Update the table in `docs/safety.md` |
 | `hardware/cad/params.py` or `parts.py` | Every step of the table in `hardware/README.md`, then `./build/train_policy`, the tests and `./build/pendulum_mujoco` |
-| Controller tuning | `./build/pendulum_sim --controller all` and `./build/pendulum_mujoco`, then update the results in `docs/model.md` and the README. After a change to the MPC, also run `./build/train_policy`: the network imitates it |
+| Controller tuning | `./build/pendulum_sim --controller all` and `./build/pendulum_mujoco`, then update the results in `docs/model.md` and `docs/simulation.md`. After a change to the MPC, also run `./build/train_policy`: the network imitates it |
 | Public header | Build the `docs` target. Undocumented items fail it. Give units as `[N m]` |
 | `drive_law.cpp`, `policy_controller.cpp`, `reference_generator.cpp` | The same in `python/pendulum_lab/drive.py` or `task.py`, then `pytest python/tests`. If the observations change, also change the name of the file format and train again |
 | `python/pendulum_lab` | `ruff format`, `ruff check`, `pytest python/tests` and `tools/check_link.sh pendulum-lab serve` |
