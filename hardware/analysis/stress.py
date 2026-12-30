@@ -221,7 +221,7 @@ study("P11", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(bolts, ALL)],
               (-216, -208, -33, -20, -249, -240, 1.2), (-170, -150, -98, -66, -249, -241, 1.6), (-170, -150, 70, 90, -250, -244, 1.6)])
 
 # the robot stands on the legs of its feet, so each rail twists: its outer edge presses on the floor and its screws pull
-WEIGHT = 42.5                                                    # N, the whole robot with solid prints
+WEIGHT = 44.5                                                    # N, the whole robot with solid prints
 wall = any_of(cone[0], cone[1], cone[2], cone[3])
 rim_top = both(top, lambda x: (x[0] > -5) | (x[0] < -211) | (abs(x[1]) > 103))
 
@@ -242,8 +242,21 @@ study("P11 on its feet", P.p11_floor, (0, 0, 1), (6.0, 4.3), [(wall, ALL), (rim_
        ("tipping backwards, all weight on the rear feet", "rare", twist(1, WEIGHT))],
       refine=[(-45, -10, -92, -34, -250, -244, 1.8), (-45, -10, 34, 92, -250, -244, 1.8), (-172, -148, -102, -78, -250, -244, 1.8), (-172, -148, -44, -20, -250, -244, 1.8), (-172, -148, 68, 92, -250, -244, 1.8)])
 
+# --- crosspiece: as if it alone kept the rails from twisting; the rear rail holds it, the front rail turns it -----------------------
+q_, F_ = p.CROSS, p.FOOT
+RX = p.RAIL_X
+saddle = both(plane(2, p.RAIL_Z), lambda x: abs(x[0] - RX[1]) < 10)
+rings = any_of(*[both(plane(2, p.RAIL_Z - q_["plate"] + q_["sink"]), lambda x, y=y: np.hypot(x[0] - RX[0], x[1] - y) < 5.7) for y in (-q_["bolt_y"], q_["bolt_y"])])
+inner_edge = both(plane(2, p.RAIL_Z), lambda x: abs(x[0] - RX[0] + 9) < 1.2)
+
+
+def turn(load):
+    """The rail turns round its inner edge and pulls at the two screws from below."""
+    press = load * F_["reach"] / 10
+    return [(rings, (0, 0, press), (0, 0, 0)), (inner_edge, (0, 0, -press), (0, 0, 0))]
+
+
 # --- foot on the rail: the rubber foot pushes up at the end of the leg, the rail holds the socket -------------------------------------------
-F_ = p.FOOT
 pocket = both(plane(2, -F_["wall"] + p.PADS[2]), lambda x: abs(x[0] - F_["reach"]) < 10.6)
 hold = [(both(plane(2, 20.2), lambda x: (x[0] > 6) & (x[0] < 10.3) & (x[1] < .1)), (2,)), (both(plane(2, -.2), lambda x: (x[0] < -6) & (x[0] > -10.3) & (x[1] < .1)), (2,)),
         (both(plane(0, -10.2), lambda x: x[1] < .1), (0,)), (both(plane(2, 24.0), lambda x: np.hypot(x[0], x[1] + F_["screw"]) < 5), (0, 1))]
@@ -252,6 +265,12 @@ study("P14", P.p14_foot, (0, 0, 1), (4.0, 2.9), hold,
        ("tipping, half of the weight on one foot", "rare", [(pocket, (0, 0, WEIGHT / 2), (0, 0, 0))]),
        ("a push of 100 N down on one foot", "rare", [(pocket, (0, 0, 100.0), (0, 0, 0))])],
       refine=[(-14, 18, -40, 4, -4, 24, 2.6)])
+
+
+study("P23", P.p23_crosspiece, (0, 0, 1), (5.0, 3.6), [(saddle, ALL)],
+      [("standing, without the help of the floor", "constant", turn(WEIGHT * .6)),
+       ("tipping, all weight on the feet of one rail", "rare", turn(WEIGHT))],
+      refine=[(-52, -17, -38, 38, -275, -262, 2.4)])
 
 
 def run(name):

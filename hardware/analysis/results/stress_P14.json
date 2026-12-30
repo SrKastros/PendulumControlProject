@@ -4,24 +4,24 @@
   "case": "standing",
   "kind": "constant",
   "size": 2.9,
-  "elements": 31617,
-  "displacement": 0.03400173585779199,
-  "tension": 0.27148554876635755,
+  "elements": 31728,
+  "displacement": 0.03561027370655643,
+  "tension": 0.2735552176285906,
   "at": [
    14.0,
    -37.7,
    -3.4
   ],
-  "across": 0.16272632337623483,
+  "across": 0.1667656203288844,
   "across_at": [
-   -13.3,
-   -37.5,
-   0.3
+   -13.8,
+   -36.5,
+   1.1
   ],
   "change": {
-   "displacement": 0.2,
-   "tension": 2.0,
-   "across": 138.6
+   "displacement": 0.4,
+   "tension": 6.0,
+   "across": 125.6
   },
   "limit": {
    "along": 6.0,
@@ -34,24 +34,24 @@
   "case": "tipping, half of the weight on one foot",
   "kind": "rare",
   "size": 2.9,
-  "elements": 31617,
-  "displacement": 0.056669559762975635,
-  "tension": 0.45247591461052206,
+  "elements": 31728,
+  "displacement": 0.05935045617761954,
+  "tension": 0.45592536271445794,
   "at": [
    14.0,
    -37.7,
    -3.4
   ],
-  "across": 0.271210538960349,
+  "across": 0.2779427005482282,
   "across_at": [
-   -13.3,
-   -37.5,
-   0.3
+   -13.8,
+   -36.5,
+   1.1
   ],
   "change": {
-   "displacement": 0.2,
-   "tension": 2.0,
-   "across": 138.6
+   "displacement": 0.4,
+   "tension": 6.0,
+   "across": 125.6
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "a push of 100 N down on one foot",
   "kind": "rare",
   "size": 2.9,
-  "elements": 31617,
-  "displacement": 0.2666802812376801,
-  "tension": 2.12929842169754,
+  "elements": 31728,
+  "displacement": 0.2667436232703049,
+  "tension": 2.0491027537736226,
   "at": [
    14.0,
    -37.7,
    -3.4
   ],
-  "across": 1.2762848892257583,
+  "across": 1.2491806766216806,
   "across_at": [
-   -13.3,
-   -37.5,
-   0.3
+   -13.8,
+   -36.5,
+   1.1
   ],
   "change": {
-   "displacement": 0.2,
-   "tension": 2.0,
-   "across": 138.6
+   "displacement": 0.4,
+   "tension": 6.0,
+   "across": 125.6
   },
   "limit": {
    "along": 15.0,

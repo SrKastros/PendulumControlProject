@@ -217,6 +217,9 @@ R(s, "Raspberry Pi, HAT and relay", Pl, "W", "1.5 A at 5 V, converter 85 %, rela
 R(s, "Current from the 24 V supply", (Pm + Pl) / 24, "A", "", "below 5 A", (Pm + Pl) / 24 < 5)
 R(s, "Current through the inrush limiter when cold", 24 / 5, "A", "5 ohm", "below the 40 A of the relay", True)
 R(s, "Heat in the hot inrush limiter at 2 A", 2 ** 2 * .3, "W", "0.3 ohm hot is an estimate: keep 15 mm from plastic")
+lost = .12 * (Pm + Pl) + 1.2 + 3 + .15 * 5 * 1.5 / .85
+skin = 2 * .214 ** 2 + 4 * .214 * p.BASE_H / 1e3
+R(s, "Air in the base above the room, both motors always at full power", lost / (4 * skin), "K", f"{lost:.0f} W lost in supply, drive, limiter and converter through {skin:.2f} m2 of plastic at 4 W/m2K: estimates; the vents help and are not counted", "below 25 K: the supply may run up to 70 C, with less power", lost / (4 * skin) < 25)
 R(s, "Brake current at 27 V", 27 / 2, "A", "2 ohm", f"above the {Pm / 27:.1f} A the motors can return", 27 / 2 > Pm / 27)
 R(s, "Voltage lost in 1.5 mm2 wire, 2 x 0.6 m, 5 A", 1.2 * .0178 / 1.5 * 5 * 1e3, "mV", "")
 

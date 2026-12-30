@@ -30,7 +30,8 @@ impresas dependen de ello. La [auditoría](auditoria.md) dice de dónde sale cad
 | Rodamientos | Dos de cada: 6707, 6705 y 6702. Gíralos a mano | 35 x 44 x 5, 25 x 32 x 4 y 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Que sean ZZ: los de goma (2RS) frenan más |
 | Tuerca M5 autoblocante | Ancho entre caras y altura | 8,0 y 5,0 mm | `NUT5` |
 | ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
-| Fuente | Tamaño; el positivo está en el centro del conector | 167 x 67 x 35 mm | `PSU` |
+| Fuente | Tamaño; dónde está la toma de red en su extremo; el positivo está en el centro del conector | 167 x 67 x 35 mm, toma en el centro | `PSU`; la abertura es de 46 x 28 mm en `p10_base` |
+| Raspberry Pi | Que sea una Pi 3: LAN en la esquina y dos bloques USB al lado | Pi 3 modelo B. La 3 B+ es igual | La Pi 4 tiene LAN y USB en otro sitio: cambia `PI_LAN` y `PI_USB` en `hardware/cad/boards.py` |
 
 Después de un cambio, genera todo otra vez como explica
 [hardware/README.md](../../hardware/README.md).
@@ -64,7 +65,7 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P07 caja del eslabón 1 con el poste del codo | 1 | 6, 100 % | solo en el hueco redondo del hombro | 111 g |
 | P08 tapa del eslabón 1 | 1 | 6, 100 % | no | 24 g |
 | P09 eslabón 2 con 60 dientes | 1 | 6, 100 % | no | 44 g |
-| P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 450 g |
+| P10 carcasa de la base | 1 | 4, 20 % | en las aberturas | 453 g |
 | P11 suelo | 1 | 4, 30 % | no | 230 g |
 | P12 tapa del imán | 2 | 4, 100 % | no; capas de 0,12 mm | 1 g cada una |
 | P13 puente del encóder | 2 | 4, 100 % | no | 1 g cada uno |
@@ -77,8 +78,9 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 | P20 anillo del rodamiento trasero | 1 | 4, 100 % | no | 4 g |
 | P21 anillo de tope del eje hueco | 1 | 4, 100 % | no | 3 g |
 | P22 tapa de tope del eje interior | 1 | 4, 100 % | no | 1 g |
+| P23 travesaño de los rieles | 1 | 5, 100 % | no | 188 g |
 
-- Son veintidós diseños y 28 piezas, unos 2,1 kg sin soportes. Compra 3 kg. La base llena una cama de 220 mm: imprímela sin borde.
+- Son veintitrés diseños y 29 piezas, unos 2,3 kg sin soportes. Compra 3 kg. La base llena una cama de 220 mm: imprímela sin borde.
 - **Los ejes se imprimen de pie** (P05, P06, el poste de P07 y el cubo de P09): así salen redondos, pero un tirón de lado abre
   sus capas. Imprímelos macizos, despacio (40 mm/s como máximo por fuera), con temperatura alta y poco ventilador, y pon la
   costura en una sola línea. Raspa esa línea donde va un rodamiento. En P06 deja al menos 10 s por capa.
@@ -90,7 +92,7 @@ Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyad
 
 1. Mete los insertos, rectos y a ras. **M3:** cuatro en el borde trasero de P01, cuatro en cada extremo de
    P05, tres en P19, cuatro en los postes de P07, dos en el brazo del encóder de cada P03 y cuatro en los postes del ODrive de P11. **M4:** cuatro en los apoyos
-   interiores de P01, ocho en sus postes para las bancadas, cuatro en sus pies, cuatro en las esquinas de P10 y uno en el poste del relé de P11.
+   interiores de P01, ocho en sus postes para las bancadas, cuatro en sus pies, cuatro en las esquinas de P10, uno en el poste del relé de P11 y dos en P23.
 2. Prueba cada rodamiento en su eje impreso y en su asiento antes de montar nada. Si un eje queda grueso, líjalo con una tira
    de papel de grano 240, dando la vuelta. Los cuatro asientos que más cuidado
    piden son los de los ejes: 6707 en P05, 6702 en P06 y en P16, y 6705 en el poste de P07. Rompe con un tornillo M5 la piel de 0,3 mm que cierra el agujero de P16.
@@ -253,6 +255,15 @@ sujetan el motor y las correas, y es normal.
    tres detrás. Centra los rieles: sobresalen 143 mm a cada lado de la base. Comprueba que cada tuerca en T ha girado
    dentro de la ranura.
 
+![Travesaño que une los rieles en H, visto desde abajo](../media/build/s12_cross_es.jpg)
+
+5. **Une los rieles en H.** Mete dos tuercas en T en la ranura de abajo de cada riel, a 27 mm a cada lado del centro. Empuja el
+   travesaño P23 sobre los dos rieles desde abajo: sus paredes abrazan cada riel por fuera y su bloque llena el espacio entre
+   los dos. Empieza los 4 x M5x10 con arandela desde abajo y los 2 x M4x12 con arandela desde arriba, a través del suelo.
+   Después apriétalos, primero los M5.
+
+**Comprueba:** sujeta un riel e intenta torcer el otro. Las tres piezas se mueven como una sola.
+
 ## 12. Electrónica
 
 ![Electrónica sobre el suelo](../media/build/electronics_es.jpg)
@@ -262,12 +273,14 @@ sujetan el motor y las correas, y es normal.
 ![Placas sobre el suelo](../media/build/s13_boards_es.jpg)
 
 1. Fija el ODrive (4 x M3x8), la Raspberry Pi (4 x M2.5x8), el relé (M4x10 con arandela) y la resistencia
-   de freno sobre sus separadores (2 x M3x6).
+   de freno sobre sus separadores (2 x M3x6). Las tomas LAN y USB de la Pi miran hacia atrás.
 2. Sujeta el corte térmico plano sobre la resistencia con alambre de acero. El pegamento se soltaría con el
    calor.
-3. Mete el convertidor en su marco. Pon la fuente en sus rieles, con la toma de red hacia atrás. Cierra las
+3. Pon el portafusibles en su cuna y átalo. Pon el limitador de arranque sobre la cabeza de su poste, con una pata a cada lado, y
+   ata las patas al poste. Su disco se calienta: queda libre, a 17 mm del plástico. Ata el cable rojo a los puentes del suelo.
+4. Mete el convertidor en su marco. Pon la fuente en sus rieles, con la toma de red hacia atrás. Cierra las
    dos cintas, con el cable enrollado y el conector DC encima.
-4. Pon el conector alto en la Pi y suelda los hilos de W11 y W12 a sus pines libres 4, 6, 37 y 39. Aísla
+5. Pon el conector alto en la Pi y suelda los hilos de W11 y W12 a sus pines libres 4, 6, 37 y 39. Aísla
    cada uno. Después pon la placa CAN.
 
 ## 13. Cablear
@@ -284,19 +297,22 @@ La lista completa, con los dos extremos de cada hilo, está en
 | W1 | ODrive M0: A, B, C | motor 1 | 3 x 1,5 mm² silicona | 320 mm |
 | W2 | ODrive M1: A, B, C | motor 2 | 3 x 1,5 mm² silicona | 270 mm |
 | W3 | encóder y termistor 1 | ODrive J3 | 8 x 0,14 mm² apantallado | 320 mm |
-| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 300 mm |
-| W5 | conector DC + | fusible | 1,5 mm² rojo | 170 mm |
-| W6 | fusible | relé 30 y botón 11 | 1,5 mm² rojo, y 0,5 mm² al botón | 460 mm |
-| W7a | relé 87 | NTC 5D-20 | 1,5 mm² rojo | 190 mm |
-| W7b | NTC 5D-20 | ODrive DC + | 1,5 mm² rojo | 140 mm |
-| W8 | conector DC − | ODrive DC − | 1,5 mm² negro | 180 mm |
-| W9 | resistencia de freno | ODrive AUX | 2 x 1 mm² | 240 mm |
-| W10 | botón 12 | corte térmico, y de ahí a relé 86 | 0,5 mm² | 160 mm |
+| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 310 mm |
+| W5 | conector DC + | fusible | 1,5 mm² rojo | 150 mm |
+| W6 | fusible | relé 30 y botón 11 | 1,5 mm² rojo, y 0,5 mm² al botón | 300 mm |
+| W7a | relé 87 | NTC 5D-20 | 1,5 mm² rojo | 170 mm |
+| W7b | NTC 5D-20 | ODrive DC + | 1,5 mm² rojo | 240 mm |
+| W8 | conector DC − | ODrive DC − | 1,5 mm² negro | 190 mm |
+| W9 | resistencia de freno | ODrive AUX | 2 x 1 mm² | 290 mm |
+| W10 | botón 12 | corte térmico, y de ahí a relé 86 | 0,5 mm² | 170 mm |
 | W11 | botón 13 y 14 | Pi, pines 37 y 39 | 2 x 0,25 mm² | 180 mm |
 | W12 | convertidor, salida + y − | Pi, pines 4 y 6 | 2 x 0,75 mm² | 210 mm |
-| W13 | fusible y conector DC − | convertidor, entrada + y − | 2 x 0,75 mm² | 310 mm |
+| W13 | fusible y conector DC − | convertidor, entrada + y − | 2 x 0,75 mm² | 400 mm |
 | W14 | placa CAN, H y L | ODrive J3, pines 4 y 3 | par trenzado 0,25 mm² | 140 mm |
 | S4 | relé 85 | ODrive DC − | 0,5 mm² negro | 200 mm |
+
+Guíate por las letras impresas en tu ODrive y no por la imagen: M0, M1, AUX, DC + y DC −. La resistencia de freno va a los dos
+agujeros AUX del lado corto. Si en tu placa M0 queda delante, corta W1 y W2 a 340 mm y crúzalos.
 
 Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
 
@@ -347,20 +363,21 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
 ![Tapas con pata y goma](../media/build/s15_feet_es.jpg)
 
 1. Pega una goma de 20,6 mm en el hueco de cada tapa. Limpia antes el plástico con alcohol y aprieta 30 segundos.
-2. Mete una tuerca en T de M5 en la ranura **superior** de cada extremo de los rieles.
+2. Mete una tuerca en T de M5 en la ranura **superior** y otra en la ranura **lateral interior** de cada extremo de los rieles.
 3. Empuja cada tapa sobre su extremo hasta el tope. Las patas miran hacia fuera: las dos de delante hacia delante, las dos
    de detrás hacia atrás. P14 y P15 son simétricas: si una pata mira hacia la base, cámbiala de extremo.
-4. Fija cada tapa desde arriba con 1 x M5x10 y arandela. Comprueba que la tuerca en T ha girado.
+4. Fija cada tapa con 2 x M5x10 y arandelas: uno desde arriba y otro por el lado que no tiene pata. Comprueba que las tuercas en T
+   han girado.
 5. Ponlo en una mesa seca y nivelada. No debe cojear. Si cojea, afloja los tornillos de un riel, deja que se asiente y
    aprieta.
 6. Engancha la balanza en lo alto de la torre y tira despacio: con **1 kg** hacia delante, hacia atrás y hacia los lados
    ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
 7. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a nada que esté en la mesa.
 
-**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 8,8 N (0,9 kg)
-hacia delante, 10,9 N hacia atrás y 17,0 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
+**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 9,3 N (0,9 kg)
+hacia delante, 11,4 N hacia atrás y 17,9 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
 Aguanta sus movimientos y un golpe ligero, no a una persona que se apoya o tira de él. Si va a estar donde alguien puede
-engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los cuatro tornillos de las tapas o cógelo por los rieles.
+engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los ocho tornillos de las tapas o cógelo por los rieles.
 
 **No hay nada entre el brazo y tú.** Esta versión no lleva pantalla. Usa gafas de seguridad, ponte detrás del robot,
 junto al botón de paro, y que nadie esté a menos de 2,5 m por delante ni por los lados. Un eslabón roto saldría

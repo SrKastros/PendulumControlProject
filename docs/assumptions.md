@@ -17,7 +17,8 @@ lists every bought part with its source.
 | M5 lock nuts: 8.0 mm across the flats, 5.0 mm high. O-rings: 1.0 mm thick | Caliper | `NUT5`, `ORING_GAP` |
 | Rubber feet: 20.6 x 20.6 x 7.6 mm | Caliper | `PADS` |
 | ODrive clone: 140.5 x 51.5 mm, holes 135.5 x 43.5 mm apart | Caliper | `ODRIVE_HOLES` in `parts.py` |
-| Supply: 167 x 67 x 35 mm | Caliper | `PSU` |
+| Supply: 167 x 67 x 35 mm, mains socket in the middle of its end | Caliper | `PSU`, and the opening in `p10_base` |
+| Raspberry Pi 3 Model B or B+ | Read the board | Sockets of a model 4 or 5 sit elsewhere: `PI_LAN` and `PI_USB` in `boards.py` |
 | Printed holes come out right with 0.05 mm of extra room, printed shafts with 0.03 mm less | The test piece P00 | `FIT`, `JOURNAL`, `INSERT3`, `INSERT4` |
 
 Generate everything again after a change: see [hardware/README.md](../hardware/README.md).

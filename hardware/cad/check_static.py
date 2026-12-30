@@ -4,8 +4,9 @@ import sys
 import assembly as A
 import collide as C
 
-# Drawn overlapping on purpose, up to this volume in mm3: the ribs of cap and pulley hold the magnet, the feet of the clip press on the board.
-PRESSED = {("P12", "B04"): 0.3, ("P04", "B04"): 0.3, ("B05", "P13"): 3.5}
+# Drawn overlapping on purpose, up to this volume in mm3: the ribs of cap and pulley hold the magnet, the feet of the clip press on the board,
+# the pins of the Pi stand in the contacts of the header, and those of the header in the CAN board.
+PRESSED = {("P12", "B04"): 0.3, ("P04", "B04"): 0.3, ("B05", "P13"): 3.5, ("E13", "E04"): 35, ("E03", "E13"): 100}
 
 share, shares, only = int(sys.argv[1]), int(sys.argv[2]), set(sys.argv[3:])
 items = A.build_all()

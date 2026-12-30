@@ -1,0 +1,62 @@
+[
+ {
+  "part": "P23",
+  "case": "standing, without the help of the floor",
+  "kind": "constant",
+  "size": 3.6,
+  "elements": 45649,
+  "displacement": 0.887625022094551,
+  "tension": 4.62921436557368,
+  "at": [
+   -37.7,
+   -27.9,
+   -273.0
+  ],
+  "across": 1.8888894681244983,
+  "across_at": [
+   -37.7,
+   -27.9,
+   -273.0
+  ],
+  "change": {
+   "displacement": 0.2,
+   "tension": 16.8,
+   "across": 34.6
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P23",
+  "case": "tipping, all weight on the feet of one rail",
+  "kind": "rare",
+  "size": 3.6,
+  "elements": 45649,
+  "displacement": 1.4793750368147491,
+  "tension": 7.7153572759577465,
+  "at": [
+   -37.7,
+   -27.9,
+   -273.0
+  ],
+  "across": 3.1481491135411668,
+  "across_at": [
+   -37.7,
+   -27.9,
+   -273.0
+  ],
+  "change": {
+   "displacement": 0.2,
+   "tension": 16.8,
+   "across": 34.6
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

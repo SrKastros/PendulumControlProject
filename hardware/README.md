@@ -12,14 +12,16 @@ The printed parts, the bought parts, the wiring and the calculations of the robo
 | Parts to buy, with links and what is unconfirmed | [`parts.csv`](parts.csv) |
 | Sizes of everything | [`cad/params.py`](cad/params.py) |
 | Shapes, one function per part | [`cad/parts.py`](cad/parts.py) |
+| Electronic parts with their sockets | [`cad/boards.py`](cad/boards.py) |
 | The robot: every body, screw and cable in its place | [`cad/assembly.py`](cad/assembly.py) |
 | Wires and cables | [`electrical/`](electrical) |
 | Loads, stresses, screws | [`analysis/results/`](analysis/results) |
 | Masses for the controllers, MuJoCo model | [`generated/`](generated) |
 
-**Models of bought parts:** the [`vendor`](cad/vendor) folder holds three published 3D models: the ODrive 3.5 board, the
-Raspberry Pi 4B and the stop button. Its README names their sources. Everything else that is bought is
-drawn from datasheets and sellers' drawings. The clone of the ODrive may differ from the original.
+**Models of bought parts:** the [`vendor`](cad/vendor) folder holds published 3D models: the ODrive 3.5 board, the stop button, and
+the sockets, terminals and chips of the boards. Its README names their sources. [`cad/boards.py`](cad/boards.py) puts the electronic
+parts together from them, with outlines and holes from datasheets. No maker's model was found for the supply, relay, brake resistor,
+converter, fuse holder and CAN board: those bodies are drawn from their dimensions. The clone of the ODrive may differ from the original.
 
 | | Link 1 | Link 2 |
 | --- | --- | --- |

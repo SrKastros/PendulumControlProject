@@ -35,7 +35,7 @@ NAME = {  # id: English, Spanish
     "E11": ("DC socket", "conector DC"), "E12": ("NTC 5D-20", "NTC 5D-20"), "E13": ("stacking header", "conector alto"),
     "H01": ("brass spacer", "separador de latón"), "H11": ("strap", "cinta"), "H12": ("strap", "cinta"),
     "G01.1": ("rail", "riel"), "G01.2": ("rail", "riel"), "G02.1": ("rubber foot", "goma"),
-    "P14.1": ("foot on the rail", "tapa con pata"), "P15.1": ("foot on the rail", "tapa con pata")}
+    "P14.1": ("foot on the rail", "tapa con pata"), "P15.1": ("foot on the rail", "tapa con pata"), "P23": ("crosspiece", "travesaño en H")}
 CABLE = {"W1": ("motor 1", "motor 1", "#e4572e"), "W2": ("motor 2", "motor 2", "#f2a541"), "W3": ("encoder 1", "encóder 1", "#2e6fdb"),
          "W4": ("encoder 2", "encóder 2", "#4fa3e3"), "W5": ("24 V in", "entrada 24 V", "#b8860b"), "W6": ("24 V fused", "24 V con fusible", "#d62728"),
          "W7a": ("24 V switched", "24 V conmutados", "#c2185b"), "W7b": ("24 V switched", "24 V conmutados", "#c2185b"), "W8": ("0 V", "0 V", "#222222"),
@@ -92,11 +92,12 @@ def exploded(name):
         if k in ("P10", "E09") or "base to tower" in i["where"]: return (0, 0, -90)
         if "foot to rail" in i["where"]: return (0, 80 if i["v"][:, 1].mean() > 0 else -80, -245)
         if re.match("P1[45]|G02", k): return (0, 80 if i["v"][:, 1].mean() > 0 else -80, -260 if k[0] == "P" else -285)
+        if k == "P23" or "crosspiece to" in i["where"]: return (0, 0, -305 if k == "P23" else -330)
         if k.startswith("G01") or "rail" in i["where"]: return (0, 0, -260)
         if k == "P11" or i["kind"] in ("elec",) or k.startswith("H") or re.search("floor|ODrive|Pi|relay|resistor", i["where"]): return (0, 0, -220)
         return None
     s = [i for i in BODIES if i["kind"] != "wire"]
-    draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P16", "P17", "P18", "P19", "P10", "P11", "P12.1", "P13.1", "G01.1", "P14.1", "G02.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
+    draw(name, s, (1, .95, .42), lab("P01", "P02", "P05", "P06", "P07", "P08", "P09", "P16", "P17", "P18", "P19", "P10", "P11", "P23", "P12.1", "P13.1", "G01.1", "P14.1", "G02.1", "E01", "E02", "E03", "B03.1s", "E09"), offset=off, lens=85, size=(2000, 1500), samples=22)
 
 
 def electronics(name):
@@ -141,6 +142,7 @@ STEPS = {  # new bodies, new screws, earlier steps, view, how far the new parts 
     "s10_front": (r"P09 B01\.. P16 B12 B06\.3 P17", "through the (inner|elbow)", "s08_link1", (1, -.8, .4), lambda i: ({"B06.3": 78, "P17": 90}.get(i["id"], 105 if i["kind"] == "fastener" else 52), 0, 0)),
     "s11_lid": (r"P08 B07\.2", "lid to case", "s10_front", (1, -.8, .4), lambda i: ({"P08": 75, "B07.2": 35}.get(i["id"], 100), 0, 0)),
     "s12_floor": (r"P11 G01\.. H0.", "floor to rail|floor to brass", "", (.6, -.8, .8), lambda i: None),
+    "s12_cross": (r"P23", "crosspiece", "s12_floor", (-.5, -.7, -1), lambda i: (0, 0, -40 if i["id"] == "P23" else 35 if "floor" in i["where"] else -65)),
     "s13_boards": (r"E0[1-8]c? E1. H1.", "ODrive to|Pi to|relay to|resistor to", "s12_floor", (.25, -.6, 1), lambda i: None),
     "s14_base": ("P10 E09", "base to tower", "", (-1, -.8, .6), None),
     "s15_feet": (r"P1[45]\.. G02\..", "foot to rail", "", (.8, -.75, .55), lambda i: (0, 45 if i["v"][:, 1].mean() > 0 else -45, -25 if i["id"][:3] == "G02" else 0)),
@@ -169,8 +171,8 @@ def step(name):
             seen.add((text, k[:3]))
             names.append(k)
     k = dict(offset=lambda i: off(i) if i["id"] in key else None) if off else {}
-    if name == "s15_feet": old = rx(r"G01\..", "P1[01]", "P01", where="floor to rail")
-    draw(name, list({i["id"]: i for i in [*old, *new]}.values()), d, lab(*names), ghost=(lambda i: i["id"] not in key) if old else None, samples=16, **k)
+    if name == "s15_feet": old = rx(r"G01\..", "P1[01]", "P23", "P01", where="floor to rail|crosspiece")
+    draw(name, list({id(i): i for i in [*old, *new]}.values()), d, lab(*names), ghost=(lambda i: i["id"] not in key) if old else None, samples=16, **k)
 
 
 def shafts(name):

@@ -29,7 +29,8 @@ depend on them:
 | Bearings | Two each of 6707, 6705 and 6702. Spin each by hand | 35 x 44 x 5, 25 x 32 x 4 and 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Take ZZ: rubber seals (2RS) brake more |
 | M5 lock nut | Width across the sides, height | 8.0 and 5.0 mm | `NUT5` |
 | ODrive | Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
-| Supply | Size; plus is in the middle of the plug | 167 x 67 x 35 mm | `PSU` |
+| Supply | Size; where the mains socket sits on its end; plus is in the middle of the plug | 167 x 67 x 35 mm, socket in the middle | `PSU`; the opening is 46 x 28 mm in `p10_base` |
+| Raspberry Pi | It is a model 3: LAN in the corner, two USB blocks beside it | Model 3 B. A 3 B+ is the same | A model 4 has LAN and USB in other places: change `PI_LAN` and `PI_USB` in `hardware/cad/boards.py` |
 
 After a change, generate everything again as [hardware/README.md](../hardware/README.md) explains.
 
@@ -62,7 +63,7 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P07 case of link 1 with the elbow post | 1 | 6, 100 % | only in the round recess at the shoulder | 111 g |
 | P08 lid of link 1 | 1 | 6, 100 % | none | 24 g |
 | P09 link 2 with 60 teeth | 1 | 6, 100 % | none | 44 g |
-| P10 base housing | 1 | 4, 20 % | in the openings | 450 g |
+| P10 base housing | 1 | 4, 20 % | in the openings | 453 g |
 | P11 floor | 1 | 4, 30 % | none | 230 g |
 | P12 magnet cap | 2 | 4, 100 % | none; 0.12 mm layers | 1 g each |
 | P13 encoder clip | 2 | 4, 100 % | none | 1 g each |
@@ -75,8 +76,9 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 | P20 keeper of the rear bearing | 1 | 4, 100 % | none | 4 g |
 | P21 stop ring of the hollow shaft | 1 | 4, 100 % | none | 3 g |
 | P22 stop cap of the inner shaft | 1 | 4, 100 % | none | 1 g |
+| P23 crosspiece of the rails | 1 | 5, 100 % | none | 188 g |
 
-- Twenty-two designs, 28 pieces, about 2.1 kg without supports. Buy 3 kg. The base fills a 220 mm bed, so print it without a brim.
+- Twenty-three designs, 29 pieces, about 2.3 kg without supports. Buy 3 kg. The base fills a 220 mm bed, so print it without a brim.
 - **The shafts print standing** (P05, P06, the post of P07 and the hub of P09): that makes them round, but a pull sideways
   opens their layers. So print them solid, slow (40 mm/s or less on the outside) and hot, with little cooling, and let
   the slicer put the seam in one line. Scrape that line off where a bearing sits. Keep the layers of P06 at least 10 s apart.
@@ -89,7 +91,7 @@ All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the ri
 
 1. Melt in the inserts, straight and level with the surface: **M3:** four in the rear edge of P01, four
    in each end of P05, three in P19, four in the posts of P07, two in the encoder arm of each P03, four on the drive's posts of P11. **M4:** four in the
-   pads inside P01, eight in its posts for the benches, four in its feet, four in the corners of P10, one in the relay's post of P11.
+   pads inside P01, eight in its posts for the benches, four in its feet, four in the corners of P10, one in the relay's post of P11, two in P23.
 2. Slide every bearing onto its printed shaft and into its seat once, before anything is assembled. A shaft that is too thick is
    sanded with a strip of paper of grit 240, going round. The largest care goes to the four
    round seats of the shafts: 6707 at P05, 6702 at P06 and P16, 6705 at the post of P07. Break the 0.3 mm skin across the hole of P16 with an M5 screw.
@@ -249,6 +251,14 @@ belts hold it, and that is normal.
 4. Screw the two rails of 500 mm across under P11 with 7 x M5x10, washers and T-nuts: four in front, three behind. Centre
    the rails: they stand out 143 mm on each side of the base. Check that every T-nut has turned in its slot.
 
+![Crosspiece that joins the rails to an H, seen from below](media/build/s12_cross_en.jpg)
+
+5. **Join the rails to an H.** Put two T-nuts in the lower slot of each rail, 27 mm to each side of the middle. Push the crosspiece P23 over
+   both rails from below: its walls hold each rail from outside and its block fills the space between them. Start all 4 x M5x10 with washers
+   from below and the 2 x M4x12 with washers from above, through the floor. Then tighten them, M5 first.
+
+**Check:** hold one rail and try to twist the other. The three parts move as one.
+
 ## 12. Electronics
 
 ![Electronics on the floor](media/build/electronics_en.jpg)
@@ -256,12 +266,14 @@ belts hold it, and that is normal.
 **The mains plug stays out of the socket until step 14.**
 
 1. Fix the ODrive (4 x M3x8), the Raspberry Pi (4 x M2.5x8), the relay (M4x10 with washer) and the brake
-   resistor on its spacers (2 x M3x6).
+   resistor on its spacers (2 x M3x6). The LAN and USB sockets of the Pi look to the rear.
 2. Tie the thermal cut-out flat on the resistor with steel wire or clamp it under its spring. Glue would
    let go when it is hot.
-3. Put the converter in its frame. Lay the supply on its rails, mains socket to the rear. Close both
+3. Lay the fuse holder in its bed and tie it down. Put the current limiter on the head of its post, legs to the left and right of it, and
+   tie the legs to the post. Its disc gets hot: it stands free, 17 mm above the plastic. Tie the red wire to the bridges of the floor.
+4. Put the converter in its frame. Lay the supply on its rails, mains socket to the rear. Close both
    straps over it, with the coiled lead and the DC socket on top.
-4. Fit the stacking header on the Pi and solder the wires of W11 and W12 to its free pins 4, 6, 37 and 39.
+5. Fit the stacking header on the Pi and solder the wires of W11 and W12 to its free pins 4, 6, 37 and 39.
    Sleeve each. Then put the CAN board on.
 
 ## 13. Wire it
@@ -303,19 +315,19 @@ If something smells, smokes or gets hot, pull the plug first and think afterward
 
 1. Stick a rubber foot of 20.6 mm into the pocket of each printed foot. Wipe the plastic with alcohol first and press for
    30 seconds.
-2. Push one M5 T-nut into the **upper** slot at each end of the rails.
+2. Push one M5 T-nut into the **upper** slot and one into the **inner side** slot at each end of the rails.
 3. Push each foot onto its end up to the stop. The legs point outwards: the front ones forwards, the rear ones backwards.
    P14 and P15 are mirror images: if a leg points to the base, use it at another end.
-4. Fix each foot from above with 1 x M5x10 and a washer. Check that the T-nut has turned.
+4. Fix each foot with 2 x M5x10 and washers, one from above and one from the side without the leg. Check that the T-nuts have turned.
 5. Stand it on a dry, level table. It must not rock. If it does, loosen the screws of one rail, let it settle and tighten.
 6. Hook the luggage scale to the top of the tower and pull slowly: at **1 kg** to the front, to the back and to both sides
    no foot may lift or slide. Hold the robot with the other hand.
 7. Turn both links a full circle by hand. They must not come near anything on the table.
 
-**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 8.8 N (0.9 kg) to the front,
-10.9 N to the back and 17.0 N to the side. Its own fastest motion stays about 3 times below that. It withstands its own motion
+**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 9.3 N (0.9 kg) to the front,
+11.4 N to the back and 17.9 N to the side. Its own fastest motion stays about 3 times below that. It withstands its own motion
 and a light bump, not a person who leans on it or pulls it. Where someone could catch on it, fix the rails to the table.
-To carry it, lift it by the rails, or take off the four screws of the feet.
+To carry it, lift it by the rails, or take off the eight screws of the feet.
 
 **Nothing stands between the arm and you.** This version has no screen. Wear safety glasses, stand behind the
 robot beside the stop button, and keep everybody 2.5 m away in front and at the sides. A broken link would fly

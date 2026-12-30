@@ -45,14 +45,14 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | --- | --- |
 | Motors | Two 5010, 360 KV, each behind a printed 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed solid in PETG |
-| Printed parts | Twenty-two designs, 28 pieces, about 2.1 kg of PETG, on a 220 mm printer |
+| Printed parts | Twenty-three designs, 29 pieces, about 2.3 kg of PETG, on a 220 mm printer |
 | Bought mechanical parts | GT2 belts and two small pulleys, thin bearings 6707, 6705 and 6702, two rails, screws and inserts. All come in their final size: nothing is sawn, filed or drilled |
 | Shafts | Printed, 35, 25 and 15 mm thick, each on two bearings. Every pulley turns round a bearing, so belts do not bend the shafts. A steel M5 with a lock nut runs through the two thinner ones |
 | Sensors | One AS5048A magnetic encoder at each motor, in a pocket with a screwed clip. The magnet is locked in its own cap |
-| Mount | Two aluminium rails of 500 mm under the base, with a printed foot and rubber on each end. Nothing is fixed to the table |
-| Electronics | ODrive 3.6 clone, Raspberry Pi with a CAN board, closed 24 V 5 A supply, all in the base |
+| Mount | Two aluminium rails of 500 mm under the base, joined to an H by a printed crosspiece, with a printed foot and rubber on each end. Nothing is fixed to the table |
+| Electronics | ODrive 3.6 clone, Raspberry Pi 3 with a CAN board, closed 24 V 5 A supply, all in the base |
 | Safety | Stop button that cuts the motor supply, brake resistor with a thermal cut-out. No screen: keep 2.5 m away |
-| Size and mass | Base 214 x 214 mm, feet 508 x 298 mm, about 550 mm high with the arm up. About 4.0 kg, estimated from the 3D model |
+| Size and mass | Base 214 x 214 mm, feet 508 x 298 mm, about 550 mm high with the arm up. About 4.2 kg, estimated from the 3D model |
 | Cost | About 324 EUR in Spain without motors, ODrive, Raspberry Pi, belts, 6705 bearings and shipping. Most prices are estimates |
 
 <p align="center">

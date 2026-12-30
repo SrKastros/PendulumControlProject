@@ -115,15 +115,15 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 4.3 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| The same with the infill of the print list | 3.96 | kg | estimate; used for the rest of this table |  |  |
-| Push at the tip, arm up, that tips it forwards | 8.82 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Push at the tip, arm up, that tips it backwards | 10.9 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Push at the tip, arm up, that tips it sideways | 17 | N | 232 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Mass of the whole robot | 4.49 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| The same with the infill of the print list | 4.16 | kg | estimate; used for the rest of this table |  |  |
+| Push at the tip, arm up, that tips it forwards | 9.27 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it backwards | 11.4 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it sideways | 17.9 | N | 233 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Largest centrifugal force at the trip speed | 5.57 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
-| Weight against that force and both motors, sideways | 3.26 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
-| Weight against that force upwards, tipping forwards | 5.99 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
-| Friction coefficient that the feet need at that speed | 0.167 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
+| Weight against that force and both motors, sideways | 3.45 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
+| Weight against that force upwards, tipping forwards | 6.28 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
+| Friction coefficient that the feet need at that speed | 0.158 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
 
 ## Electricity
 
@@ -134,6 +134,7 @@ Written by `calc.py`. Calculated, never measured.
 | Current from the 24 V supply | 1.46 | A |  | below 5 A | ok |
 | Current through the inrush limiter when cold | 4.8 | A | 5 ohm | below the 40 A of the relay | ok |
 | Heat in the hot inrush limiter at 2 A | 1.2 | W | 0.3 ohm hot is an estimate: keep 15 mm from plastic |  |  |
+| Air in the base above the room, both motors always at full power | 14.8 | K | 10 W lost in supply, drive, limiter and converter through 0.16 m2 of plastic at 4 W/m2K: estimates; the vents help and are not counted | below 25 K: the supply may run up to 70 C, with less power | ok |
 | Brake current at 27 V | 13.5 | A | 2 ohm | above the 0.9 A the motors can return | ok |
 | Voltage lost in 1.5 mm2 wire, 2 x 0.6 m, 5 A | 71.2 | mV |  |  |  |
 

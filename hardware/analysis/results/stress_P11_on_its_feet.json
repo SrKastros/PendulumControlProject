@@ -4,24 +4,24 @@
   "case": "standing",
   "kind": "constant",
   "size": 4.3,
-  "elements": 103512,
-  "displacement": 0.2671024498840736,
-  "tension": 4.686228312074906,
+  "elements": 109946,
+  "displacement": 0.2757696307652653,
+  "tension": 4.852605409506319,
   "at": [
    -34.1,
-   78.2,
+   46.8,
    -249.0
   ],
-  "across": 1.1430917475386735,
+  "across": 1.102291026229599,
   "across_at": [
-   -161.0,
-   -74.5,
+   -19.1,
+   -29.5,
    -245.0
   ],
   "change": {
-   "displacement": 2.7,
-   "tension": 0.5,
-   "across": 29.8
+   "displacement": 0.9,
+   "tension": -3.5,
+   "across": -9.9
   },
   "limit": {
    "along": 6.0,
@@ -34,24 +34,24 @@
   "case": "tipping forwards, all weight on the front feet",
   "kind": "rare",
   "size": 4.3,
-  "elements": 103512,
-  "displacement": 0.21057501626958736,
-  "tension": 7.805686763794539,
+  "elements": 109946,
+  "displacement": 0.23017133015068206,
+  "tension": 8.037165897372947,
   "at": [
    -34.1,
    78.2,
    -249.0
   ],
-  "across": 1.664153050634113,
+  "across": 1.8423078702552345,
   "across_at": [
    -19.1,
    -29.5,
    -245.0
   ],
   "change": {
-   "displacement": -1.5,
-   "tension": 0.8,
-   "across": 39.2
+   "displacement": 4.4,
+   "tension": -3.9,
+   "across": 25.8
   },
   "limit": {
    "along": 15.0,
@@ -64,24 +64,24 @@
   "case": "tipping backwards, all weight on the rear feet",
   "kind": "rare",
   "size": 4.3,
-  "elements": 103512,
-  "displacement": 0.7024330110893411,
-  "tension": 11.337471395495253,
+  "elements": 109946,
+  "displacement": 0.7229901118306447,
+  "tension": 11.835281678129466,
   "at": [
    -157.6,
    -33.3,
    -249.0
   ],
-  "across": 2.947983004117357,
+  "across": 2.7476641666982697,
   "across_at": [
    -161.0,
    -74.5,
    -245.0
   ],
   "change": {
-   "displacement": 2.7,
-   "tension": 5.6,
-   "across": 29.7
+   "displacement": 0.5,
+   "tension": 1.4,
+   "across": -13.0
   },
   "limit": {
    "along": 15.0,

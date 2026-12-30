@@ -1,6 +1,6 @@
 # Auditoría de componentes
 
-Revisión K, 29 de diciembre de 2026. Compara cada pieza comprada con su fuente y dice cuáles debes medir.
+Revisión L, 30 de diciembre de 2026. Compara cada pieza comprada con su fuente y dice cuáles debes medir.
 **Ninguna pieza se ha medido en la mano.** «Alta» es una hoja del fabricante o una norma; «media» es un dibujo o anuncio de
 vendedor, o una foto con una medida.
 
@@ -17,6 +17,8 @@ vendedor, o una foto con una medida.
 | Rodamientos 6707, 6705 y 6702 | 35 x 44 x 5, 25 x 32 x 4 y 15 x 21 x 4 mm | Medidas normalizadas, y páginas de [Kugellager-Express](https://www.kugellager-express.de/deep-groove-ball-bearing-6707-61707-2rs-35x44x5-mm?cmpscreen) y [Lily Bearing](https://www.lily-bearing.com/products/6702zz/) | alta en las medidas; comprueba que giran suaves | P01, P05 a P09, P16, P18, P19 |
 | Convertidor de 5 V | 63 x 32 x 18 mm | Anuncio | media | P11 |
 | Fuente, si no es la Mean Well | Hasta 167 x 67 x 35 mm | Hoja de la GST120A24 | alta para ese modelo | P11 |
+| Fuente, toma de red | En el centro de su extremo trasero | Supuesto: la hoja da el tipo de toma, IEC C14, pero no pude confirmar su posición | sin confirmar | P10. La abertura deja unos 9 mm de margen a cada lado y 4 arriba y abajo |
+| Raspberry Pi 3 | LAN a 10,25 mm del borde y USB a 29 y 47 mm | Plano del fabricante y biblioteca NopSCADlib | alta para la 3 B y la 3 B+ | P10 |
 
 ## Mecánica
 
@@ -42,7 +44,7 @@ vendedor, o una foto con una medida.
 | Juego de los ejes para sus juntas tóricas | 0,7 mm de hueco para una junta de 1 mm, de 0,6 a 0,9 mm en 997 de cada 1000 casos. En la bancada central, 0,75 mm, de 0,5 a 1,1 | Cadena de tolerancias calculada, con tolerancias supuestas | Correcto en lo normal. En el peor caso la junta quedaría floja: se arregla con un aro de papel |
 | Rieles 2020 | 500 mm, ranura de 6 mm | Página de Rat Rig | Correcto; no se cortan |
 | Goma de las patas | 20,6 x 20,6 x 7,6 mm, adhesiva | Hoja de 3M y RS | Correcto |
-| Vuelco | 8,8 N hacia delante, 10,9 hacia atrás y 17,0 hacia los lados, en la punta del brazo levantado | Calculado con unos 4,0 kg de robot | Aguanta su movimiento con un margen de 3. **No aguanta a una persona que tira** |
+| Vuelco | 9,3 N hacia delante, 11,4 hacia atrás y 17,9 hacia los lados, en la punta del brazo levantado | Calculado con unos 4,2 kg de robot | Aguanta su movimiento con un margen de 3. **No aguanta a una persona que tira** |
 
 ## Electrónica
 
@@ -56,9 +58,43 @@ vendedor, o una foto con una medida.
 | Corte térmico | 80 °C, cerrado en frío | Anuncio | Compruébalo con el multímetro |
 | Botón de paro LAY37-11ZS | Agujero de 22 mm, un contacto que abre y uno que cierra | Página de nafcom.es | Correcto; mide 11-12 y 13-14 |
 | Placa CAN | 65 x 30 mm, agujeros de 3 mm | Waveshare y welectron | Correcto; lee si el cristal es de 12 u 8 MHz |
-| Raspberry Pi | 85 x 56 mm, agujeros a 58 x 49 mm | Fabricante | Correcto |
+| Raspberry Pi 3 B | 85 x 56 mm, agujeros a 58 x 49 mm | Fabricante | Correcto. En la revisión K el modelo era una Pi 4: los agujeros son iguales, pero LAN y USB están en otro sitio |
+| Aire dentro de la base | Unos 15 °C más que el cuarto con los dos motores siempre a plena potencia | Estimado, sin contar las rejillas | La fuente admite hasta 70 °C, con menos potencia. El robot pide 1,5 A de los 5 A |
 | Termistor | 10 kohmios a 25 °C | Anuncio | Que no sea el de 100 kohmios |
 | Fusible | 7,5 A | Calculado para 24 V y 5 A | Correcto |
+
+### De dónde sale el modelo 3D de cada componente
+
+| Componente | Modelo 3D | Qué es real y qué es dibujado |
+| --- | --- | --- |
+| ODrive | STEP oficial de la placa 3.5 | Real, pero de la placa original. Makerbase solo publica esquemas de la suya: **mide contorno, agujeros y alturas** |
+| Raspberry Pi 3 B | Reconstruida | Contorno, agujeros y alturas del plano del fabricante. Conectores LAN, USB, audio, HDMI, micro-USB y tira de 40 pines de bibliotecas publicadas |
+| Fuente Mean Well GST120A24-P1M | Reconstruida | Caja, toma C14, cable de 1,2 m y conector de su hoja de datos. No encontré un STEP del fabricante |
+| Placa CAN de Waveshare | Reconstruida | Contorno y agujeros de la norma de placas de 65 x 30 mm. La posición de chips y bornes es orientativa |
+| Botón de paro LAY37 | Modelo publicado de la biblioteca de FreeCAD | Real para ese tipo de botón |
+| Limitador NTC, conector alto de 40 pines, bornes | Modelos publicados de KiCad | Reales para el tamaño normalizado |
+| Relé, resistencia de freno, corte térmico, convertidor, portafusibles y conector DC | Reconstruidos | Medidas de los anuncios de la lista. No hay modelo de fabricante |
+| Motores, encóderes, imanes | Reconstruidos | Como en la revisión K: dibujo del vendedor y tu foto |
+
+Las licencias y los enlaces están en [vendor/README.md](../../hardware/cad/vendor/README.md).
+
+## Las tres auditorías de esta revisión
+
+| Auditoría | Qué miré | Qué encontré | Qué corregí |
+| --- | --- | --- | --- |
+| 1. Medidas, conectores y montaje | Cada par de piezas, 96 tornillos, el recorrido de montaje y la vuelta completa de los dos brazos | La Raspberry era una Pi 4. El cable de la resistencia de freno llegaba al centro del ODrive y no a los agujeros AUX. La resistencia quedaba a 1 mm de la Raspberry. Cinco choques pequeños de cables y cintas | Pi 3 con una ventana para cada conector. Cable del freno al lado corto de la placa. 6 mm de separación. Cables recolocados |
+| 2. Resistencia, vuelco, calor y cables | P10, P11, P14 y P23 por elementos finitos, vuelco, calor y longitud de cada cable | El primer travesaño llegaba a 5,7 MPa parado, con límite de 6. El limitador de arranque, que se calienta, estaba a 9 mm de su poste y a 11 del relé | Apoyo de 6 mm en vez de 5: 4,6 MPa. El limitador queda a 17 mm del poste y a 16 del relé |
+| 3. Acabado, lista y guía | Aspecto, cada fila de la lista contra el modelo, cada paso de la guía | Un hueco único y grande para LAN y USB, rejillas desiguales, fusible suelto. La guía aún decía un tornillo por pata | Ventanas con borde rebajado y rótulos, rejillas iguales, cuna para el fusible, puentes para bridas y bordes biselados. Guía y lista corregidas |
+
+## Los rieles en H
+
+Antes los dos rieles solo estaban unidos por el suelo, y cada pata colgaba de un tornillo. Ahora el travesaño impreso **P23** los une:
+
+- Abraza cada riel por debajo y por fuera, y su bloque llena el espacio entre los dos.
+- Lleva dos M5 en cada riel y dos M4 que bajan desde el suelo de la base. Son tornillos, no rozamiento ni piezas a presión.
+- Cada pata lleva un segundo M5 por el costado, así queda sujeta en dos direcciones.
+- Nada se mecaniza: los rieles se compran de 500 mm y el travesaño sale de la impresora sin soportes.
+- Calculado como si él solo soportara la torsión de los rieles: 4,6 MPa parado, con límite de 6, y 7,7 al volcar, con límite de 15.
 
 ## Revisión junta por junta
 
@@ -99,7 +135,8 @@ dos piezas impresas no pelean por la misma medida.
 | Tensor de la correa del codo | Tornillo M3 en ranura | Por rozamiento, con 2,8 N de carga | Debe moverse para tensar |
 | Torre a la base, base al suelo | 4 tornillos M4 cada una | No | Caras planas |
 | Suelo a los rieles | 7 tornillos M5 en tuercas en T | No | |
-| Tapa con pata al riel | Caja alrededor del riel y tornillo M5 | No: forma | Tope en el extremo |
+| Travesaño P23 a los rieles y al suelo | 4 tornillos M5 en tuercas en T y 2 M4 en insertos | No: forma. Abraza los dos rieles | Encaja entre los rieles |
+| Tapa con pata al riel | Caja alrededor del riel y dos tornillos M5 en dos direcciones | No: forma | Tope en el extremo |
 
 Las dos uniones por rozamiento deben poder moverse para tensar. Si cedieran, la correa se aflojaría: por eso se comprueba su sonido.
 
@@ -156,22 +193,20 @@ aquí una junta blanda los empuja sin aplastarlos.
 
 Entre las soluciones que giran sin fin y se pueden imprimir, no encontré una más simple que apoye cada polea. No es prueba de que no exista.
 
-| | Revisión J | Revisión K |
+| | Revisión K | Revisión L |
 | --- | --- | --- |
-| Piezas en el modelo 3D | 160 | 182 |
-| Tornillos | 71 | 86 |
+| Piezas en el modelo 3D | 182 | 193 |
+| Tornillos | 86 | 96 |
 | Compra estimada, sin lo que se dice en la lista | 324 EUR | 324 EUR |
-| Eslabón 1 y eslabón 2 | 236 g y 61 g | 248 g y 64 g |
-| Diseños impresos | 17 | 22 |
+| Eslabón 1 y eslabón 2 | 248 g y 64 g | 248 g y 64 g |
+| Diseños impresos | 22 | 23 |
 
 ## Qué cambió con esta revisión
 
-- Llegan las bancadas P18 y P19, el anillo P20 y los topes P21 y P22. El tornillo largo pasa de M5x90 a M5x100, y hay una junta de 35 mm más.
-- Se imprimen otra vez P01, P02, P05, P06, P07, P08, P09, P16 y P17. P00, los motores, la base y las patas no cambian.
-- La tapa trasera ya no sujeta nada. Se puede quitar para mirar las correas sin desmontar los ejes.
-- Las correas se tensan al final, cuando cada eje ya tiene sus dos rodamientos.
-- La primera caja del eslabón 1 de esta revisión quedaba muy justa: 14,5 y 7,0 MPa, con límites de 15 y 7,5. Se reforzaron el pie del poste y el del hombro.
-  Ahora da 9,5 y 5,0.
+- Se imprimen otra vez **P10, P11, P14 y P15**, y llega **P23**. La torre, los ejes, las poleas y los dos brazos son los de la revisión K.
+- Las masas y las inercias del brazo no cambian, así que las matemáticas, los controladores y la red entrenada tampoco. Se volvieron a
+  generar y a comparar.
+- Cambian la base, sus aberturas, el orden de los cables y sus longitudes: usa la tabla nueva.
 
 ## Lo que queda más justo
 

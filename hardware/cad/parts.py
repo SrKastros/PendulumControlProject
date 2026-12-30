@@ -4,10 +4,13 @@ Motor parts use a local frame: x = 0 on the motor's base face, +x along its shaf
 """
 import math
 from functools import lru_cache
+
 from build123d import (Axis, Box, Circle, Cone, Cylinder, Face, GridLocations, Location, Locations, Mode, Plane, Polygon,
                        PolarLocations, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, SlotCenterToCenter, Solid,
-                       Vector, Wire, chamfer, extrude, fillet, make_face, revolve)
+                       Text, Vector, Wire, chamfer, extrude, fillet, make_face, revolve)
+
 import params as p
+from boards import PI_HOLES as PI_BOARD_HOLES, PI_LAN, PI_T, PI_USB, RESISTOR_HOLES
 
 X = Axis.X
 
@@ -547,10 +550,14 @@ STOP = (-175.0, 70.0)                        # x, y of the stop button in the de
 PSU0 = (-210.0, -102.0, p.FLOOR_Z + 6)       # lowest corner of the supply
 ODRIVE0 = (-152.0, -29.5, p.FLOOR_Z + 16)
 ODRIVE_HOLES = [(2.5, 4.0), (138.0, 4.0), (2.5, 47.5), (138.0, 47.5)]
-PI0 = (-209.0, 34.0, p.FLOOR_Z + 6)
-PI_HOLES = [(81.5, 3.5), (81.5, 52.5), (23.5, 3.5), (23.5, 52.5)]
-RES0 = (-109.0, 60.0)
-RELAY0 = (-78.0, 34.0)
+PI0 = (-208.6, 34.0, p.FLOOR_Z + 6)           # turned by 180 degrees: its sockets look to the rear, its header to the drive
+PI_HOLES = [(85 - x, 56 - y) for x, y in PI_BOARD_HOLES]
+COIL = (-162.0, -68.5)                       # middle of the coiled lead, on the supply
+JACK0 = (-75.0, -73.0, PSU0[2] + p.PSU[2] + 6.4)
+FUSE0 = (-19.5, -86.0, p.FLOOR_Z + 1.5)
+TIES = [(-27.0, -12.0, 4.6, True), (-94.0, 13.0, 4.6, False), (-56.0, 97.0, 6.0, False)]      # bridges for cable ties: x, y, height, ties across y
+RES0 = (-104.0, 60.0)
+RELAY0 = (-72.0, 34.0)
 BUCK0 = (-206.0, -16.0)                      # the converter stands on its short side
 
 
@@ -562,7 +569,8 @@ def p10_base():
     """Housing of all electronics; the tower stands on it. Printed upside down."""
     zt, zb = p.DECK_Z, p.FLOOR_Z
     s = slab(zb, zt)
-    s = chamfer(s.faces().sort_by(Axis.Z)[-1].edges(), 1.2)
+    s = chamfer(s.faces().sort_by(Axis.Z)[-1].edges(), 2)
+    s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .7)      # shadow line above the floor
     s -= slab(zb - 1, zt - p.DECK_T, p.BASE_W)
     for x, y in FEET:
         s += cz(12, zb, zt - 1, x, y)
@@ -579,24 +587,38 @@ def p10_base():
     x0, x1, w = CABLE_HOLE
     s -= bx(x0, x1, -w, w, zt - 20, zt + 1)
     rear = p.BASE_X0 - p.BASE_D
-    s -= bx(rear - 1, rear + 4, PSU0[1] + 8, PSU0[1] + p.PSU[1] - 8, PSU0[2] + 2, PSU0[2] + p.PSU[2] - 2)     # mains inlet of the supply
-    s -= bx(rear - 1, rear + 4, PI0[1] + 1, PI0[1] + 55, PI0[2] - 1, PI0[2] + 19)                              # Pi sockets
     s -= cz(22.4, zt - 10, zt + 1, *STOP)
+    y, z = PSU0[1] + p.PSU[1] / 2, PSU0[2] + p.PSU[2] / 2                                                    # mains socket of the supply
+    s -= window(rear, y, z, 46, 28, 4) + window(rear, y, z, 52, 34, 6, .8)
+    yl, yu, zp = PI0[1] + 56 - PI_LAN, [PI0[1] + 56 - u for u in PI_USB], PI0[2] + PI_T                     # sockets of the computer
+    s -= window(rear, yl, zp + 6.8, 17.6, 15.2, 1.5) + window(rear, (yl + yu[1]) / 2, zp + 7.6, yl - yu[1] + 25, 23.5, 4, .8)
+    for y in yu:
+        s -= window(rear, y, zp + 7.6, 16.6, 17.8, 1.5)
+    for y, z, text in ((PSU0[1] + p.PSU[1] / 2, zb + 45, "100-240 V~"), (yl, zb + 32, "LAN"), (sum(yu) / 2, zb + 32, "USB")):
+        s -= Plane(origin=(rear, y, z), x_dir=(0, -1, 0), z_dir=(-1, 0, 0)) * Pos(0, 0, -.6) * extrude(Text(text, 5.5), 2)
     for k in range(9):                                                                                       # vents
-        x = -88 - 12 * k
-        s -= bx(x - 1.5, x + 1.5, -110, -100, zb + 12, zb + 58)
-        if k > 1:
-            s -= bx(x - 1.5, x + 1.5, 100, 110, zb + 30, zb + 62)
-    for k in range(9):
-        s -= bx(rear - 1, rear + 4, -80 + 20 * k - 1.5, -80 + 20 * k + 1.5, zb + 47, zb + 70)
+        for side in (-1, 1):
+            s -= vent(CX + 12 * (k - 4), side * p.BASE_Y, zb + 31, zb + 63, False)
+        s -= vent(rear, 12 * (k - 4), zb + 52, zb + 66, True)
     return one(s)
+
+
+def window(x, y, z, wide, high, r, deep=5.0):
+    """Rounded opening in the rear wall, or a recess of this depth."""
+    return Plane(origin=(x - 1, y, z), x_dir=(0, 1, 0), z_dir=(1, 0, 0)) * extrude(RectangleRounded(wide, high, r), deep + 1)
+
+
+def vent(x, y, z0, z1, rear):
+    """Upright slot of 3 mm with round ends through a wall."""
+    pl = Plane(origin=(x, y, (z0 + z1) / 2), x_dir=(0, 0, 1), z_dir=(1, 0, 0) if rear else (0, 1, 0))
+    return pl * extrude(SlotCenterToCenter(z1 - z0 - 3, 3), 5, both=True)
 
 
 def p11_floor():
     """Floor and holder of every electronic part."""
     z1 = p.FLOOR_Z
     s = slab(z1 - p.FLOOR_T, z1)
-    s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .8)
+    s = chamfer(s.faces().sort_by(Axis.Z)[0].edges() + s.faces().sort_by(Axis.Z)[-1].edges(), .7)
     fr = slab(z1 - 1, z1 + 5, p.BASE_W + .3) - slab(z1 - 2, z1 + 6, p.BASE_W + 2.5)                              # rim that locates the housing
     for x, y in FEET:                                         # the rim gives way to the screw posts of the housing
         fr -= cz(14, z1, z1 + 9, x, y)
@@ -617,6 +639,16 @@ def p11_floor():
         s += cz(6.5, z1 - 1, z0, x0 + hx, y0 + hy)
     x, y = RELAY0
     s += bx(x - 6, x + 6, y - 6, y + 6, z1 - 1, z1 + 10)
+    x, y, z = FUSE0                                           # bed of the fuse holder, with a tunnel for a cable tie
+    s += bx(x - 5.5, x + 6.5, y + 3, y + 29, z1 - 1, z) - bx(x - 9, x + 9, y + 13.5, y + 18.5, z1 - .4, z - 0.0)
+    s += bx(x + 7.2, x + 8.8, y + 3, y + 29, z1 - 1, z1 + 9) - bx(x + 6, x + 10, y + 13.5, y + 18.5, z1 - .4, z1 + 2)
+    s += bx(x - 8.8, x - 7.2, y + 14.5 + 6, y + 29, z1 - 1, z1 + 9)
+    x, y, _ = NTC0                                            # post of the current limiter; its leads are tied to the head
+    s += bx(x - 4, x + 4, y - 3.5, y + 3.5, z1 - 1, z1 + 14) - bx(x - 5, x + 5, y - 2.2, y + 2.2, z1 + 8, z1 + 10)
+    s += conex_z(14, 8, z1, z1 + 3, x, y)
+    for x, y, h, along in TIES:                               # bridges for cable ties
+        a, b = (7, 3.5) if along else (3.5, 7)
+        s += bx(x - a, x + a, y - b, y + b, z1 - 1, z1 + h) - (bx(x - a + 2, x + a - 2, y - b - 1, y + b + 1, z1 + .2, z1 + h - 1.8) if along else bx(x - a - 1, x + a + 1, y - b + 2, y + b - 2, z1 + .2, z1 + h - 1.8))
     x, y = BUCK0
     b = p.BUCK
     s += bx(x - 2.4, x + b[2] + 2.8, y - 2.4, y + b[1] + 2.8, z1 - 1, z1 + 22) - bx(x - .2, x + b[2] + .4, y - .2, y + b[1] + .4, z1, z1 + 30)
@@ -625,13 +657,15 @@ def p11_floor():
         s -= cz(p.D4, z1 - 9, z1 + 9, x, y) + Pos(x, y, z1 - p.FLOOR_T + 1.15) * Cone(4.6, 2.25, 2.35)
     for x, y in p.RAIL_BOLTS:
         s -= cz(p.D5, z1 - 9, z1 + 9, x, y)
+    for y in (-p.CROSS["screw_y"], p.CROSS["screw_y"]):
+        s -= cz(p.D4, z1 - 9, z1 + 9, sum(p.RAIL_X) / 2, y)
     x0, y0, z0 = ODRIVE0
     for hx, hy in ODRIVE_HOLES:
         s -= cz(p.INSERT3, z0 - 9, z0 + 1, x0 + hx, y0 + hy)
     x0, y0, z0 = PI0
     for hx, hy in PI_HOLES:
         s -= cz(2.2, z0 - 9, z0 + 1, x0 + hx, y0 + hy)
-    for hx, hy in RES_HOLES:
+    for hx, hy in RESISTOR_HOLES:
         s -= cz(p.D3, z1 - 9, z1 + 9, RES0[0] + hx, RES0[1] + hy) + cz(6.6, z1 - 9, z1 - p.FLOOR_T + 1.9, RES0[0] + hx, RES0[1] + hy)
     s -= cz(p.INSERT4, z1, z1 + 11, *RELAY0)
     for x in PSU_RAILS:                                       # room for the strap between the supply and the wall
@@ -649,8 +683,7 @@ def slotz(d, z0, z1, xa, ya, xb, yb):
     return cz(d, z0, z1, xa, ya) + cz(d, z0, z1, xb, yb) + bx(xa - d / 2, xa + d / 2, ya, yb, z0, z1)
 
 
-RES_HOLES = [(-10.7, -19.85), (10.7, 19.85)]
-NTC0 = (-87.0, 22.0, -200.0)
+NTC0 = (-39.0, 32.5, p.FLOOR_Z + 42)         # hot when the full current runs: in free air, 17 mm above its post
 PSU_RAILS = (PSU0[0] + 25, PSU0[0] + p.PSU[0] - 50)
 
 
@@ -658,23 +691,12 @@ def y0_wall():
     return -p.BASE_Y + p.BASE_W
 
 
-def fuse_holder():
-    """Inline blade fuse holder lying along y in front of the supply."""
-    z = p.FLOOR_Z
-    return bx(-26.5, -12.5, -89, -57, z + .3, z + 13)
-
-
-def dc_jack():
-    """Plug of the supply lead in its jack with two screw terminals, along x on top of the supply."""
-    z = PSU0[2] + p.PSU[2] + 9
-    return cx(11, -112, -75, -73, z) + bx(-75, -37, -80, -66, z - 6, z + 6)
-
-
 def cable_routes():
     """id, name, points, outside diameter, colour, ends, wire."""
     z1 = p.FLOOR_Z
     top = z1 + 42
-    zj = PSU0[2] + p.PSU[2] + 9
+    zj = JACK0[2]
+    zf = FUSE0[2] + 6.2
     ex, ey = ODRIVE0[0], ODRIVE0[1]
     zb = ODRIVE0[2] + 1.7                                # upper face of the drive
     r = []
@@ -685,7 +707,7 @@ def cable_routes():
     for i in (1, 2):
         s = -1 if i == 1 else 1
         side = -1 if (motor_loc(i) * Pos(0, 10, 0)).position.Y * s > (motor_loc(i)).position.Y * s else 1      # towards the middle
-        xd, xh, yh = (-124, -52, -6) if i == 1 else (-45, -34, 8)
+        xd, xh, yh = (-125.5, -52, -6) if i == 1 else (-47, -34, 8)
         m = local(i, (4.5, side * 12, -18), (4.5, side * 21.5, -22), (4.5, side * 21.5, -46))
         r.append((f"W{i}", f"Phases of motor {i}", m + [(xh, yh, -140), (xh, yh, -198), (xd, -26, -198), (xd, -26, zb + 3)],
                   6.0, "wire", f"motor {i} | ODrive M{i - 1} A, B, C", "3 x 1.5 mm2 silicone"))
@@ -695,16 +717,16 @@ def cable_routes():
                   4.0, "blue", f"AS5048A and NTC of motor {i} | ODrive J3", "8 x 0.14 mm2 shielded"))
     zt = -190.0                                           # free height above the boards
     r += [
-        ("W5", "24 V from the jack to the fuse", [(-36, -76, zj), (-27, -76, zj), (-19.5, -76, zj - 6), (-19.5, -48, zj - 12), (-19.5, -48, z1 + 6.5), (-19.5, -56, z1 + 6.5)], 3.0, "red", "DC jack + | fuse holder", "1.5 mm2"),
-        ("W6", "Fused 24 V to the relay and the stop button", [(-19.5, -90, z1 + 6.5), (-22, -96, z1 + 8), (-26, -97, z1 + 20), (-26, -97, zt + 6), (-20, -40, zt + 6), (-20, 34, zt + 6), (-78, 34, zt + 6), (-78, 100, zt + 6), (-78, 100, z1 + 18), (-78, 90, z1 + 18)], 3.0, "red", "fuse holder | relay 30, stop button 1", "1.5 mm2"),
-        ("W7a", "Switched 24 V, relay to inrush limiter", [(-86, 90, z1 + 12), (-86, 98, z1 + 12), (-93, 98, z1 + 24), (-93, 96, zt - 12), (-93, 60, zt - 12), (-84, 42, zt - 10), (-84, 33, zt - 10)], 3.0, "red", "relay 87 | NTC 5D-20", "1.5 mm2"),
-        ("W7b", "Switched 24 V, inrush limiter to ODrive", [(-84, 11, zt - 10), (-84, 5, zt - 11), (-84, -4, zt - 19), (-84, -26, zt - 19), (-84, -26, zb + 3)], 3.0, "red", "NTC 5D-20 | ODrive DC +", "1.5 mm2"),
-        ("W8", "0 V from the jack to the ODrive", [(-36, -70, zj), (-30, -70, zj), (-30, -56, zj), (-66, -40, zt - 9), (-70, -26, zt - 14), (-70, -26, zb + 3)], 3.0, "wire", "DC jack - | ODrive DC -", "1.5 mm2"),
-        ("W9", "Brake resistor", [(RES0[0], 98, z1 + 18), (RES0[0] - 1, 101, z1 + 18), (-118, 101, zt - 6), (-118, 30, zt - 6), (-116, 6, zt - 10), (-116, -2, zt - 14), (-116, -2, zb + 13)], 3.0, "orange", "resistor | ODrive AUX", "2 x 1 mm2"),
+        ("W5", "24 V from the jack to the fuse", [(-36, -76.3, zj - 3), (-28, -78, zj - 3), (-23, -97, zj - 10), (-23, -98, z1 + 16), (-20.5, -97, zf), (-19.5, -91.5, zf)], 3.0, "red", "DC jack + | fuse holder", "1.5 mm2"),
+        ("W6", "Fused 24 V to the relay and the stop button", [(-19.5, -50, zf), (-19.5, -44, zf), (-24, -36, z1 + 6.5), (-24, 60, z1 + 6.5), (-28, 97, z1 + 7.8), (-72, 97, z1 + 7.8), (-72, 91, z1 + 14)], 3.0, "red", "fuse holder | relay 30, stop button 1", "1.5 mm2"),
+        ("W7a", "Switched 24 V, relay to inrush limiter", [(-64, 90, z1 + 20), (-64, 97, z1 + 20), (-47, 97, z1 + 18), (-40, 84, z1 + 9), (-39, 60, z1 + 5.5), (-39, 39.5, z1 + 5.5)], 3.0, "red", "relay 87 | NTC 5D-20", "1.5 mm2"),
+        ("W7b", "Switched 24 V, inrush limiter to ODrive", [(-36.8, 27, z1 + 5.5), (-31, 25.5, z1 + 6), (-26, 25, z1 + 14), (-26, 24, z1 + 32), (-30, 15, z1 + 43), (-64, 10, zt - 11), (-90, 0, zt - 14), (-90, -25, zt - 17), (-90, -25, zb + 3)], 3.0, "red", "NTC 5D-20 | ODrive DC +", "1.5 mm2"),
+        ("W8", "0 V from the jack to the ODrive", [(-36, -69.7, zj - 3), (-30, -69, zj - 3), (-30, -56, zj), (-66, -40, zt - 9), (-66, -23, zt - 13), (-78.5, -21, zt - 15), (-78.5, -25, zb + 3)], 3.0, "wire", "DC jack - | ODrive DC -", "1.5 mm2"),
+        ("W9", "Brake resistor", [(RES0[0], 98, z1 + 18), (RES0[0] + 2, 101, z1 + 20), (-90, 101, z1 + 27), (-42, 98, z1 + 27), (-20, 74, z1 + 27), (-16.5, 20, z1 + 27), (-16.5, -8, z1 + 32), (-16.5, -11, zb + 3)], 3.0, "orange", "resistor | ODrive AUX", "2 x 1 mm2"),
         ("W10", "Stop button and thermal cut-out to the relay coil", [(-159, 74, -190), (-140, 74, -190), (-128, 60, zt - 2), (RES0[0], 60, zt - 2), (RES0[0], 60, z1 + 33)], 2.5, "grey", "stop button 2 | cut-out | relay 86", "0.5 mm2"),
         ("W11", "Stop button to the Raspberry Pi", [(-159, 64, -190), (-150, 62, -190), (-150, 28, -194), (-179, 26, z1 + 40), (-179, 30, z1 + 22), (-179, 35.5, z1 + 20.2)], 2.5, "yellow", "stop button 13-14 | Pi pins 37 and 39", "2 x 0.25 mm2"),
-        ("W12", "5 V for the Raspberry Pi", [(-197, 6, z1 + 64), (-197, 6, z1 + 74), (-188, 18, z1 + 73), (-135, 30, z1 + 62), (-135, 30, z1 + 22), (-135, 35.5, z1 + 20.2)], 3.0, "red", "converter | Pi pins 4 and 6", "0.75 mm2"),
-        ("W13", "24 V for the converter", [(-203, -6, z1 + 64), (-203, -6, z1 + 74), (-178, -14, z1 + 74), (-158, -20, zt + 4), (-34, -20, zt + 4), (-29, -30, zt + 4), (-29, -46, zt + 2)], 3.0, "grey", "fuse holder and 0 V | converter", "0.75 mm2"),
+        ("W12", "5 V for the Raspberry Pi", [(-197, 6, z1 + 64), (-197, 6, z1 + 74), (-188, 18, z1 + 73), (-135, 30, z1 + 62), (-135, 30, z1 + 22), (-135, 35.5, z1 + 20.0)], 2.5, "red", "converter | Pi pins 4 and 6", "0.75 mm2"),
+        ("W13", "24 V for the converter", [(-27, -46, z1 + 12), (-30, -36, z1 + 6.5), (-30, 4, z1 + 6.5), (-40, 13, z1 + 6.5), (-128, 13, z1 + 6.5), (-150, 2, z1 + 6.5), (-172, -2, z1 + 8), (-177, -3, z1 + 30), (-177, -3, z1 + 70), (-190, -4, z1 + 75), (-203, -6, z1 + 72), (-203, -6, z1 + 64)], 3.0, "grey", "fuse holder and 0 V | converter", "0.75 mm2"),
         ("W14", "CAN", [(-130, 50, z1 + 44.5), (-130, 50, zt + 1), (-122, 28, zt - 14), (-122, 17, zt - 20), (-122, 17, zb + 9)], 3.0, "yellow", "CAN HAT H, L | ODrive J3 pins 4, 3", "twisted pair 0.25 mm2"),
     ]
     return r
@@ -725,11 +747,33 @@ def p14_foot(mirrored=False):
     s = fillet(s.edges().filter_by(Axis.Z).filter_by(lambda e: e.center().X > f["reach"] or e.center().X < -r + 1), 5)
     s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .6)
     s -= bx(-10.2, 10.2, y0 - 1, 0, -.2, 20.2)
-    s -= cz(p.D5, 19, 30, 0, -f["screw"])
+    s -= cz(p.D5, 19, 30, 0, -f["screw"]) + cx(p.D5, -30, -9, -f["screw2"], 10)
     a, _, d = p.PADS
     s -= bx(f["reach"] - a / 2 - .3, f["reach"] + a / 2 + .3, w - 15 - a / 2 - .3, w - 15 + a / 2 + .3, -w - 1, -w + d)
     s = one(s)
     return s.mirror(Plane.YZ) if mirrored else s
+
+
+def p23_crosspiece():
+    """Joins both rails to an H. A frame fills the gap between them, a saddle holds each rail from below and from outside.
+
+    Its window stays under the air inlets of the floor. Printed as it stands, without supports."""
+    q = p.CROSS
+    x0, x1, zb, zt = p.RAIL_X[1], p.RAIL_X[0], p.RAIL_Z, p.RAIL_Z + 20
+    e = 10 + q["gap"]
+    s = bx(x0 - e - q["lip"], x1 + e + q["lip"], -q["half"], q["half"], zb - q["plate"], zb + q["lip_h"])
+    s += bx(x0 + e, x1 - e, -q["half"], q["half"], zb, zt - q["gap"])
+    s -= bx(x0 + e + q["wall"], x1 - e - q["wall"], -q["window"], q["window"], zb - 9, zt + 1)
+    s = fillet(s.edges().filter_by(Axis.Z), 3)
+    for x in (x0, x1):
+        s -= bx(x - e, x + e, -99, 99, zb, zt + 1)
+    s = chamfer(s.faces().sort_by(Axis.Z)[0].edges(), .8)
+    for x in (x0, x1):
+        for y in (-q["bolt_y"], q["bolt_y"]):
+            s -= cz(p.D5, zb - 9, zb + 1, x, y) + cz(11.5, zb - 9, zb - q["plate"] + q["sink"], x, y)
+    for y in (-q["screw_y"], q["screw_y"]):
+        s -= cz(p.INSERT4, zt - 11, zt + 1, (x0 + x1) / 2, y)
+    return one(s)
 
 
 # --- test print -------------------------------------------------------------------------------------------------------------------

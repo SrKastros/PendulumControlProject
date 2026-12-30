@@ -615,7 +615,7 @@
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 4.300933437612545,
+   "value": 4.489640746139754,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -624,7 +624,7 @@
   {
    "section": "Standing",
    "quantity": "The same with the infill of the print list",
-   "value": 3.964833437612545,
+   "value": 4.155840746139754,
    "unit": "kg",
    "basis": "estimate; used for the rest of this table",
    "limit": "",
@@ -633,7 +633,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it forwards",
-   "value": 8.817455603428595,
+   "value": 9.265069734579042,
    "unit": "N",
    "basis": "120 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -642,7 +642,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it backwards",
-   "value": 10.89857294614279,
+   "value": 11.400785738961918,
    "unit": "N",
    "basis": "148 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -651,9 +651,9 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it sideways",
-   "value": 17.048953114384805,
+   "value": 17.93804274723814,
    "unit": "N",
-   "basis": "232 mm from the centre of mass to the middle of the feet; nothing holds the robot",
+   "basis": "233 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
    "verdict": "ok"
   },
@@ -669,7 +669,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force and both motors, sideways",
-   "value": 3.256933140285963,
+   "value": 3.4530856937476977,
    "unit": "",
    "basis": "full force sideways and upwards at once, and both joints at 5 A",
    "limit": "above 2",
@@ -678,7 +678,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force upwards, tipping forwards",
-   "value": 5.987978075167877,
+   "value": 6.278663571370752,
    "unit": "",
    "basis": "the arm runs 17 to 40 mm in front of the shoulder",
    "limit": "above 2",
@@ -687,7 +687,7 @@
   {
    "section": "Standing",
    "quantity": "Friction coefficient that the feet need at that speed",
-   "value": 0.1670236495451196,
+   "value": 0.15813312184343453,
    "unit": "",
    "basis": "sideways and upwards at once",
    "limit": "below 0.5, rubber on a dry table (estimate)",
@@ -737,6 +737,15 @@
    "basis": "0.3 ohm hot is an estimate: keep 15 mm from plastic",
    "limit": "",
    "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Air in the base above the room, both motors always at full power",
+   "value": 14.80565028289353,
+   "unit": "K",
+   "basis": "10 W lost in supply, drive, limiter and converter through 0.16 m2 of plastic at 4 W/m2K: estimates; the vents help and are not counted",
+   "limit": "below 25 K: the supply may run up to 70 C, with less power",
+   "verdict": "ok"
   },
   {
    "section": "Electricity",

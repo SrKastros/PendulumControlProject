@@ -64,7 +64,7 @@ def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, size=(1600, 1200), samples=
     """items: bodies to draw. offset(i) -> (x, y, z) mm; ghost(i) -> True draws it pale; colour(i) -> hex or None.
     labels: (body id or xyz, text); a body that cannot be seen gets no label unless skip is None. floor: "base" (under the feet), a height in mm, or None."""
     if q_ := float(os.environ.get("DRAFT", 0)): size, samples = (int(size[0] * q_), int(size[1] * q_)), 10       # quick look
-    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; cache = {}; S = Matrix.Scale(0.001, 4); low = 1e9; centre = {}; mesh_ = {}
+    bpy.ops.wm.read_factory_settings(use_empty=True); sc = bpy.context.scene; cache = {}; S = Matrix.Scale(0.001, 4); low = 1e9; centre = {}; mesh_ = {}; tri = {}; id_of = {}
     for i in items:
         me = bpy.data.meshes.new(i["id"]); nv, nt_ = len(i["v"]), len(i["t"])        # the CAD mesh has its own points on every face, so edges stay sharp
         me.vertices.add(nv); me.vertices.foreach_set("co", np.asarray(i["v"], np.float32).ravel()); me.loops.add(3 * nt_); me.loops.foreach_set("vertex_index", np.asarray(i["t"], np.int32).ravel())
@@ -75,7 +75,9 @@ def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, size=(1600, 1200), samples=
         o.matrix_world = S @ M; g = bool(ghost and ghost(i)); me.materials.append(material(cache, i, "#c9cfd4" if g else (colour(i) if colour else None), g))
         if g and i["mat"] == "pc": me.materials[0] = material(cache, i, None, False)
         q = i["v"] @ np.array(M.to_3x3()).T + np.array(M.translation); low = min(low, float(q[:, 2].min()))
-        centre[i["id"]] = (q.min(0) + q.max(0)) / 2; mesh_[i["id"]] = q
+        k = i["id"]; id_of[o.name] = k                           # a bought board is several bodies with one id
+        tri[k] = np.concatenate([tri[k], i["t"] + len(mesh_[k])]) if k in tri else np.asarray(i["t"]); mesh_[k] = np.concatenate([mesh_[k], q]) if k in mesh_ else q
+        centre[k] = (mesh_[k].min(0) + mesh_[k].max(0)) / 2
     T, C = Vector(tgt) * 0.001, Vector(cam) * 0.001; fw = (T - C).normalized(); rt = fw.cross(Vector((0, 0, 1))).normalized()
     if floor is not None:
         z0 = low * 0.001 if floor == "base" else floor * 0.001
@@ -105,14 +107,14 @@ def shoot(items, out, cam, tgt, lens=50, q1=0, a2=0, size=(1600, 1200), samples=
     if need:                                               # a call-out points at a visible spot of its body, near the middle of what can be seen
         dg = bpy.context.evaluated_depsgraph_get(); clear = {i["id"] for i in items if i["mat"] == "pc"}
         for o in bpy.data.objects:
-            if o.name in clear: o.hide_viewport = True
-        dg.update(); tri = {i["id"]: i["t"] for i in items if i["id"] in need}; rng = np.random.default_rng(1)
+            if id_of.get(o.name) in clear: o.hide_viewport = True
+        dg.update(); rng = np.random.default_rng(1)
         for k in need:
             if k in clear: continue
             t = tri[k]; c = mesh_[k][t[rng.permutation(len(t))[:500]]].mean(1); see = []
             for v in c:
                 e = Vector(v) * 0.001; dr_ = (e - C).normalized(); hit = sc.ray_cast(dg, C, dr_)
-                if hit[0] and hit[4] and hit[4].name == k and abs(dr_.dot(fw)) > 1 / math.sqrt(1 + kx * kx * (1 + (size[1] / size[0]) ** 2)): see.append(v)
+                if hit[0] and hit[4] and id_of.get(hit[4].name) == k and abs(dr_.dot(fw)) > 1 / math.sqrt(1 + kx * kx * (1 + (size[1] / size[0]) ** 2)): see.append(v)
             if see: see = np.array(see); m_ = np.median(see, 0); centre[k] = see[np.argmin(((see - m_) ** 2).sum(1))]
             else: gone.add(k)
         for o in bpy.data.objects: o.hide_viewport = False

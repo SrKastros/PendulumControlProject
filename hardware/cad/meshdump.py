@@ -40,10 +40,11 @@ def main(file):
     out = []
     for i in A.build_all():
         fine = i.kind in ("part", "elec")
-        v, t = triangles(i.shape, 0.05 if fine else 0.12, 0.15 if fine else 0.3)
         where = A.FASTENERS[int(i.id[1:]) - 1]["where"] if i.kind == "fastener" else i.basis if i.kind == "fastener0" else ""
-        out.append(dict(id=i.id, name=i.name, group=i.group, mat=i.mat, color=i.color, kind="fastener" if i.kind == "fastener0" else i.kind,
-                        where=where, v=np.array(v, np.float32), t=np.array(t, np.int32)))
+        for shape, color in i.looks or [(i.shape, i.color)]:             # a bought board is several bodies with one id
+            v, t = triangles(shape, 0.05 if fine else 0.12, 0.15 if fine else 0.3)
+            out.append(dict(id=i.id, name=i.name, group=i.group, mat=i.mat, color=color, kind="fastener" if i.kind == "fastener0" else i.kind,
+                            where=where, v=np.array(v, np.float32), t=np.array(t, np.int32)))
     f = Path(file)
     f.write_bytes(pickle.dumps(out))
     print(len(out), "bodies", sum(len(o["t"]) for o in out), "triangles", f.stat().st_size // 10 ** 6, "MB")

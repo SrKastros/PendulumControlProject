@@ -139,7 +139,9 @@ FLOOR_Z = DECK_Z - BASE_H        # top of the floor plate, underside of the hous
 RAIL_X, RAIL_L = (-32.0, -160.0), 500.0      # two bought rails across; as long as the circle of the arm is wide
 RAIL_BOLTS = [(-32.0, -80.0), (-32.0, -45.0), (-32.0, 45.0), (-32.0, 80.0), (-160.0, -90.0), (-160.0, -32.0), (-160.0, 80.0)]     # they carry the twist of the rails
 RAIL_Z = FLOOR_Z - FLOOR_T - 20.0             # underside of the rails
-FOOT = dict(wall=4.0, depth=40.0, reach=70.0, tip=15.0, tip_h=13.0, screw=20.0)    # printed cap on each rail end; its leg reaches forwards or backwards
+FOOT = dict(wall=4.0, depth=40.0, reach=70.0, tip=15.0, tip_h=13.0, screw=14.0, screw2=28.0)    # printed cap on each rail end; its leg reaches forwards or backwards
+# Crosspiece that joins both rails to an H: a printed frame between them, with a saddle under each rail
+CROSS = dict(plate=6.0, lip=4.0, lip_h=12.0, half=38.0, window=20.0, wall=10.0, gap=.2, bolt_y=27.0, sink=2.0, screw_y=27.0)
 PADS = (20.6, 7.6, 1.6)                       # stick-on rubber foot 3M SJ5023: side, height, depth of its pocket
 TABLE = RAIL_Z - FOOT["wall"] - PADS[1] + PADS[2]
 

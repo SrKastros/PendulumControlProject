@@ -3,22 +3,18 @@
 Groups: base (does not move), link1 (turns by q1 about the shoulder), inner (turns by a2 about the shoulder),
 link2 (turns by a2 about the elbow), rotor1 and rotor2 (turn with the motors).
 """
-import gzip
 import math
-import tempfile
 from dataclasses import dataclass
-from functools import lru_cache
-from pathlib import Path
 
 from bd_warehouse.open_builds import VSlotLinearRail
 from build123d import (Axis, Box, Circle, Compound, Cone, Cylinder, Edge, Location, Plane, Pos, RegularPolygon, Rot, Torus,
-                       Transition, Vector, Wire, chamfer, extrude, fillet, import_step, sweep)
+                       Transition, Vector, Wire, chamfer, extrude, fillet, sweep)
 
+import boards
 import params as p
 import parts as P
 from parts import bx, cx, cy, cz, motor_loc, pol, ring
 
-VENDOR = Path(__file__).resolve().parent / "vendor"
 COL = dict(petg="#2b2e33", accent="#f26a1b", black="#1b1d20", alu="#b9c0c7", steel="#7f868d", belt="#1b1b1b", motor="#4a4f55",
            pcb="#1f6f43", mag="#c8b04a", rubber="#3a3a3a", wood="#c9a877", wire="#23262b", brass="#c9a227", red="#d22222",
            yellow="#f2c200", blue="#2f6fb5", grey="#8a9097", orange="#d9822b")
@@ -35,6 +31,7 @@ class Item:
     mass: float = None               # g; None = volume x density
     kind: str = "part"               # part, elec, mount, fastener, wire
     basis: str = "CAD volume"
+    looks: list = None               # (shape, colour) of its bodies, for the pictures; None = one body, one colour
 
     def grams(self):
         return self.mass if self.mass is not None else self.shape.volume * p.DENSITY[self.mat]
@@ -47,13 +44,11 @@ def add(id, name, group, shape, mat, color, mass=None, kind="part", basis="CAD v
     ITEMS.append(Item(id, name, group, shape, mat, COL.get(color, color), mass, kind, basis if mass is None else basis))
 
 
-@lru_cache(None)
-def vendor(name):
-    """A maker's or library's STEP file from vendor/ (credits: vendor/README.md)."""
-    with tempfile.NamedTemporaryFile(suffix=".step") as f:
-        f.write(gzip.decompress((VENDOR / f"{name}.step.gz").read_bytes()))
-        f.flush()
-        return import_step(f.name)
+def add_bought(id, name, looks, loc, mass, basis, mat="petg"):
+    """A bought electronic part from boards.py, moved to its place."""
+    looks = [(loc * shape, colour) for shape, colour in looks]
+    solids = [q for shape, _ in looks for q in shape.solids()]
+    ITEMS.append(Item(id, name, "base", Compound(children=solids), mat, looks[0][1], mass, "elec", basis, looks))
 
 
 # --- screws -------------------------------------------------------------------------------------------------
@@ -235,70 +230,49 @@ def build_base():
 
 def build_electronics():
     z1 = p.FLOOR_Z
-    k = dict(kind="elec")
     x0, y0, z0 = P.PSU0
-    a, b, c = p.PSU
-    brick = bx(x0, x0 + a, y0, y0 + b, z0, z0 + c)
-    brick = fillet(brick.edges(), 3)
-    add("E01", "Closed supply 24 V 5 A (GST120A24-P1M size)", "base", brick - bx(x0 - 1, x0 + 14, y0 + 20, y0 + b - 20, z0 + 7, z0 + c - 7), "petg", "black", mass=605, basis="maker's data", **k)
-    # controller board: maker's STEP, tall side up
+    zt = z0 + p.PSU[2]
+    add_bought("E01", "Supply 24 V 5 A, Mean Well GST120A24-P1M", boards.supply(), Pos(x0, y0, z0), 575, "maker's data")
+    add_bought("E01c", "Lead of the supply, 1.2 m, coiled", boards.coil(*P.COIL, 28, 29, zt + .3), Pos(), 0.1, "weight is in E01", "rubber")
+    add_bought("E11", "DC socket 5.5x2.5 with screw terminals", boards.dc_socket(), Pos(*P.JACK0), 8, "estimate")
+    for n, (x, high) in enumerate(zip(P.PSU_RAILS, (11, 12.8)), 1):       # two reusable straps: supply and coil, supply and plug
+        ya, yb = y0 - 1.6, y0 + p.PSU[1] + 4.6
+        st = bx(x + 9, x + 19, ya, yb, z1 + .3, zt + high + 1.5) - bx(x + 8, x + 20, ya + 1.5, yb - 1.5, z1 + 1.8, zt + high)
+        add(f"H1{n}", "Hook-and-loop strap 10 mm", "base", st, "rubber", "grey", mass=3, basis="estimate")
+    # drive: maker's STEP, tall side up
     x0, y0, z0 = P.ODRIVE0
-    brd = Location(Plane((x0 + 140.5, y0, z0), x_dir=(-1, 0, 0), z_dir=(0, 0, -1)))
-    add("E02", "ODrive 3.6 clone (ODrive v3.5 board model)", "base", brd * Compound(children=vendor("odrive_v3.5").solids()), "fr4", "pcb", mass=78, basis="ODrive forum, with connectors", **k)
+    turned = Location(Plane((x0 + 140.5, y0, z0), x_dir=(-1, 0, 0), z_dir=(0, 0, -1)))
+    add_bought("E02", "ODrive 3.6 clone (maker's model of the 3.5 board)", boards.odrive(), turned, 78, "ODrive forum, with connectors", "fr4")
     for hx, hy in P.ODRIVE_HOLES:
         screw(3, 8, (x0 + hx, y0 + hy, z0 + 1.72), (0, 0, -1), "base", "ODrive to floor", "M3 insert in P11", "button")
+    # computer with its CAN board on a stacking header; 3 mm of the pins stay free for four wires
     x0, y0, z0 = P.PI0
-    pi = Pos(x0 + 85, y0 + 56, z0 + 1.7) * Rot(0, 0, 180) * Compound(children=vendor("raspberry_pi_4b").solids())
-    add("E03", "Raspberry Pi 4B (same outline as Pi 3)", "base", pi, "fr4", "pcb", mass=46, basis="maker's data", **k)
+    turned = Pos(x0 + 85, y0 + 56, z0) * Rot(0, 0, 180)
+    add_bought("E03", "Raspberry Pi 3 Model B", boards.raspberry_pi_3(), turned, 45, "maker's data", "fr4")
     for hx, hy in P.PI_HOLES:
-        screw(2.5, 8, (x0 + hx, y0 + hy, z0 + 1.8), (0, 0, -1), "base", "Raspberry Pi to floor", "PETG hole of 2.2 mm", "button")
-    zh = z0 + 1.7 + 22.5                                 # on a stacking header; 3 mm of its pins stay free for four wires
-    hat = bx(x0 + 20, x0 + 85, y0, y0 + 30, zh, zh + 1.6) + bx(x0 + 27, x0 + 78, y0 + 1, y0 + 6, zh - 8.4, zh) + bx(x0 + 74, x0 + 84, y0 + 9, y0 + 25, zh + 1.5, zh + 11.5) + bx(x0 + 34, x0 + 50, y0 + 12, y0 + 22, zh + 1.5, zh + 4)
-    add("E04", "Waveshare RS485 CAN HAT, 65x30", "base", hat, "fr4", "blue", mass=20, basis="estimate", **k)
-    add("E13", "Stacking header 2x20, long pins", "base", bx(x0 + 27, x0 + 78, y0 + 1, y0 + 6, zh - 20, zh - 11.5) + bx(x0 + 28, x0 + 77, y0 + 2, y0 + 5, zh - 11.5, zh - 8.4), "petg", "black", mass=6, basis="estimate", **k)
+        screw(2.5, 8, (x0 + hx, y0 + hy, z0 + boards.PI_T + .1), (0, 0, -1), "base", "Raspberry Pi to floor", "PETG hole of 2.2 mm", "button")
+    zh = boards.PI_T + 2.6
+    add_bought("E13", "Stacking header 2x20, long pins", boards.stacking_header(11.3), turned * Pos(32.5 - 25.4, 52.5 - 2.54, zh), 6, "estimate")
+    add_bought("E04", "Waveshare RS485 CAN HAT, 65x30", boards.can_hat(), turned * Pos(0, 26, zh + 8.5 + 3 + 8.6), 20, "estimate", "fr4")
     # brake resistor on brass spacers, thermal cut-out on top
     x, y = P.RES0
     zr = z1 + 10
-    res = bx(x - 15, x + 15, y - 25, y + 25, zr, zr + 2.5) + fillet(bx(x - 7.6, x + 7.6, y - 25, y + 25, zr + 1, zr + 16).edges().filter_by(Axis.Y), 3)
-    res += cy(3, y - 36, y + 36, x, zr + 8)
-    for hx, hy in P.RES_HOLES:
-        res -= cz(3.4, zr - 1, zr + 4, x + hx, y + hy)
-        add(f"H0{1 if hx < 0 else 2}", "Brass spacer M3x10", "base", Pos(x + hx, y + hy, z1) * (extrude(RegularPolygon(5.5 / math.sqrt(3), 6), 10) - Cylinder(1.25, 30)), "brass", "brass", mass=1.6, basis="estimate", kind="part")
+    for n, (hx, hy) in enumerate(boards.RESISTOR_HOLES, 1):
+        add_bought(f"H0{n}", "Brass spacer M3x10", boards.spacer(), Pos(x + hx, y + hy, z1), 1.6, "estimate", "brass")
         screw(3, 5, (x + hx, y + hy, z1 - p.FLOOR_T + 1.9), (0, 0, 1), "base", "floor to brass spacer", "M3 brass spacer", "button")
         screw(3, 6, (x + hx, y + hy, zr + 2.5), (0, 0, -1), "base", "brake resistor to spacer", "M3 brass spacer", "button")
-    add("E05", "Brake resistor 2 ohm 50 W", "base", res, "alu", "orange", mass=34, basis="estimate", **k)
-    add("E06", "Thermal cut-out 80 C, KSD9700 type", "base", bx(x - 4, x + 4, y - 10, y + 10, zr + 16, zr + 20), "steel", "grey", mass=3, basis="estimate", **k)
-    # relay with its harness socket, lying on its side
+    add_bought("E05", "Brake resistor 2 ohm 50 W", boards.brake_resistor(), Pos(x, y, zr), 34, "estimate", "alu")
+    add_bought("E06", "Thermal cut-out 80 C, KSD9700 type", boards.cut_out(), Pos(x, y, zr + 16.1), 3, "estimate", "steel")
     x, y = P.RELAY0
-    zp = z1 + 10
-    a, b, c = p.RELAY
-    rel = bx(x - a / 2, x + a / 2, y + 8, y + 8 + c, z1 + .3, z1 + .3 + b) + bx(x - 8, x + 8, y - 8, y + 8.5, zp, zp + 1.5) + bx(x - 12, x + 12, y + 8 + c, y + 8 + c + 22, z1 + 3, z1 + 26)
-    rel -= cz(6.5, 0 + zp - 1, zp + 4, x, y)
-    add("E07", "Relay JD2912 24 V 40 A with socket", "base", rel, "petg", "black", mass=45, basis="estimate", **k)
-    screw(4, 10, (x, y, zp + 1.5), (0, 0, -1), "base", "relay to floor", "M4 insert in P11", "button", washer=True)
+    add_bought("E07", "Relay JD2912 24 V 40 A with socket", boards.relay(), Pos(x, y + 8, z1 + .3), 45, "estimate")
+    screw(4, 10, (x, y, z1 + 11.5), (0, 0, -1), "base", "relay to floor", "M4 insert in P11", "button", washer=True)
     x, y = P.BUCK0
-    add("E08", "Converter 24 V to 5 V, potted", "base", fillet(bx(x, x + p.BUCK[2], y, y + p.BUCK[1], z1, z1 + p.BUCK[0]).edges().filter_by(Axis.Z), 3), "alu", "black", mass=60, basis="estimate", **k)
-    x, y = P.STOP
-    q = vendor("stop_button_lay37").solids()                  # the contact block is clamped under the deck, the head above it
-    head = [t for t in q if t.bounding_box().min.Z > 44]
-    stop = Location(Plane((x, y, p.DECK_Z), x_dir=(1, 0, 0), z_dir=(0, 0, 1))) * Pos(0, 0, -45) * Compound(children=head + [Pos(0, 0, -2.8) * t for t in q if t not in head])
-    add("E09", "Stop button LAY37-11ZS, 22 mm", "base", stop, "petg", "red", mass=70, basis="estimate", **k)
-    add("E10", "Inline blade fuse holder with 7.5 A fuse", "base", P.fuse_holder(), "petg", "black", mass=15, basis="estimate", **k)
-    zc = P.PSU0[2] + p.PSU[2] + 9
-    o, i = (slot_ring(r, zc) for r in (29, 17))
-    add("E01c", "Lead of the supply, 1 m, coiled", "base", o - i, "rubber", "wire", mass=0.1, basis="weight is in E01", **k)
-    add("E11", "DC jack 5.5x2.5 with screw terminals", "base", P.dc_jack(), "petg", "grey", mass=8, basis="estimate", **k)
-    x, y, z = P.NTC0
-    add("E12", "Inrush limiter NTC 5D-20", "base", cx(20, x, x + 6, y, z), "petg", "grey", mass=4, basis="estimate", **k)
-    x0, y0, z0 = P.PSU0
-    for n, x in enumerate(P.PSU_RAILS):                       # two reusable straps under and over the supply
-        ya, yb, zt = y0 - 1.6, y0 + p.PSU[1] + 4.6, z0 + p.PSU[2]
-        st = bx(x + 9, x + 19, ya, yb, z1 + .3, zt + 1.6) - bx(x + 8, x + 20, ya + 1.5, yb - 1.5, z1 + 1.8, zt + .05)
-        add(f"H1{n + 1}", "Hook-and-loop strap 10 mm", "base", st, "rubber", "grey", mass=3, basis="estimate")
-
-
-def slot_ring(r, z):
-    return cz(2 * r, z - 6, z + 6, -176, -68) + cz(2 * r, z - 6, z + 6, -148, -68) + bx(-176, -148, -68 - r, -68 + r, z - 6, z + 6)
+    add_bought("E08", "Converter 24 V to 5 V, potted", boards.converter(), Pos(x, y, z1), 60, "estimate", "alu")
+    x, y = P.STOP                                             # the contact block is clamped under the deck, the head above it
+    button = [(Pos(0, 0, 0 if s.bounding_box().min.Z > 44 else -2.8) * s, c) for s, c in boards.stop_button()]
+    add_bought("E09", "Stop button LAY37-11ZS, 22 mm", button, Pos(x, y, p.DECK_Z - 45), 70, "estimate")
+    add_bought("E10", "Inline blade fuse holder with 7.5 A fuse", boards.fuse_holder(), Pos(*P.FUSE0), 15, "estimate")
+    add_bought("E12", "Inrush limiter NTC 5D-20", boards.limiter(), Pos(*P.NTC0), 4, "estimate")
 
 
 def build_cables():
@@ -327,6 +301,15 @@ def build_mount():
             q = T * Pos((-1 if mirrored else 1) * p.FOOT["reach"], p.FOOT["wall"] - 15, 0)
             add(f"G02.{n}", "Rubber foot 20.6 x 7.6 mm", "base", q * bx(-a / 2, a / 2, -a / 2, a / 2, -p.FOOT["wall"] + d - h, -p.FOOT["wall"] + d), "rubber", "black", mass=3, basis="estimate", **k)
             screw(5, 10, (0, -p.FOOT["screw"], 20 + p.FOOT["wall"]), (0, 0, -1), "base", "foot to rail", "M5 T-nut", "button", loc=T, washer=True)
+            s = -1 if mirrored else 1                           # and from the side without the leg: no play in either direction
+            screw(5, 10, (-s * (10 + p.FOOT["wall"]), -p.FOOT["screw2"], 10), (s, 0, 0), "base", "foot to rail", "M5 T-nut", "button", loc=T, washer=True)
+    add("P23", "Crosspiece of the rails", "base", P.p23_crosspiece(), "petg", "petg")
+    q = p.CROSS
+    for x in p.RAIL_X:
+        for y in (-q["bolt_y"], q["bolt_y"]):
+            screw(5, 10, (x, y, p.RAIL_Z - q["plate"] + q["sink"]), (0, 0, 1), "base", "crosspiece to rail", "M5 T-nut", "button", washer=True)
+    for y in (-q["screw_y"], q["screw_y"]):
+        screw(4, 12, (sum(p.RAIL_X) / 2, y, p.FLOOR_Z), (0, 0, -1), "base", "floor to crosspiece", "M4 insert in P23", "button", washer=True)
 
 
 def build_all():

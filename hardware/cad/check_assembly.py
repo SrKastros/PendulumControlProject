@@ -59,6 +59,7 @@ STEPS = [  # name, what moves, direction it comes from, what is already there
     ("lid with its bearing, from the front, with link 2 hanging", LID, (1, 0, 0), [*CASE, *WHEEL, *CAP, *BOLT, "P16", "B12"]),
     ("motor 2 out again without its belt, benches in place", motor(2), (-1, 0, 0), ["P01", *BENCH1, *SCREWS1, *BENCH2, *SCREWS2, *STOP2, "P06"]),
     ("motor 1 out again without its belt, benches in place", motor(1), (-1, 0, 0), ["P01", *BENCH1, *SCREWS1, *BENCH2, *SCREWS2, *motor(2)]),
+    ("crosspiece onto both rails, from below", ["P23"], (0, 0, -1), ["P11", "G01.1", "G01.2", *FASTENERS["floor to rail"]]),
     ("tower onto the base", ["P01"], (0, 0, 1), ["P10"]),
     ("floor with the electronics, from below", ["P11"] + [k for k in S if k[0] in "EH" and k != "E09"], (0, 0, -1), ["P10", "P01", "E09"]),
     ("rear cover, from behind and above", ["P02"], (-1, 0, 1), ["P10", "E09", "P01", "P06", *BOLT, *BENCH2, *SCREWS2, *STOP2, "B02.1", "B02.2", *motor(1), *motor(2)]),
@@ -72,7 +73,7 @@ INNER = {"P06", "P22", "B06.2", "B08", "N01"}
 ARM = TOWER | MODULE[1] | MODULE[2] | INNER | {k for k in CASE if k[0] != "F"}
 FULL_ARM = ARM | {*WHEEL, "P16", "B12", "B06.3", "P17", *LID}
 RAILS = {"G01.1", "G01.2"}
-FLOOR = {"P11", "H01", "H02"} | RAILS | {k for k in S if k[0] in "EH" and k != "E09"}
+FLOOR = {"P11", "P23", "H01", "H02"} | RAILS | {k for k in S if k[0] in "EH" and k != "E09"}
 CLOSED = FULL_ARM | {"P10", "E09"} | FLOOR
 KEY_ORDER = {
     "encoder clip to cradle": MODULE[1] | MODULE[2],
@@ -91,6 +92,7 @@ KEY_ORDER = {
     "floor to brass spacer": {"P11", "H01", "H02"},
     "foot to rail": RAILS | {f"P{k}.{m}" for k in (14, 15) for m in (1, 2)},
     "floor to rail": {"P11", "H01", "H02"} | RAILS,
+    "crosspiece to rail": {"P11", "P23", "H01", "H02"} | RAILS, "floor to crosspiece": {"P11", "P23", "H01", "H02"} | RAILS,
     "ODrive to floor": FLOOR, "Raspberry Pi to floor": FLOOR - {"E04", "E13"}, "relay to floor": FLOOR,
     "brake resistor to spacer": FLOOR,
     "floor to housing": CLOSED,
