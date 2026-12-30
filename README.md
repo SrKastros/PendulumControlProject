@@ -46,7 +46,7 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | Motors | Two 5010, 360 KV, each behind a printed 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed solid in PETG |
 | Printed parts | Twenty-three designs, 29 pieces, about 2.3 kg of PETG, on a 220 mm printer |
-| Bought mechanical parts | GT2 belts and two small pulleys, thin bearings 6707, 6705 and 6702, two rails, screws and inserts. All come in their final size: nothing is sawn, filed or drilled |
+| Bought mechanical parts | GT2 belts, thin bearings 6707, 6705 and 6702, two rails, screws and inserts. All come in their final size: nothing is sawn, filed or drilled |
 | Shafts | Printed, 35, 25 and 15 mm thick, each on two bearings. Every pulley turns round a bearing, so belts do not bend the shafts. A steel M5 with a lock nut runs through the two thinner ones |
 | Sensors | One AS5048A magnetic encoder at each motor, in a pocket with a screwed clip. The magnet is locked in its own cap |
 | Mount | Two aluminium rails of 500 mm under the base, joined to an H by a printed crosspiece, with a printed foot and rubber on each end. Nothing is fixed to the table |

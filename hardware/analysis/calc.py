@@ -102,9 +102,9 @@ Mi = Fi * (front - p.X_ELBOW)                                                  #
 hexa = .1203 * Q["hex"] ** 3 - 5.4 ** 4 * math.pi / 32 / Q["hex"]
 R(s, "Inner shaft at the root of its hexagon, elbow belt", Mi / hexa, "MPa", f"30 N, {front - p.X_ELBOW:.1f} mm beside the front bearing, without the help of the screw", "below 3 MPa, constant", Mi / hexa < 3)
 over1, over2 = p.BELT_X[1] - (p.B_MID + 2.5), p.BELT_X[2] - rear
-R(s, "Belt of motor 1 from the middle of the central bearing", over1, "mm", "revision J: 12.5 mm", "below 4 mm", abs(over1) < 4)
-R(s, "Belt of motor 2 from the middle of the rear bearing", over2, "mm", "revision J: 10 mm", "below 4 mm", abs(over2) < 4)
-R(s, "Elbow belt from the middle of the bearing in the lid", front - p.X_ELBOW, "mm", "revision J: 12.5 mm", "below 4 mm", abs(front - p.X_ELBOW) < 4)
+R(s, "Belt of motor 1 from the middle of the central bearing", over1, "mm", "position in the 3D model", "below 4 mm", abs(over1) < 4)
+R(s, "Belt of motor 2 from the middle of the rear bearing", over2, "mm", "position in the 3D model", "below 4 mm", abs(over2) < 4)
+R(s, "Elbow belt from the middle of the bearing in the lid", front - p.X_ELBOW, "mm", "position in the 3D model", "below 4 mm", abs(front - p.X_ELBOW) < 4)
 R(s, "Hollow shaft at its central bearing, belt of motor 1", 2 * T_SET * abs(over1) / tube(35, p.QUILL_BORE), "MPa", "20 N, constant", "below 3 MPa, constant", True)
 tau = T5 * 1e3 / 2 / tube(Q["body"], 5.4)
 R(s, "Shear in the inner shaft at 5 A", tau, "MPa", f"0.41 N m, body of {Q['body']:.1f} mm", "below 1.7 MPa, constant (3 MPa / 1.73)", tau < 1.73)

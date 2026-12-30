@@ -302,7 +302,7 @@
    "quantity": "Belt of motor 1 from the middle of the central bearing",
    "value": 1.75,
    "unit": "mm",
-   "basis": "revision J: 12.5 mm",
+   "basis": "position in the 3D model",
    "limit": "below 4 mm",
    "verdict": "ok"
   },
@@ -311,7 +311,7 @@
    "quantity": "Belt of motor 2 from the middle of the rear bearing",
    "value": 2.299999999999997,
    "unit": "mm",
-   "basis": "revision J: 10 mm",
+   "basis": "position in the 3D model",
    "limit": "below 4 mm",
    "verdict": "ok"
   },
@@ -320,7 +320,7 @@
    "quantity": "Elbow belt from the middle of the bearing in the lid",
    "value": 3.0,
    "unit": "mm",
-   "basis": "revision J: 12.5 mm",
+   "basis": "position in the 3D model",
    "limit": "below 4 mm",
    "verdict": "ok"
   },

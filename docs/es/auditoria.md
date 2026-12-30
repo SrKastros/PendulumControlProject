@@ -29,7 +29,7 @@ vendedor, o una foto con una medida.
 | Rodamiento 6702, eje interior | 15 x 21 x 4 mm; carga estática 583 N | Lily Bearing | Correcto: 29 N |
 | Correas GT2 de 300 y 400 mm | 150 y 200 dientes, paso de 2 mm | Norma GT2 | Correcto; las distancias entre ejes salen de ahí |
 | Eje hueco impreso | 35 mm en los rodamientos | Calculado: 1,3 MPa entre capas con 20 N en la punta | Correcto, con límites de 15 y 7,5 |
-| Eje interior impreso | 15 mm en los rodamientos, M5x100 de acero dentro | Calculado sin contar el acero: 1,1 y 0,4 MPa siempre puestos por la correa. Con la polea sobre el rodamiento, unas 3 veces menos que en la revisión J | Correcto, con límites de 6 y 3 |
+| Eje interior impreso | 15 mm en los rodamientos, M5x100 de acero dentro | Calculado sin contar el acero: 1,1 y 0,4 MPa siempre puestos por la correa | Correcto, con límites de 6 y 3 |
 | Poste del codo impreso | 25 mm, M5x30 de acero dentro | Calculado a mano, sin contar el acero: 1,5 MPa entre capas | Correcto, con límite de 7,5 |
 | Un eje impreso de 8 mm | No se usa | Calculado: 43,8 MPa entre capas | **Se rompería**: el límite es 7,5. Macizo haría falta un mínimo de 14,4 mm |
 | Imán | Cilindro de 6 x 2,5 mm, magnetizado por el diámetro | Hoja del AS5048: de 6 a 8 mm y 2,5 mm de alto como mínimo | Correcto en el mínimo de altura |
@@ -58,7 +58,7 @@ vendedor, o una foto con una medida.
 | Corte térmico | 80 °C, cerrado en frío | Anuncio | Compruébalo con el multímetro |
 | Botón de paro LAY37-11ZS | Agujero de 22 mm, un contacto que abre y uno que cierra | Página de nafcom.es | Correcto; mide 11-12 y 13-14 |
 | Placa CAN | 65 x 30 mm, agujeros de 3 mm | Waveshare y welectron | Correcto; lee si el cristal es de 12 u 8 MHz |
-| Raspberry Pi 3 B | 85 x 56 mm, agujeros a 58 x 49 mm | Fabricante | Correcto. En la revisión K el modelo era una Pi 4: los agujeros son iguales, pero LAN y USB están en otro sitio |
+| Raspberry Pi 3 B | 85 x 56 mm, agujeros a 58 x 49 mm | Fabricante | Correcto. Una Pi 4 tiene los mismos agujeros, pero LAN y USB en otro sitio: no vale con esta base |
 | Aire dentro de la base | Unos 15 °C más que el cuarto con los dos motores siempre a plena potencia | Estimado, sin contar las rejillas | La fuente admite hasta 70 °C, con menos potencia. El robot pide 1,5 A de los 5 A |
 | Termistor | 10 kohmios a 25 °C | Anuncio | Que no sea el de 100 kohmios |
 | Fusible | 7,5 A | Calculado para 24 V y 5 A | Correcto |
@@ -74,11 +74,11 @@ vendedor, o una foto con una medida.
 | Botón de paro LAY37 | Modelo publicado de la biblioteca de FreeCAD | Real para ese tipo de botón |
 | Limitador NTC, conector alto de 40 pines, bornes | Modelos publicados de KiCad | Reales para el tamaño normalizado |
 | Relé, resistencia de freno, corte térmico, convertidor, portafusibles y conector DC | Reconstruidos | Medidas de los anuncios de la lista. No hay modelo de fabricante |
-| Motores, encóderes, imanes | Reconstruidos | Como en la revisión K: dibujo del vendedor y tu foto |
+| Motores, encóderes, imanes | Reconstruidos | Dibujo del vendedor y tu foto |
 
 Las licencias y los enlaces están en [vendor/README.md](../../hardware/cad/vendor/README.md).
 
-## Las tres auditorías de esta revisión
+## Las tres auditorías
 
 | Auditoría | Qué miré | Qué encontré | Qué corregí |
 | --- | --- | --- | --- |
@@ -88,11 +88,11 @@ Las licencias y los enlaces están en [vendor/README.md](../../hardware/cad/vend
 
 ## Los rieles en H
 
-Antes los dos rieles solo estaban unidos por el suelo, y cada pata colgaba de un tornillo. Ahora el travesaño impreso **P23** los une:
+El travesaño impreso **P23** une los dos rieles:
 
 - Abraza cada riel por debajo y por fuera, y su bloque llena el espacio entre los dos.
 - Lleva dos M5 en cada riel y dos M4 que bajan desde el suelo de la base. Son tornillos, no rozamiento ni piezas a presión.
-- Cada pata lleva un segundo M5 por el costado, así queda sujeta en dos direcciones.
+- Cada pata lleva dos M5, uno por arriba y otro por el costado, así queda sujeta en dos direcciones.
 - Nada se mecaniza: los rieles se compran de 500 mm y el travesaño sale de la impresora sin soportes.
 - Calculado como si él solo soportara la torsión de los rieles: 4,6 MPa parado, con límite de 6, y 7,7 al volcar, con límite de 15.
 
@@ -142,13 +142,13 @@ Las dos uniones por rozamiento deben poder moverse para tensar. Si cedieran, la 
 
 ### Poleas y rodamientos
 
-Cada polea gira alrededor de su rodamiento. La correa tira casi en el centro de él y ya no dobla el eje.
+Cada polea gira alrededor de su rodamiento. La correa tira casi en el centro de él y no dobla el eje.
 
-| Correa | Distancia al centro del rodamiento, revisión J | Revisión K | Quién sujeta el rodamiento |
-| --- | --- | --- | --- |
-| Motor 1 a eje hueco | 12,5 mm | 1,8 mm | Bancada central |
-| Motor 2 a eje interior | 10 mm | 2,3 mm | Bancada trasera |
-| Del hombro al codo | 12,5 mm | 3,0 mm | Tapa del eslabón 1 |
+| Correa | Distancia al centro del rodamiento | Quién sujeta el rodamiento |
+| --- | --- | --- |
+| Motor 1 a eje hueco | 1,8 mm | Bancada central |
+| Motor 2 a eje interior | 2,3 mm | Bancada trasera |
+| Del hombro al codo | 3,0 mm | Tapa del eslabón 1 |
 
 ### Holguras
 
@@ -186,27 +186,20 @@ aquí una junta blanda los empuja sin aplastarlos.
 | Opción | Por qué no |
 | --- | --- |
 | Un motor en cada articulación | Es lo más simple de todo, pero los cables del codo no dejan girar sin fin, o piden un anillo colector |
-| Ejes de acero con cubos de metal, revisión I | Funciona en cálculo, pero son dos ejes, dos cubos y dos poleas compradas, con prisioneros que revisar |
+| Ejes de acero con cubos de metal | Funciona en cálculo, pero son dos ejes, dos cubos y dos poleas compradas, con prisioneros que revisar |
 | Eje impreso de 8 mm | Se rompe: 43,8 MPa frente a 7,5 |
-| Poleas al lado de los rodamientos, revisión J | Menos piezas, pero las correas doblan los ejes y las holguras eran pequeñas |
-| **Ejes impresos con cada polea sobre su rodamiento** | Elegido, la opción B: cinco piezas impresas más, tres de ellas muy pequeñas, y los mismos rodamientos |
+| Poleas al lado de los rodamientos | Menos piezas, pero las correas doblan los ejes y las holguras eran pequeñas |
+| **Ejes impresos con cada polea sobre su rodamiento** | Elegido: cinco piezas impresas más, tres de ellas muy pequeñas, y los mismos rodamientos |
 
 Entre las soluciones que giran sin fin y se pueden imprimir, no encontré una más simple que apoye cada polea. No es prueba de que no exista.
 
-| | Revisión K | Revisión L |
-| --- | --- | --- |
-| Piezas en el modelo 3D | 182 | 193 |
-| Tornillos | 86 | 96 |
-| Compra estimada, sin lo que se dice en la lista | 324 EUR | 324 EUR |
-| Eslabón 1 y eslabón 2 | 248 g y 64 g | 248 g y 64 g |
-| Diseños impresos | 22 | 23 |
-
-## Qué cambió con esta revisión
-
-- Se imprimen otra vez **P10, P11, P14 y P15**, y llega **P23**. La torre, los ejes, las poleas y los dos brazos son los de la revisión K.
-- Las masas y las inercias del brazo no cambian, así que las matemáticas, los controladores y la red entrenada tampoco. Se volvieron a
-  generar y a comparar.
-- Cambian la base, sus aberturas, el orden de los cables y sus longitudes: usa la tabla nueva.
+| El robot en números | |
+| --- | --- |
+| Cuerpos en el modelo 3D | 193 |
+| Tornillos | 96 |
+| Compra estimada, sin lo que se dice en la lista | 324 EUR |
+| Eslabón 1 y eslabón 2 | 248 g y 64 g |
+| Diseños impresos | 23, en 29 piezas |
 
 ## Lo que queda más justo
 

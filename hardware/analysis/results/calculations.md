@@ -55,9 +55,9 @@ Written by `calc.py`. Calculated, never measured.
 | Elbow post of 25 mm, same load | 1.46 | MPa | with the pocket of its nut; the steel screw is not counted | below 7.5 MPa | ok |
 | Hollow shaft of 35 mm at its front bearing | 1.34 | MPa | 20 N sideways, 250 mm | below 7.5 MPa | ok |
 | Inner shaft at the root of its hexagon, elbow belt | 0.391 | MPa | 30 N, 3.0 mm beside the front bearing, without the help of the screw | below 3 MPa, constant | ok |
-| Belt of motor 1 from the middle of the central bearing | 1.75 | mm | revision J: 12.5 mm | below 4 mm | ok |
-| Belt of motor 2 from the middle of the rear bearing | 2.3 | mm | revision J: 10 mm | below 4 mm | ok |
-| Elbow belt from the middle of the bearing in the lid | 3 | mm | revision J: 12.5 mm | below 4 mm | ok |
+| Belt of motor 1 from the middle of the central bearing | 1.75 | mm | position in the 3D model | below 4 mm | ok |
+| Belt of motor 2 from the middle of the rear bearing | 2.3 | mm | position in the 3D model | below 4 mm | ok |
+| Elbow belt from the middle of the bearing in the lid | 3 | mm | position in the 3D model | below 4 mm | ok |
 | Hollow shaft at its central bearing, belt of motor 1 | 0.0094 | MPa | 20 N, constant | below 3 MPa, constant | ok |
 | Shear in the inner shaft at 5 A | 0.444 | MPa | 0.41 N m, body of 16.8 mm | below 1.7 MPa, constant (3 MPa / 1.73) | ok |
 | Twist of the inner shaft at 5 A | 0.392 | deg | 60 N m/rad over 75 mm; the encoder does not see it |  |  |

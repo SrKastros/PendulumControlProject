@@ -54,15 +54,12 @@ blocked link.
 | A second study with elements of 0.5 mm at the peaks: the tower reached 8.4 and 6.2 MPa where the pads of the motors end next to the wall, against limits of 6 and 3 | The pads run on into the wall, and the inner edge is rounded with 4 mm. Same fine study: 2.7 and 1.3 |
 | The same fine study: the walls of link 1 reached 8.7 MPa across the layers where they meet the floor, against 7.5 | Inner edge rounded with 6 mm. Same fine study: 6.5 |
 | The motor cradle came to 2.97 MPa across the layers, against 3, at the square end of the groove for the motor's wires | That end is round. Fine study: 2.0 |
-| Without the frame of the old front screen the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 9.3 N to the front, 11.4 N to the back, 17.9 N to the side. That covers its own motion and a bump, not a person who leans on it |
+| Without feet the robot tips over with 4 N at the tip of the raised arm | Two rails of 500 mm across the base, with a printed foot and rubber on each end: 9.3 N to the front, 11.4 N to the back, 17.9 N to the side. That covers its own motion and a bump, not a person who leans on it |
 | A fine study of the floor with those loads: 15.3 and 8.6 MPa beside a rear screw post, against limits of 15 and 7.5 | The rim of the floor now runs round the two rear posts, and a fifth screw holds the floor to the rear rail beside the weak one. Fine study: 9.9 and 4.4 |
 | The first feet reached 84 mm to the front. Their lever twisted the floor to 10.2 MPa while standing, against 6, and to 16.9 MPa while tipping, against 15 | Feet of 70 mm and four screws instead of two at the front rail: 4.5 and 7.5 MPa |
 | A printed shaft of 8 mm would see 44 MPa across its layers, against 7.5 | Printed shafts of 15, 25 and 35 mm. The pulley is part of the shaft or of the link, and a steel M5 runs through the two thinner ones |
 | The first link 2 with its pulley in one piece reached 16.2 and 11.0 MPa beside its head, against 15 and 7.5 | That place is solid now: the table above |
-| In revision I, the case "hand sideways, arm straight" had a moment with the wrong sign, which took load away | Corrected, and every part of the arm studied again: the table above |
-| Revision J: every belt pulled 10 to 12.5 mm beside its bearing, and the owner saw that the pulleys had no support of their own | Each pulley turns round its bearing, held by a bench screwed to the tower or by the lid of link 1: 1.8, 2.3 and 3.0 mm |
-| With that, the first case of link 1 reached 14.5 MPa along and 7.0 MPa across the layers at the foot of the elbow post and at the shoulder, against 15 and 7.5 | Both places got a cone at their foot and were studied again: the table above |
-| Revision K: the two rails were joined only by the floor, and each foot was held by one screw | A printed crosspiece makes them an H, with a saddle round each rail and six screws, and each foot has a second screw from the side. The crosspiece is studied as if it carried the twist of the rails alone, the floor as if the crosspiece did not help |
+| The first case of link 1 reached 14.5 MPa along and 7.0 MPa across the layers at the foot of the elbow post and at the shoulder, against 15 and 7.5 | Both places got a cone at their foot and were studied again: the table above |
 | Its first saddle of 5 mm reached 5.7 MPa while standing, against 6 | 6 mm: the table above |
 | The elbow belt had no way to be tightened | Arm 0.3 mm shorter, and an idler with a slot |
 
