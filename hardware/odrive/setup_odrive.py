@@ -13,8 +13,10 @@ This script never moves a motor. It stops at the first thing it does not recogni
 Needs the "odrive" Python package. Knows firmware 0.5.1 (as Makerbase ships it) and 0.5.6.
 """
 import argparse
+import json
 import math
 import sys
+from pathlib import Path
 
 # Same numbers in both firmware versions (tools/odrive/enums.py at each tag).
 MOTOR_TYPE_HIGH_CURRENT = 0
@@ -38,6 +40,11 @@ ROOM = (5.0, 45.0)  # A broken wire reads about -17 C and a short about 143 C.
 
 AXES = {"axis0": {"node": 0, "chip_select": 4, "thermistor": 3},   # motor 1, upper link
         "axis1": {"node": 1, "chip_select": 6, "thermistor": 2}}   # motor 2, lower link
+
+
+# Gains of the loops inside the drive. The simulated drive reads them from the same file.
+DRIVE_FILE = Path(__file__).resolve().parents[2] / "config" / "drive.json"
+LOOPS = json.loads(DRIVE_FILE.read_text(encoding="utf-8"))["drive_loops"]
 
 
 class Refused(Exception):
@@ -83,6 +90,7 @@ def check_thermistors(odrv, firmware):
 def axis_settings(axis, firmware, stage, watchdog):
     current, speed = STAGES[stage]
     pins = AXES[axis]
+    loop = LOOPS["axes"][list(AXES).index(axis)]
     result = {
         "motor.config.motor_type": MOTOR_TYPE_HIGH_CURRENT,
         "motor.config.pole_pairs": 7,
@@ -96,9 +104,11 @@ def axis_settings(axis, firmware, stage, watchdog):
         "encoder.config.abs_spi_cs_gpio_pin": pins["chip_select"],
         "controller.config.control_mode": CONTROL_MODE_TORQUE,
         "controller.config.input_mode": INPUT_MODE_PASSTHROUGH,
-        "controller.config.vel_limit": speed,
+        "controller.config.vel_limit": min(speed, LOOPS["vel_limit_turn_s"]),
         "controller.config.vel_limit_tolerance": 1.2,
-        "controller.config.vel_gain": 0.10,
+        "controller.config.pos_gain": loop["pos_gain"],
+        "controller.config.vel_gain": loop["vel_gain"],
+        "controller.config.vel_integrator_gain": loop["vel_integrator_gain"],
         "controller.config.enable_vel_limit": True,
         "controller.config.enable_overspeed_error": True,
         "config.startup_motor_calibration": False,
@@ -123,6 +133,7 @@ def axis_settings(axis, firmware, stage, watchdog):
             "config.can.heartbeat_rate_ms": 10,
             "config.can.encoder_rate_ms": 0,
             "config.can.encoder_count_rate_ms": 2,
+            "config.can.iq_rate_ms": 4,
             "config.can.bus_vi_rate_ms": 10 if axis == "axis0" else 0,
         })
     result = {f"{axis}.{path}": value for path, value in result.items()}

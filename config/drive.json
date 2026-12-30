@@ -5,6 +5,14 @@
     { "direction": 1, "zero_count": null }
   ],
   "stop_button": { "gpio_chip": "/dev/gpiochip0", "gpio_line": 26, "normally_closed": false },
+  "drive_loops": {
+    "allowed_on_real_motors": false,
+    "vel_limit_turn_s": 10.0,
+    "axes": [
+      { "pos_gain": 20.0, "vel_gain": 0.10, "vel_integrator_gain": 1.0 },
+      { "pos_gain": 20.0, "vel_gain": 0.02, "vel_integrator_gain": 0.2 }
+    ]
+  },
   "limits": {
     "current_a": 5.0,
     "bus_min_v": 20.0,

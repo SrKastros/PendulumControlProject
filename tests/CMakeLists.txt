@@ -9,14 +9,17 @@ add_executable(pendulum_tests
   rig_test.cpp
   neural_policy_test.cpp
   hardware_test.cpp
-  control_loop_test.cpp)
-target_link_libraries(pendulum_tests PRIVATE pendulum_hw nlohmann_json::nlohmann_json
+  control_loop_test.cpp
+  command_test.cpp
+  link_test.cpp)
+target_link_libraries(pendulum_tests PRIVATE pendulum_sim_rig nlohmann_json::nlohmann_json
                                              pendulum_options GTest::gtest_main)
 target_compile_definitions(
   pendulum_tests
   PRIVATE PENDULUM_RIG_FILE="${CMAKE_CURRENT_SOURCE_DIR}/data/rig.json"
           PENDULUM_SHIPPED_RIG_FILE="${PROJECT_SOURCE_DIR}/hardware/generated/plant_parameters.json"
           PENDULUM_SHIPPED_POLICY_FILE="${PROJECT_SOURCE_DIR}/config/policy.json"
+          PENDULUM_SHIPPED_RL_POLICY_FILE="${PROJECT_SOURCE_DIR}/config/policy_rl.json"
           PENDULUM_SHIPPED_DRIVE_FILE="${PROJECT_SOURCE_DIR}/config/drive.json")
 gtest_discover_tests(pendulum_tests)
 
@@ -35,7 +38,7 @@ gtest_discover_tests(realtime_test)
 
 # Injects each fault into the simulated rig. Prints one line per fault; --csv prints a table.
 add_executable(fault_injection fault_injection.cpp)
-target_link_libraries(fault_injection PRIVATE pendulum_hw pendulum_options pendulum_paths)
+target_link_libraries(fault_injection PRIVATE pendulum_sim_rig pendulum_options pendulum_paths)
 add_test(NAME FaultInjection COMMAND fault_injection)
 
 # Lets every controller follow the tour, with the modelled links and with heavier ones.
@@ -44,7 +47,7 @@ add_test(NAME Sim.heavier COMMAND pendulum_sim --controller all --mass 1.15 --fr
 
 # The complete program on the simulated rig, with every controller.
 if(TARGET pendulum_rig)
-  foreach(controller IN ITEMS pid mpc neural)
+  foreach(controller IN ITEMS pid mpc neural cascade rl)
     add_test(NAME Rig.${controller} COMMAND pendulum_rig --headless 14 --controller ${controller})
   endforeach()
 endif()

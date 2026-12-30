@@ -16,10 +16,11 @@
 
 #include "pendulum/controllers.hpp"
 #include "pendulum/hw/control_loop.hpp"
-#include "pendulum/hw/sim_rig.hpp"
+#include "pendulum/sim/sim_rig.hpp"
 
 using namespace pendulum;
 using namespace pendulum::hw;
+using sim::OdriveModel;
 using sim::SimRig;
 
 namespace {
@@ -28,7 +29,8 @@ constexpr double kDeg = kPi / 180.0;
 constexpr Micros kPeriod = 4000;
 
 bool csv = false;
-bool v051 = false;  ///< Drive firmware under test: 0.5.1 instead of 0.5.6.
+bool v051 = false;      ///< Drive firmware under test: 0.5.1 instead of 0.5.6.
+bool position = false;  ///< The drive follows the reference itself.
 int failures = 0;
 
 const Rig& rigValues() {
@@ -36,9 +38,11 @@ const Rig& rigValues() {
     return rig;
 }
 
-sim::DriveConfig driveConfig() {
-    sim::DriveConfig c;
-    c.firmware = v051 ? Firmware::V0_5_1 : Firmware::V0_5_6;
+sim::OdriveConfig driveConfig() {
+    sim::OdriveConfig c;
+    // Unlike the drive file: encoders that are off zero, and one that counts backwards.
+    c.can.mountings = {{{5000, 1}, {12000, -1}}};
+    c.can.firmware = v051 ? Firmware::V0_5_1 : Firmware::V0_5_6;
     return c;
 }
 
@@ -46,15 +50,23 @@ sim::DriveConfig driveConfig() {
 class Faulty final : public Controller {
   public:
     explicit Faulty(std::function<Vector<2>()>& replacement) : replacement_(replacement) {}
-    Vector<2> compute(const Vector<4>& state, const Reference& reference) override {
-        const Vector<2> torque = follow_->compute(state, reference);
-        return replacement_ ? replacement_() : torque;
+    JointCommand compute(const Vector<4>& state, const Reference& reference) override {
+        JointCommand command = follow_->compute(state, reference);
+        if (replacement_) {
+            // In position mode the torque alone would not move a held link.
+            command.torque = replacement_();
+            command.position = state.head<2>() + 10.0 * command.torque;
+            command.velocity = 10.0 * command.torque;
+        }
+        return command;
     }
+    ControlMode mode() const override { return follow_->mode(); }
     void reset() override { follow_->reset(); }
 
   private:
     std::function<Vector<2>()>& replacement_;
-    std::unique_ptr<Controller> follow_ = makeController("pid", rigValues(), {});
+    std::unique_ptr<Controller> follow_ =
+        makeController(position ? "cascade" : "pid", rigValues(), {});
 };
 
 std::vector<NamedController> controllers(std::function<Vector<2>()>& replacement) {
@@ -67,6 +79,14 @@ SafetyConfig limits() {
     SafetyConfig c;
     c.torque_limit = rigValues().torque_limits.max(0);
     return c;
+}
+
+/// Command with a torque for each motor.
+DriveCommand command(DriveAction action, const Vector<2>& torque) {
+    DriveCommand result;
+    result.action = action;
+    result.torque = torque;
+    return result;
 }
 
 /// Simulated rig with the real control loop. Both links turn while a fault arrives.
@@ -108,8 +128,10 @@ struct Bench {
         runFor(1000);
         return armed && last.mode == Mode::Active;
     }
-    std::uint32_t driveError() const { return rig.driveError(0) | rig.driveError(1); }
-    bool torqueFree() const { return rig.motorTorque(0) == 0.0 && rig.motorTorque(1) == 0.0; }
+    std::uint32_t driveError() const { return rig.drive().error(0) | rig.drive().error(1); }
+    bool torqueFree() const {
+        return rig.drive().motorTorque(0) == 0.0 && rig.drive().motorTorque(1) == 0.0;
+    }
 };
 
 void report(const std::string& id, const std::string& what, bool ok, const std::string& detail) {
@@ -187,7 +209,7 @@ void sensorFaults() {
         stops(
             "S1." + number, motor + " unplugged",
             [i](Bench& b) { b.rig.faults.axes.at(i).encoder_open = true; },
-            v051 ? Expect{20, 0, SimRig::kEncoderFailed} : Expect{60, 0, 0});
+            v051 ? Expect{20, 0, OdriveModel::kEncoderFailed} : Expect{60, 0, 0});
         stops("S2." + number, motor + " data shorted to ground",
               [i](Bench& b) { b.rig.faults.axes.at(i).encoder_zero = true; }, {60, 0, 0});
         stops("S3." + number, motor + " frozen, frames valid",
@@ -232,9 +254,9 @@ void sensorFaults() {
 void linkFaults() {
     stops("C1", "CAN cable unplugged",
           [](Bench& b) { b.rig.faults.to_drive_cut = b.rig.faults.from_drive_cut = true; },
-          {28, kMotorAngleLost, SimRig::kWatchdog});
+          {28, kMotorAngleLost, OdriveModel::kWatchdog});
     stops("C2", "Only frames to the drive lost", [](Bench& b) { b.rig.faults.to_drive_cut = true; },
-          {28, 0, SimRig::kWatchdog});
+          {28, 0, OdriveModel::kWatchdog});
     stops("C3", "Only frames from the drive lost",
           [](Bench& b) { b.rig.faults.from_drive_cut = true; }, {28, kMotorAngleLost, 0});
     rides("C4", "0.5% of all frames lost", [](Bench& b) { b.rig.faults.frame_loss = 0.005; });
@@ -256,7 +278,7 @@ void linkFaults() {
               b.rig.faults.stop_frames_lost = true;
               b.replacement = [] { return Vector<2>(std::nan(""), 0.0); };
           },
-          {36, kBadCommand, SimRig::kWatchdog});
+          {36, kBadCommand, OdriveModel::kWatchdog});
     {
         Bench b;
         bool ok = b.start();
@@ -271,7 +293,7 @@ void linkFaults() {
 
 void programFaults() {
     stops("P1", "Control program crashes", [](Bench& b) { b.process_running = false; },
-          {28, 0, SimRig::kWatchdog});
+          {28, 0, OdriveModel::kWatchdog});
     stops("P2", "Control loop stalls for 16 ms", [](Bench& b) { b.rig.run(16000); },
           {24, kLoopOverrun, 0});
     {
@@ -312,7 +334,9 @@ void programFaults() {
             b.cycle();
             top = std::max({top, std::abs(b.last.torque[0]), std::abs(b.last.torque[1])});
         }
-        const double limit = limits().torque_limit;
+        // In position mode the current limit of the drive is the only one: 5 A, belts without loss.
+        const AxisTuning tuning;
+        const double limit = position ? 3.75 * tuning.torque_limit : limits().torque_limit;
         ok = ok && top <= limit + 1e-9 && top > 0.9 * limit;
         std::array<char, 64> text{};
         std::snprintf(text.data(), text.size(), "highest %.3f N m, limit %.3f", top, limit);
@@ -328,7 +352,7 @@ void powerAndStop() {
               b.rig.faults.estop_pressed = true;
               b.process_running = false;
           },
-          {28, 0, SimRig::kMotorFailed | SimRig::kWatchdog});
+          {28, 0, OdriveModel::kMotorFailed | OdriveModel::kWatchdog});
     stops("E3", "Stop button, only the supply cut works",
           [](Bench& b) {
               b.rig.faults.estop_pressed = true;
@@ -336,7 +360,7 @@ void powerAndStop() {
           },
           {28, 0, 0});
     stops("E4", "Bus voltage 5 V too high", [](Bench& b) { b.rig.faults.bus_voltage_offset = 5.0; },
-          {4, 0, SimRig::kMotorFailed});
+          {4, 0, OdriveModel::kMotorFailed});
     stops("E5", "Bus voltage 3.5 V too high",
           [](Bench& b) { b.rig.faults.bus_voltage_offset = 3.5; }, {32, kBusVoltage, 0});
     stops("E6", "Bus voltage 5 V too low", [](Bench& b) { b.rig.faults.bus_voltage_offset = -5.0; },
@@ -349,15 +373,16 @@ void speedLimits() {
         const auto k = static_cast<Eigen::Index>(i);
         SimRig rig(DoublePendulum(rigValues().pendulum), driveConfig(), Vector<4>::Zero(), 5);
         rig.run(1000);
-        rig.send(DriveAction::EnterClosedLoop, Vector<2>::Zero());
+        rig.send(command(DriveAction::EnterClosedLoop, Vector<2>::Zero()));
         double top = 0.0;
         for (int n = 0; n < 2500; ++n) {
             rig.run(4000);
             const double way = rig.state()(k + 2) < 0.0 ? -0.107 : 0.107;
-            rig.send(DriveAction::Torque, way * Vector<2>::Unit(k));
+            rig.send(command(DriveAction::Run, way * Vector<2>::Unit(k)));
             top = std::max(top, std::abs(rig.state()(k + 2)));
         }
-        const double drive = rigValues().velocity_limit * 1.35;
+        // In position mode a link gains 5 rad/s in the 4 ms until the supervisor looks again.
+        const double drive = rigValues().velocity_limit * (position ? 1.45 : 1.35);
         std::array<char, 96> text{};
         std::snprintf(text.data(), text.size(), "top speed of the link %.1f rad/s", top);
         report("L1." + std::to_string(i + 1), "Drive alone holds the speed limit",
@@ -411,15 +436,16 @@ void restartRules() {
         Bench b;
         b.loop.confirmHanging();
         b.runFor(100);
-        b.rig.send(DriveAction::Torque, Vector<2>(0.08, -0.08));
+        b.rig.send(command(DriveAction::Run, Vector<2>(0.08, -0.08)));
         b.rig.run(1000);
-        bool ok = b.rig.keptTorqueInput(0) == 0.08 && b.rig.keptTorqueInput(1) == -0.08;
+        const auto kept = [&b](std::size_t motor) { return b.rig.drive().setpoint(motor).torque; };
+        bool ok = std::abs(kept(0) - 0.08) < 1e-6 && std::abs(kept(1) - 0.08) < 1e-6;
         b.loop.requestArm();
         double at_arming = -1.0;
         for (int i = 0; i < 100 && at_arming < 0.0; ++i) {
             b.cycle();
             if (b.rig.armed()) {
-                at_arming = std::abs(b.rig.keptTorqueInput(0)) + std::abs(b.rig.keptTorqueInput(1));
+                at_arming = std::abs(kept(0)) + std::abs(kept(1));
             }
         }
         ok = ok && at_arming == 0.0;
@@ -483,15 +509,19 @@ void restartRules() {
 int main(int argc, char** argv) {
     csv = argc > 1 && std::strcmp(argv[1], "--csv") == 0;
     for (const bool old_firmware : {false, true}) {
-        v051 = old_firmware;
-        std::printf("# Firmware %s\n", v051 ? "0.5.1" : "0.5.6");
-        rides("N0", "Normal running, no fault", [](Bench&) {});
-        sensorFaults();
-        linkFaults();
-        programFaults();
-        powerAndStop();
-        speedLimits();
-        restartRules();
+        for (const bool in_drive : {false, true}) {
+            v051 = old_firmware;
+            position = in_drive;
+            std::printf("# Firmware %s, %s mode\n", v051 ? "0.5.1" : "0.5.6",
+                        position ? "position" : "torque");
+            rides("N0", "Normal running, no fault", [](Bench&) {});
+            sensorFaults();
+            linkFaults();
+            programFaults();
+            powerAndStop();
+            speedLimits();
+            restartRules();
+        }
     }
     std::printf("%d failure(s)\n", failures);
     return failures == 0 ? 0 : 1;

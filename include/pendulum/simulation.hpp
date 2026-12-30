@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "pendulum/controller.hpp"
+#include "pendulum/drive_law.hpp"
 #include "pendulum/reference_generator.hpp"
 #include "pendulum/types.hpp"
 
@@ -18,9 +19,10 @@ struct SimulationOptions {
     double duration = 5.0;   ///< Simulated time [s].
     double period = 0.004;   ///< Control period [s].
     int substeps = 8;        ///< Integration steps per control period.
-    int delay_periods = 0;   ///< Whole periods between computing a torque and applying it.
+    int delay_periods = 0;   ///< Whole periods between computing a command and applying it.
     TorqueLimits<2> limits;  ///< Limits of the simulated drives, at the links.
     MotionLimits motion;     ///< Limits of the planned motion.
+    DriveTuning drive;       ///< Control law inside the simulated drives.
 
     /// Extra torque on the links as a function of time [N m]; none if empty.
     std::function<Vector<2>(double)> disturbance;
@@ -34,7 +36,7 @@ struct Sample {
     double time;          ///< Start of the period [s].
     Vector<4> state;      ///< True state at that time.
     Reference reference;  ///< Where the links should have been.
-    Vector<2> torque;     ///< Drive torques applied during the period [N m].
+    Vector<2> torque;     ///< Drive torques at the end of the period [N m].
 };
 
 /**

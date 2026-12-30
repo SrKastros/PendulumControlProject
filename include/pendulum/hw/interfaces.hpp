@@ -12,12 +12,8 @@ class MotorDrive {
     virtual ~MotorDrive() = default;
     /// Returns the newest feedback without waiting.
     virtual DriveFeedback feedback() = 0;
-    /**
-     * @brief Sends one action to both axes. This is the only path that may transmit to the drive.
-     * @param action What to do.
-     * @param torque Torque of each motor, on the motor's side of the belt [N m].
-     */
-    virtual void send(DriveAction action, const Vector<2>& torque) = 0;
+    /// Sends one command to both axes. This is the only path that may transmit to the drive.
+    virtual void send(const DriveCommand& command) = 0;
 };
 
 /// @brief Second contact of the stop button. The first one cuts the motor supply by itself.

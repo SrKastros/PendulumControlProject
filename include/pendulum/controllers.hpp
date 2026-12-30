@@ -15,27 +15,30 @@ namespace pendulum {
 
 /// Settings shared by every controller that makeController() builds.
 struct ControllerOptions {
-    double period = 0.004;    ///< Control period [s].
-    std::string policy_file;  ///< Weights of the neural network; only "neural" needs it.
+    double period = 0.004;       ///< Control period [s].
+    std::string policy_file;     ///< Weights of the imitation network; only "neural" needs it.
+    std::string rl_policy_file;  ///< Policy trained by reinforcement learning; only "rl" needs it.
 };
 
 /// Speed at which the MPC, and the network trained on it, remove an error [rad/s].
 inline constexpr double kTrackingBandwidth = 25.0;
 
-/// Names that makeController() accepts: pid, mpc and neural.
+/// Names that makeController() accepts: pid, mpc, neural, cascade and rl.
 const std::vector<std::string>& controllerNames();
 
 /**
  * @brief Builds a tuned controller that makes both links follow a reference.
  *
- * Simulation, the MuJoCo check and the real rig all use this function, so they run the same
- * controllers with the same tuning. All three add the torque that the model needs for the motion.
+ * Every simulator and the real rig use this function, so they run the same controllers with the
+ * same tuning. All but `rl` add the torque that the model needs for the motion.
  *
- * | Name | Removes errors with |
- * | --- | --- |
- * | `pid` | A PID loop per joint, with the coupling of the links taken out |
- * | `mpc` | A prediction of 0.1 s that respects the limits of both motors |
- * | `neural` | A neural network trained to imitate the MPC |
+ * | Name | Command | Removes errors with |
+ * | --- | --- | --- |
+ * | `pid` | Torque | A PID loop per joint, with the coupling of the links taken out |
+ * | `mpc` | Torque | A prediction of 0.1 s that respects the limits of both motors |
+ * | `neural` | Torque | A neural network trained to imitate the MPC |
+ * | `cascade` | Position | The loops inside the drive |
+ * | `rl` | That of its file | A neural network trained by reinforcement learning |
  *
  * @throws std::invalid_argument if the name is unknown or an option is not valid.
  * @throws std::runtime_error if a file cannot be read.
