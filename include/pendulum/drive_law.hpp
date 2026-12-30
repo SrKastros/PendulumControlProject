@@ -62,7 +62,7 @@ struct DriveTuning {
     double gear_ratio = 3.75;           ///< Motor turns per turn of its link.
     double torque_constant = 0.022972;  ///< Of both motors [N m/A].
     /// Motor 2 turns a much lighter link, so its speed loop needs a lower gain.
-    std::array<AxisTuning, 2> axes = {{{20.0, 0.10, 1.0}, {20.0, 0.02, 0.2}}};
+    std::array<AxisTuning, 2> axes = {{{20.0, 0.10, 1.0}, {20.0, 0.025, 0.25}}};
 };
 
 /**

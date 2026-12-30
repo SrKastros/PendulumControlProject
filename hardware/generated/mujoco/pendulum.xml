@@ -3,7 +3,7 @@
        'shoulder' is the angle of the upper link; 'elbow' is measured from the upper link. Motor 2 sits in the base and
        turns the absolute angle of the lower link through a belt with equal pulleys, so its torque, its inertia and its
        friction act on the tendon shoulder + elbow. Only the inertia about x matters here: both joints turn about x. -->
-  <compiler meshdir="meshes"/>
+  <compiler meshdir="../meshes"/>
   <option timestep="0.0005" integrator="implicitfast" gravity="0 0 -9.80665"/>
   <asset>
     <mesh name="base" file="base.stl" scale="0.001 0.001 0.001"/>
