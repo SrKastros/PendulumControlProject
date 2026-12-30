@@ -6,30 +6,26 @@
 
 namespace pendulum::hw {
 
-/// @brief Motor drive. Implementations must never block and never resend an old command.
+/// @brief Drive of both motors. Implementations must never block and never resend an old command.
 class MotorDrive {
   public:
     virtual ~MotorDrive() = default;
     /// Returns the newest feedback without waiting.
     virtual DriveFeedback feedback() = 0;
-    /// Sends one action. This is the only path that may transmit to the drive.
-    virtual void send(DriveAction action, double torque) = 0;
+    /**
+     * @brief Sends one action to both axes. This is the only path that may transmit to the drive.
+     * @param action What to do.
+     * @param torque Torque of each motor, on the motor's side of the belt [N m].
+     */
+    virtual void send(DriveAction action, const Vector<2>& torque) = 0;
 };
 
-/// @brief Encoder of the elbow, read directly by the Raspberry Pi.
-class ElbowEncoder {
-  public:
-    virtual ~ElbowEncoder() = default;
-    /// Takes one reading; ElbowSample::valid tells whether it can be used.
-    virtual ElbowSample read() = 0;
-};
-
-/// @brief Auxiliary contact of the emergency stop button.
+/// @brief Second contact of the stop button. The first one cuts the motor supply by itself.
 class EstopContact {
   public:
     virtual ~EstopContact() = default;
-    /// True only while the button is released and the wire is intact.
-    virtual bool closed() = 0;
+    /// True only while the button is released.
+    virtual bool released() = 0;
 };
 
 }  // namespace pendulum::hw

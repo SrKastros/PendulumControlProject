@@ -16,13 +16,24 @@ namespace {
 using Weights = NeuralPolicy::Weights;
 using Batch = Eigen::MatrixXd;
 
-constexpr const char* kFormat = "pendulum-policy-4-32-32-1";
+constexpr const char* kFormat = "pendulum-tracking-policy-8-32-32-2";
 
-/// Makes the inputs that occur while balancing about one unit large.
-Vector<4> scale(const Vector<4>& error) {
-    constexpr double kAngle = 0.3;  // [rad]
-    constexpr double kRate = 2.5;   // [rad/s]
-    return {error(0) / kAngle, error(1) / kAngle, error(2) / kRate, error(3) / kRate};
+/// Makes the errors that occur while tracking about one unit large and adds the pose.
+Vector<NeuralPolicy::kFeatures> features(const Vector<4>& error, const Vector<2>& pose) {
+    constexpr double kAngle = 0.25;  // [rad]
+    constexpr double kRate = 4.0;    // [rad/s]
+    Vector<NeuralPolicy::kFeatures> result;
+    result << error.head<2>() / kAngle, error.tail<2>() / kRate, std::sin(pose(0)),
+        std::cos(pose(0)), std::sin(pose(1)), std::cos(pose(1));
+    return result;
+}
+
+/// The same pose with the opposite error.
+template <typename Derived>
+auto mirrored(const Eigen::MatrixBase<Derived>& inputs) {
+    typename Derived::PlainObject result = inputs;
+    result.template topRows<4>() *= -1.0;
+    return result;
 }
 
 /// Calls a function on each weight matrix, for one or several sets of weights at once.
@@ -109,9 +120,9 @@ void fromJson(const nlohmann::json& json, Eigen::MatrixBase<Derived>& matrix) {
 
 }  // namespace
 
-NeuralPolicy::NeuralPolicy(const Weights& weights, double max_torque)
-    : weights_(weights), max_torque_(max_torque) {
-    detail::requirePositive(max_torque, "max_torque");
+NeuralPolicy::NeuralPolicy(const Weights& weights, const Vector<2>& max_correction)
+    : weights_(weights), max_correction_(max_correction) {
+    TorqueLimits<2>{max_correction}.validate();
     bool finite = true;
     forEachLayer([&finite](const auto& layer) { finite = finite && layer.allFinite(); }, weights_);
     if (!finite) {
@@ -119,17 +130,17 @@ NeuralPolicy::NeuralPolicy(const Weights& weights, double max_torque)
     }
 }
 
-double NeuralPolicy::evaluate(const Vector<kInputs>& scaled) const {
+Vector<2> NeuralPolicy::evaluate(const Vector<kFeatures>& inputs) const {
     const Vector<kHidden> first =
-        (weights_.input * scaled + weights_.input_bias).array().tanh().matrix();
+        (weights_.input * inputs + weights_.input_bias).array().tanh().matrix();
     const Vector<kHidden> second =
         (weights_.hidden * first + weights_.hidden_bias).array().tanh().matrix();
-    return std::tanh((weights_.output * second).value());
+    return (weights_.output * second).array().tanh().matrix();
 }
 
-Vector<1> NeuralPolicy::operator()(const Vector<4>& error) const {
-    const Vector<kInputs> scaled = scale(error);
-    return Vector<1>(0.5 * max_torque_ * (evaluate(scaled) - evaluate(-scaled)));
+Vector<2> NeuralPolicy::operator()(const Vector<4>& error, const Vector<2>& pose) const {
+    const Vector<kFeatures> inputs = features(error, pose);
+    return 0.5 * max_correction_.cwiseProduct(evaluate(inputs) - evaluate(mirrored(inputs)));
 }
 
 NeuralPolicy NeuralPolicy::load(const std::string& path) {
@@ -148,7 +159,9 @@ NeuralPolicy NeuralPolicy::load(const std::string& path) {
         fromJson(json.at("hidden"), w.hidden);
         fromJson(json.at("hidden_bias"), w.hidden_bias);
         fromJson(json.at("output"), w.output);
-        return {w, json.at("max_torque").get<double>()};
+        Vector<2> max_correction;
+        fromJson(json.at("max_correction"), max_correction);
+        return {w, max_correction};
     } catch (const std::exception& error) {
         throw std::runtime_error("policy file " + path + ": " + error.what());
     }
@@ -157,7 +170,7 @@ NeuralPolicy NeuralPolicy::load(const std::string& path) {
 void NeuralPolicy::save(const std::string& path) const {
     const nlohmann::json json = {{"note", "Written by train_policy. Do not edit by hand."},
                                  {"format", kFormat},
-                                 {"max_torque", max_torque_},
+                                 {"max_correction", toJson(max_correction_)},
                                  {"input", toJson(weights_.input)},
                                  {"input_bias", toJson(weights_.input_bias)},
                                  {"hidden", toJson(weights_.hidden)},
@@ -171,9 +184,10 @@ void NeuralPolicy::save(const std::string& path) const {
     }
 }
 
-NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples, double max_torque,
-                         const TrainingOptions& options, const NeuralPolicy::Weights* start) {
-    detail::requirePositive(max_torque, "max_torque");
+NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples,
+                         const Vector<2>& max_correction, const TrainingOptions& options,
+                         const NeuralPolicy::Weights* start) {
+    TorqueLimits<2>{max_correction}.validate();
     detail::requirePositive(options.learning_rate, "learning_rate");
     if (examples.empty() || options.epochs < 1 || options.batch < 1) {
         throw std::invalid_argument("training needs examples, epochs and a batch size");
@@ -199,23 +213,23 @@ NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples, double max_
              first += static_cast<std::size_t>(options.batch)) {
             const auto count = static_cast<Eigen::Index>(
                 std::min(order.size() - first, static_cast<std::size_t>(options.batch)));
-            Batch inputs(NeuralPolicy::kInputs, count);
-            Batch wanted(1, count);
+            Batch inputs(NeuralPolicy::kFeatures, count);
+            Batch wanted(NeuralPolicy::kOutputs, count);
             for (Eigen::Index i = 0; i < count; ++i) {
                 const PolicyExample& example = examples[order[first + static_cast<std::size_t>(i)]];
-                inputs.col(i) = scale(example.error);
-                wanted(0, i) = example.torque / max_torque;
+                inputs.col(i) = features(example.error, example.pose);
+                wanted.col(i) = example.correction.cwiseQuotient(max_correction);
             }
 
-            // The output is half the difference of the network at x and at -x.
-            const Batch mirrored = -inputs;
+            // The output is half the difference of the network at an error and at its opposite.
+            const Batch opposite = mirrored(inputs);
             const Activations plus = forward(weights, inputs);
-            const Activations minus = forward(weights, mirrored);
+            const Activations minus = forward(weights, opposite);
             const Batch slope =
                 (0.5 * (plus.output - minus.output) - wanted) / static_cast<double>(count);
             Weights gradient;
             backward(weights, inputs, plus, slope, gradient);
-            backward(weights, mirrored, minus, -slope, gradient);
+            backward(weights, opposite, minus, -slope, gradient);
 
             mean_correction *= kMomentum;
             variance_correction *= kVarianceDecay;
@@ -229,16 +243,15 @@ NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples, double max_
                 weights, mean, variance, gradient);
         }
     }
-    return {weights, max_torque};
+    return {weights, max_correction};
 }
 
-double policyError(const NeuralPolicy& policy, const std::vector<PolicyExample>& examples) {
-    double sum = 0.0;
+Vector<2> policyError(const NeuralPolicy& policy, const std::vector<PolicyExample>& examples) {
+    Vector<2> sum = Vector<2>::Zero();
     for (const PolicyExample& example : examples) {
-        const double difference = policy(example.error)(0) - example.torque;
-        sum += difference * difference;
+        sum += (policy(example.error, example.pose) - example.correction).cwiseAbs2();
     }
-    return std::sqrt(sum / static_cast<double>(std::max<std::size_t>(examples.size(), 1)));
+    return (sum / static_cast<double>(std::max<std::size_t>(examples.size(), 1))).cwiseSqrt();
 }
 
 }  // namespace pendulum

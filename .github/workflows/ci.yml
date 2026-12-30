@@ -89,13 +89,23 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y $PACKAGES libgl1 libegl1
           pip install -r hardware/requirements.txt
-      - name: Test the ODrive setup script
+      - name: Test the ODrive setup script and the wiring
         run: |
           python -m unittest discover -s hardware/odrive
           python -m unittest discover -s hardware/electrical
-      - name: Test the 3D model
-        working-directory: hardware
-        run: python -m pytest tests
+      - name: Check the 3D model
+        working-directory: hardware/cad
+        run: |
+          python lists.py
+          git diff --exit-code ../electrical/cables.csv
+          running=()
+          for part in 0 1 2 3; do python check_static.py $part 4 & running+=($!); done
+          for job in "${running[@]}"; do wait "$job"; done
+          python check_screws.py
+          python check_assembly.py
+      - name: Hand calculations
+        working-directory: hardware/analysis
+        run: python calc.py && git diff --exit-code results/calculations.md
       - name: Run the controllers on the MuJoCo model
         run: |
           folder=$(python -c "import mujoco, pathlib; print(pathlib.Path(mujoco.__file__).parent)")

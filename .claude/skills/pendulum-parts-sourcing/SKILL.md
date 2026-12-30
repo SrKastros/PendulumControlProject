@@ -11,7 +11,7 @@ A wrong hole pattern costs a new print and a week of waiting. A listing is a cla
 
 1. Start from what the owner already has. Ask or read the parts list before adding anything.
 2. Write the need first: function, load, voltage, current, size limits. Then search.
-3. Prefer common standard parts: 608, 688 or 6705 bearings, GT2 belts, M3 and M4 screws. Sellers disappear, standard sizes stay.
+3. Prefer common standard parts: 608, 6702, 6705 or 6707 bearings, GT2 belts, M3 and M4 screws. Sellers disappear, standard sizes stay.
 4. Give two sellers or a drop-in replacement for every part that others depend on.
 5. Record price, currency, delivery to the owner's country, and the date. Add shipping and minimum pack sizes: the cheapest unit price is often not the cheapest order. Never invent a price or a link. If a page did not open, say so.
 
@@ -44,13 +44,14 @@ Use, in order: the maker's STEP; a model by the maker of an equal standard part;
 
 - ODrive 3.6 copies: board version, 24 V or 56 V, firmware, brake resistor terminals.
 - Motors "5010 360KV": length, shaft, hole circles and wire side differ between sellers.
-- AS5600 boards: magnet type, hole spacing and pull-ups differ. Magnets must be magnetised across the diameter. Many cheap ones are not.
+- The owner lives in Spain: 230 V, Schuko plugs, prices in euros with VAT. Shops: amazon.es, es.aliexpress.com, filament2print, Leroy Merlin, RS.
+- AS5048A boards: size, hole spacing and pad order differ. The owner's board is a disc of 17 mm with flat sides 14 mm apart. The printed pocket holds it by that edge, so the outline and the middle of the chip matter. Magnets must be magnetised across the diameter. Many cheap ones are not.
 - Belts: closed length and tooth count, GT2 profile, glass or steel cord.
 - Printed-part screws: heat-set insert outside diameter and length differ by brand. Set the hole from the bought insert.
 
 ## When parts arrive
 
-Give the owner a one-page list: part, dimension, how to measure it, expected value, accepted range, and what to do if it fails. Measure before printing the parts that touch it. Put measured values and dates in the parameter file and the parts list, then generate the model again.
+Give the owner a one-page list: part, dimension, how to measure it, expected value, accepted range, and what to do if it fails. Measure before printing the parts that touch it. Put measured values and dates in `hardware/cad/params.py` and `hardware/parts.csv`, then generate and check again as `hardware/README.md` shows.
 
 ## Parts list
 

@@ -1,6 +1,10 @@
 #include <gtest/gtest.h>
 
+#include <memory>
+
 #include "pendulum/mpc.hpp"
+#include "pendulum/neural_policy.hpp"
+#include "pendulum/pid.hpp"
 
 namespace pendulum {
 namespace {
@@ -14,25 +18,31 @@ TEST(RealtimeDeathTest, AllocationCheckIsActive) {
         "malloc");
 }
 
-TEST(Realtime, MpcComputeDoesNotAllocate) {
-    LinearModel<4, 1> continuous;  // About the values of the rig.
-    continuous.a << 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 82.0, -27.0, 0.0, 0.0, -78.0, 88.0, 0.0,
-        0.0;
-    continuous.b << 0.0, 0.0, 890.0, -860.0;
-    QuadraticCost<4, 1> cost;
-    cost.q = Vector<4>(33.0, 33.0, 0.25, 0.25).asDiagonal();
-    cost.r << 100.0;
-    MpcController<4, 1, 50> mpc(discretize(continuous, 0.002), cost,
-                                {Vector<4>::Zero(), Vector<1>::Zero()}, {Vector<1>(0.1)});
+TEST(Realtime, EveryLawRunsWithoutAllocating) {
+    const DoublePendulum model({{0.23, 0.05, 8e-4, 2.3e-4, 1.4e-4, 0.019},
+                                {0.087, 0.013, 8e-5, 2.7e-4, 1.4e-4, 0.018},
+                                0.14});
+    const TorqueLimits<2> limits{Vector<2>(0.4, 0.4)};
+    TrackingController mpc(model,
+                           std::make_unique<MpcLaw>(model, trackingCost(model, limits, 25.0)),
+                           limits, 0.004, 0.05);
+    TrackingController pid(model, std::make_unique<PidLaw>(model, 20.0, 0.004), limits, 0.004, 0.0);
+    TrackingController neural(
+        model, std::make_unique<NeuralLaw>(NeuralPolicy(NeuralPolicy::Weights{}, limits.max)),
+        limits, 0.004, 0.05);
+    Reference reference;
+    reference.angle = Vector<2>(3.0, 0.5);
 
     Eigen::internal::set_is_malloc_allowed(false);
     // The first state saturates the torque and the second does not.
-    const Vector<1> saturated = mpc.compute(Vector<4>(0.0, 1.0, 0.0, 0.0));
-    const Vector<1> small = mpc.compute(Vector<4>(0.0, 0.001, 0.0, 0.0));
+    const Vector<2> saturated = mpc.compute(Vector<4>(2.0, 0.5, 0.0, 0.0), reference);
+    const Vector<2> small = mpc.compute(Vector<4>(3.0, 0.499, 0.0, 0.0), reference);
+    pid.compute(Vector<4>(2.9, 0.5, 0.0, 0.0), reference);
+    neural.compute(Vector<4>(2.9, 0.5, 0.0, 0.0), reference);
     Eigen::internal::set_is_malloc_allowed(true);
 
-    EXPECT_DOUBLE_EQ(std::abs(saturated(0)), 0.1);
-    EXPECT_LT(std::abs(small(0)), 0.1);
+    EXPECT_NEAR(std::abs(saturated(0)), 0.4, 1e-9);
+    EXPECT_LT(small.cwiseAbs().maxCoeff(), 0.4);
 }
 
 }  // namespace

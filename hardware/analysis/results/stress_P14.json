@@ -1,0 +1,92 @@
+[
+ {
+  "part": "P14",
+  "case": "standing",
+  "kind": "constant",
+  "size": 2.9,
+  "elements": 31728,
+  "displacement": 0.03561027370655643,
+  "tension": 0.2735552176285906,
+  "at": [
+   14.0,
+   -37.7,
+   -3.4
+  ],
+  "across": 0.1667656203288844,
+  "across_at": [
+   -13.8,
+   -36.5,
+   1.1
+  ],
+  "change": {
+   "displacement": 0.4,
+   "tension": 6.0,
+   "across": 125.6
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P14",
+  "case": "tipping, half of the weight on one foot",
+  "kind": "rare",
+  "size": 2.9,
+  "elements": 31728,
+  "displacement": 0.05935045617761954,
+  "tension": 0.45592536271445794,
+  "at": [
+   14.0,
+   -37.7,
+   -3.4
+  ],
+  "across": 0.2779427005482282,
+  "across_at": [
+   -13.8,
+   -36.5,
+   1.1
+  ],
+  "change": {
+   "displacement": 0.4,
+   "tension": 6.0,
+   "across": 125.6
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P14",
+  "case": "a push of 100 N down on one foot",
+  "kind": "rare",
+  "size": 2.9,
+  "elements": 31728,
+  "displacement": 0.2667436232703049,
+  "tension": 2.0491027537736226,
+  "at": [
+   14.0,
+   -37.7,
+   -3.4
+  ],
+  "across": 1.2491806766216806,
+  "across_at": [
+   -13.8,
+   -36.5,
+   1.1
+  ],
+  "change": {
+   "displacement": 0.4,
+   "tension": 6.0,
+   "across": 125.6
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

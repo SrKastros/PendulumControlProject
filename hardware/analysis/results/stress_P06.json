@@ -1,0 +1,32 @@
+[
+ {
+  "part": "P06",
+  "case": "belt of motor 2 and 5 A",
+  "kind": "constant",
+  "size": 2.9,
+  "elements": 51868,
+  "displacement": 0.03197066616346893,
+  "tension": 1.1008890949574253,
+  "at": [
+   -65.0,
+   -1.3,
+   -18.0
+  ],
+  "across": 0.30031481668241733,
+  "across_at": [
+   -65.0,
+   -1.3,
+   -18.0
+  ],
+  "change": {
+   "displacement": 1.1,
+   "tension": 20.7,
+   "across": 21.6
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]

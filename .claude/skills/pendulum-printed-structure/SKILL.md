@@ -7,6 +7,8 @@ description: Check that the pendulum's parts are strong and stiff enough, above 
 
 Use `quick-fea` for the solver, `machine-element-sizing` for screws, shafts and bearings, `agentscad-fdm-dfam` and `3d-printing` for printing. This skill says what to load, what to allow and when to stop.
 
+In this repository the studies are in `hardware/analysis`: `massprops.py`, `calc.py`, `stress.py` and `report.py`, which writes `docs/strength.md`. Run them as `hardware/README.md` shows, and extend them instead of starting new ones.
+
 ## 1. Loads first
 
 Take masses, lengths and inertias from the design files, never from memory. List these cases, each with its numbers:
@@ -31,7 +33,7 @@ It gives the largest force at each joint over all angles. Then:
 
 - Bending in a link and its clamp is force times distance. Add the twist and side bending from the gap between the planes of the links: the forces do not pass through the clamp.
 - Belt tension often exceeds the motion loads, and it never goes away. Check it for creep.
-- For a hit, `F = sqrt(2 E k)`, with `E` the energy of both links and `k` the stiffness from the study. If no printed part can take it, say which part breaks first and what keeps the pieces in: that is the guard's job.
+- For a hit, `F = sqrt(2 E k)`, with `E` the energy of both links and `k` the stiffness from the study. If no printed part can take it, say which part breaks first and where the pieces go. The robot has no screen, so people keep their distance.
 
 ## 2. What a print can take
 
@@ -62,6 +64,7 @@ Until coupons from the real printer and spool are broken, use 30 MPa along and 1
 4. **Use the peak at real holes and fillets, not the 99th percentile** that `quick-fea` suggests for its margin. On a plate with a hole the percentile gave 8.3 MPa where the true peak was 16. Leave out a peak only at a perfectly sharp corner that has no fillet in the model, and then add the fillet.
 5. Check stiffness too: sag at the tip, belt centre distance under tension, and the first natural frequency against the control bandwidth.
 6. Screws: check insert pull-out, bearing pressure in the plastic, and preload lost by creep. Add washers or metal sleeves on constant loads. Test inserts in a coupon.
+7. Shafts: a print that stands on its end breaks across its layers, and stress falls with the cube of the diameter. Here 8 mm would see 44 MPa and at least 14.4 mm is needed. Print pulley and shaft, or pulley and link, as one part. Put a steel screw through the middle, carry torque by shape, and hold each shaft with a shoulder at one side and a screwed part at the other. Never let a printed clamp or bore hold a shaft by friction: creep loosens it, and the encoders on the motors do not see the slip.
 
 `quick-fea` is linear, isotropic and has no contact. It says nothing about fatigue, creep or impact.
 

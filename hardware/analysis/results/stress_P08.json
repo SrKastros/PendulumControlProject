@@ -1,0 +1,32 @@
+[
+ {
+  "part": "P08",
+  "case": "belt tension; four screws, and the rim leans on the case",
+  "kind": "constant",
+  "size": 1.7,
+  "elements": 26031,
+  "displacement": 0.021383612483484887,
+  "tension": 0.9160204705632814,
+  "at": [
+   22.9,
+   -4.1,
+   13.6
+  ],
+  "across": 0.4815047657629827,
+  "across_at": [
+   21.7,
+   -0.8,
+   13.0
+  ],
+  "change": {
+   "displacement": 1.9,
+   "tension": 16.2,
+   "across": 23.0
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]

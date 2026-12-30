@@ -10,7 +10,6 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
-#include <memory>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -19,6 +18,7 @@
 #include "pendulum/encoder_feedback.hpp"
 #include "pendulum/rig.hpp"
 #include "pendulum/simulation.hpp"
+#include "pendulum/tour.hpp"
 
 namespace {
 
@@ -27,27 +27,20 @@ using namespace pendulum;
 constexpr double kDegree = kPi / 180.0;
 constexpr const char* kUsage =
     "Usage: pendulum_sim [options]\n"
+    "Lets the arm go up, fold, stretch out level, turn without end and come down.\n\n"
     "  --controller NAME  pid, mpc, neural, or all to compare them (default mpc)\n"
-    "  --start DEG        Starting angle of both links from upright (default 180, hanging)\n"
-    "  --bend DEG         Extra starting angle of the lower link (default 0)\n"
-    "  --duration S       Simulated time (default 8)\n"
+    "  --mass FACTOR      Real mass of both links over the modelled one (default 1)\n"
+    "  --friction FACTOR  Real friction over the modelled one (default 1)\n"
     "  --rig FILE         Rig parameters (default hardware/generated/plant_parameters.json)\n"
-    "  --plan FILE        Swing-up plan (default config/swing_up.json)\n"
     "  --policy FILE      Neural network weights (default config/policy.json)\n"
-    "  --elbow-zero DEG   Error of the elbow encoder's zero (default 0)\n"
-    "  --mass FACTOR      Mass of the simulated links relative to the model (default 1)\n"
-    "  --csv FILE         Write the motion of a single controller\n"
+    "  --csv FILE         Write the motion; needs a single controller\n"
     "  --help             Show this text\n";
 
 struct Arguments {
     std::string controller = "mpc";
-    double start = 180.0;
-    double bend = 0.0;
-    double duration = 8.0;
-    double elbow_zero = 0.0;
     double mass = 1.0;
+    double friction = 1.0;
     std::string rig = PENDULUM_RIG_FILE;
-    std::string plan = PENDULUM_SWING_UP_FILE;
     std::string policy = PENDULUM_POLICY_FILE;
     std::string csv;
     bool help = false;
@@ -81,18 +74,10 @@ Arguments parse(const std::vector<std::string>& words) {
         const std::string& value = words[++i];
         if (name == "--controller") {
             result.controller = value;
-        } else if (name == "--start") {
-            result.start = parseNumber(name, value);
-        } else if (name == "--duration") {
-            result.duration = parseNumber(name, value);
-        } else if (name == "--bend") {
-            result.bend = parseNumber(name, value);
-        } else if (name == "--elbow-zero") {
-            result.elbow_zero = parseNumber(name, value);
         } else if (name == "--mass") {
             result.mass = parseNumber(name, value);
-        } else if (name == "--plan") {
-            result.plan = value;
+        } else if (name == "--friction") {
+            result.friction = parseNumber(name, value);
         } else if (name == "--rig") {
             result.rig = value;
         } else if (name == "--policy") {
@@ -107,13 +92,13 @@ Arguments parse(const std::vector<std::string>& words) {
 }
 
 /// Forwards to another controller and records its longest call.
-class TimedController final : public Controller<4, 1> {
+class TimedController final : public Controller {
   public:
-    explicit TimedController(Controller<4, 1>& inner) : inner_(inner) {}
+    explicit TimedController(Controller& inner) : inner_(inner) {}
 
-    Vector<1> compute(const Vector<4>& state) override {
+    Vector<2> compute(const Vector<4>& state, const Reference& reference) override {
         const auto begin = std::chrono::steady_clock::now();
-        const Vector<1> torque = inner_.compute(state);
+        const Vector<2> torque = inner_.compute(state, reference);
         const std::chrono::duration<double, std::micro> elapsed =
             std::chrono::steady_clock::now() - begin;
         longest_ = std::max(longest_, elapsed.count());
@@ -126,27 +111,28 @@ class TimedController final : public Controller<4, 1> {
     double longest() const { return longest_; }
 
   private:
-    Controller<4, 1>& inner_;
+    Controller& inner_;
     double longest_ = 0.0;
 };
 
-/// What one simulated run achieved.
+/// What one simulated run achieved, for the upper and the lower link.
 struct Result {
-    bool upright = false;        ///< Both links stay close to upright at the end.
-    double settling = 0.0;       ///< Time after which they stay there [s].
-    double sway = 0.0;           ///< Largest angle error in the last second [deg].
-    double peak_torque = 0.0;    ///< Largest torque [N m].
-    double peak_speed = 0.0;     ///< Largest shoulder speed [rad/s].
-    double furthest_turn = 0.0;  ///< Furthest shoulder angle from hanging [deg].
-    double longest = 0.0;        ///< Longest controller call [us].
+    Vector<2> largest_error = Vector<2>::Zero();  ///< On the way [deg].
+    Vector<2> final_error = Vector<2>::Zero();    ///< Largest in the last half second [deg].
+    Vector<2> peak_torque = Vector<2>::Zero();    ///< [N m]
+    double peak_speed = 0.0;                      ///< [rad/s]
+    double longest = 0.0;                         ///< Longest controller call [us].
+    bool good = false;                            ///< Both links followed and arrived.
 };
 
-void writeCsv(const std::string& path, const std::vector<Sample<4, 1>>& samples) {
+void writeCsv(const std::string& path, const std::vector<Sample>& samples) {
     std::ofstream file(path);
-    file << "time_s,upper_rad,lower_rad,upper_rad_s,lower_rad_s,torque_nm\n";
-    for (const auto& sample : samples) {
-        file << sample.time << ',' << sample.state(0) << ',' << sample.state(1) << ','
-             << sample.state(2) << ',' << sample.state(3) << ',' << sample.torque(0) << '\n';
+    file << "time_s,upper_rad,lower_rad,upper_rad_s,lower_rad_s,upper_reference_rad,"
+            "lower_reference_rad,upper_torque_nm,lower_torque_nm\n";
+    for (const Sample& s : samples) {
+        file << s.time << ',' << s.state(0) << ',' << s.state(1) << ',' << s.state(2) << ','
+             << s.state(3) << ',' << s.reference.angle(0) << ',' << s.reference.angle(1) << ','
+             << s.torque(0) << ',' << s.torque(1) << '\n';
     }
     file.close();
     if (!file) {
@@ -159,44 +145,39 @@ Result simulateOne(const std::string& name, const Rig& rig, const Arguments& arg
     for (LinkParameters* link : {&actual.upper, &actual.lower}) {
         link->mass *= arguments.mass;
         link->com_inertia *= arguments.mass;
+        link->viscous_friction *= arguments.friction;
+        link->coulomb_friction *= arguments.friction;
     }
-    SimulationOptions<4, 1> options;
-    options.duration = arguments.duration;
+    SimulationOptions options;
+    options.duration = kTourLength;
     options.limits = rig.torque_limits;
     options.delay_periods = 1;
+    options.script = [&options](double time, ReferenceGenerator& generator) {
+        followTour(time, options.period, generator);
+    };
 
     ControllerOptions tuning;
     tuning.period = options.period;
-    tuning.swing_up_file = arguments.plan;
     tuning.policy_file = arguments.policy;
     const auto controller = makeController(name, rig, tuning);
     TimedController timed(*controller);
     EncoderModel encoders;
-    encoders.elbow_zero = arguments.elbow_zero * kDegree;
+    encoders.ratio = rig.gear_ratio;
     EncoderFeedback feedback(timed, DoublePendulum(rig.pendulum), options.period, encoders);
+    const auto samples = simulate(DoublePendulum(actual), feedback, Vector<4>::Zero(), options);
 
-    // Hanging is zero, so 180 degrees from upright starts at zero turn of the cable.
-    const double upper = (arguments.start - 180.0) * kDegree;
-    const Vector<4> start(upper, upper + arguments.bend * kDegree, 0.0, 0.0);
-    const auto samples = simulate(DoublePendulum(actual), feedback, start, options);
-
-    constexpr double kUpright = 10.0;  // [deg]
     Result result;
-    for (const auto& sample : samples) {
-        const Vector<4> error = stateError<4>(sample.state, DoublePendulum::upright().state);
-        const double angle = error.head<2>().cwiseAbs().maxCoeff() / kDegree;
-        if (angle > kUpright) {
-            result.settling = sample.time + options.period;
+    for (const Sample& s : samples) {
+        const Vector<2> error = (s.state.head<2>() - s.reference.angle).cwiseAbs() / kDegree;
+        result.largest_error = result.largest_error.cwiseMax(error);
+        if (s.time > samples.back().time - 0.5) {
+            result.final_error = result.final_error.cwiseMax(error);
         }
-        if (sample.time > samples.back().time - 1.0) {
-            result.sway = std::max(result.sway, angle);
-        }
-        result.peak_torque = std::max(result.peak_torque, std::abs(sample.torque(0)));
-        result.peak_speed = std::max(result.peak_speed, std::abs(sample.state(2)));
-        result.furthest_turn = std::max(result.furthest_turn, std::abs(sample.state(0)) / kDegree);
+        result.peak_torque = result.peak_torque.cwiseMax(s.torque.cwiseAbs());
+        result.peak_speed = std::max(result.peak_speed, s.state.tail<2>().cwiseAbs().maxCoeff());
     }
-    result.upright = result.settling < samples.back().time - 1.0;
     result.longest = timed.longest();
+    result.good = result.largest_error.maxCoeff() < 15.0 && result.final_error.maxCoeff() < 2.0;
     if (!arguments.csv.empty()) {
         writeCsv(arguments.csv, samples);
     }
@@ -210,25 +191,24 @@ int run(const Arguments& arguments) {
         throw std::invalid_argument("--csv needs a single controller");
     }
 
-    std::cout << "Start " << arguments.start << " deg from upright, torque limit "
-              << rig.torque_limits.max(0) << " N m, encoder noise and one period of delay\n\n"
-              << "controller  upright  settling  sway      peak torque  peak speed   turn     "
-                 "longest call\n"
+    std::cout << "Tour of " << kTourLength << " s, torque limit " << rig.torque_limits.max(0)
+              << " N m, encoder noise and one period of delay. Upper / lower link:\n\n"
+              << "controller  follows  largest error    error at the end  peak torque        "
+                 "peak speed  longest call\n"
               << std::fixed;
-    bool every_run_upright = true;
+    bool every_run_good = true;
     for (const std::string& name :
          all ? controllerNames() : std::vector<std::string>{arguments.controller}) {
         const Result r = simulateOne(name, rig, arguments);
-        every_run_upright = every_run_upright && r.upright;
-        std::cout << std::left << std::setw(12) << name << std::setw(9)
-                  << (r.upright ? "yes" : "no") << std::right << std::setprecision(2)
-                  << std::setw(6) << r.settling << " s" << std::setw(6) << r.sway << " deg"
-                  << std::setprecision(3) << std::setw(8) << r.peak_torque << " N m"
-                  << std::setprecision(1) << std::setw(8) << r.peak_speed << " rad/s"
-                  << std::setprecision(0) << std::setw(5) << r.furthest_turn << " deg"
-                  << std::setw(10) << r.longest << " us\n";
+        every_run_good = every_run_good && r.good;
+        std::cout << std::left << std::setw(12) << name << std::setw(9) << (r.good ? "yes" : "no")
+                  << std::right << std::setprecision(2) << r.largest_error(0) << " / "
+                  << r.largest_error(1) << " deg  " << r.final_error(0) << " / " << r.final_error(1)
+                  << " deg   " << std::setprecision(3) << r.peak_torque(0) << " / "
+                  << r.peak_torque(1) << " N m  " << std::setprecision(1) << r.peak_speed
+                  << " rad/s   " << std::setprecision(0) << r.longest << " us\n";
     }
-    return every_run_upright ? EXIT_SUCCESS : EXIT_FAILURE;
+    return every_run_good ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
 }  // namespace

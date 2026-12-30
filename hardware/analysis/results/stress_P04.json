@@ -1,0 +1,32 @@
+[
+ {
+  "part": "P04",
+  "case": "belt tension and 5 A",
+  "kind": "constant",
+  "size": 1.15,
+  "elements": 16751,
+  "displacement": 0.006250680618174084,
+  "tension": 0.7337031547400173,
+  "at": [
+   28.3,
+   -0.0,
+   -9.2
+  ],
+  "across": 0.5569730241408144,
+  "across_at": [
+   28.3,
+   -0.0,
+   -9.2
+  ],
+  "change": {
+   "displacement": 6.0,
+   "tension": 10.9,
+   "across": 16.6
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ }
+]

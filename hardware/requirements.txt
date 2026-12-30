@@ -1,6 +1,14 @@
-cadquery==2.8.0
-mujoco==4.2.0
-numpy>=2.0
-pytest>=8
-PyYAML>=6
+# 3D model
+build123d==0.13.0
+bd_warehouse==0.4.0
 trimesh>=5.0
+numpy>=2.0
+# Strength
+gmsh==5.0.0
+scikit-fem==13.0.0
+pypardiso==0.4.7; platform_machine == "x86_64"
+scipy>=1.18
+# Simulator, film and charts
+mujoco==4.2.0
+matplotlib>=3.11
+Pillow>=13

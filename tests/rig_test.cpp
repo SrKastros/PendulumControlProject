@@ -41,15 +41,21 @@ TEST(Rig, AcceptsTheShippedFile) { EXPECT_NO_THROW(loadRig(PENDULUM_SHIPPED_RIG_
 
 TEST(Rig, ReadsEveryValue) {
     const Rig rig = loadRig(PENDULUM_RIG_FILE);
-    EXPECT_DOUBLE_EQ(rig.pendulum.upper.mass, 0.066);
-    EXPECT_DOUBLE_EQ(rig.pendulum.upper.com_inertia, 2.7e-4 + 2.5e-5);  // With the rotor.
-    EXPECT_DOUBLE_EQ(rig.pendulum.lower.com_distance, 0.078);
-    EXPECT_DOUBLE_EQ(rig.pendulum.lower.coulomb_friction, 0.0002);
-    EXPECT_DOUBLE_EQ(rig.pendulum.upper_length, 0.15);
-    EXPECT_DOUBLE_EQ(rig.lower_length, 0.2);
-    EXPECT_DOUBLE_EQ(rig.torque_limits.max(0), 0.1);
-    EXPECT_DOUBLE_EQ(rig.velocity_limit, 22.0);
-    EXPECT_DOUBLE_EQ(rig.shoulder_travel, 2.0 * kPi);
+    const LinkParameters& lower = rig.pendulum.lower;
+    EXPECT_DOUBLE_EQ(rig.pendulum.upper.mass, 0.23);
+    EXPECT_DOUBLE_EQ(lower.mass, 0.087);
+    EXPECT_DOUBLE_EQ(lower.com_distance, 0.013);
+    EXPECT_DOUBLE_EQ(lower.com_inertia, 0.00008);
+    EXPECT_DOUBLE_EQ(lower.drive_inertia, 0.00027);
+    EXPECT_DOUBLE_EQ(lower.viscous_friction, 0.00014);
+    EXPECT_DOUBLE_EQ(lower.coulomb_friction, 0.018);
+    EXPECT_DOUBLE_EQ(rig.pendulum.upper_length, 0.14);
+    EXPECT_DOUBLE_EQ(rig.pendulum.gravity, 9.81);
+    EXPECT_DOUBLE_EQ(rig.lower_length, 0.11);
+    EXPECT_DOUBLE_EQ(rig.gear_ratio, 3.75);
+    EXPECT_DOUBLE_EQ(rig.torque_constant, 0.023);
+    EXPECT_EQ(rig.torque_limits.max, Vector<2>(0.4, 0.4));
+    EXPECT_DOUBLE_EQ(rig.velocity_limit, 16.0);
 }
 
 TEST(Rig, RejectsAMissingFile) { EXPECT_THROW(loadRig("no-such-file.json"), std::runtime_error); }
@@ -60,13 +66,8 @@ TEST(Rig, RejectsAMissingValue) {
 }
 
 TEST(Rig, RejectsUnphysicalValues) {
-    const EditedRig rig("\"torque_limit\": 0.1", "\"torque_limit\": -1.0");
+    const EditedRig rig("\"torque_limit\": 0.4", "\"torque_limit\": -1.0");
     EXPECT_THROW(loadRig(rig.path()), std::invalid_argument);
-}
-
-TEST(Rig, RejectsACableTooShortForUpright) {
-    const EditedRig rig("\"shoulder_travel_deg\": 360.0", "\"shoulder_travel_deg\": 170.0");
-    EXPECT_ANY_THROW(loadRig(rig.path()));
 }
 
 }  // namespace

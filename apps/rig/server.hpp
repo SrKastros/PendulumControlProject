@@ -16,6 +16,7 @@ namespace pendulum::rig {
 /// Fixed facts that the screen shows.
 struct ScreenInfo {
     hw::SafetyConfig limits;    ///< Limits of the supervisor.
+    MotionLimits motion;        ///< Limits of planned motions.
     double upper_length = 0.0;  ///< Shoulder to elbow [m].
     double lower_length = 0.0;  ///< Elbow to the end of the lower link [m].
     std::string ui_folder;      ///< Folder with index.html.
@@ -26,7 +27,8 @@ struct ScreenInfo {
  * @brief Serves the operator screen and passes its requests to the control loop.
  *
  * It listens on this computer only. Requests that change something need a header that a page from
- * another web site cannot send, so a browser tab cannot arm the motor behind the operator's back.
+ * another web site cannot send, so a browser tab cannot start the motors behind the operator's
+ * back.
  */
 class Server {
   public:

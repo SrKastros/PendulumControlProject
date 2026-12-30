@@ -9,4 +9,4 @@ s/\$`([^`]+)`\$/\\f$\1\\f$/g
 /^ *<source /d
 s/src="docs\/media\//src="/
 # The hardware folder is not part of the reference documentation.
-s/\((\.\.\/)?hardware\/([^)]*)\)/(https:\/\/github.com\/SrKastros\/PendulumControlProject\/blob\/main\/hardware\/\2)/g
+s/\((\.\.\/)*hardware\/([^)]*)\)/(https:\/\/github.com\/SrKastros\/PendulumControlProject\/blob\/main\/hardware\/\2)/g

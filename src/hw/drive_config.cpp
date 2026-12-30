@@ -3,6 +3,7 @@
 #include <fstream>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
+#include <vector>
 
 #include "pendulum/types.hpp"
 
@@ -22,7 +23,7 @@ EncoderMounting readMounting(const nlohmann::json& json) {
     const auto& zero = json.at("zero_count");
     if (!zero.is_null()) {
         mounting.zero_count = zero.get<int>();
-        require(mounting.zero_count >= 0 && mounting.zero_count < as5048a::kCountsPerTurn,
+        require(mounting.zero_count >= 0 && mounting.zero_count < kCountsPerTurn,
                 "zero_count must be between 0 and 16383");
     }
     return mounting;
@@ -40,52 +41,62 @@ RigConfig loadRigConfig(const std::string& path) {
         RigConfig config;
         const auto& drive = json.at("odrive");
         config.drive.interface = drive.at("can_interface").get<std::string>();
-        const int node = drive.at("node_id").get<int>();
-        require(node >= 0 && node < 64, "node_id must be between 0 and 63");
-        config.drive.node = static_cast<std::uint32_t>(node);
+        const auto nodes = drive.at("node_ids").get<std::vector<int>>();
+        require(nodes.size() == kMotors && nodes[0] != nodes[1], "node_ids needs two nodes");
+        for (std::size_t i = 0; i < kMotors; ++i) {
+            require(nodes[i] >= 0 && nodes[i] < 64, "node_ids must be between 0 and 63");
+            config.drive.nodes.at(i) = static_cast<std::uint32_t>(nodes[i]);
+        }
 
         const auto firmware = drive.at("firmware").get<std::string>();
         require(firmware == "0.5.1" || firmware == "0.5.6", "firmware must be 0.5.1 or 0.5.6");
         config.drive.firmware = firmware == "0.5.1" ? Firmware::V0_5_1 : Firmware::V0_5_6;
 
-        const auto& encoder = json.at("motor_encoder");
-        config.drive.mounting = readMounting(encoder);
-        config.calibrated = !encoder.at("zero_count").is_null();
-
-        const auto& elbow = json.at("elbow_encoder");
-        config.elbow_encoder = {elbow.at("spi_device").get<std::string>(), readMounting(elbow)};
-        config.calibrated = config.calibrated && !elbow.at("zero_count").is_null();
+        const auto& encoders = json.at("motor_encoders");
+        require(encoders.size() == kMotors, "motor_encoders needs two entries");
+        config.calibrated = true;
+        for (std::size_t i = 0; i < kMotors; ++i) {
+            config.drive.mountings.at(i) = readMounting(encoders.at(i));
+            config.calibrated = config.calibrated && !encoders.at(i).at("zero_count").is_null();
+        }
 
         const auto& estop = json.at("stop_button");
         config.estop_chip = estop.at("gpio_chip").get<std::string>();
         config.estop_line = estop.at("gpio_line").get<unsigned>();
+        config.estop_normally_closed = estop.at("normally_closed").get<bool>();
 
         const auto& limits = json.at("limits");
-        const auto degrees = limits.at("balance_window_deg").get<double>();
-        require(degrees > 0.0 && degrees <= 90.0, "balance_window_deg must be between 0 and 90");
-        config.balance_window = degrees * kPi / 180.0;
         config.bus_min = limits.at("bus_min_v").get<double>();
         config.bus_max = limits.at("bus_max_v").get<double>();
         require(config.bus_min > 0.0 && config.bus_min < config.bus_max,
                 "bus_min_v must be positive and below bus_max_v");
+        config.current_limit = limits.at("current_a").get<double>();
+        require(config.current_limit > 0.0, "current_a must be positive");
+        config.motion.speed = limits.at("motion_speed_rad_s").get<double>();
+        config.motion.acceleration = limits.at("motion_acceleration_rad_s2").get<double>();
+        require(config.motion.speed > 0.0 && config.motion.acceleration > 0.0,
+                "motion limits must be positive");
         return config;
     } catch (const std::exception& error) {
         throw std::runtime_error("drive file " + path + ": " + error.what());
     }
 }
 
-SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config, Window window) {
+Rig limitedRig(Rig rig, const RigConfig& config) {
+    const double available = config.current_limit * rig.torque_constant * rig.gear_ratio;
+    rig.torque_limits.max = rig.torque_limits.max.cwiseMin(available);
+    return rig;
+}
+
+SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config) {
     SafetyConfig limits;
-    limits.torque_limit = rig.torque_limits.max(0);
+    limits.torque_limit = limitedRig(rig, config).torque_limits.max.minCoeff();
     // Zero to full torque takes 10 ms on every rig.
     limits.torque_rate = 100.0 * limits.torque_limit;
-    limits.shoulder_speed = rig.velocity_limit;
-    // The motor stops this far before the end of the cable.
-    constexpr double kTravelMargin = 30.0 * kPi / 180.0;
-    limits.shoulder_travel = rig.shoulder_travel - kTravelMargin;
+    limits.gear_ratio = rig.gear_ratio;
+    limits.link_speed = rig.velocity_limit;
     limits.bus_min = config.bus_min;
     limits.bus_max = config.bus_max;
-    limits.balance_window = window == Window::Balance ? config.balance_window : 0.0;
     return limits;
 }
 

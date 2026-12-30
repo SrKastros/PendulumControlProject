@@ -13,23 +13,24 @@ Read `docs/architecture.md` first. It has the folders, the control cycle and whe
 - `SafetySupervisor` decides every torque. `MotorDrive::send()` is called with its decision, or with a stop. Nothing else may transmit on CAN: on firmware 0.5.1 even a request feeds the drive's watchdog.
 - No allocation, lock, file or network access in the control loop. Pass data out through `RingBuffer`.
 - SI units, zero hanging down, counter-clockwise positive. Convert only in the driver.
-- Joint angles keep their full turns in the state, logs and supervisor. On a rig where a cable crosses a joint, the turn limit depends on it. On an endless joint, only the controller's error may be wrapped.
+- Both links turn without end, and no cable crosses a joint. Angles keep their full turns in the state, logs and supervisor. Do not add a travel limit.
 - With two motors, one fault stops both. Check limits for each joint, and the supply and brake for the sum of both.
-- `hardware/parameters.yaml` is the only source of sizes and motor data. Never edit files in `hardware/generated`.
+- Torques, friction and limits are given at the links. `CanDrive` divides by the belt ratio.
+- Sizes live in `hardware/cad/params.py`. Never edit files in `hardware/generated`, `hardware/analysis/results` or `hardware/electrical/cables.csv`.
 - Never use `-ffast-math`: it breaks the checks for NaN.
 - The operator screen shows state, faults and limits in words, never by colour alone. Stop always works and asks nothing.
 
 ## Changing the mechanism
 
-When the design moves to other motors, links or sensors, change in this order and keep the tests passing at each step: `hardware/parameters.yaml`, the equations in `docs/model.md`, the plant and its energy and MuJoCo tests, the driver and its axes, limits and fault cases, controllers, screen, then documents. Remove code and files of the old design instead of leaving both, unless the owner wants both.
+When the design moves to other motors, links or sensors, change in this order and keep the tests passing at each step: `hardware/cad/params.py`, the equations in `docs/model.md`, the plant and its energy and MuJoCo tests, the driver and its axes, limits and fault cases, controllers, screen, then documents. Remove code and files of the old design instead of leaving both, unless the owner wants both.
 
 ## After a change
 
 | Changed | Also do |
 | --- | --- |
 | Supervisor or driver | Add a case to `tests/fault_injection.cpp`. Remove the check and see that the case fails. Update the table in `docs/safety.md` |
-| `hardware/parameters.yaml` | `python -m pendulum_cad.generate`, `./build/plan_swing_up`, `./build/train_policy`, then the MuJoCo comparison |
-| Controller tuning | `./build/pendulum_sim --controller all`, with and without `--elbow-zero 1`, and update the README table |
+| `hardware/cad/params.py` or `parts.py` | Every step of the table in `hardware/README.md`, then `./build/train_policy`, the tests and `./build/pendulum_mujoco` |
+| Controller tuning | `./build/pendulum_sim --controller all` and `./build/pendulum_mujoco`, then update the results in `docs/model.md` and the README. After a change to the MPC, also run `./build/train_policy`: the network imitates it |
 | Public header | Build the `docs` target. Undocumented items fail it. Give units as `[N m]` |
 | Operator screen | Look at it in a browser, light and dark, wide and narrow |
 

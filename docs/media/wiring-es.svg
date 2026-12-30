@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1460 760" role="img">
+<title>Cableado: todo en la base excepto motores y encóderes</title>
+<style>text{font-family:system-ui,'Segoe UI',Arial,sans-serif;fill:#1d2733}.t{font-size:22px;font-weight:700}.h{font-size:15px;font-weight:700;text-anchor:middle}.s{font-size:13px;text-anchor:middle}.n{font-size:14.5px}.w{font-size:13px;font-weight:600;text-anchor:middle;stroke:#fff;stroke-width:4px;paint-order:stroke}</style>
+<rect width="1460" height="760" fill="#fff"/>
+<text x="20" y="36" class="t">Cableado: todo en la base excepto motores y encóderes</text>
+<polyline points="170,115 215,115" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="325,105 370,105" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="480,115 600,115" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="730,115 775,115" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="885,115 1010,115" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="270,160 270,190 980,190 980,175 1010,175" fill="none" stroke="#333333" stroke-width="3"/>
+<polyline points="560,115 560,230" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="650,275 690,275" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<polyline points="800,275 840,275" fill="none" stroke="#7b1fa2" stroke-width="3"/>
+<polyline points="895,230 895,190" fill="none" stroke="#333333" stroke-width="3"/>
+<polyline points="500,115 500,210 340,210 340,390" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="300,190 300,420" fill="none" stroke="#333333" stroke-width="3"/>
+<polyline points="430,435 500,435" fill="none" stroke="#c62828" stroke-width="3"/>
+<polyline points="585,320 585,390" fill="none" stroke="#2e7d32" stroke-width="3"/>
+<polyline points="690,440 1010,440" fill="none" stroke="#1565c0" stroke-width="3"/>
+<polyline points="1105,480 1105,560" fill="none" stroke="#c05a00" stroke-width="3"/>
+<polyline points="1200,100 1270,100" fill="none" stroke="#333333" stroke-width="3"/>
+<polyline points="1200,205 1270,205" fill="none" stroke="#1565c0" stroke-width="3"/>
+<polyline points="1200,340 1270,340" fill="none" stroke="#333333" stroke-width="3"/>
+<polyline points="1200,445 1270,445" fill="none" stroke="#1565c0" stroke-width="3"/>
+<circle cx="560" cy="115" r="5" fill="#c62828"/>
+<circle cx="500" cy="115" r="5" fill="#c62828"/>
+<circle cx="300" cy="190" r="5" fill="#333333"/>
+<circle cx="895" cy="190" r="5" fill="#333333"/>
+<rect x="20" y="70" width="150" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="95.0" y="94" class="h">Fuente 24 V 5 A</text>
+<text x="95.0" y="116" class="s">cerrada, con conector</text>
+<text x="95.0" y="135" class="s">red eléctrica dentro</text>
+<rect x="215" y="70" width="110" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="270.0" y="94" class="h">Conector DC</text>
+<text x="270.0" y="116" class="s">5,5 x 2,5 mm</text>
+<rect x="370" y="70" width="110" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="425.0" y="94" class="h">Fusible</text>
+<text x="425.0" y="116" class="s">7,5 A</text>
+<rect x="600" y="70" width="130" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="665.0" y="94" class="h">Contacto del relé</text>
+<text x="665.0" y="116" class="s">30 a 87</text>
+<rect x="775" y="70" width="110" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="830.0" y="94" class="h">NTC 5D-20</text>
+<text x="830.0" y="116" class="s">arranque suave</text>
+<rect x="520" y="230" width="130" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="585.0" y="254" class="h">Botón de paro</text>
+<text x="585.0" y="276" class="s">11-12 abre</text>
+<text x="585.0" y="295" class="s">13-14 cierra</text>
+<rect x="690" y="230" width="110" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="745.0" y="254" class="h">Corte 80 °C</text>
+<text x="745.0" y="276" class="s">en la resistencia</text>
+<rect x="840" y="230" width="110" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="895.0" y="254" class="h">Bobina del relé</text>
+<text x="895.0" y="276" class="s">86, 85</text>
+<text x="895.0" y="295" class="s">con 1N4007</text>
+<rect x="300" y="390" width="130" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="365.0" y="414" class="h">Convertidor 5 V</text>
+<text x="365.0" y="436" class="s">24 V a 5 V, 3 A</text>
+<rect x="500" y="390" width="190" height="150" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="595.0" y="414" class="h">Raspberry Pi</text>
+<text x="595.0" y="436" class="s">4: 5 V   6: 0 V</text>
+<text x="595.0" y="455" class="s">37: paro   39: 0 V</text>
+<text x="595.0" y="474" class="s">placa CAN encima</text>
+<text x="595.0" y="493" class="s">120 ohmios activos</text>
+<rect x="1010" y="60" width="190" height="420" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="1105.0" y="84" class="h">ODrive 3.6</text>
+<rect x="1010" y="560" width="190" height="90" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="1105.0" y="584" class="h">Resistencia de freno</text>
+<text x="1105.0" y="606" class="s">2 ohmios 50 W</text>
+<rect x="1270" y="60" width="170" height="80" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="1355.0" y="84" class="h">Motor 1: eslabón 1</text>
+<text x="1355.0" y="106" class="s">5010 360 KV</text>
+<rect x="1270" y="155" width="170" height="100" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="1355.0" y="179" class="h">Encóder 1, NTC 1</text>
+<text x="1355.0" y="201" class="s">selección: J3-14</text>
+<text x="1355.0" y="220" class="s">temperatura: J3-13</text>
+<rect x="1270" y="300" width="170" height="80" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="1355.0" y="324" class="h">Motor 2: eslabón 2</text>
+<text x="1355.0" y="346" class="s">5010 360 KV</text>
+<rect x="1270" y="395" width="170" height="100" rx="8" fill="#f4f6f8" stroke="#44505c" stroke-width="1.5"/>
+<text x="1355.0" y="419" class="h">Encóder 2, NTC 2</text>
+<text x="1355.0" y="441" class="s">selección: J3-16</text>
+<text x="1355.0" y="460" class="s">temperatura: J3-12</text>
+<text x="1020" y="122" style="font-size:12.5px;text-anchor:start">DC +</text>
+<text x="1020" y="182" style="font-size:12.5px;text-anchor:start">DC −</text>
+<text x="1020" y="449" style="font-size:12.5px;text-anchor:start">J3: CAN 3, 4</text>
+<text x="1190" y="108" style="font-size:12.5px;text-anchor:end">M0</text>
+<text x="1190" y="213" style="font-size:12.5px;text-anchor:end">J3</text>
+<text x="1190" y="348" style="font-size:12.5px;text-anchor:end">M1</text>
+<text x="1190" y="453" style="font-size:12.5px;text-anchor:end">J3</text>
+<text x="1105" y="472" style="font-size:12.5px;text-anchor:middle">AUX</text>
+<text x="347" y="97" class="w">W5</text>
+<text x="520" y="107" class="w">W6</text>
+<text x="752" y="107" class="w">W7a</text>
+<text x="945" y="107" class="w">W7b</text>
+<text x="420" y="183" class="w">W8, 0 V</text>
+<text x="580" y="215" class="w">W6</text>
+<text x="670" y="267" class="w">W10</text>
+<text x="820" y="267" class="w">W10</text>
+<text x="360" y="340" class="w">W13</text>
+<text x="465" y="427" class="w">W12, 5 V</text>
+<text x="625" y="360" class="w">W11, paro</text>
+<text x="850" y="432" class="w">W14, CAN</text>
+<text x="1125" y="525" class="w">W9</text>
+<text x="1235" y="92" class="w">W1</text>
+<text x="1235" y="197" class="w">W3</text>
+<text x="1235" y="332" class="w">W2</text>
+<text x="1235" y="437" class="w">W4</text>
+<text x="20" y="700" class="n">Al pulsar el paro se abre el relé: el ODrive pierde los 24 V, la Pi sigue encendida y recibe el aviso por el contacto 13-14.</text>
+<text x="20" y="726" class="n">Una resistencia de freno caliente (80 °C) abre el mismo circuito. No conecte ni desconecte motores o encóderes con tensión.</text>
+</svg>

@@ -9,7 +9,6 @@
   --line: #c3cfd8;
   --upper: #c2410c;
   --lower: #0077a3;
-  --safe: #dbe8ec;
   --stop: #b3141d;
   --on-stop: #ffffff;
   font: 16px/1.5 "Barlow", "DIN Alternate", "Bahnschrift", "Segoe UI", system-ui, sans-serif;
@@ -24,7 +23,6 @@
     --line: #35516b;
     --upper: #e0702c;
     --lower: #2f9fc0;
-    --safe: #20405c;
     --stop: #d3323b;
   }
 }
@@ -84,15 +82,14 @@ main {
 .tick { stroke: var(--line); stroke-width: 1; }
 .tick.major { stroke: var(--quiet); stroke-width: 1.5; }
 .tick-label { fill: var(--quiet); font-size: 9px; text-anchor: middle; dominant-baseline: central; }
-.window { fill: var(--safe); }
 .trail { fill: none; stroke: var(--lower); stroke-opacity: 0.35; stroke-width: 3; }
 .link { stroke-linecap: round; }
 .link.upper { stroke: var(--upper); stroke-width: 13; }
 .link.lower { stroke: var(--lower); stroke-width: 9; }
-.motor { fill: var(--quiet); }
 .pin, .elbow { fill: var(--panel); }
-.torque-arc { fill: none; stroke: var(--ink); stroke-width: 5; }
-.torque-head { fill: var(--ink); }
+.target { stroke-width: 1.5; stroke-dasharray: 4 3; }
+.target.upper { stroke: var(--upper); }
+.target.lower { stroke: var(--lower); }
 
 .readings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem; margin: 0.75rem 0 0; }
 .readings dt { color: var(--quiet); font-size: 0.85rem; }
@@ -122,6 +119,25 @@ legend { padding: 0; font-weight: 600; }
 fieldset p { margin: 0.9rem 0 0; color: var(--quiet); }
 .tools { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
 
+.links { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 1rem; }
+.links form { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 0.5rem; }
+.links h3 { grid-column: 1 / -1; margin: 0; font-size: 1rem; font-weight: 600; }
+.links label { color: var(--quiet); font-size: 0.9rem; }
+.links label:last-child { grid-column: 1 / -1; }
+.links output { display: inline-block; min-width: 2.2rem; text-align: right; font-variant-numeric: tabular-nums; }
+input[type="number"] {
+  display: inline-block;
+  width: 5rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+}
+input[type="range"] { display: block; width: 100%; accent-color: var(--ink); }
+fieldset:disabled { opacity: 0.55; }
+
 .charts { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
 figure { margin: 0; }
 figcaption { color: var(--quiet); font-size: 0.9rem; }
@@ -133,6 +149,7 @@ canvas { display: block; width: 100%; height: 10.5rem; }
   .status, .buttons { order: -1; }
   .status { min-height: 0; }
   .charts { grid-template-columns: 1fr; }
+  .links { grid-template-columns: 1fr; }
   .readings { grid-template-columns: 1fr 1fr; }
 }
 

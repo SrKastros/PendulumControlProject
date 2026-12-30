@@ -1,0 +1,122 @@
+[
+ {
+  "part": "P07+P08",
+  "case": "belt tension",
+  "kind": "constant",
+  "size": 3.1,
+  "elements": 97132,
+  "displacement": 0.03783919608227518,
+  "tension": 0.8982136770865691,
+  "at": [
+   22.9,
+   1.5,
+   14.1
+  ],
+  "across": 0.36678838455826873,
+  "across_at": [
+   21.7,
+   1.5,
+   12.9
+  ],
+  "change": {
+   "displacement": -3.0,
+   "tension": 12.6,
+   "across": -7.1
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P07+P08",
+  "case": "hand, 20 N sideways at the tip, arm straight",
+  "kind": "rare",
+  "size": 3.1,
+  "elements": 97132,
+  "displacement": 2.0366575975175,
+  "tension": 3.7653822696327106,
+  "at": [
+   3.2,
+   -10.3,
+   -20.4
+  ],
+  "across": 2.711796363145686,
+  "across_at": [
+   12.5,
+   24.0,
+   -12.0
+  ],
+  "change": {
+   "displacement": 1.2,
+   "tension": 3.2,
+   "across": 2.4
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P07+P08",
+  "case": "hand, 20 N sideways at the tip, elbow at 90 degrees",
+  "kind": "rare",
+  "size": 3.1,
+  "elements": 97132,
+  "displacement": 1.2054998649753712,
+  "tension": 5.755316685806402,
+  "at": [
+   24.3,
+   -23.8,
+   -124.1
+  ],
+  "across": 3.7521474278190134,
+  "across_at": [
+   12.0,
+   10.1,
+   -132.4
+  ],
+  "change": {
+   "displacement": 1.4,
+   "tension": 2.6,
+   "across": 29.5
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P07+P08",
+  "case": "hand, 20 N in the plane of the arm",
+  "kind": "rare",
+  "size": 3.1,
+  "elements": 97132,
+  "displacement": 0.2373201785524948,
+  "tension": 1.9541982451517947,
+  "at": [
+   24.3,
+   23.8,
+   -124.1
+  ],
+  "across": 0.9130201548588773,
+  "across_at": [
+   7.2,
+   -10.5,
+   -24.2
+  ],
+  "change": {
+   "displacement": 1.1,
+   "tension": 1.5,
+   "across": 3.9
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

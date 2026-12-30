@@ -1,61 +1,47 @@
-# Bring-up of the real rig
+# First start of the real robot
 
 Finish each stage before the next, and stop at the first surprise. From stage 3 on, a second person
-stands beside the rig with a hand near the stop button. Read [safety.md](safety.md) first, and
-correct every value that you can now measure in [assumptions.md](assumptions.md).
+stands beside the robot with a hand near the stop button, and gives a yes before each new movement. Read
+[safety.md](safety.md) first. Build the robot as [build.md](build.md) shows.
 
-Build the rig as [hardware/README.md](../hardware/README.md) shows. Before the links run, pull the
-plug in the shoulder cable apart with a luggage scale. It should let go between 3 and 10 N, as
-[safety.md](safety.md) explains. Its sockets belong on the ribbon side and its bare pins on the hub.
-Stage 4 tests it again on the rig.
+**Pull the mains plug and wait a minute before you plug or unplug anything on the ODrive.**
 
-## Wiring
+## Stage 1: the ODrive on USB, motors not connected
 
-**Switch the supply off before you plug or unplug anything on the ODrive.**
+The motor cables stay off the ODrive. The thermistors are connected.
 
-Follow the [wiring guide](wiring.md). It has the diagram, the parts, every wire and the order in which
-to connect them. Stop after its step 8: the motor stays disconnected until stage 3.
-
-## Stage 1: the ODrive on USB, motor not connected
-
-1. Read the label. The program expects a 3.6 with two motor outputs, 24 V version. The 56 V version
-   works with the same settings.
-2. Measure the supply and the brake resistor, cable included, with a multimeter.
+1. Read the label. The program expects a 3.6 with two motor outputs.
+2. Measure the supply voltage and the brake resistor, cable included, with a multimeter.
 3. Install the ODrive Python package that matches the firmware:
 
    ```sh
    pip install odrive==0.5.1.post0
    ```
 
-4. Check, then write the settings, with your own two measurements:
+4. Check, write, and check again, with your own two measurements:
 
    ```sh
    python3 hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0
    python3 hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0 --apply
+   python3 hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0
    ```
 
-   The script never moves the motor. It stops at any board or firmware it does not know. Do not
-   install other firmware to get past it. If it reports 0.5.6, set `"firmware": "0.5.6"` in
-   `config/drive.json`.
+   The script never moves a motor. It stops at any board or firmware it does not know. Do not install other
+   firmware to get past it. If it reports 0.5.6, set `"firmware": "0.5.6"` in `config/drive.json`.
 
-   The last check also reads the motor's temperature and refuses a value that no resting motor has.
+- [ ] The last check ends with "All settings match", and both motor temperatures are those of the room.
+- [ ] Hold one thermistor between two fingers. Only the temperature of that motor rises.
+- [ ] The stop button switches the ODrive off, also with the Raspberry Pi switched off.
 
-- [ ] The settings survive a restart.
-- [ ] Hold the temperature sensor between two fingers. `odrv0.axis0.motor_thermistor.temperature` in
-  `odrivetool` rises towards 30 °C.
-- [ ] The stop button opens all three contacts, and the contactor opens with the Pi switched off.
+## Stage 2: the Raspberry Pi and both encoders, motors not connected
 
-## Stage 2: the Pi and both encoders, motor not connected
-
-1. Set up the CAN board, a Waveshare 2-CH CAN HAT+. Close its 120 ohm jumper for channel 0. Add
-   these lines to the end of `/boot/firmware/config.txt`, as in its
-   [manual](https://www.waveshare.com/wiki/2-CH_CAN_HAT+), and restart:
+1. Read the crystal on the CAN board: `12.000` or `8.000`. Add these lines to the end of
+   `/boot/firmware/config.txt`, as in its [manual](https://www.waveshare.com/wiki/RS485_CAN_HAT), with
+   `oscillator=8000000` for the second, and restart:
 
    ```text
    dtparam=spi=on
-   dtoverlay=spi1-3cs
-   dtoverlay=mcp2515,spi1-1,oscillator=16000000,interrupt=22
-   dtoverlay=mcp2515,spi1-2,oscillator=16000000,interrupt=13
+   dtoverlay=mcp2515-can0,oscillator=12000000,interrupt=25,spimaxfrequency=2000000
    ```
 
    Then start CAN:
@@ -64,23 +50,29 @@ to connect them. Stop after its step 8: the motor stays disconnected until stage
    sudo ip link set can0 up type can bitrate 1000000 restart-ms 100
    ```
 
-2. Build the project on the Pi as the README shows, then watch the encoders:
+2. Build the program on the Pi as the README shows, then watch the encoders:
 
    ```sh
    ./build/pendulum_rig --backend odrive --monitor
    ```
 
-3. Turn the motor shaft counter-clockwise, seen from the front, then the elbow. If a count falls,
-   set `"direction": -1` for that encoder in `config/drive.json`.
+   This mode sends no command.
 
-- [ ] Each count passes smoothly through a full turn, and flickers by a few counts at rest.
+3. Turn link 1 counter-clockwise, seen from the front, then link 2. If a count falls, set `"direction": -1`
+   for that motor in `config/drive.json`.
+
+- [ ] Each count passes smoothly through a full turn of the motor, and flickers by a few counts at rest.
+- [ ] Turning link 1 changes the first count, and turning link 2 the second. If not, the chip selects are swapped.
 - [ ] CAN runs for ten minutes without errors: `ip -details -statistics link show can0`.
 
-## Stage 3: the motor, without the links
+## Stage 3: the motors, without their belts
 
-Take the links off. Gravity spoils the calibration.
+The load of the arm spoils the calibration, and a wrong setting could throw the arm. So loosen both cradles,
+push the motors up, and walk each belt backwards off its large pulley. It cannot leave the small pulley, because the
+encoder stands behind it. Tie it aside so that it touches nothing. If a belt does not come off, take out the module.
+Then connect the motors.
 
-1. In `odrivetool`, calibrate and save. The shaft beeps and turns slowly:
+1. In `odrivetool`, calibrate motor 1 and save. It beeps and turns slowly:
 
    ```python
    odrv0.axis0.requested_state = AXIS_STATE_FULL_CALIBRATION_SEQUENCE
@@ -90,9 +82,11 @@ Take the links off. Gravity spoils the calibration.
    odrv0.save_configuration()
    ```
 
-2. Compare the measured `odrv0.axis0.motor.config.phase_resistance` with 0.145 ohm.
-3. Still in `odrivetool`, turn the motor on with a small torque. The shaft must turn in the
-   direction in which `odrv0.axis0.encoder.pos_estimate` rises. Turn it off again:
+   Do the same for motor 2 with `axis1`.
+
+2. Compare `odrv0.axis0.motor.config.phase_resistance` with 0.145 ohm. Both motors should agree within 10 %.
+3. Turn each motor on with a small torque. It must turn in the direction in which `encoder.pos_estimate` rises, and it
+   is held by the speed limit. Turn it off again:
 
    ```python
    odrv0.axis0.controller.input_torque = 0.01
@@ -100,72 +94,66 @@ Take the links off. Gravity spoils the calibration.
    odrv0.axis0.requested_state = AXIS_STATE_IDLE
    ```
 
-4. Close `odrivetool`. Switch the watchdog on by running the setup script again with `--apply
-   --watchdog`.
+4. Close `odrivetool`. Switch the watchdog on: run the setup script again with `--apply --watchdog`.
 
-- [ ] The stop button stops the turning motor.
+- [ ] The stop button stops a turning motor.
+- [ ] After ten minutes at rest, switched on, no motor is hot.
 
-## Stage 4: the links, with little current
+Pull the plug, put the belts back and tension them.
 
-1. Mount the links, tighten the nut, and paint a line across nut and link. Check that the shoulder
-   cable is unwound.
-2. Find the shoulder's zero with `--monitor`. Let the links settle from the left and note the count,
-   then from the right. Write the middle of both as the `"zero_count"` of `motor_encoder` in
-   `config/drive.json`. Friction can hold the upper link up to 5° off, so one reading is not enough.
-3. Find the elbow's zero. With the shoulder now reading 0°, held there by hand, let the lower link
-   hang still. Its count is the `"zero_count"` of `elbow_encoder`. Repeat ten times and use the
-   average: an error of 1° moves the balancing position of the shoulder by about 5°. The 2.5 mm pin
-   of the mechanism should give the same count within 0.5°. **Take the pin out.**
-4. Give the program real-time priority, for example by adding `<user> - rtprio 90` and
-   `<user> - memlock unlimited` to `/etc/security/limits.conf`, then sign in again.
-5. Start with the links guarded, at 3 A and 1 turn/s in the drive:
+## Stage 4: first movement, with little current
+
+1. In `config/drive.json`, set the first limits:
+
+   ```json
+   "current_a": 4.0, "motion_speed_rad_s": 2.0, "motion_acceleration_rad_s2": 5.0
+   ```
+
+   The drive already has the first stage: 4 A and 4 turn/s. Less current would not lift link 1: 2.9 A
+   hold it level.
+2. Find the zeros with `--monitor` and the motors off. Hang both links straight down; friction can hold link 2, so
+   straighten it by hand along the edge of link 1. Come from the left and note both counts, then from the right. Write the
+   middle values as `"zero_count"` in `config/drive.json`. A second look from the front should show the links in line with
+   the tower's middle.
+3. Give the program real-time priority: add `<user> - rtprio 90` and `<user> - memlock unlimited` to
+   `/etc/security/limits.conf`, then sign in again.
+4. Check the screws of the four feet and the paint marks on both M5 screws, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
+   program:
 
    ```sh
    ./build/pendulum_rig --backend odrive --log first-run.csv
    ```
 
-   Open the screen from a laptop through `ssh -L 8080:localhost:8080 <pi>`. Connect it with a cable
-   to the network socket on the box, because the closed steel box blocks Wi-Fi.
-   "Clear fault" is expected once, because the drive's watchdog ran out before the program started.
-   Confirm the cable, wait for **Ready**, lift both links upright by hand from the side, start the motor, and let go
-   gently. Catch the links by hand from outside their plane before you stop the motor.
+   Open the screen from a laptop through `ssh -L 8080:localhost:8080 <pi>`. "Clear fault" is expected once, because the
+   drive's watchdog ran out before the program started.
+5. Hang the links straight, press **Both links hang straight**, wait for **Ready**, and press **Start motors**. The arm
+   should hold still.
+6. Move link 1 to 10°, then 30°. Then link 2. Then 90°. End with **Lower and switch off**.
 
-- [ ] Before the motor is started for the first time: with the motor off, pull the plug in the drum
-  apart by hand. The screen must show "The elbow encoder does not answer".
-- [ ] Refit the plug. With the motor's supply off, turn the shoulder slowly by hand past the end of
-  its cable. The plug must part before any wire is strained. Unwind the cable and refit the plug.
-- [ ] Trip each fault once on purpose: stop button, closed browser, program ended with `kill -9`,
-  links pushed out of the window, elbow encoder unplugged. For a CAN fault use
-  `sudo ip link set can0 down`, not the cable.
-- [ ] The log shows no gap between cycles above 3 ms.
-
-At this stage the motor gives at most 0.069 N·m, and less while moving. The controllers expect
-0.10 N·m, so the links fall sooner than in simulation. If they cannot be caught here, go on with the
-stop tests and leave balancing for stage 5.
+- [ ] The arm goes the way the screen shows. If a link runs the wrong way, press stop and repeat step 3 of stage 2.
+- [ ] Trip each fault once on purpose, with the arm near hanging: stop button, closed browser, program ended with
+  `kill -9`, CAN off with `sudo ip link set can0 down`, and a link held back with a padded stick, never with the
+  hand.
+- [ ] The log shows no gap between cycles above 8 ms.
+- [ ] Draw a pencil line over each belt and pulley. After ten movements the lines still meet.
 
 ## Stage 5: full limits
 
-1. Weigh both links, and measure the torque constant with a known weight on a lever. Correct
-   `hardware/parameters.yaml`, generate the files, then run `plan_swing_up` and `train_policy`.
-2. Run the setup script with `--stage final --watchdog --apply`, which allows 5 A and 4 turn/s.
-3. Repeat the stop tests. Balance within the ±30° window for ten minutes, and check the temperature
-   of the motor and the drive.
-4. Only then swing up from hanging:
-
-   ```sh
-   ./build/pendulum_rig --backend odrive --window full
-   ```
-
-   End each run with **Lower the links**.
+1. Weigh link 1 and link 2 before you mount them, or compare the holding torque in the log with the model. Correct
+   the model if they differ by more than 10 %.
+2. Run the setup script with `--stage final --watchdog --apply`, which allows 5 A and 10 turn/s.
+3. Put the limits of `config/drive.json` back to 5 A, 6 rad/s and 18 rad/s², in two or three steps.
+4. Repeat the stop tests. Then use **Turn without end**, first slowly.
+5. After ten minutes check motors, cradles, ODrive and brake resistor. The motors must stay below 50 °C, because PETG
+   softens at about 70 °C.
 
 ## If something fails
 
 | Symptom | Likely cause |
 | --- | --- |
-| "The motor drive is silent" | CAN not started, wrong bit rate, missing 120 ohm, or CAN high and low swapped |
-| "Let both links hang down" never clears | Zero or direction wrong, or the magnet has slipped |
-| Encoder fault now and then | Firmware 0.5.1 stops at 0.5% bad readings. Shorten the cable, and move it away from the phases |
-| Motor pushes the links away from upright | Direction wrong. Repeat stage 2, step 3 |
-| The shoulder balances several degrees off upright | Zero of the elbow. Repeat stage 4, step 3 |
-| "The elbow encoder does not answer" | SPI not switched on, or the plug in the shoulder drum has come apart |
-| Undervoltage when starting | Supply limits its current below 5 A |
+| "The motor drive is silent" | CAN not started, wrong crystal frequency, a missing 120 ohm, or CAN high and low swapped |
+| "Both links hang straight" is refused | Zero or direction wrong, a link more than 6° off, or a belt has slipped |
+| Encoder fault now and then | Firmware 0.5.1 stops at 0.5 % bad readings. Move the cable away from the phases |
+| Calibration of one motor fails | Encoder gap or magnet, or the chip selects are swapped |
+| Undervoltage when starting | Loose 24 V wire, or the supply limits its current |
+| ODrive goes off after hard braking | The thermal cut-out has opened. Let the resistor cool and look for the cause |

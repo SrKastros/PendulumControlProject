@@ -1,24 +1,26 @@
 {
   "note": "Fixed values for the tests, close to the generated ones.",
   "gravity": 9.81,
+  "gear_ratio": 3.75,
   "upper": {
-    "mass": 0.066,
-    "joint_to_com": 0.07,
-    "inertia_about_com": 0.00027,
-    "friction_viscous": 1e-05,
-    "friction_coulomb": 0.008
+    "mass": 0.23,
+    "joint_to_com": 0.05,
+    "inertia_about_com": 0.0008,
+    "drive_inertia": 0.00023,
+    "friction_viscous": 0.00014,
+    "friction_coulomb": 0.019
   },
   "lower": {
-    "mass": 0.033,
-    "joint_to_com": 0.078,
-    "inertia_about_com": 0.0002,
-    "friction_viscous": 1e-05,
-    "friction_coulomb": 0.0002
+    "mass": 0.087,
+    "joint_to_com": 0.013,
+    "inertia_about_com": 0.00008,
+    "drive_inertia": 0.00027,
+    "friction_viscous": 0.00014,
+    "friction_coulomb": 0.018
   },
-  "upper_length": 0.15,
-  "lower_length": 0.2,
-  "rotor_inertia": 2.5e-05,
-  "torque_limit": 0.1,
-  "velocity_limit": 22.0,
-  "shoulder_travel_deg": 360.0
+  "upper_length": 0.14,
+  "lower_length": 0.11,
+  "torque_limit": 0.4,
+  "velocity_limit": 16.0,
+  "motor": { "torque_constant": 0.023 }
 }

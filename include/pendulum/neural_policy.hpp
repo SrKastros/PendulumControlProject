@@ -1,61 +1,63 @@
 /**
  * @file neural_policy.hpp
- * @brief Small neural network that maps the pendulum state to a torque, and its training.
+ * @brief Small neural network that maps a tracking error and a pose to torques, and its training.
  */
 #pragma once
 
 #include <Eigen/Core>
-#include <array>
 #include <cstdint>
-#include <functional>
 #include <string>
 #include <vector>
 
+#include "pendulum/tracking_controller.hpp"
 #include "pendulum/types.hpp"
 
 namespace pendulum {
 
 /**
- * @brief Neural network policy for balancing the double pendulum.
+ * @brief Neural network that corrects tracking errors at any pose of the double pendulum.
  *
- * Two hidden layers of tanh neurons and a tanh output, scaled to the torque limit. The output is
- * made odd in the state,
- * \f[ \tau(x) = \tfrac12\tau_{max}\left(g(x) - g(-x)\right), \f]
- * because a pendulum has no preferred side. This also makes the torque exactly zero upright.
+ * Two hidden layers of tanh neurons and a tanh output for each motor. The output is made odd in
+ * the error e, for a pose p,
+ * \f[ v(e,p) = \tfrac12 S\left(g(e,p) - g(-e,p)\right), \f]
+ * with S the largest correction of each motor. So the correction is exactly zero without an error.
  *
- * operator()() allocates no memory. The policy has no memory of the past, so it cannot remove the
- * steady error of a constant disturbance as PID and MPC do.
+ * operator()() allocates no memory. The policy has no memory of the past; the estimate of
+ * TrackingController removes steady errors for it.
  */
 class NeuralPolicy {
   public:
-    static constexpr int kInputs = 4;   ///< Two angle errors and two rates.
-    static constexpr int kHidden = 32;  ///< Neurons in each hidden layer.
+    static constexpr int kFeatures = 8;  ///< Four errors, then sine and cosine of both angles.
+    static constexpr int kHidden = 32;   ///< Neurons in each hidden layer.
+    static constexpr int kOutputs = 2;   ///< Motors.
 
     /// Weights of the network.
     struct Weights {
-        Matrix<kHidden, kInputs> input = Matrix<kHidden, kInputs>::Zero();   ///< First layer.
+        /// First layer.
+        Matrix<kHidden, kFeatures> input = Matrix<kHidden, kFeatures>::Zero();
         Vector<kHidden> input_bias = Vector<kHidden>::Zero();                ///< First layer bias.
         Matrix<kHidden, kHidden> hidden = Matrix<kHidden, kHidden>::Zero();  ///< Second layer.
         Vector<kHidden> hidden_bias = Vector<kHidden>::Zero();               ///< Second bias.
-        Matrix<1, kHidden> output = Matrix<1, kHidden>::Zero();              ///< Output layer.
+        Matrix<kOutputs, kHidden> output = Matrix<kOutputs, kHidden>::Zero();  ///< Output layer.
     };
 
     /**
-     * @param weights    Network weights.
-     * @param max_torque Torque at full output [N m].
-     * @throws std::invalid_argument if a weight is not finite or the torque is not positive.
+     * @param weights        Network weights.
+     * @param max_correction Correction of each motor at full output [N m].
+     * @throws std::invalid_argument if a weight is not finite or a correction is not positive.
      */
-    NeuralPolicy(const Weights& weights, double max_torque);
+    NeuralPolicy(const Weights& weights, const Vector<2>& max_correction);
 
     /**
-     * @brief Computes the torque for a state error.
-     * @param error Angle errors from upright, wrapped [rad], and rates [rad/s].
-     * @return Torque [N m], at most maxTorque() in size.
+     * @brief Computes the correction for an error at a pose.
+     * @param error Angle errors [rad] and rate errors [rad/s].
+     * @param pose  Reference angles of both links [rad].
+     * @return Correction [N m], at most maxCorrection() in size.
      */
-    Vector<1> operator()(const Vector<4>& error) const;
+    Vector<2> operator()(const Vector<4>& error, const Vector<2>& pose) const;
 
-    /// Torque at full output [N m].
-    double maxTorque() const { return max_torque_; }
+    /// Correction at full output [N m].
+    const Vector<2>& maxCorrection() const { return max_correction_; }
 
     /// Network weights.
     const Weights& weights() const { return weights_; }
@@ -70,16 +72,30 @@ class NeuralPolicy {
     void save(const std::string& path) const;
 
   private:
-    double evaluate(const Vector<kInputs>& scaled) const;
+    Vector<kOutputs> evaluate(const Vector<kFeatures>& features) const;
 
     Weights weights_;
-    double max_torque_;
+    Vector<2> max_correction_;
 };
 
-/// One training example: a state error and the torque an expert applies there.
+/// Lets a trained policy act as a feedback law.
+class NeuralLaw final : public FeedbackLaw {
+  public:
+    /// @param policy Trained policy.
+    explicit NeuralLaw(const NeuralPolicy& policy) : policy_(policy) {}
+    Vector<2> correction(const TrackingProblem& problem) override {
+        return policy_(problem.error, problem.reference.angle);
+    }
+
+  private:
+    NeuralPolicy policy_;
+};
+
+/// One training example: an error at a pose and the correction an expert applies there.
 struct PolicyExample {
-    Vector<4> error;  ///< Angle errors [rad] and rates [rad/s].
-    double torque;    ///< Expert torque [N m].
+    Vector<4> error;       ///< Angle errors [rad] and rate errors [rad/s].
+    Vector<2> pose;        ///< Reference angles [rad].
+    Vector<2> correction;  ///< Expert correction [N m].
 };
 
 /// Settings of trainPolicy().
@@ -93,21 +109,21 @@ struct TrainingOptions {
 /**
  * @brief Fits the network to examples by back-propagation with the Adam optimiser.
  *
- * Minimises the mean squared torque error. The same seed and examples give the same network on the
- * same computer.
+ * Minimises the mean squared error of the corrections, each relative to its largest value. The
+ * same seed and examples give the same network on the same computer.
  *
- * @param examples   Training set.
- * @param max_torque Torque at full output [N m].
- * @param options    Training settings.
- * @param start      Weights to continue from, or null for random ones.
+ * @param examples       Training set.
+ * @param max_correction Correction of each motor at full output [N m].
+ * @param options        Training settings.
+ * @param start          Weights to continue from, or null for random ones.
  * @return The trained policy.
  * @throws std::invalid_argument if there are no examples or a setting is out of range.
  */
-NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples, double max_torque,
-                         const TrainingOptions& options = {},
+NeuralPolicy trainPolicy(const std::vector<PolicyExample>& examples,
+                         const Vector<2>& max_correction, const TrainingOptions& options = {},
                          const NeuralPolicy::Weights* start = nullptr);
 
-/// Root mean square torque error of a policy on a set of examples [N m].
-double policyError(const NeuralPolicy& policy, const std::vector<PolicyExample>& examples);
+/// Root mean square error of a policy on a set of examples, for each motor [N m].
+Vector<2> policyError(const NeuralPolicy& policy, const std::vector<PolicyExample>& examples);
 
 }  // namespace pendulum

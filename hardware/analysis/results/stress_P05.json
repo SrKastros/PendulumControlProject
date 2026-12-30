@@ -1,0 +1,62 @@
+[
+ {
+  "part": "P05",
+  "case": "belt tension and 5 A",
+  "kind": "constant",
+  "size": 2.9,
+  "elements": 60352,
+  "displacement": 0.010104312303717418,
+  "tension": 0.32018158980734207,
+  "at": [
+   -39.6,
+   10.9,
+   20.5
+  ],
+  "across": 0.14839789492182298,
+  "across_at": [
+   -51.7,
+   12.7,
+   24.4
+  ],
+  "change": {
+   "displacement": 0.1,
+   "tension": 0.2,
+   "across": -0.1
+  },
+  "limit": {
+   "along": 6.0,
+   "across": 3.0
+  },
+  "ok": true
+ },
+ {
+  "part": "P05",
+  "case": "hand, 20 N sideways at the tip",
+  "kind": "rare",
+  "size": 2.9,
+  "elements": 60352,
+  "displacement": 0.020549537173759593,
+  "tension": 1.5844494740232569,
+  "at": [
+   5.0,
+   6.8,
+   7.6
+  ],
+  "across": 0.9615556277008578,
+  "across_at": [
+   -5.1,
+   7.1,
+   7.3
+  ],
+  "change": {
+   "displacement": -1.6,
+   "tension": 47.7,
+   "across": -3.1
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

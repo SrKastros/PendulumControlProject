@@ -8,26 +8,22 @@
 
 #include "pendulum/hw/linux_drivers.hpp"
 #include "pendulum/hw/safety_supervisor.hpp"
+#include "pendulum/reference_generator.hpp"
 #include "pendulum/rig.hpp"
 
 namespace pendulum::hw {
 
-/// Encoder of the elbow.
-struct ElbowEncoderConfig {
-    std::string device;        ///< SPI device such as /dev/spidev0.0.
-    EncoderMounting mounting;  ///< Zero and direction.
-};
-
 /// Everything in config/drive.json.
 struct RigConfig {
-    CanDriveConfig drive;              ///< ODrive connection.
-    bool calibrated = false;           ///< False while an encoder zero is not measured.
-    std::string estop_chip;            ///< GPIO chip of the stop button.
-    unsigned estop_line = 0;           ///< GPIO line of the stop button.
-    ElbowEncoderConfig elbow_encoder;  ///< Encoder read by the Raspberry Pi.
-    double balance_window = 0.0;       ///< Allowed angle of both links from upright [rad].
-    double bus_min = 0.0;              ///< Lowest bus voltage [V].
-    double bus_max = 0.0;              ///< Highest bus voltage [V].
+    CanDriveConfig drive;                ///< ODrive connection and both encoders.
+    bool calibrated = false;             ///< False while an encoder zero is not measured.
+    std::string estop_chip;              ///< GPIO chip of the stop button.
+    unsigned estop_line = 0;             ///< GPIO line of the stop button.
+    bool estop_normally_closed = false;  ///< Kind of the contact on that line.
+    double bus_min = 0.0;                ///< Lowest bus voltage [V].
+    double bus_max = 0.0;                ///< Highest bus voltage [V].
+    double current_limit = 0.0;          ///< Current limit set in the drive [A].
+    MotionLimits motion;                 ///< Limits of planned motions.
 };
 
 /**
@@ -36,13 +32,14 @@ struct RigConfig {
  */
 RigConfig loadRigConfig(const std::string& path);
 
-/// Which angles the supervisor allows.
-enum class Window : std::uint8_t {
-    Balance,  ///< Near upright only: a hand lifts both links before arming.
-    Full      ///< All that the shoulder cables allow, for swinging up.
-};
+/**
+ * @brief Limits of the supervisor, from the generated rig file and the drive file.
+ *
+ * The torque limit is the smaller of the rig's and what the motors give at the current limit.
+ */
+SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config);
 
-/// Limits of the supervisor, from the generated rig file and the drive file.
-SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config, Window window);
+/// The rig with its torque limit lowered to the drive's current limit, for the controllers.
+Rig limitedRig(Rig rig, const RigConfig& config);
 
 }  // namespace pendulum::hw

@@ -22,7 +22,7 @@ namespace pendulum::rig {
 /// Collects reports on its own thread, so files and networks never slow the control loop.
 class Telemetry {
   public:
-    static constexpr int kKeepEvery = 5;  ///< Screens get every fifth cycle, 100 per second.
+    static constexpr int kKeepEvery = 3;  ///< Screens get every third cycle, 83 per second.
     static constexpr std::size_t kHistory = 1000;  ///< Reports kept for new screens.
 
     /// @param log_path CSV file for every cycle; empty for none. @throws std::runtime_error

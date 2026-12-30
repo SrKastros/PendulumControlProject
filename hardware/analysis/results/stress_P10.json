@@ -1,0 +1,62 @@
+[
+ {
+  "part": "P10",
+  "case": "hand, 20 N forward at the tip, arm up",
+  "kind": "rare",
+  "size": 5.0,
+  "elements": 91964,
+  "displacement": 1.3366265794378516,
+  "tension": 8.466252577324878,
+  "at": [
+   -71.0,
+   54.8,
+   -160.0
+  ],
+  "across": 3.212310474205391,
+  "across_at": [
+   -69.5,
+   104.6,
+   -174.0
+  ],
+  "change": {
+   "displacement": 0.3,
+   "tension": -0.8,
+   "across": 8.2
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ },
+ {
+  "part": "P10",
+  "case": "stop button pressed with 60 N",
+  "kind": "rare",
+  "size": 5.0,
+  "elements": 91964,
+  "displacement": 0.6408798333360943,
+  "tension": 4.901095203156903,
+  "at": [
+   -202.0,
+   92.8,
+   -160.0
+  ],
+  "across": 1.9569198067237255,
+  "across_at": [
+   -168.9,
+   107.0,
+   -166.0
+  ],
+  "change": {
+   "displacement": -1.0,
+   "tension": 11.8,
+   "across": 4.5
+  },
+  "limit": {
+   "along": 15.0,
+   "across": 7.5
+  },
+  "ok": true
+ }
+]

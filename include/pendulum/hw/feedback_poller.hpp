@@ -5,7 +5,8 @@
 /// every request also feeds the drive watchdog (CANSimple::handle_can_message). Requests are
 /// therefore sent only by the control loop, together with a command. After a stop they pause
 /// for longer than the watchdog timeout, so the watchdog still fires if the stop frame was
-/// lost. It stays latched, so asking again later is harmless and keeps the angle on screen.
+/// lost. It stays latched, so asking again later is harmless. The pause is short enough that the
+/// supervisor can still count the turns of the motors through it.
 #pragma once
 
 #include "pendulum/hw/types.hpp"
@@ -20,7 +21,7 @@ enum class Firmware : std::uint8_t {
 
 /// Requests to send in one cycle, as CAN remote frames without data.
 struct FeedbackRequests {
-    bool angle = false;  ///< Frame 0x00A, Get Encoder Count.
+    bool angle = false;  ///< Frame 0x00A of both axes, Get Encoder Count.
     bool bus = false;    ///< Frame 0x017, Get Vbus Voltage.
 };
 
@@ -28,7 +29,7 @@ struct FeedbackRequests {
 class FeedbackPoller {
   public:
     /// @param stop_silence Pause after a stop. Must exceed the drive watchdog timeout.
-    explicit FeedbackPoller(Micros stop_silence = 60000) : stop_silence_(stop_silence) {}
+    explicit FeedbackPoller(Micros stop_silence = 28000) : stop_silence_(stop_silence) {}
 
     /// Returns the requests to send after an action.
     FeedbackRequests next(DriveAction action, Micros now) {
@@ -48,7 +49,7 @@ class FeedbackPoller {
     }
 
   private:
-    static constexpr unsigned kBusEvery = 5;  ///< Bus voltage every fifth cycle, 10 ms.
+    static constexpr unsigned kBusEvery = 5;  ///< Bus voltage every fifth cycle, 20 ms.
     Micros stop_silence_;
     Micros stopped_since_ = -1;
     unsigned cycle_ = 0;
