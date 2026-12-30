@@ -1,5 +1,5 @@
 /// @file safety_supervisor.hpp
-/// @brief Decides every cycle whether the motors may produce torque.
+/// @brief Decides every cycle whether the motors may run.
 #pragma once
 
 #include <array>
@@ -49,22 +49,24 @@ struct SupervisorInput {
     bool stop_request = false;       ///< Operator stop; latches a fault in every mode.
     bool hanging_confirmed = false;  ///< Operator: both links hang straight down and still.
     bool operator_present = true;    ///< False once the operator screen has gone silent.
+    ControlMode mode =
+        ControlMode::Torque;  ///< Mode of the selected controller, for the next start.
 };
 
 /// What the controller wants in one cycle.
 struct ControlRequest {
-    Vector<2> torque = Vector<2>::Zero();     ///< Torque at each link [N m].
+    JointCommand command;                     ///< Its output, at the links.
     Vector<2> reference = Vector<2>::Zero();  ///< Where the links should be [rad].
 };
 
 /// Decision for one cycle.
 struct SupervisorOutput {
     DriveAction action = DriveAction::Silent;  ///< What to send to both axes.
-    Vector<2> torque = Vector<2>::Zero();      ///< Torque at each link [N m].
+    JointCommand command;                      ///< Set points at the links.
 };
 
 /**
- * @brief Latching safety state machine that has the last word on every torque.
+ * @brief Latching safety state machine that has the last word on every command.
  *
  * Call observe() with the newest readings, let the controller compute the torques, then call
  * decide() and send exactly what it returns. The class has no I/O and no clock, so tests can
@@ -76,6 +78,11 @@ struct SupervisorOutput {
  * confirms it. The nearest of the four angles then gives the exact zero: an operator who is off by
  * less than 12 degrees cannot choose a wrong one, and more than SafetyConfig::home_tolerance is
  * refused. From then on the supervisor counts every turn.
+ *
+ * In torque mode the supervisor limits the torque and how fast it changes. In velocity and position
+ * mode the drive closes the loop itself: the supervisor then keeps the set points close to the
+ * links and below the speed limit, and the torque is bounded by the current limit of the drive.
+ * The mode is fixed while the motors run.
  *
  * A belt that slips afterwards is invisible to the motor encoders. It shows as links that do not
  * hang straight at the next start.
@@ -121,6 +128,10 @@ class SafetySupervisor {
     void updateAngles(const SupervisorInput& in);
     void home();
     SupervisorOutput trip(std::uint32_t faults);
+    /// Command that keeps both links where they are, in the mode of this run.
+    JointCommand hold() const;
+    /// Brings a finite command within the limits.
+    JointCommand limit(const JointCommand& wanted);
 
     SafetyConfig cfg_;
     Mode mode_ = Mode::Disarmed;
@@ -140,6 +151,7 @@ class SafetySupervisor {
     std::uint32_t askew_ = kNone;  ///< Why the last confirmation was refused.
     int estop_sent_ = 0;
     int zero_sent_ = 0;
+    ControlMode run_mode_ = ControlMode::Torque;  ///< Mode since the last start.
     bool last_arm_request_ = true;
     bool last_reset_request_ = true;
     Vector<2> torque_ = Vector<2>::Zero();

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pendulum-lab"
+version = "4.0.0"
+description = "Training and simulation of the double pendulum in MuJoCo and Isaac Lab"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.0", "torch>=2.7"]
+
+[project.optional-dependencies]
+# Do not install both of these in one environment: Isaac Lab brings its own MuJoCo and RSL-RL.
+mujoco = [
+  "mujoco>=4.1",
+  "rsl-rl-lib>=6.0",
+  "tensorboard>=2.18",
+  "gymnasium>=1.0",
+]
+isaac = ["isaaclab>=3.1,<4"]
+test = ["pytest>=8", "ruff>=0.9"]
+
+[project.scripts]
+pendulum-lab = "pendulum_lab.cli:main"
+
+[tool.setuptools]
+packages = ["pendulum_lab"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "D", "NPY", "RUF"]
+ignore = ["RUF002"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["D"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

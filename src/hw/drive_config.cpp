@@ -76,6 +76,21 @@ RigConfig loadRigConfig(const std::string& path) {
         config.motion.acceleration = limits.at("motion_acceleration_rad_s2").get<double>();
         require(config.motion.speed > 0.0 && config.motion.acceleration > 0.0,
                 "motion limits must be positive");
+
+        const auto& loops = json.at("drive_loops");
+        config.drive_loops_allowed = loops.at("allowed_on_real_motors").get<bool>();
+        const auto& axes = loops.at("axes");
+        require(axes.size() == kMotors, "drive_loops needs two axes");
+        for (std::size_t i = 0; i < kMotors; ++i) {
+            AxisTuning& tuning = config.tuning.axes.at(i);
+            tuning.position_gain = axes.at(i).at("pos_gain").get<double>();
+            tuning.velocity_gain = axes.at(i).at("vel_gain").get<double>();
+            tuning.integrator_gain = axes.at(i).at("vel_integrator_gain").get<double>();
+            tuning.speed_limit = loops.at("vel_limit_turn_s").get<double>();
+            require(tuning.position_gain >= 0.0 && tuning.velocity_gain > 0.0 &&
+                        tuning.integrator_gain >= 0.0 && tuning.speed_limit > 0.0,
+                    "drive gains must not be negative");
+        }
         return config;
     } catch (const std::exception& error) {
         throw std::runtime_error("drive file " + path + ": " + error.what());
@@ -86,6 +101,16 @@ Rig limitedRig(Rig rig, const RigConfig& config) {
     const double available = config.current_limit * rig.torque_constant * rig.gear_ratio;
     rig.torque_limits.max = rig.torque_limits.max.cwiseMin(available);
     return rig;
+}
+
+DriveTuning driveTuning(const Rig& rig, const RigConfig& config) {
+    DriveTuning tuning = config.tuning;
+    tuning.gear_ratio = rig.gear_ratio;
+    tuning.torque_constant = rig.torque_constant;
+    for (AxisTuning& axis : tuning.axes) {
+        axis.torque_limit = config.current_limit * rig.torque_constant;
+    }
+    return tuning;
 }
 
 SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config) {

@@ -91,7 +91,7 @@ class TrackingController final : public Controller {
     TrackingController(const DoublePendulum& model, std::unique_ptr<FeedbackLaw> law,
                        const TorqueLimits<2>& limits, double period, double disturbance_gain);
 
-    Vector<2> compute(const Vector<4>& state, const Reference& reference) override;
+    JointCommand compute(const Vector<4>& state, const Reference& reference) override;
     void reset() override;
 
     /// Estimated outside torque on each link [N m].

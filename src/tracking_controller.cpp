@@ -54,7 +54,7 @@ TrackingController::TrackingController(const DoublePendulum& model,
     }
 }
 
-Vector<2> TrackingController::compute(const Vector<4>& state, const Reference& reference) {
+JointCommand TrackingController::compute(const Vector<4>& state, const Reference& reference) {
     const Vector<2>& disturbance = estimator_.update(state);
     TrackingProblem problem;
     problem.error = state - reference.state();
@@ -65,11 +65,12 @@ Vector<2> TrackingController::compute(const Vector<4>& state, const Reference& r
     const Vector<2> wanted = problem.feedforward + law_->correction(problem) - disturbance;
     failed_ = failed_ || !wanted.allFinite();
     if (failed_) {
-        return Vector<2>::Constant(std::numeric_limits<double>::quiet_NaN());
+        return JointCommand::ofTorque(
+            Vector<2>::Constant(std::numeric_limits<double>::quiet_NaN()));
     }
     const Vector<2> torque = limits_.clamp(wanted);
     estimator_.applied(state, torque);
-    return torque;
+    return JointCommand::ofTorque(torque);
 }
 
 void TrackingController::reset() {

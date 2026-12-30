@@ -89,7 +89,7 @@ TEST(CanDrive, NoticesCommandsFromAnotherProgram) {
 TEST(CanDrive, ReportsAMissingInterface) {
     CanDriveConfig config;
     config.interface = "nocan9";
-    EXPECT_THROW(CanDrive{config}, std::system_error);
+    EXPECT_THROW(SocketCanBus{config}, std::system_error);
 }
 
 // ---- Drive file

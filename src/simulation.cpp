@@ -19,8 +19,12 @@ std::vector<Sample> simulate(const DoublePendulum& model, Controller& controller
 
     const auto periods = static_cast<int>(std::lround(options.duration / options.period));
     const double step = options.period / options.substeps;
-    std::deque<Vector<2>> pending(static_cast<std::size_t>(options.delay_periods),
-                                  Vector<2>::Zero());
+    // Until the first command arrives, the drives hold the start.
+    JointCommand hold;
+    hold.mode = controller.mode();
+    hold.position = initial.head<2>();
+    std::deque<JointCommand> pending(static_cast<std::size_t>(options.delay_periods), hold);
+    DriveStage stage(options.drive);
     std::vector<Sample> samples;
     samples.reserve(static_cast<std::size_t>(periods) + 1);
 
@@ -36,15 +40,16 @@ std::vector<Sample> simulate(const DoublePendulum& model, Controller& controller
         }
         const Reference reference = generator.reference();
         pending.emplace_back(controller.compute(state, reference));
-        torque = options.limits.clamp(pending.front());
+        const JointCommand command = pending.front();
         pending.pop_front();
-        samples.push_back({time, state, reference, torque});
-
-        const Vector<2> total =
-            options.disturbance ? Vector<2>(torque + options.disturbance(time)) : torque;
+        const Vector<4> start = state;
+        const Vector<2> outside =
+            options.disturbance ? options.disturbance(time) : Vector<2>(Vector<2>::Zero());
         for (int j = 0; j < options.substeps; ++j) {
-            state = rk4Step(model, state, total, step);
+            torque = options.limits.clamp(stage.torque(command, state, step));
+            state = rk4Step(model, state, Vector<2>(torque + outside), step);
         }
+        samples.push_back({time, start, reference, torque});
         generator.step();
     }
     samples.push_back({periods * options.period, state, generator.reference(), torque});

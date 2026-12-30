@@ -9,3 +9,5 @@ compile_commands.json
 !hardware/analysis/results/*.csv
 __pycache__/
 !hardware/printed_parts.csv
+/logs/
+*.egg-info/

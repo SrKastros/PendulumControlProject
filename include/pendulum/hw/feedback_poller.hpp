@@ -21,8 +21,9 @@ enum class Firmware : std::uint8_t {
 
 /// Requests to send in one cycle, as CAN remote frames without data.
 struct FeedbackRequests {
-    bool angle = false;  ///< Frame 0x00A of both axes, Get Encoder Count.
-    bool bus = false;    ///< Frame 0x017, Get Vbus Voltage.
+    bool angle = false;    ///< Frame 0x00A of both axes, Get Encoder Count.
+    bool current = false;  ///< Frame 0x014 of both axes, Get Iq.
+    bool bus = false;      ///< Frame 0x017, Get Vbus Voltage.
 };
 
 /// @brief One object per drive. Call next() once per cycle, right after sending the action.
@@ -31,8 +32,10 @@ class FeedbackPoller {
     /// @param stop_silence Pause after a stop. Must exceed the drive watchdog timeout.
     explicit FeedbackPoller(Micros stop_silence = 28000) : stop_silence_(stop_silence) {}
 
-    /// Returns the requests to send after an action.
-    FeedbackRequests next(DriveAction action, Micros now) {
+    /// Returns the requests to send after a command. The current is only of interest when the drive
+    /// chooses the torque by itself.
+    FeedbackRequests next(const DriveCommand& command, Micros now) {
+        const DriveAction action = command.action;
         const bool stopping = action == DriveAction::Estop || action == DriveAction::Silent;
         if (!stopping) {
             stopped_since_ = -1;
@@ -45,7 +48,7 @@ class FeedbackPoller {
             }
         }
         const bool bus = cycle_++ % kBusEvery == 0;
-        return {true, bus};
+        return {true, !stopping && command.mode != ControlMode::Torque, bus};
     }
 
   private:

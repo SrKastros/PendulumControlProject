@@ -96,7 +96,7 @@ acceleration (18 rad/s²). It takes the shorter way round. Because both links tu
 
 ## Following it
 
-Every controller is the same `TrackingController` with another law for the errors:
+`pid`, `mpc` and `neural` are the same `TrackingController` with another law for the errors:
 
 ```math
 \tau = \underbrace{M\ddot\theta_r + n(\theta_r, \dot\theta_r)}_{\text{torque of the wanted motion}} +
@@ -144,6 +144,24 @@ so without an error it adds exactly nothing. `train_policy` asks the MPC what it
 poses, and fits the network to the answers with Adam. Its error on new examples is 0.05 and 0.02 N·m for the two motors. The errors
 used in training go far beyond those seen in motion.
 
+### Loops inside the drive
+
+`cascade` sends the wanted angle, speed and model torque, and leaves the errors to the ODrive. Its firmware runs, at 8 kHz and in turns
+of the motor,
+
+```math
+\dot q_w = \dot q_{in} + k_p (q_{in} - q), \qquad
+\tau = \tau_{in} + k_v(\dot q_w - \dot q) + k_i\!\int\!(\dot q_w - \dot q)\,dt,
+```
+
+with limits on speed and torque. `AxisLaw` repeats it in the simulations, and `pendulum_lab/drive.py` for training. The gains are
+in `config/drive.json`. The second motor turns a link that is eight times lighter, so its $`k_v`$ and $`k_i`$ are four times lower.
+
+### Reinforcement learning
+
+`rl` is a network of two layers of 64 neurons that gives the torque itself, without the model. PPO trained it on robots that all
+differ from the model. [simulation.md](simulation.md#the-task) has the observations, rewards and ranges.
+
 ## Results
 
 `./build/pendulum_sim --controller all` lets both links go up, fold, stretch out level, turn in opposite ways and come down:
@@ -153,6 +171,11 @@ used in training go far beyond those seen in motion.
 | `pid` | 0.30° / 0.28° | 0.73° / 0.46° |
 | `mpc` | 0.36° / 0.38° | 0.73° / 0.70° |
 | `neural` | 0.35° / 0.39° | 0.72° / 0.71° |
+| `cascade` | 1.39° / 1.39° | 1.56° / 1.44° |
+| `rl` | 0.59° / 0.69° | 0.72° / 0.61° |
+
+Here every command arrives a whole period late, the worst case expected. At 6 rad/s a link moves 1.4° in that time, which is the error of
+`cascade`: it cannot correct for the delay. Without it, its error is 0.3°.
 
 `./build/pendulum_mujoco` repeats this on a MuJoCo model of the same masses. The accelerations differ by less than 1 % and the motion by
 less than 0.2°.

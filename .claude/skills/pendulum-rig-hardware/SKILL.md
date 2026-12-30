@@ -63,4 +63,4 @@ Ask the person beside the rig for a yes to each new motion. State the torque lim
 
 ## Debugging
 
-Record a log with `--log`, and look at the mode and fault columns first. `--monitor` shows count, voltage, state and error without moving the motor. Change one thing at a time, and write measured values with their date into `docs/HANDOFF.md`.
+Record a log with `--log`, and look at the mode and fault columns first. `--monitor` shows count, voltage, state and error without moving the motor. Change one thing at a time, and write measured values with their date into `docs/assumptions.md`.

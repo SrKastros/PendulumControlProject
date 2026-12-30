@@ -4,8 +4,10 @@
  */
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "pendulum/hw/drive_config.hpp"
 #include "pendulum/hw/interfaces.hpp"
@@ -35,10 +37,24 @@ class Backend {
     virtual bool real() const = 0;
 };
 
-/// Simulated rig with the firmware of the drive file. Both links hang down at first.
-std::unique_ptr<Backend> makeSimulation(const Rig& rig, const hw::RigConfig& config);
+/// Names that makeBackend() accepts in this build: sim, link and odrive, and mujoco if it is there.
+const std::vector<std::string>& backendNames();
 
-/// The real rig. @throws std::system_error if a device is missing.
-std::unique_ptr<Backend> makeHardware(const hw::RigConfig& config);
+/**
+ * @brief Builds a backend by name. Both links hang down at first in every simulation.
+ *
+ * | Name | Links | Drive | CAN frames travel |
+ * | --- | --- | --- | --- |
+ * | `sim` | Equations of the model | hw::CanDrive and sim::OdriveModel | In memory |
+ * | `mujoco` | MuJoCo | The same | In memory |
+ * | `link` | Gazebo, Isaac Lab or another process | The same | Over UDP, see sim/link.hpp |
+ * | `odrive` | Real | hw::CanDrive and the real ODrive | On the CAN bus |
+ *
+ * @throws std::invalid_argument if the name is unknown.
+ * @throws std::system_error if a device is missing.
+ * @throws std::runtime_error if a simulator cannot be used.
+ */
+std::unique_ptr<Backend> makeBackend(const std::string& name, const Rig& rig,
+                                     const hw::RigConfig& config, std::uint16_t link_port);
 
 }  // namespace pendulum::rig

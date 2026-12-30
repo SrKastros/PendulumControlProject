@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <string>
 
+#include "pendulum/command.hpp"
 #include "pendulum/types.hpp"
 
 namespace pendulum::hw {
@@ -31,6 +32,11 @@ struct AxisFeedback {
     AxisState state = AxisState::Undefined;  ///< What the axis is doing.
     bool subsystem_error = false;  ///< Motor, encoder or controller flag in the heartbeat.
     double motor_angle = 0.0;      ///< Motor [rad], wrapped, from the single-turn count.
+    /// Motor [rad] with the full turns that the drive has counted since it started. Position
+    /// commands refer to it.
+    double motor_position = 0.0;
+    Micros current_time = -1;    ///< Arrival of frame 0x014, or -1 if never seen.
+    double motor_current = 0.0;  ///< Measured current; positive makes counter-clockwise torque [A].
 };
 
 /// Latest feedback received from the drive.
@@ -44,10 +50,20 @@ struct DriveFeedback {
 /// What the supervisor wants sent to both axes of the drive this cycle.
 enum class DriveAction : std::uint8_t {
     Silent,           ///< Send nothing, so the drive watchdog runs out.
-    Torque,           ///< Send the torque in SupervisorOutput::torque.
-    EnterClosedLoop,  ///< Request closed loop, then send zero torque.
+    Run,              ///< Send the set points.
+    EnterClosedLoop,  ///< Request closed loop, then send the set points.
     ClearErrors,      ///< Clear drive errors, then send zero torque.
     Estop             ///< Send the emergency stop frame 0x002.
+};
+
+/// What to send to both axes in one cycle, on the motor's side of the belts.
+struct DriveCommand {
+    DriveAction action = DriveAction::Silent;  ///< What to do.
+    ControlMode mode = ControlMode::Torque;    ///< What the drive regulates.
+    /// Wanted motor positions, in the frame of AxisFeedback::motor_position [rad].
+    Vector<2> position = Vector<2>::Zero();
+    Vector<2> velocity = Vector<2>::Zero();  ///< Wanted motor speeds [rad/s].
+    Vector<2> torque = Vector<2>::Zero();    ///< Motor torques, in every mode [N m].
 };
 
 /// Fault bits. They latch until an explicit reset. One fault stops both motors.

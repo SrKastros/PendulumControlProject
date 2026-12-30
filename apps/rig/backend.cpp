@@ -4,24 +4,33 @@
 #include <array>
 #include <atomic>
 #include <cmath>
+#include <stdexcept>
 #include <string_view>
+#include <utility>
 
-#include "pendulum/hw/sim_rig.hpp"
+#include "pendulum/hw/linux_drivers.hpp"
+#include "pendulum/sim/link.hpp"
+#include "pendulum/sim/sim_rig.hpp"
+#ifdef PENDULUM_MJCF_FILE
+#include "pendulum/sim/mujoco_plant.hpp"
+#endif
 
 namespace pendulum::rig {
 namespace {
 
-/// Drive settings of the simulation, with the firmware of the real drive.
-hw::sim::DriveConfig driveFor(const hw::RigConfig& config) {
-    hw::sim::DriveConfig drive;
-    drive.firmware = config.drive.firmware;
+/// Drive of the simulation, with the firmware and gains of the drive file.
+sim::OdriveConfig driveFor(const Rig& rig, const hw::RigConfig& config) {
+    sim::OdriveConfig drive;
+    drive.can = config.drive;
+    drive.tuning = hw::driveTuning(rig, config);
     return drive;
 }
 
+/// Everything in this process.
 class Simulation final : public Backend {
   public:
-    Simulation(const Rig& rig, const hw::RigConfig& config)
-        : rig_(DoublePendulum(rig.pendulum), driveFor(config), Vector<4>::Zero(), 1) {
+    Simulation(std::unique_ptr<sim::Plant> plant, const sim::OdriveConfig& drive)
+        : rig_(std::move(plant), drive, 1) {
         rig_.run(10000);  // Lets the first frames arrive, before the drive's watchdog runs out.
     }
 
@@ -100,16 +109,38 @@ class Simulation final : public Backend {
         }
     }
 
-    hw::sim::SimRig rig_;
+    sim::SimRig rig_;
     std::atomic<int> action_{-1};
     Vector<2> hand_target_ = Vector<2>::Zero();
     hw::Micros push_left_ = 0;
 };
 
+/// A simulator in another process.
+class Linked final : public Backend {
+  public:
+    Linked(const hw::RigConfig& config, std::uint16_t port)
+        : link_(port), drive_(link_, config.drive) {
+        link_.exchange(10000, true);
+    }
+
+    hw::MotorDrive& drive() override { return drive_; }
+    hw::EstopContact& estop() override { return link_; }
+    hw::Micros now() override { return link_.now(); }
+    void afterCycle(hw::Micros period) override { link_.exchange(period); }
+    bool act(const std::string& /*name*/) override { return false; }
+    bool real() const override { return false; }
+
+  private:
+    sim::LinkClient link_;
+    hw::CanDrive drive_;
+};
+
+/// The real robot.
 class Hardware final : public Backend {
   public:
     explicit Hardware(const hw::RigConfig& config)
-        : drive_(config.drive),
+        : bus_(config.drive),
+          drive_(bus_, config.drive),
           estop_(config.estop_chip, config.estop_line, config.estop_normally_closed) {}
 
     hw::MotorDrive& drive() override { return drive_; }
@@ -120,18 +151,42 @@ class Hardware final : public Backend {
     bool real() const override { return true; }
 
   private:
+    hw::SocketCanBus bus_;
     hw::CanDrive drive_;
     hw::GpioEstop estop_;
 };
 
 }  // namespace
 
-std::unique_ptr<Backend> makeSimulation(const Rig& rig, const hw::RigConfig& config) {
-    return std::make_unique<Simulation>(rig, config);
+const std::vector<std::string>& backendNames() {
+#ifdef PENDULUM_MJCF_FILE
+    static const std::vector<std::string> names = {"sim", "mujoco", "link", "odrive"};
+#else
+    static const std::vector<std::string> names = {"sim", "link", "odrive"};
+#endif
+    return names;
 }
 
-std::unique_ptr<Backend> makeHardware(const hw::RigConfig& config) {
-    return std::make_unique<Hardware>(config);
+std::unique_ptr<Backend> makeBackend(const std::string& name, const Rig& rig,
+                                     const hw::RigConfig& config, std::uint16_t link_port) {
+    if (name == "sim") {
+        return std::make_unique<Simulation>(
+            std::make_unique<sim::EquationPlant>(DoublePendulum(rig.pendulum)),
+            driveFor(rig, config));
+    }
+#ifdef PENDULUM_MJCF_FILE
+    if (name == "mujoco") {
+        return std::make_unique<Simulation>(std::make_unique<sim::MujocoPlant>(PENDULUM_MJCF_FILE),
+                                            driveFor(rig, config));
+    }
+#endif
+    if (name == "link") {
+        return std::make_unique<Linked>(config, link_port);
+    }
+    if (name == "odrive") {
+        return std::make_unique<Hardware>(config);
+    }
+    throw std::invalid_argument("unknown backend " + name);
 }
 
 }  // namespace pendulum::rig

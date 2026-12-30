@@ -151,7 +151,29 @@ SupervisorOutput SafetySupervisor::trip(std::uint32_t faults) {
     mode_ = Mode::Fault;
     torque_.setZero();
     estop_sent_ = 1;
-    return {DriveAction::Estop, torque_};
+    return {DriveAction::Estop, {}};
+}
+
+JointCommand SafetySupervisor::hold() const {
+    JointCommand command;
+    command.mode = run_mode_;
+    command.position = angles();
+    return command;
+}
+
+JointCommand SafetySupervisor::limit(const JointCommand& wanted) {
+    JointCommand result = wanted;
+    const double step = cfg_.torque_rate * static_cast<double>(gap_) * 1e-6;
+    const Vector<2> angle = angles();
+    for (Eigen::Index k = 0; k < 2; ++k) {
+        const double target = std::clamp(wanted.torque(k), -cfg_.torque_limit, cfg_.torque_limit);
+        torque_(k) += std::clamp(target - torque_(k), -step, step);
+        result.velocity(k) = std::clamp(wanted.velocity(k), -cfg_.link_speed, cfg_.link_speed);
+        result.position(k) = std::clamp(wanted.position(k), angle(k) - cfg_.off_reference,
+                                        angle(k) + cfg_.off_reference);
+    }
+    result.torque = torque_;
+    return result;
 }
 
 void SafetySupervisor::observe(const SupervisorInput& in) {
@@ -170,7 +192,7 @@ void SafetySupervisor::observe(const SupervisorInput& in) {
 SupervisorOutput SafetySupervisor::decide(const ControlRequest& request) {
     const SupervisorInput& in = input_;
     const std::uint32_t now_bad = now_bad_;
-    const Vector<2> zero = Vector<2>::Zero();
+    const JointCommand zero;
     const bool overrun = gap_ <= 0 || gap_ > cfg_.max_period;
     if (in.stop_request && mode_ != Mode::Fault) {
         return trip(kOperatorStop | now_bad);
@@ -190,9 +212,10 @@ SupervisorOutput SafetySupervisor::decide(const ControlRequest& request) {
                 speeds().cwiseAbs().maxCoeff() < cfg_.arming_speed) {
                 mode_ = Mode::Arming;
                 mode_since_ = in.now;
+                run_mode_ = in.mode;
                 zero_sent_ = 0;
             }
-            return {DriveAction::Torque, zero};
+            return {DriveAction::Run, zero};
 
         case Mode::Arming: {
             if (now_bad != kNone || overrun || !homed_) {
@@ -204,18 +227,19 @@ SupervisorOutput SafetySupervisor::decide(const ControlRequest& request) {
             // The drive keeps its last torque input across arming, so zero it first.
             if (zero_sent_ < cfg_.zero_torque_cycles) {
                 ++zero_sent_;
-                return {DriveAction::Torque, zero};
+                return {DriveAction::Run, zero};
             }
             if (zero_sent_ == cfg_.zero_torque_cycles) {
                 ++zero_sent_;
-                return {DriveAction::EnterClosedLoop, zero};
+                return {DriveAction::EnterClosedLoop, hold()};
             }
             if (std::all_of(in.drive.axes.begin(), in.drive.axes.end(),
                             [](const auto& axis) { return axis.state == AxisState::ClosedLoop; })) {
                 mode_ = Mode::Active;
                 torque_.setZero();
             }
-            return {DriveAction::Torque, zero};
+            // The axis may already run in its new mode.
+            return {DriveAction::Run, hold()};
         }
 
         case Mode::Active: {
@@ -226,23 +250,24 @@ SupervisorOutput SafetySupervisor::decide(const ControlRequest& request) {
             if (!homed_) {
                 f |= kHomeUnknown;
             }
+            const JointCommand& wanted = request.command;
+            if (wanted.mode != run_mode_) {
+                f |= kBadCommand;
+            }
             const Vector<2> off = angles() - request.reference;
             for (std::size_t i = 0; i < kMotors; ++i) {
                 const auto k = static_cast<Eigen::Index>(i);
                 raise(f, in.drive.axes.at(i).state != AxisState::ClosedLoop, kDriveNotArmed, i);
-                raise(f, !std::isfinite(request.torque(k)), kBadCommand, i);
+                raise(f,
+                      !std::isfinite(wanted.torque(k)) || !std::isfinite(wanted.velocity(k)) ||
+                          !std::isfinite(wanted.position(k)),
+                      kBadCommand, i);
                 raise(f, !(std::abs(off(k)) <= cfg_.off_reference), kOffReference, i);
             }
             if (f != kNone) {
                 return trip(f);
             }
-            const double step = cfg_.torque_rate * static_cast<double>(gap_) * 1e-6;
-            for (Eigen::Index k = 0; k < 2; ++k) {
-                const double target =
-                    std::clamp(request.torque(k), -cfg_.torque_limit, cfg_.torque_limit);
-                torque_(k) += std::clamp(target - torque_(k), -step, step);
-            }
-            return {DriveAction::Torque, torque_};
+            return {DriveAction::Run, limit(wanted)};
         }
 
         case Mode::Fault:
@@ -264,7 +289,7 @@ SupervisorOutput SafetySupervisor::decide(const ControlRequest& request) {
             } else if (in.now - mode_since_ > cfg_.recover_timeout) {
                 return trip(now_bad);
             }
-            return {DriveAction::Torque, zero};
+            return {DriveAction::Run, zero};
     }
     return {DriveAction::Estop, zero};
 }

@@ -25,6 +25,8 @@
 #include "pendulum/controllers.hpp"
 #include "pendulum/hw/control_loop.hpp"
 #include "pendulum/hw/drive_config.hpp"
+#include "pendulum/hw/linux_drivers.hpp"
+#include "pendulum/sim/link.hpp"
 #include "pendulum/tour.hpp"
 #include "rig/backend.hpp"
 #include "rig/server.hpp"
@@ -39,8 +41,13 @@ constexpr hw::Micros kPeriod = 4000;
 constexpr const char* kUsage =
     "Usage: pendulum_rig [options]\n"
     "Runs the double pendulum and serves its operator screen on this computer.\n\n"
-    "  --backend NAME     sim or odrive (default sim; odrive can move real motors)\n"
-    "  --controller NAME  First controller: pid, mpc or neural (default mpc)\n"
+    "  --backend NAME     Where the commands go (default sim):\n"
+    "                       sim     simulation in this program\n"
+    "                       mujoco  the same with the physics of MuJoCo, if built with it\n"
+    "                       link    a simulator in another process, such as Gazebo\n"
+    "                       odrive  the real robot; can move real motors\n"
+    "  --link-port N      UDP port of that simulator (default 47360)\n"
+    "  --controller NAME  First controller: pid, mpc, neural, cascade or rl (default mpc)\n"
     "  --port N           Port of the operator screen (default 8080)\n"
     "  --log FILE         Write every control cycle as CSV\n"
     "  --headless S       Simulate S seconds of the tour without a screen\n"
@@ -48,10 +55,12 @@ constexpr const char* kUsage =
     "  --drive FILE       Wiring and calibration (default config/drive.json)\n"
     "  --rig FILE         Rig parameters (default hardware/generated/plant_parameters.json)\n"
     "  --policy FILE      Neural network weights (default config/policy.json)\n"
+    "  --rl-policy FILE   Policy of the rl controller (default config/policy_rl.json)\n"
     "  --help             Show this text\n";
 
 struct Arguments {
-    bool real = false;
+    std::string backend = "sim";
+    int link_port = sim::kLinkPort;
     bool monitor = false;
     bool help = false;
     std::string controller = "mpc";
@@ -61,6 +70,7 @@ struct Arguments {
     std::string drive = PENDULUM_DRIVE_FILE;
     std::string rig = PENDULUM_RIG_FILE;
     std::string policy = PENDULUM_POLICY_FILE;
+    std::string rl_policy = PENDULUM_RL_POLICY_FILE;
 };
 
 double number(const std::string& name, const std::string& text) {
@@ -77,15 +87,12 @@ double number(const std::string& name, const std::string& text) {
     return value;
 }
 
-template <typename T>
-T choice(const std::string& name, const std::string& text,
-         const std::vector<std::pair<std::string, T>>& options) {
-    for (const auto& [word, value] : options) {
-        if (word == text) {
-            return value;
-        }
+int parsePort(const std::string& name, const std::string& text) {
+    const double port = number(name, text);
+    if (port < 1 || port > 65535 || port != std::floor(port)) {
+        throw std::invalid_argument(name + " must be between 1 and 65535");
     }
-    throw std::invalid_argument("unknown value for " + name + ": " + text);
+    return static_cast<int>(port);
 }
 
 Arguments parse(const std::vector<std::string>& words) {
@@ -105,15 +112,17 @@ Arguments parse(const std::vector<std::string>& words) {
         }
         const std::string& value = words[++i];
         if (name == "--backend") {
-            a.real = choice<bool>(name, value, {{"sim", false}, {"odrive", true}});
+            const auto& known = backendNames();
+            if (std::find(known.begin(), known.end(), value) == known.end()) {
+                throw std::invalid_argument("unknown backend: " + value);
+            }
+            a.backend = value;
+        } else if (name == "--link-port") {
+            a.link_port = parsePort(name, value);
         } else if (name == "--controller") {
             a.controller = value;
         } else if (name == "--port") {
-            const double port = number(name, value);
-            if (port < 1 || port > 65535 || port != std::floor(port)) {
-                throw std::invalid_argument("--port must be between 1 and 65535");
-            }
-            a.port = static_cast<int>(port);
+            a.port = parsePort(name, value);
         } else if (name == "--log") {
             a.log = value;
         } else if (name == "--headless") {
@@ -124,14 +133,17 @@ Arguments parse(const std::vector<std::string>& words) {
             a.rig = value;
         } else if (name == "--policy") {
             a.policy = value;
+        } else if (name == "--rl-policy") {
+            a.rl_policy = value;
         } else {
             throw std::invalid_argument("unknown option: " + name);
         }
     }
-    if (a.real && a.headless) {
+    const bool real = a.backend == "odrive";
+    if (real && a.headless) {
         throw std::invalid_argument("--headless is only for the simulation");
     }
-    if (a.monitor && !a.real) {
+    if (a.monitor && !real) {
         throw std::invalid_argument("--monitor needs --backend odrive");
     }
     return a;
@@ -171,8 +183,10 @@ void runLoop(const std::stop_token& stop, hw::ControlLoop& loop, Backend& backen
         }
         std::this_thread::sleep_until(next);
     }
+    hw::DriveCommand off;
+    off.action = hw::DriveAction::Estop;
     for (int i = 0; i < 3; ++i) {
-        backend.drive().send(hw::DriveAction::Estop, Vector<2>::Zero());
+        backend.drive().send(off);
     }
 }
 
@@ -216,7 +230,8 @@ int runHeadless(double seconds, hw::ControlLoop& loop, Backend& backend, Telemet
 
 /// Shows what the drive reports for both motors, for finding their zeros and directions.
 int runMonitor(const hw::RigConfig& config, double ratio) {
-    hw::CanDrive drive(config.drive);
+    hw::SocketCanBus bus(config.drive);
+    hw::CanDrive drive(bus, config.drive);
     std::cout << "Listening on "
               << config.drive.interface << ". Turn the links by hand; press Ctrl+C to end.\n";
     while (!quit) {
@@ -241,13 +256,19 @@ int runMonitor(const hw::RigConfig& config, double ratio) {
     return EXIT_SUCCESS;
 }
 
-std::vector<hw::NamedController> makeControllers(const Arguments& a, const Rig& rig) {
+/// Builds every controller. On real motors the loops inside the drive have to be allowed first.
+std::vector<hw::NamedController> makeControllers(const Arguments& a, const Rig& rig,
+                                                 bool torque_only) {
     ControllerOptions options;
     options.period = static_cast<double>(kPeriod) * 1e-6;
     options.policy_file = a.policy;
+    options.rl_policy_file = a.rl_policy;
     std::vector<hw::NamedController> result;
     for (const std::string& name : controllerNames()) {
-        result.push_back({name, makeController(name, rig, options)});
+        auto controller = makeController(name, rig, options);
+        if (!torque_only || controller->mode() == ControlMode::Torque) {
+            result.push_back({name, std::move(controller)});
+        }
     }
     return result;
 }
@@ -261,20 +282,23 @@ int run(const Arguments& a) {
     if (a.monitor) {
         return runMonitor(config, rig.gear_ratio);
     }
-    if (a.real && !config.calibrated) {
+    const bool real = a.backend == "odrive";
+    if (real && !config.calibrated) {
         throw std::runtime_error("an encoder zero in " + a.drive +
                                  " is not set. Find it with --monitor, as docs/bring-up.md shows");
     }
 
     hw::SafetyConfig limits = hw::safetyLimits(rig, config);
     limits.period = kPeriod;
-    const auto backend = a.real ? makeHardware(config) : makeSimulation(rig, config);
-    hw::ControlLoop loop(DoublePendulum(rig.pendulum), backend->drive(), backend->estop(), limits,
-                         config.motion, makeControllers(a, rig));
+    const auto backend =
+        makeBackend(a.backend, rig, config, static_cast<std::uint16_t>(a.link_port));
+    hw::ControlLoop loop(
+        DoublePendulum(rig.pendulum), backend->drive(), backend->estop(), limits, config.motion,
+        makeControllers(a, rig, real && !config.drive_loops_allowed), hw::driveTuning(rig, config));
     if (!loop.selectController(a.controller)) {
         throw std::invalid_argument("controller '" + a.controller + "' does not exist");
     }
-    if (!a.real) {
+    if (!real) {
         loop.confirmHanging();  // The simulated links start hanging.
     }
     Telemetry telemetry(a.log);
@@ -285,14 +309,16 @@ int run(const Arguments& a) {
     const Server server(loop, *backend, telemetry,
                         {limits, config.motion, rig.pendulum.upper_length, rig.lower_length,
                          PENDULUM_UI_DIR, a.port});
-    std::cout << (a.real ? "REAL MOTORS. Keep the stop button within reach.\n" : "Simulation.\n")
+    std::cout << (real ? "REAL MOTORS. Keep the stop button within reach.\n" : "Simulation.\n")
               << "Open http://localhost:" << a.port << " (Ctrl+C ends the program)\n"
               << std::flush;
     const std::jthread control([&](const std::stop_token& stop) {
         try {
             runLoop(stop, loop, *backend, telemetry);
         } catch (const std::exception& error) {
-            backend->drive().send(hw::DriveAction::Estop, Vector<2>::Zero());
+            hw::DriveCommand off;
+            off.action = hw::DriveAction::Estop;
+            backend->drive().send(off);
             std::cerr << "Control loop: " << error.what() << "\n";
             quit = true;
         }

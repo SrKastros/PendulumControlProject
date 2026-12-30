@@ -12,7 +12,7 @@
 
 #include "pendulum/controllers.hpp"
 #include "pendulum/hw/ring_buffer.hpp"
-#include "pendulum/hw/sim_rig.hpp"
+#include "pendulum/sim/sim_rig.hpp"
 
 namespace pendulum::hw {
 namespace {
@@ -23,7 +23,7 @@ class Probe final : public Controller {
     explicit Probe(std::vector<int>& resets) : resets_(resets), index_(resets.size()) {
         resets_.push_back(0);
     }
-    Vector<2> compute(const Vector<4>& state, const Reference& reference) override {
+    JointCommand compute(const Vector<4>& state, const Reference& reference) override {
         return follow_->compute(state, reference);
     }
     void reset() override {

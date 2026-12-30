@@ -6,7 +6,8 @@
 
 #include <string>
 
-#include "pendulum/hw/linux_drivers.hpp"
+#include "pendulum/drive_law.hpp"
+#include "pendulum/hw/can_drive.hpp"
 #include "pendulum/hw/safety_supervisor.hpp"
 #include "pendulum/reference_generator.hpp"
 #include "pendulum/rig.hpp"
@@ -24,6 +25,9 @@ struct RigConfig {
     double bus_max = 0.0;                ///< Highest bus voltage [V].
     double current_limit = 0.0;          ///< Current limit set in the drive [A].
     MotionLimits motion;                 ///< Limits of planned motions.
+    DriveTuning tuning;                  ///< Gains and speed limit set in the drive. The values
+                                         ///< of the motors are filled in by driveTuning().
+    bool drive_loops_allowed = false;    ///< Velocity and position mode may run on real motors.
 };
 
 /**
@@ -38,6 +42,9 @@ RigConfig loadRigConfig(const std::string& path);
  * The torque limit is the smaller of the rig's and what the motors give at the current limit.
  */
 SafetyConfig safetyLimits(const Rig& rig, const RigConfig& config);
+
+/// Complete control law of the drive: gains of the drive file, belts and motors of the rig.
+DriveTuning driveTuning(const Rig& rig, const RigConfig& config);
 
 /// The rig with its torque limit lowered to the drive's current limit, for the controllers.
 Rig limitedRig(Rig rig, const RigConfig& config);

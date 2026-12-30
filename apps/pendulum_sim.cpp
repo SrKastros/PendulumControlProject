@@ -28,11 +28,12 @@ constexpr double kDegree = kPi / 180.0;
 constexpr const char* kUsage =
     "Usage: pendulum_sim [options]\n"
     "Lets the arm go up, fold, stretch out level, turn without end and come down.\n\n"
-    "  --controller NAME  pid, mpc, neural, or all to compare them (default mpc)\n"
+    "  --controller NAME  pid, mpc, neural, cascade, rl, or all to compare them (default mpc)\n"
     "  --mass FACTOR      Real mass of both links over the modelled one (default 1)\n"
     "  --friction FACTOR  Real friction over the modelled one (default 1)\n"
     "  --rig FILE         Rig parameters (default hardware/generated/plant_parameters.json)\n"
     "  --policy FILE      Neural network weights (default config/policy.json)\n"
+    "  --rl-policy FILE   Policy of the rl controller (default config/policy_rl.json)\n"
     "  --csv FILE         Write the motion; needs a single controller\n"
     "  --help             Show this text\n";
 
@@ -42,6 +43,7 @@ struct Arguments {
     double friction = 1.0;
     std::string rig = PENDULUM_RIG_FILE;
     std::string policy = PENDULUM_POLICY_FILE;
+    std::string rl_policy = PENDULUM_RL_POLICY_FILE;
     std::string csv;
     bool help = false;
 };
@@ -82,6 +84,8 @@ Arguments parse(const std::vector<std::string>& words) {
             result.rig = value;
         } else if (name == "--policy") {
             result.policy = value;
+        } else if (name == "--rl-policy") {
+            result.rl_policy = value;
         } else if (name == "--csv") {
             result.csv = value;
         } else {
@@ -96,15 +100,16 @@ class TimedController final : public Controller {
   public:
     explicit TimedController(Controller& inner) : inner_(inner) {}
 
-    Vector<2> compute(const Vector<4>& state, const Reference& reference) override {
+    JointCommand compute(const Vector<4>& state, const Reference& reference) override {
         const auto begin = std::chrono::steady_clock::now();
-        const Vector<2> torque = inner_.compute(state, reference);
+        const JointCommand command = inner_.compute(state, reference);
         const std::chrono::duration<double, std::micro> elapsed =
             std::chrono::steady_clock::now() - begin;
         longest_ = std::max(longest_, elapsed.count());
-        return torque;
+        return command;
     }
 
+    ControlMode mode() const override { return inner_.mode(); }
     void reset() override { inner_.reset(); }
 
     /// Longest call so far [us].
@@ -159,6 +164,7 @@ Result simulateOne(const std::string& name, const Rig& rig, const Arguments& arg
     ControllerOptions tuning;
     tuning.period = options.period;
     tuning.policy_file = arguments.policy;
+    tuning.rl_policy_file = arguments.rl_policy;
     const auto controller = makeController(name, rig, tuning);
     TimedController timed(*controller);
     EncoderModel encoders;

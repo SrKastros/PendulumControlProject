@@ -4,6 +4,7 @@
  */
 #pragma once
 
+#include "pendulum/command.hpp"
 #include "pendulum/double_pendulum.hpp"
 #include "pendulum/types.hpp"
 
@@ -20,13 +21,16 @@ class Controller {
     virtual ~Controller() = default;
 
     /**
-     * @brief Computes the torques to hold until the next call.
+     * @brief Computes the command to hold until the next call.
      * @param state     Measured or estimated state, with the same count of turns as the reference.
      * @param reference Where the links should be now.
-     * @return Torque of each drive at its link, within the limits, or NaN if the controller
-     *         failed, which makes the safety supervisor stop the motors [N m].
+     * @return Command in the mode of mode(), or NaN if the controller failed, which makes the
+     *         safety supervisor stop the motors.
      */
-    virtual Vector<2> compute(const Vector<4>& state, const Reference& reference) = 0;
+    virtual JointCommand compute(const Vector<4>& state, const Reference& reference) = 0;
+
+    /// Mode of every command of this controller. It never changes.
+    virtual ControlMode mode() const { return ControlMode::Torque; }
 
     /// Clears all memory of past calls. Call it before each run.
     virtual void reset() = 0;

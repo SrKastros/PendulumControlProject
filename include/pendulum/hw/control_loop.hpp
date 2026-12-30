@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "pendulum/controller.hpp"
+#include "pendulum/drive_law.hpp"
 #include "pendulum/hw/interfaces.hpp"
 #include "pendulum/hw/ring_buffer.hpp"
 #include "pendulum/hw/safety_supervisor.hpp"
@@ -39,14 +40,17 @@ struct CycleReport {
     std::array<double, 4> state{};
     std::array<double, 2> reference{};  ///< Where both links should be [rad].
     std::array<double, 2> requested{};  ///< Torques the controller asked for, at the links [N m].
-    std::array<double, 2> torque{};     ///< Torques the supervisor let through [N m].
-    double bus_voltage = 0.0;           ///< Supply at the drive [V].
-    double compute_time = 0.0;          ///< Time the controller took [us].
-    Mode mode = Mode::Disarmed;         ///< Supervisor mode after the cycle.
-    std::uint32_t faults = kNone;       ///< Fault bits.
-    std::size_t controller = 0;         ///< Index of the selected controller.
-    bool homed = false;                 ///< The link angles are known.
-    bool lowering = false;              ///< The motors are bringing both links down.
+    /// Torques at the links [N m]: those the supervisor let through in torque mode, and those of
+    /// the measured motor currents in the other modes.
+    std::array<double, 2> torque{};
+    ControlMode control = ControlMode::Torque;  ///< What the drive regulates.
+    double bus_voltage = 0.0;                   ///< Supply at the drive [V].
+    double compute_time = 0.0;                  ///< Time the controller took [us].
+    Mode mode = Mode::Disarmed;                 ///< Supervisor mode after the cycle.
+    std::uint32_t faults = kNone;               ///< Fault bits.
+    std::size_t controller = 0;                 ///< Index of the selected controller.
+    bool homed = false;                         ///< The link angles are known.
+    bool lowering = false;                      ///< The motors are bringing both links down.
 };
 
 /**
@@ -67,12 +71,14 @@ class ControlLoop {
      * @param limits      Supervisor limits.
      * @param motion      Limits of planned motions.
      * @param controllers At least one controller; the first is selected.
+     * @param tuning      Motors and belts, to turn measured currents into torque.
      * @param operator_timeout Longest silence of the operator screen [us].
      * @throws std::invalid_argument if a controller is missing or a limit is not valid.
      */
     ControlLoop(const DoublePendulum& model, MotorDrive& drive, EstopContact& estop,
                 const SafetyConfig& limits, const MotionLimits& motion,
-                std::vector<NamedController> controllers, Micros operator_timeout = 1'500'000);
+                std::vector<NamedController> controllers, const DriveTuning& tuning = {},
+                Micros operator_timeout = 1'500'000);
 
     /// Runs one cycle. Call it once per control period with a time that never goes back.
     CycleReport cycle(Micros now);
@@ -108,6 +114,10 @@ class ControlLoop {
   private:
     void estimate(const DriveFeedback& drive, Micros now);
     void takeCommands();
+    /// Torque that acts at the links during the next period.
+    Vector<2> appliedTorque(const JointCommand& command, const DriveFeedback& drive) const;
+    /// Moves a decision of the supervisor to the motor's side of the belts.
+    DriveCommand toMotors(const SupervisorOutput& decision, const DriveFeedback& drive) const;
 
     MotorDrive& drive_;
     EstopContact& estop_;
@@ -116,6 +126,7 @@ class ControlLoop {
     ReferenceGenerator generator_;
     std::vector<NamedController> controllers_;
     double gear_ratio_;
+    double torque_per_ampere_;  ///< At the link [N m/A].
     Micros operator_timeout_;
     Micros last_alive_ = -1;
     std::size_t active_ = 0;

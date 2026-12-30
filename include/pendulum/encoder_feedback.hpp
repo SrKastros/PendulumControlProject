@@ -8,6 +8,7 @@
 #include <random>
 
 #include "pendulum/controller.hpp"
+#include "pendulum/drive_law.hpp"
 #include "pendulum/state_observer.hpp"
 
 namespace pendulum {
@@ -34,17 +35,20 @@ class EncoderFeedback final : public Controller {
      * @param model    Model for the observer, which may differ from the simulated pendulum.
      * @param period   Control period [s].
      * @param encoders Errors of the encoders.
+     * @param tuning   Control law inside the drive.
      */
     EncoderFeedback(Controller& inner, const DoublePendulum& model, double period,
-                    const EncoderModel& encoders = {})
+                    const EncoderModel& encoders = {}, const DriveTuning& tuning = {})
         : inner_(inner),
           observer_(model, period),
+          stage_(tuning),
+          period_(period),
           encoders_(encoders),
           generator_(encoders.seed),
           noise_(0.0, encoders.noise > 0.0 ? encoders.noise : 1.0) {}
 
     /// Measures the true state, updates the observer and runs the inner controller.
-    Vector<2> compute(const Vector<4>& state, const Reference& reference) override {
+    JointCommand compute(const Vector<4>& state, const Reference& reference) override {
         const Vector<2> angles(read(state(0) + encoders_.zero_error(0)),
                                read(state(1) + encoders_.zero_error(1)));
         if (first_) {
@@ -53,12 +57,18 @@ class EncoderFeedback final : public Controller {
         } else {
             observer_.update(angles, torque_);
         }
-        torque_ = inner_.compute(observer_.state(), reference);
-        return torque_;
+        const JointCommand command = inner_.compute(observer_.state(), reference);
+        torque_ = command.mode == ControlMode::Torque
+                      ? command.torque
+                      : stage_.torque(command, observer_.state(), period_);
+        return command;
     }
+
+    ControlMode mode() const override { return inner_.mode(); }
 
     void reset() override {
         inner_.reset();
+        stage_.reset();
         torque_.setZero();
         first_ = true;
     }
@@ -77,6 +87,8 @@ class EncoderFeedback final : public Controller {
 
     Controller& inner_;
     StateObserver observer_;
+    DriveStage stage_;
+    double period_;
     EncoderModel encoders_;
     std::mt19937 generator_;
     std::normal_distribution<double> noise_;

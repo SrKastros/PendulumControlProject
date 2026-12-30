@@ -14,11 +14,38 @@
 #include <cerrno>
 #include <chrono>
 #include <cstring>
+#include <ctime>
 #include <system_error>
 
-#include "pendulum/types.hpp"
-
 namespace pendulum::hw {
+
+namespace {
+
+/**
+ * Moves the kernel's arrival time of a frame to the monotonic clock. A frame waits up to one
+ * control period before it is read; without this the control loop would take old angles for new
+ * ones.
+ */
+Micros arrival(msghdr& message) {
+    constexpr Micros kOldest = 1'000'000;  // Older than this, the system clock was changed.
+    const Micros now = monotonicMicros();
+    for (cmsghdr* part = CMSG_FIRSTHDR(&message); part != nullptr;
+         part = CMSG_NXTHDR(&message, part)) {
+        if (part->cmsg_level != SOL_SOCKET || part->cmsg_type != SCM_TIMESTAMPNS) {
+            continue;
+        }
+        timespec stamp{};
+        timespec system{};
+        std::memcpy(&stamp, CMSG_DATA(part), sizeof stamp);
+        ::clock_gettime(CLOCK_REALTIME, &system);
+        const Micros age = static_cast<Micros>(system.tv_sec - stamp.tv_sec) * 1'000'000 +
+                           (system.tv_nsec - stamp.tv_nsec) / 1000;
+        return age >= 0 && age < kOldest ? now - age : now;
+    }
+    return now;
+}
+
+}  // namespace
 
 FileDescriptor::~FileDescriptor() {
     if (fd_ >= 0) {
@@ -36,13 +63,8 @@ Micros monotonicMicros() {
         .count();
 }
 
-double countToAngle(int count, const EncoderMounting& mounting) {
-    const double turns = static_cast<double>(count - mounting.zero_count) / kCountsPerTurn;
-    return wrapAngle(mounting.direction * turns * 2.0 * kPi);
-}
-
-CanDrive::CanDrive(const CanDriveConfig& config)
-    : config_(config), socket_(::socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK | SOCK_CLOEXEC, CAN_RAW)) {
+SocketCanBus::SocketCanBus(const CanDriveConfig& config)
+    : socket_(::socket(PF_CAN, SOCK_RAW | SOCK_NONBLOCK | SOCK_CLOEXEC, CAN_RAW)) {
     if (socket_.get() < 0) {
         throwErrno("cannot open a CAN socket");
     }
@@ -56,6 +78,10 @@ CanDrive::CanDrive(const CanDriveConfig& config)
         0) {
         throwErrno("cannot set the CAN filter");
     }
+    const int on = 1;
+    if (::setsockopt(socket_.get(), SOL_SOCKET, SO_TIMESTAMPNS, &on, sizeof on) < 0) {
+        throwErrno("cannot ask for arrival times");
+    }
     sockaddr_can address{};
     address.can_family = AF_CAN;
     address.can_ifindex = static_cast<int>(::if_nametoindex(config.interface.c_str()));
@@ -67,132 +93,33 @@ CanDrive::CanDrive(const CanDriveConfig& config)
     }
 }
 
-void CanDrive::apply(const can::Frame& frame, Micros now, const CanDriveConfig& config,
-                     DriveFeedback& feedback) {
-    const auto* node = std::find(config.nodes.begin(), config.nodes.end(), frame.id >> 5U);
-    if (node == config.nodes.end()) {
-        return;
+std::optional<can::Received> SocketCanBus::read() {
+    can_frame raw{};
+    iovec part{&raw, sizeof raw};
+    alignas(cmsghdr) std::array<char, 64> control{};
+    msghdr message{};
+    message.msg_iov = &part;
+    message.msg_iovlen = 1;
+    message.msg_control = control.data();
+    message.msg_controllen = control.size();
+    if (::recvmsg(socket_.get(), &message, 0) != static_cast<ssize_t>(sizeof raw)) {
+        return std::nullopt;
     }
-    const auto motor = static_cast<std::size_t>(node - config.nodes.begin());
-    AxisFeedback& axis = feedback.axes.at(motor);
-    switch (static_cast<can::Command>(frame.id & 0x1FU)) {
-        case can::Command::Heartbeat:
-            if (const auto heartbeat = can::parseHeartbeat(frame)) {
-                axis.heartbeat_time = now;
-                axis.axis_error = heartbeat->axis_error;
-                axis.state = heartbeat->state;
-                axis.subsystem_error = heartbeat->subsystem_error;
-            }
-            break;
-        case can::Command::EncoderCount:
-            if (const auto count = can::parseCountInTurn(frame)) {
-                axis.angle_time = now;
-                axis.motor_angle = countToAngle(*count, config.mountings.at(motor));
-            }
-            break;
-        case can::Command::BusVoltage:
-            if (const auto voltage = can::parseBusVoltage(frame)) {
-                feedback.bus_time = now;
-                feedback.bus_voltage = *voltage;
-            }
-            break;
-        default:
-            // Only this program may command the drive, and it does not receive its own frames.
-            if (!can::sentByDrive(frame.id)) {
-                feedback.foreign_sender = true;
-            }
-            break;
-    }
+    can::Received result;
+    result.time = arrival(message);
+    result.frame.id = raw.can_id & CAN_SFF_MASK;
+    result.frame.remote = (raw.can_id & CAN_RTR_FLAG) != 0;
+    result.frame.size = std::min<std::uint8_t>(raw.can_dlc, 8);
+    std::copy_n(std::begin(raw.data), result.frame.size, result.frame.data.begin());
+    return result;
 }
 
-DriveFeedback CanDrive::feedback() {
-    // The bound keeps the time of one cycle limited even on a flooded bus.
-    constexpr int kMostFrames = 64;
-    for (int i = 0; i < kMostFrames; ++i) {
-        can_frame raw{};
-        if (::read(socket_.get(), &raw, sizeof raw) != static_cast<ssize_t>(sizeof raw)) {
-            break;
-        }
-        if ((raw.can_id & CAN_RTR_FLAG) != 0) {
-            feedback_.foreign_sender = true;  // A request also feeds the watchdog.
-            continue;
-        }
-        can::Frame frame;
-        frame.id = raw.can_id & CAN_SFF_MASK;
-        frame.size = std::min<std::uint8_t>(raw.can_dlc, 8);
-        std::copy_n(std::begin(raw.data), frame.size, frame.data.begin());
-        apply(frame, monotonicMicros(), config_, feedback_);
-        for (std::size_t motor = 0; motor < kMotors; ++motor) {
-            if (frame.id == can::frameId(config_.nodes.at(motor), can::Command::EncoderCount)) {
-                counts_.at(motor) = can::parseCountInTurn(frame);
-            }
-        }
-    }
-    return feedback_;
-}
-
-void CanDrive::send(DriveAction action, const Vector<2>& torque) {
-    if (action == DriveAction::ClearErrors) {
-        feedback_.foreign_sender = false;
-    }
-    for (std::size_t motor = 0; motor < kMotors; ++motor) {
-        command(motor, action, torque(static_cast<Eigen::Index>(motor)));
-    }
-    if (config_.firmware == Firmware::V0_5_6) {
-        return;  // This version sends its reports by itself.
-    }
-    const FeedbackRequests requests = poller_.next(action, monotonicMicros());
-    if (requests.angle) {
-        for (const std::uint32_t node : config_.nodes) {
-            transmit(can::request(node, can::Command::EncoderCount));
-        }
-    }
-    if (requests.bus) {
-        transmit(can::request(config_.nodes[0], can::Command::BusVoltage));
-    }
-}
-
-void CanDrive::requestReports() {
-    if (config_.firmware == Firmware::V0_5_1) {
-        for (const std::uint32_t node : config_.nodes) {
-            transmit(can::request(node, can::Command::EncoderCount));
-        }
-        transmit(can::request(config_.nodes[0], can::Command::BusVoltage));
-    }
-}
-
-void CanDrive::command(std::size_t motor, DriveAction action, double torque) {
-    const std::uint32_t node = config_.nodes.at(motor);
-    switch (action) {
-        case DriveAction::Silent:
-            return;
-        case DriveAction::Estop:
-            transmit(can::estop(node));
-            return;
-        case DriveAction::EnterClosedLoop:
-            transmit(can::setAxisState(node, AxisState::ClosedLoop));
-            torque = 0.0;
-            break;
-        case DriveAction::ClearErrors:
-            transmit(can::clearErrors(node));
-            torque = 0.0;
-            break;
-        case DriveAction::Torque:
-            break;
-    }
-    transmit(can::setInputTorque(node, config_.mountings.at(motor).direction * torque));
-}
-
-void CanDrive::transmit(const can::Frame& frame) {
+bool SocketCanBus::write(const can::Frame& frame) {
     can_frame raw{};
     raw.can_id = frame.id | (frame.remote ? CAN_RTR_FLAG : 0U);
     raw.can_dlc = frame.size;
     std::copy_n(frame.data.begin(), frame.size, std::begin(raw.data));
-    // A lost frame is not repeated: the next cycle sends a newer one, and if all are lost the
-    // drive's watchdog stops the motor.
-    if (::write(socket_.get(), &raw, sizeof raw) != static_cast<ssize_t>(sizeof raw)) {
-        ++send_failures_;
-    }
+    return ::write(socket_.get(), &raw, sizeof raw) == static_cast<ssize_t>(sizeof raw);
 }
 
 GpioEstop::GpioEstop(const std::string& chip, unsigned line, bool normally_closed)
