@@ -73,8 +73,9 @@ struct RosBridge::Impl {
     Impl(hw::ControlLoop& l, hw::ExternalController& e, bool r)
         : loop(l), external(e), real(r), names(l.names()) {
         states = node->create_publisher<StateMessage>("~/state", rclcpp::QoS(10));
+        // Deeper than one, or the messages of a second sender would push out those of the first.
         kept.push_back(node->create_subscription<CommandMessage>(
-            "~/joint_command", rclcpp::QoS(1).best_effort(),
+            "~/joint_command", rclcpp::QoS(10).best_effort(),
             [this](const CommandMessage& message, const rclcpp::MessageInfo& info) {
                 receive(message, info.get_rmw_message_info().publisher_gid);
             }));
