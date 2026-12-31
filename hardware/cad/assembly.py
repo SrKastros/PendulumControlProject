@@ -150,13 +150,14 @@ def build_tower():
             screw(4, 16, (0, sy * a, b), (-1, 0, 0), "base", "cradle to tower, through the belt slot", "M4 insert in P01", "cap", loc=T * Pos(0, 0, 0), washer=True)
         add(f"B03.{i}s", f"Motor {i}, 5010 360 KV, stator", "base", T * P.motor_stator(), "steel", "motor", mass=46, basis="half of the listed 92 g")
         add(f"B03.{i}r", f"Motor {i}, 5010 360 KV, rotor", f"rotor{i}", T * P.motor_rotor(), "steel", "motor", mass=46, basis="half of the listed 92 g")
-        for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):
+        ha, hb = p.MOTOR["hole_a"] / 2, p.MOTOR["hole_b"] / 2
+        for y, z in ((ha, 0), (-ha, 0), (0, hb), (0, -hb)):
             screw(3, 12, (-p.CRADLE_T, y, z), (1, 0, 0), "base", "motor to cradle, two washers", "M3 thread of the motor", "button", loc=T, washer=1.0)
         add(f"P04.{i}", f"Pulley of motor {i}, 32 teeth", f"rotor{i}", T * P.p04_motor_pulley(), "petg", "accent")
         add(f"P12.{i}", f"Magnet cap of motor {i}", f"rotor{i}", T * P.p12_magnet_cap(), "petg", "accent")
         end = p.MOTOR["face"] + p.PULLEY_L
         for k in range(4):
-            screw(3, 20, (end, *pol(6, 90 * k)), (-1, 0, 0), f"rotor{i}", "pulley and magnet cap to motor bell", "M3 thread of the bell", "csk", loc=T)
+            screw(3, 20, (end, *pol(p.MOTOR["bell_pcd"] / 2, 90 * k)), (-1, 0, 0), f"rotor{i}", "pulley and magnet cap to motor bell", "M3 thread of the bell", "csk", loc=T)
         add(f"B04.{i}", f"Magnet 6x2.5 of motor {i}", f"rotor{i}", T * cx(p.MAG[0], end - p.MAG_LIP - p.MAG[1], end - p.MAG_LIP), "ndfeb", "mag")
         chip = end + p.AIR_GAP
         add(f"B05.{i}", f"AS5048A board of motor {i}", "base", T * P.encoder_board(chip), "fr4", "pcb", mass=3, basis="estimate", kind="elec")

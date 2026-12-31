@@ -1,5 +1,7 @@
 # First start of the real robot
 
+Spanish version: steps 16 to 22 of [es/construir.md](es/construir.md). Change both.
+
 Finish each stage before the next, and stop at the first surprise. From stage 3 on, a second person
 stands beside the robot with a hand near the stop button, and gives a yes before each new movement. Read
 [safety.md](safety.md) first. Build the robot as [build.md](build.md) shows.
@@ -8,14 +10,15 @@ stands beside the robot with a hand near the stop button, and gives a yes before
 
 ## Stage 1: the ODrive on USB, motors not connected
 
-The motor cables stay off the ODrive. The thermistors are connected.
+The motors stay unplugged at their bullet connectors. The thermistors are connected.
 
 1. Check that the board is an XDrive 3.6 with two motor outputs, as [xdrive.md](xdrive.md) shows.
 2. Measure the supply voltage and the brake resistor, cable included, with a multimeter.
 3. Install the ODrive Python package that matches the firmware:
 
    ```sh
-   pip install odrive==0.5.1.post0
+   python3 -m venv ~/odrive && . ~/odrive/bin/activate && pip install odrive==0.5.1.post0
+   sudo ~/odrive/bin/odrivetool udev-setup        # Linux only
    ```
 
 4. Check, write, and check again, with your own two measurements:
@@ -35,7 +38,19 @@ The motor cables stay off the ODrive. The thermistors are connected.
 
 ## Stage 2: the Raspberry Pi and both encoders, motors not connected
 
-1. Read the crystal on the CAN board: `12.000` or `8.000`. Add these lines to the end of
+1. Write Ubuntu Server 24.04, 64 bit, to the card with Raspberry Pi Imager, with your Wi-Fi, user and SSH. A Pi 3 has 1 GB of memory and
+   compiling takes as much, so add 2 GB of swap first. It can take more than an hour:
+
+   ```sh
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   sudo apt update && sudo apt install -y git g++ cmake ninja-build pkg-config can-utils python3-venv \
+       libeigen3-dev nlohmann-json3-dev libcpp-httplib-dev
+   git clone https://github.com/SrKastros/PendulumControlProject.git && cd PendulumControlProject
+   cmake -S . -B build -G Ninja -DPENDULUM_BUILD_TESTS=OFF && cmake --build build --target pendulum_rig -j 1
+   ```
+
+   Try the position test of stage 4 in simulation first: `./build/pendulum_rig --controller pid`.
+2. Read the crystal on the CAN board: `12.000` or `8.000`. Add these lines to the end of
    `/boot/firmware/config.txt`, as in its [manual](https://www.waveshare.com/wiki/RS485_CAN_HAT), with
    `oscillator=8000000` for the second, and restart:
 
@@ -50,7 +65,7 @@ The motor cables stay off the ODrive. The thermistors are connected.
    sudo ip link set can0 up type can bitrate 1000000 restart-ms 100
    ```
 
-2. Build the program on the Pi as the README shows, then watch the encoders:
+3. Watch the encoders:
 
    ```sh
    ./build/pendulum_rig --backend odrive --monitor
@@ -58,7 +73,7 @@ The motor cables stay off the ODrive. The thermistors are connected.
 
    This mode sends no command.
 
-3. Turn link 1 counter-clockwise, seen from the front, then link 2. If a count falls, set `"direction": -1`
+4. Turn link 1 counter-clockwise, seen from the front, then link 2. If a count falls, set `"direction": -1`
    for that motor in `config/drive.json`.
 
 - [ ] Each count passes smoothly through a full turn of the motor, and flickers by a few counts at rest.
@@ -70,7 +85,7 @@ The motor cables stay off the ODrive. The thermistors are connected.
 The load of the arm spoils the calibration, and a wrong setting could throw the arm. So loosen both cradles,
 push the motors up, and walk each belt backwards off its large pulley. It cannot leave the small pulley, because the
 encoder stands behind it. Tie it aside so that it touches nothing. If a belt does not come off, take out the module.
-Then connect the motors.
+Then plug in the motors.
 
 1. In `odrivetool`, calibrate motor 1 and save. It beeps and turns slowly:
 
@@ -101,7 +116,7 @@ Then connect the motors.
 
 Pull the plug, put the belts back and tension them.
 
-## Stage 4: first movement, with little current
+## Stage 4: position test with PID, with little current
 
 1. In `config/drive.json`, set the first limits:
 
@@ -118,19 +133,30 @@ Pull the plug, put the belts back and tension them.
 3. Give the program real-time priority: add `<user> - rtprio 90` and `<user> - memlock unlimited` to
    `/etc/security/limits.conf`, then sign in again.
 4. Check the screws of the four feet and the paint marks on both M5 screws, put safety glasses on, clear 2.5 m in front and at both sides, stand behind the robot, and start the
-   program:
+   program with PID. Without `--controller pid` it starts with MPC:
 
    ```sh
-   ./build/pendulum_rig --backend odrive --log first-run.csv
+   ./build/pendulum_rig --backend odrive --controller pid --log pid.csv
    ```
 
    Open the screen from a laptop through `ssh -L 8080:localhost:8080 <pi>`. "Clear fault" is expected once, because the
    drive's watchdog ran out before the program started.
 5. Hang the links straight, press **Both links hang straight**, wait for **Ready**, and press **Start motors**. The arm
    should hold still.
-6. Move link 1 to 10°, then 30°. Then link 2. Then 90°. End with **Lower and switch off**.
+6. Move link 1 to 10° and back, then link 2. Then the same with 30°. Then link 1 to 90°, and with it there link 2 to 90°, 0° and -90°. Bring both to
+   0° and end with **Lower and switch off**. The state "Stopped" after that is normal.
 
-- [ ] The arm goes the way the screen shows. If a link runs the wrong way, press stop and repeat step 3 of stage 2.
+| | In simulation | Accept on the robot |
+| --- | --- | --- |
+| Angle against the dashed target | 0.1° | 2° at rest, 5° in motion |
+| Time to 10°, 30° and 90° | 0.4, 0.7 and 1.2 s | about the same |
+| Torque of link 1 at rest at 90° | 0.20 N·m; 0.24 without friction | 0.18 to 0.30 N·m |
+| A phone's level on the link at 90° | | level within 3° |
+
+The last column is a chosen start, not a measurement: nobody has built the robot. If the arm hums or shakes, press stop, lower `kPidBandwidth` in
+`src/controllers.cpp` from 20 to 12 and compile again.
+
+- [ ] The arm goes the way the screen shows. If a link runs the wrong way, press stop and repeat step 4 of stage 2.
 - [ ] Trip each fault once on purpose, with the arm near hanging: stop button, closed browser, program ended with
   `kill -9`, CAN off with `sudo ip link set can0 down`, and a link held back with a padded stick, never with the
   hand.

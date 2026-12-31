@@ -330,7 +330,8 @@ def p03_cradle():
     s += bx(-1, 7, -w, w, -40, -34) - (Pos(7, 0, -40) * Rot(0, 90, 0) * Rot(90, 0, 0) * Cylinder(6, 50))
     s = fillet([e for e in s.edges().filter_by(Axis.Y) if (e.center().X < -t + .1 and abs(e.center().Z + 13.6) > .1) or e.center().X > a1 - .1], 1.5)
     s -= cx(6, -t - 5, 1)                                # rear end of the shaft
-    for y, z in ((8, 0), (-8, 0), (0, 9.5), (0, -9.5)):   # base holes of the motor: two at 16 mm, two at 19 mm
+    ha, hb = p.MOTOR["hole_a"] / 2, p.MOTOR["hole_b"] / 2
+    for y, z in ((ha, 0), (-ha, 0), (0, hb), (0, -hb)):   # base holes of the motor: two at 16 mm, two at 19 mm
         s -= cx(3.2, -t - 5, 1, y, z) + cx(7.4, -t - 5, -t, y, z)        # narrow, because these screws set the motor against the encoder
     a, b = CRADLE_SCREW
     for sy in (-1, 1):
@@ -385,7 +386,7 @@ def pulley_screws(L):
     f = p.MOTOR["face"]
     c = None
     for k in range(4):
-        y, z = pol(6, 90 * k)
+        y, z = pol(p.MOTOR["bell_pcd"] / 2, 90 * k)
         t = cx(p.D3 - .1, f - 1, f + L + 1, y, z) + conex(p.D3 - .1, 6.6, f + L - 1.65, f + L + .01, y, z)
         c = t if c is None else c + t
     return c
