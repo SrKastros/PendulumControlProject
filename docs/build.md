@@ -271,11 +271,12 @@ belts hold it, and that is normal.
 
 **The mains plug stays out of the socket until step 14.**
 
-1. Screw W1, W2 and W9 into the terminals M0, M1 and AUX of the ODrive while you can reach them. Pull at each wire. Stick the supplied
-   heat sinks on. They must touch no contact.
-2. Fix the ODrive (4 x M3x8) on its tall posts: **green terminals up and towards the supply, capacitors down, the short side with
-   DC + and DC − to the rear.** Fix the Raspberry Pi (4 x M2.5x8), the relay (M4x10 with washer) and the brake
-   resistor on its spacers (2 x M3x6). The LAN and USB sockets of the Pi look to the rear.
+1. Fix the relay (M4x10 with washer), the brake resistor on its spacers (2 x M3x6) and the Raspberry Pi (4 x M2.5x8). Its LAN and USB
+   sockets look to the rear. Tie W13 to its bridge in the middle of the floor. **Do this before the ODrive goes in:** it covers the
+   screw of the relay and the bridge.
+2. Screw W1, W2 and W9 into the terminals M0, M1 and AUX of the ODrive while you can reach them. Pull at each wire. Stick the supplied
+   heat sinks on. They must touch no contact. Fix the ODrive (4 x M3x8) on its tall posts: **green terminals up and towards the
+   supply, capacitors down, the short side with DC + and DC − to the rear.**
 3. Tie the thermal cut-out flat on the resistor with steel wire or clamp it under its spring. Glue would
    let go when it is hot.
 4. Lay the fuse holder in its bed and tie it down. Put the current limiter on the head of its post, legs to the left and right of it, and

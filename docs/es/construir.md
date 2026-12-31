@@ -276,11 +276,12 @@ sujetan el motor y las correas, y es normal.
 
 ![Placas sobre el suelo](../media/build/s13_boards_es.jpg)
 
-1. Atornilla W1, W2 y W9 en los bornes M0, M1 y AUX del ODrive mientras llegas bien a ellos. Tira de cada hilo. Pega los disipadores
-   que trae la placa. No deben tocar ningún contacto.
-2. Fija el ODrive (4 x M3x8) sobre sus postes altos: **bornes verdes hacia arriba y hacia la fuente, condensadores hacia abajo y el
-   lado corto con DC + y DC − hacia atrás.** Fija la Raspberry Pi (4 x M2.5x8), el relé (M4x10 con arandela) y la resistencia
-   de freno sobre sus separadores (2 x M3x6). Las tomas LAN y USB de la Pi miran hacia atrás.
+1. Fija el relé (M4x10 con arandela), la resistencia de freno sobre sus separadores (2 x M3x6) y la Raspberry Pi (4 x M2.5x8), con las
+   tomas LAN y USB hacia atrás. Ata W13 a su puente en el centro del suelo. **Hazlo antes de poner el ODrive:** tapa el tornillo del
+   relé y ese puente.
+2. Atornilla W1, W2 y W9 en los bornes M0, M1 y AUX del ODrive mientras llegas bien a ellos. Tira de cada hilo. Pega los disipadores
+   que trae la placa. No deben tocar ningún contacto. Fija el ODrive (4 x M3x8) sobre sus postes altos: **bornes verdes hacia arriba y
+   hacia la fuente, condensadores hacia abajo y el lado corto con DC + y DC − hacia atrás.**
 3. Sujeta el corte térmico plano sobre la resistencia con alambre de acero. El pegamento se soltaría con el
    calor.
 4. Pon el portafusibles en su cuna y átalo. Pon el limitador de arranque sobre la cabeza de su poste, con una pata a cada lado, y
