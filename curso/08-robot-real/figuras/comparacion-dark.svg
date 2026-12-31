@@ -702,8 +702,8 @@ z
    <g id="patch_7">
     <path d="M 534.725338 184.210112 
 L 574.825128 184.210112 
-L 574.825128 101.825593 
-L 534.725338 101.825593 
+L 574.825128 119.909294 
+L 534.725338 119.909294 
 z
 " clip-path="url(#pd2946705c6)" style="fill: #338ced"/>
    </g>
@@ -742,8 +742,8 @@ z
    <g id="patch_12">
     <path d="M 577.183939 184.210112 
 L 617.283729 184.210112 
-L 617.283729 116.873261 
-L 577.183939 116.873261 
+L 617.283729 76.877084 
+L 577.183939 76.877084 
 z
 " clip-path="url(#pd2946705c6)" style="fill: #e76624"/>
    </g>
@@ -824,11 +824,11 @@ z
     </g>
    </g>
    <g id="text_20">
-    <!-- 0.8 -->
-    <g style="fill: #f0f6fc" transform="translate(548.443397 97.7753) scale(0.085 -0.085)">
+    <!-- 0.6 -->
+    <g style="fill: #f0f6fc" transform="translate(548.44871 115.859001) scale(0.085 -0.085)">
      <use xlink:href="#Inter-Regular-53f"/>
      <use xlink:href="#Inter-Regular-5e0" transform="translate(60.5625 0)"/>
-     <use xlink:href="#Inter-Regular-549" transform="translate(87.125 0)"/>
+     <use xlink:href="#Inter-Regular-547" transform="translate(86.84375 0)"/>
     </g>
    </g>
    <g id="text_21">
@@ -885,24 +885,11 @@ z
     </g>
    </g>
    <g id="text_25">
-    <!-- 0.7 -->
-    <g style="fill: #f0f6fc" transform="translate(591.090592 112.822968) scale(0.085 -0.085)">
-     <defs>
-      <path id="Inter-Regular-548" d="M 625 0 
-L 1250 0 
-L 3316 4103 
-L 3316 4656 
-L 306 4656 
-L 306 4134 
-L 2694 4134 
-L 2694 4097 
-L 625 0 
-z
-" transform="scale(0.015625)"/>
-     </defs>
-     <use xlink:href="#Inter-Regular-53f"/>
-     <use xlink:href="#Inter-Regular-5e0" transform="translate(60.5625 0)"/>
-     <use xlink:href="#Inter-Regular-548" transform="translate(87.953125 0)"/>
+    <!-- 1.1 -->
+    <g style="fill: #f0f6fc" transform="translate(592.91942 72.826791) scale(0.085 -0.085)">
+     <use xlink:href="#Inter-Regular-540"/>
+     <use xlink:href="#Inter-Regular-5e0" transform="translate(40.671875 0)"/>
+     <use xlink:href="#Inter-Regular-540" transform="translate(60.84375 0)"/>
     </g>
    </g>
    <g id="text_26">

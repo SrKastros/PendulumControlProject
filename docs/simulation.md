@@ -161,17 +161,19 @@ safety layer and noisy encoders:
 | `mpc` | 0.34° | 0.25° | 0.26° |
 | `neural` | 0.35° | 0.28° | 0.27° |
 | `cascade` | 0.30° | 0.30° | 0.30° |
-| `rl` | 0.59° | 0.59° | 0.62° |
+| `rl` | 0.51° | – | – |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/controllers-dark.svg">
   <img width="100%" alt="Angles of both links and torques over time for every controller, simulated in MuJoCo" src="media/controllers-light.svg">
 </picture>
 
-`config/policy_rl.json` learned in MuJoCo in about 20 minutes on four processor cores. On random robots half of its errors stay below 0.2°
-and 99 % below 1.2°, also in Isaac Lab, which it had never seen. A short training in Isaac Lab gave a policy of similar quality.
+`config/policy_rl.json` learned in MuJoCo in about 11 minutes on four processor cores. On random robots half of its errors stay below 0.2°
+and 99 % below 0.9°.
 
-**What the policy does worse:** its torque changes about ten times as much from one period to the next as that of the MPC on
-link 2, which would make a real motor hum and warm up. Raise `Rewards.change` in `task.py` if you hear it.
+**Its torque is as quiet as that of the MPC:** from one period to the next it changes by 6.5 and 2.3 mN·m, against 13.2 and 2.2. The
+policy before it changed by 22.7 and 21.9. Two things made the difference: the cost `Rewards.quiet` grows during the training, and the
+random part of the actions keeps a minimum, or the policy stops learning. The price is a larger error on a heavier robot. Raise
+`Rewards.quiet` if a motor hums, and lower it if the links lag.
 
 Not tried: a GPU, PhysX, and Isaac Sim. Gazebo was run without its window.

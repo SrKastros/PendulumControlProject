@@ -33,8 +33,10 @@ Cada demo escribe sus números en la terminal y vuelve a dibujar los gráficos d
 Todos los controladores del curso tienen la misma forma, la de `Controller` en C++:
 
 ```python
-def compute(self, state, reference):  # [q1, q2, w1, w2] y [ángulos, velocidades, aceleraciones] deseados
-    return torque_command([par1, par2])  # Una JointCommand: la orden que entiende el ODrive
+def compute(self, state, reference):
+    # state: ángulos y velocidades de los dos brazos.
+    # reference: ángulos, velocidades y aceleraciones deseados.
+    return torque_command(torque)  # Una JointCommand: la orden que entiende el ODrive
 ```
 
 El banco de pruebas, [`bench.py`](../python/pendulum_lab/bench.py), es siempre el mismo:
@@ -54,8 +56,8 @@ from pendulum_lab.link import Controller
 print(Bench().run(Controller("mpc")).largest_error())  # grados, brazo 1 y brazo 2
 ```
 
-> El banco no incluye el supervisor de seguridad. Para el robot real, una ley se escribe en C++ y pasa por él:
-> [cómo se hace](../docs/es/simular.md#probar-tu-propio-algoritmo).
+El banco no incluye el supervisor de seguridad. Para que una ley tuya mueva el programa completo, con supervisor, hay dos caminos: escribirla
+[en C++](../docs/es/simular.md#probar-tu-propio-algoritmo) o en un [nodo de ROS 2](../docs/ros2.md#your-own-algorithm). La orden es la misma.
 
 ## Convenios
 

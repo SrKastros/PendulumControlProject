@@ -172,7 +172,7 @@ differ from the model. [simulation.md](simulation.md#the-task) has the observati
 | `mpc` | 0.36° / 0.38° | 0.73° / 0.70° |
 | `neural` | 0.35° / 0.39° | 0.72° / 0.71° |
 | `cascade` | 1.39° / 1.39° | 1.56° / 1.44° |
-| `rl` | 0.59° / 0.69° | 0.72° / 0.61° |
+| `rl` | 0.73° / 0.43° | 1.06° / 0.55° |
 
 Here every command arrives a whole period late, the worst case expected. At 6 rad/s a link moves 1.4° in that time, which is the error of
 `cascade`: it cannot correct for the delay. Without it, its error is 0.3°.

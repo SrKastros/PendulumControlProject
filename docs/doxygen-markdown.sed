@@ -10,3 +10,5 @@ s/\$`([^`]+)`\$/\\f$\1\\f$/g
 s/src="docs\/media\//src="/
 # The hardware folder is not part of the reference documentation.
 s/\((\.\.\/)*hardware\/([^)]*)\)/(https:\/\/github.com\/SrKastros\/PendulumControlProject\/blob\/main\/hardware\/\2)/g
+# Neither is the course.
+s/\((\.\.\/)*curso\/([^)]*)\)/(https:\/\/github.com\/SrKastros\/PendulumControlProject\/blob\/main\/curso\/\2)/g

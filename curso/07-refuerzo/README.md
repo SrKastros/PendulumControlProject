@@ -48,7 +48,7 @@ $`\gamma`$ dice cuánto importa el futuro. Con 0,995 y pasos de 4 ms, mira unos 
 
 Ese recorte es todo el secreto de PPO: un paso demasiado grande con datos ruidosos estropea lo aprendido.
 
-El algoritmo completo está en [`ppo.py`](ppo.py), en un archivo para leerlo. Entrénalo tú, en unos @@PPOTIME@@ minutos con 4 núcleos:
+El algoritmo completo está en [`ppo.py`](ppo.py), en un archivo para leerlo. Entrénalo tú, en unos 3 minutos con 4 núcleos:
 
 ```sh
 python curso/07-refuerzo/ppo.py
@@ -64,8 +64,11 @@ python curso/07-refuerzo/demo.py --red mi_red.json
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figuras/curva-dark.svg">
-  <img width="100%" alt="El error medio baja de 10 grados a menos de 0,3 en unas 100 iteraciones y después se mantiene" src="figuras/curva-light.svg">
+  <img width="100%" alt="El error medio baja de 10 grados a unos 0,3 en unas 100 iteraciones y después se mantiene" src="figuras/curva-light.svg">
 </picture>
+
+La red del robot necesitó 500 iteraciones, unos 11 minutos. Los bultos regulares son los robots que empiezan otra vez, todos a la vez y
+mal colocados.
 
 ## Experimento 2: la red encuentra lo que olvidaste pedir
 
@@ -74,13 +77,22 @@ un simulador temblar es gratis. En un motor es ruido y calor.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figuras/par-dark.svg">
-  <img width="100%" alt="Par del motor 2 en reposo: la red sin castigo salta decenas de mN m, con castigo queda cerca del MPC" src="figuras/par-light.svg">
+  <img width="100%" alt="Par del motor 2 en reposo: con el castigo pequeño salta hasta 40 mN m, con el que crece queda como el MPC" src="figuras/par-light.svg">
 </picture>
 
-@@NOISE@@
+| | Cambio del par, brazo 1 / 2 | Mayor error, brazo 1 / 2 |
+| --- | --- | --- |
+| Castigo pequeño | 22,7 / 21,9 mN·m | 0,51° / 0,81° |
+| **Castigo que crece** | **6,5 / 2,3 mN·m** | 0,63° / 0,43° |
+| MPC | 13,2 / 2,2 mN·m | 0,33° / 0,50° |
 
-Castigar mucho desde el principio tampoco funciona: la red aprende a no moverse. Por eso el castigo **crece durante el entrenamiento**:
-primero aprende a seguir y después a hacerlo suave.
+Diez veces menos temblor en el brazo 2, y casi la misma precisión. El precio: con un robot un 20 % más pesado, su error sube a 1,05°.
+
+Hubo una segunda trampa. La red deja de probar cuando ya lo hace bien, y entonces ningún castigo la cambia. Por eso el azar tiene un
+mínimo, `LEAST_SPREAD` en `ppo.py`.
+
+Castigar mucho desde el principio tampoco funciona: tras 120 iteraciones el error medio seguía en 4° y 6°, y no en 0,2°. Por eso el
+castigo **crece durante el entrenamiento**: primero aprende a seguir y después a hacerlo suave.
 
 ## Robots distintos
 
@@ -102,11 +114,12 @@ pendulum-lab train --sim isaac --device cuda:0 --robots 4096   # Isaac Lab
 ## Prueba tú
 
 1. En `Rewards`, de [`task.py`](../../python/pendulum_lab/task.py), pon `fine = 0` y entrena con `ppo.py`. ¿Qué pierde?
-2. ¿Por qué `rl` necesita 40 millones de muestras y el MPC ninguna?
+2. ¿Por qué `rl` necesita 33 millones de muestras y el MPC ninguna?
 
 <details><summary>Respuestas</summary>
 
-1. La precisión: sin premio por estar muy cerca, el último medio grado apenas da puntos.
+1. La mitad de la precisión: tras 120 iteraciones el error medio queda en 0,4° y no en 0,2°. Sin ese premio, el último medio grado apenas
+   da puntos.
 2. El MPC ya recibe el modelo en ecuaciones. La red tiene que descubrirlo probando. A cambio, serviría aunque no hubiera ecuaciones.
 
 </details>

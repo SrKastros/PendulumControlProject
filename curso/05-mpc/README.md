@@ -34,7 +34,7 @@ Los cuatro pasos de `Mpc.compute` en [`demo.py`](demo.py):
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figuras/salto-dark.svg">
-  <img width="100%" alt="Sin límite el brazo llega a 13,6 rad/s; con límite la velocidad se queda plana en 6 rad/s y llega 0,15 s después" src="figuras/salto-light.svg">
+  <img width="100%" alt="Sin límite el brazo llega a 13,6 rad/s; con límite la velocidad se queda plana en 6 rad/s y llega 0,12 s después" src="figuras/salto-light.svg">
 </picture>
 
 Nadie programó «acelera, mantén y frena». **Sale solo** de decir el límite. Con PID o LQR habría que inventar un truco para cada caso.

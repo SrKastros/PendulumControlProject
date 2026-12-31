@@ -124,10 +124,10 @@ def main():
 
     def draw_torque(axes, colours):
         window = runs["MPC"].time > 13.0
-        before = Bench().run(Controller("rl", HERE / "etapas/sin-castigo.json"))
+        before = Bench().run(Controller("rl", HERE / "etapas/castigo-pequeno.json"))
         rows = (
-            ("Sin castigo por cambiar", before),
-            ("Con castigo", runs["entrenada"]),
+            ("Castigo pequeño", before),
+            ("Castigo que crece", runs["entrenada"]),
             ("MPC", runs["MPC"]),
         )
         for axis, colour, (name, run) in zip(axes, colours["series"], rows, strict=True):
