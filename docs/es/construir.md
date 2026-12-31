@@ -326,7 +326,7 @@ Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
 | 7 | 0 V analógicos | dos resistencias de 3,3 kohm, a los pines 12 y 13 |
 | 8 y 9 | reloj y MISO | los dos encóderes |
 | 12 y 13 | temperatura del motor 2 y del motor 1 | el otro hilo de cada termistor |
-| 14 y 16 | selección del encóder 1 y del encóder 2 | CSn de cada placa |
+| 14 y 15 | selección del encóder 1 y del encóder 2 | CSn de cada placa |
 
 - **Nunca conectes 5 V al encóder** con VDD5V y VDD3V unidos: lo destruye.
 - Diodo 1N4007 en el relé: la raya en el terminal 86.
