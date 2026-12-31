@@ -18,12 +18,12 @@ namespace pendulum::hw {
  * push() never waits, so the control loop cannot be held up by a slow reader. When the queue is
  * full the new item is dropped and counted.
  *
- * @tparam T        Item; must be trivially copyable.
+ * @tparam T        Item; must own nothing, so that copying it never allocates memory.
  * @tparam Capacity Number of items plus one.
  */
 template <typename T, std::size_t Capacity>
 class RingBuffer {
-    static_assert(std::is_trivially_copyable_v<T>);
+    static_assert(std::is_trivially_destructible_v<T>);
 
   public:
     /// Adds an item. Returns false and drops it if the queue is full. Writing thread only.
@@ -45,7 +45,7 @@ class RingBuffer {
         if (tail == head_.load(std::memory_order_acquire)) {
             return std::nullopt;
         }
-        const T item = items_[tail];
+        T item = items_[tail];
         tail_.store((tail + 1) % Capacity, std::memory_order_release);
         return item;
     }

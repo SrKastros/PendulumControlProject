@@ -3,6 +3,7 @@
 
 This script never moves a motor. It stops at the first thing it does not recognise.
 
+    python3 setup_odrive.py --identify                                     # which board is this?
     python3 setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0            # check only
     python3 setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0 --apply    # write and restart
     ... --stage final       # 5 A and 10 turn/s, after the first runs at 4 A and 4 turn/s
@@ -10,7 +11,8 @@ This script never moves a motor. It stops at the first thing it does not recogni
 
 --meter-volts is the supply voltage read with a multimeter at the ODrive terminals.
 --brake-ohms is the measured brake resistor, cable included.
-Needs the "odrive" Python package. Knows firmware 0.5.1 (as Makerbase ships it) and 0.5.6.
+Needs the "odrive" Python package. The board is a Makerbase XDrive 3.6, a copy of the ODrive 3.6 that
+ODrive does not support. Knows firmware 0.5.1, as Makerbase ships it, and 0.5.6.
 """
 import argparse
 import json
@@ -38,8 +40,9 @@ MOTOR_WARM, MOTOR_HOT = 50.0, 60.0  # Current falls from full to zero [C]; the d
 ROOM = (5.0, 45.0)  # A broken wire reads about -17 C and a short about 143 C.
 
 
+# GPIO 3, 4 and 5 are the only ones without a noise filter, which would slow the edges of a chip select.
 AXES = {"axis0": {"node": 0, "chip_select": 4, "thermistor": 3},   # motor 1, upper link
-        "axis1": {"node": 1, "chip_select": 6, "thermistor": 2}}   # motor 2, lower link
+        "axis1": {"node": 1, "chip_select": 5, "thermistor": 2}}   # motor 2, lower link
 
 
 # Gains of the loops inside the drive. The simulated drive reads them from the same file.
@@ -49,6 +52,26 @@ LOOPS = json.loads(DRIVE_FILE.read_text(encoding="utf-8"))["drive_loops"]
 
 class Refused(Exception):
     """The board is not what this script expects."""
+
+
+def describe(odrv):
+    """Lists what the board says about itself. Reads only, on any firmware."""
+    names = [f"{kind}_version_{part}" for kind, parts in
+             (("fw", ("major", "minor", "revision", "unreleased")), ("hw", ("major", "minor", "variant")))
+             for part in parts]
+    names += ["serial_number", "vbus_voltage", "can.config.baud_rate"]
+    names += [f"{axis}.{path}" for axis in AXES for path in
+              ("current_state", "error", "motor.error", "encoder.error", "motor.is_calibrated",
+               "motor.config.phase_resistance", "encoder.config.mode", "encoder.config.cpr",
+               "encoder.config.abs_spi_cs_gpio_pin")]
+    lines = []
+    for name in names:
+        try:
+            value = getattr(*resolve(odrv, name))
+        except AttributeError:
+            value = "not in this firmware"
+        lines.append(f"{name}: {value}")
+    return lines
 
 
 def identify(odrv, meter_volts):
@@ -168,11 +191,10 @@ def settings(firmware, brake_ohms, stage, watchdog):
         result.update({
             "config.enable_uart_a": False,
             "config.enable_brake_resistor": True,
-            "config.gpio2_mode": GPIO_ANALOG_IN,
-            "config.gpio3_mode": GPIO_ANALOG_IN,
-            "config.gpio4_mode": GPIO_DIGITAL,
-            "config.gpio6_mode": GPIO_DIGITAL,
         })
+        for pins in AXES.values():
+            result[f"config.gpio{pins['thermistor']}_mode"] = GPIO_ANALOG_IN
+            result[f"config.gpio{pins['chip_select']}_mode"] = GPIO_DIGITAL
     for axis in AXES:
         result.update(axis_settings(axis, firmware, stage, watchdog))
     return result
@@ -222,15 +244,18 @@ def write(odrv, firmware, wanted):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--meter-volts", type=float, required=True)
-    parser.add_argument("--brake-ohms", type=float, required=True)
+    parser.add_argument("--identify", action="store_true")
+    parser.add_argument("--meter-volts", type=float)
+    parser.add_argument("--brake-ohms", type=float)
     parser.add_argument("--stage", choices=STAGES, default="first")
     parser.add_argument("--watchdog", action="store_true")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
+    if not args.identify and (args.meter_volts is None or args.brake_ohms is None):
+        parser.error("measure first: --meter-volts and --brake-ohms are needed")
 
     # The firmware asks for supply voltage / resistance above the motor current limit.
-    if not 0.4 <= args.brake_ohms <= 22.0 / (STAGES["final"][0] + CURRENT_MARGIN):
+    if not args.identify and not 0.4 <= args.brake_ohms <= 22.0 / (STAGES["final"][0] + CURRENT_MARGIN):
         print("REFUSED: the brake resistor must measure between 0.4 and 2.75 ohm")
         return 1
 
@@ -240,6 +265,11 @@ def main():
     if odrv is None:
         print("REFUSED: no ODrive found")
         return 1
+    if args.identify:
+        print("\n".join(describe(odrv)))
+        print("Read the name printed on the board too: only the XDrive 3.6 has two motor outputs, "
+              "M0 and M1. An XDrive-S or XDrive Mini may answer with two axes, but drives one motor.")
+        return 0
     try:
         firmware = identify(odrv, args.meter_volts)
         wanted = settings(firmware, args.brake_ohms, args.stage, args.watchdog)

@@ -5,10 +5,11 @@ The simulated and the real robot run the same controllers, safety supervisor, co
 ```mermaid
 flowchart LR
     screen["Operator screen<br>ui/"] <--> server["Server and log<br>apps/rig/"] <--> loop["ControlLoop<br>250 Hz"]
+    ros["ROS 2 nodes"] <--> bridge["RosBridge<br>apps/rig/"] <--> loop
     loop --> controller["Reference, observer,<br>controller"]
     controller -->|JointCommand| supervisor["SafetySupervisor<br>last word"]
     supervisor --> can["CanDrive<br>ODrive messages"]
-    can --> real["SocketCanBus<br>ODrive 3.6"]
+    can --> real["SocketCanBus<br>XDrive 3.6"]
     can --> sim["SimulatedBus<br>links in C++ or MuJoCo"]
     can --> link["LinkClient<br>MuJoCo, Isaac Lab or Gazebo"]
 ```
@@ -19,10 +20,22 @@ flowchart LR
 | `.../hw` | Supervisor, control loop, ODrive driver, stop button |
 | `.../sim` | Simulated ODrive, CAN cable and faults, link to other simulators, C interface for Python |
 | `apps` | `pendulum_rig` runs the robot, `pendulum_sim` compares controllers, `pendulum_mujoco` checks the model, `train_policy` trains `neural` |
+| `ros2` | Messages, launch file and example node; builds `pendulum_rig` with ROS 2 |
 | `python` | `pendulum-lab`: trains, evaluates, exports and serves MuJoCo or Isaac Lab |
 | `simulators/gazebo` | Plug-in and world |
 | `ui`, `config`, `tests` | Operator screen; limits, calibration and network weights; C++ tests |
 | `hardware` | 3D model, strength, wiring, ODrive setup, and the files generated from them |
+
+## Two messages
+
+| | Content | C++ | ROS 2 | Python |
+| --- | --- | --- | --- | --- |
+| **Command** | Mode, and angle, speed and torque of both links | `JointCommand` | `pendulum_msgs/JointCommand` | `JointCommand` |
+| **State** | Angles, speeds, torques, reference, last command, supply, mode and faults | `hw::RobotState` | `pendulum_msgs/RobotState` | from ROS 2 |
+
+Screen, log and ROS 2 are written from the same `RobotState`. Every simulator and the real drive receive the command as the same CAN
+messages. During training, thousands of robots run at once in tensors: they use the Python `JointCommand` and a copy of the drive's
+control law, which a test compares with C++.
 
 ## One cycle
 

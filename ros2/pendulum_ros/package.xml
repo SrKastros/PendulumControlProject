@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pendulum_ros</name>
+  <version>4.0.0</version>
+  <description>Builds pendulum_rig, the control program of the double pendulum, with its ROS 2 interface</description>
+  <maintainer email="SrKastros@users.noreply.github.com">SrKastros</maintainer>
+  <license>TODO: not chosen yet</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <build_depend>eigen</build_depend>
+  <build_depend>nlohmann-json-dev</build_depend>
+  <build_depend>libcpp-httplib-dev</build_depend>
+  <depend>pendulum_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>std_srvs</depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

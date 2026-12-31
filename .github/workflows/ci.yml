@@ -183,6 +183,26 @@ jobs:
       - name: Run the control program on Isaac Lab
         run: CONTROLLERS="mpc rl" tools/check_link.sh pendulum-lab serve --sim isaac
 
+  ros2:
+    name: ROS 2 Jazzy
+    runs-on: ubuntu-24.04
+    container: ros:jazzy
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: apt-get update && apt-get install -y $PACKAGES ros-jazzy-rosidl-default-generators ros-jazzy-std-srvs
+      - name: Build
+        working-directory: ros2
+        run: . /opt/ros/jazzy/setup.bash && colcon build --event-handlers console_direct+
+      - name: Drive the robot through ROS 2
+        run: . ros2/install/setup.bash && tools/check_ros.sh
+
   gazebo:
     name: Gazebo Harmonic
     runs-on: ubuntu-24.04

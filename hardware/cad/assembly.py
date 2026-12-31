@@ -162,7 +162,7 @@ def build_tower():
         add(f"B05.{i}", f"AS5048A board of motor {i}", "base", T * P.encoder_board(chip), "fr4", "pcb", mass=3, basis="estimate", kind="elec")
         add(f"P13.{i}", f"Encoder clip of motor {i}", "base", T * P.p13_encoder_clip(), "petg", "accent")
         for y, z in P.CLIP_SCREWS:
-            screw(3, 8, (P.ARM_X[1] + 2.5, y, z), (-1, 0, 0), "base", "encoder clip to cradle", "M3 insert in P03", "button", loc=T)
+            screw(3, 8, (P.ARM_X[1] + p.ENC_PIN["plate"], y, z), (-1, 0, 0), "base", "encoder clip to cradle", "M3 insert in P03", "button", loc=T)
         s = -1 if i == 1 else 1
         add(f"B02.{i}", f"Belt 300 mm GT2 of motor {i}", "base", Rot(s * p.MOTOR_ANGLE, 0, 0) * P.belt(p.C_MOTOR, p.N_JOINT, p.N_MOTOR, p.BELT_X[i]), "rubber", "belt")
 

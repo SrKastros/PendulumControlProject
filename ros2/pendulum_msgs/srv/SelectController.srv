@@ -1,0 +1,6 @@
+# Selects a controller. It changes only while the motors are off.
+
+string name   # pid, mpc, neural, cascade, rl or external
+---
+bool success
+string message

@@ -25,10 +25,12 @@
 #include "pendulum/controllers.hpp"
 #include "pendulum/hw/control_loop.hpp"
 #include "pendulum/hw/drive_config.hpp"
+#include "pendulum/hw/external_controller.hpp"
 #include "pendulum/hw/linux_drivers.hpp"
 #include "pendulum/sim/link.hpp"
 #include "pendulum/tour.hpp"
 #include "rig/backend.hpp"
+#include "rig/ros_bridge.hpp"
 #include "rig/server.hpp"
 #include "rig/telemetry.hpp"
 
@@ -38,6 +40,10 @@ using namespace pendulum;
 using namespace pendulum::rig;
 
 constexpr hw::Micros kPeriod = 4000;
+/// Longest age of a command from another program. The real drive waits 20 ms for its commands too;
+/// a simulation may run on a busy computer.
+constexpr std::chrono::milliseconds kExternalReal(20);
+constexpr std::chrono::milliseconds kExternalSimulated(100);
 constexpr const char* kUsage =
     "Usage: pendulum_rig [options]\n"
     "Runs the double pendulum and serves its operator screen on this computer.\n\n"
@@ -48,6 +54,9 @@ constexpr const char* kUsage =
     "                       odrive  the real robot; can move real motors\n"
     "  --link-port N      UDP port of that simulator (default 47360)\n"
     "  --controller NAME  First controller: pid, mpc, neural, cascade or rl (default mpc)\n"
+    "  --ros              Also talk ROS 2, and offer the controller external, whose commands\n"
+    "                     come from another node; needs the build of docs/ros2.md\n"
+    "  --external-mode M  Commands of external: torque, velocity or position (default torque)\n"
     "  --port N           Port of the operator screen (default 8080)\n"
     "  --log FILE         Write every control cycle as CSV\n"
     "  --headless S       Simulate S seconds of the tour without a screen\n"
@@ -63,6 +72,8 @@ struct Arguments {
     int link_port = sim::kLinkPort;
     bool monitor = false;
     bool help = false;
+    bool ros = false;
+    ControlMode external_mode = ControlMode::Torque;
     std::string controller = "mpc";
     int port = 8080;
     std::string log;
@@ -95,6 +106,15 @@ int parsePort(const std::string& name, const std::string& text) {
     return static_cast<int>(port);
 }
 
+ControlMode parseMode(const std::string& text) {
+    for (const auto mode : {ControlMode::Torque, ControlMode::Velocity, ControlMode::Position}) {
+        if (text == controlModeName(mode)) {
+            return mode;
+        }
+    }
+    throw std::invalid_argument("unknown mode: " + text);
+}
+
 Arguments parse(const std::vector<std::string>& words) {
     Arguments a;
     for (std::size_t i = 0; i < words.size(); ++i) {
@@ -105,6 +125,10 @@ Arguments parse(const std::vector<std::string>& words) {
         }
         if (name == "--monitor") {
             a.monitor = true;
+            continue;
+        }
+        if (name == "--ros") {
+            a.ros = true;
             continue;
         }
         if (i + 1 == words.size()) {
@@ -121,6 +145,8 @@ Arguments parse(const std::vector<std::string>& words) {
             a.link_port = parsePort(name, value);
         } else if (name == "--controller") {
             a.controller = value;
+        } else if (name == "--external-mode") {
+            a.external_mode = parseMode(value);
         } else if (name == "--port") {
             a.port = parsePort(name, value);
         } else if (name == "--log") {
@@ -142,6 +168,9 @@ Arguments parse(const std::vector<std::string>& words) {
     const bool real = a.backend == "odrive";
     if (real && a.headless) {
         throw std::invalid_argument("--headless is only for the simulation");
+    }
+    if (a.ros && (a.headless || a.monitor)) {
+        throw std::invalid_argument("--ros works with the operator screen only");
     }
     if (a.monitor && !real) {
         throw std::invalid_argument("--monitor needs --backend odrive");
@@ -167,14 +196,18 @@ void prepareRealtime() {
 
 /// Cycles at fixed times until asked to stop, then makes sure that the motors are off.
 void runLoop(const std::stop_token& stop, hw::ControlLoop& loop, Backend& backend,
-             Telemetry& telemetry) {
+             Telemetry& telemetry, RosBridge* ros) {
     if (backend.real()) {
         prepareRealtime();
     }
     const std::chrono::microseconds period(kPeriod);
     auto next = std::chrono::steady_clock::now();
     while (!stop.stop_requested()) {
-        telemetry.publish(loop.cycle(backend.now()));
+        const hw::RobotState state = loop.cycle(backend.now());
+        telemetry.publish(state);
+        if (ros != nullptr) {
+            ros->publish(state);
+        }
         backend.afterCycle(kPeriod);
         next += period;
         // After a pause of this computer the simulation carries on instead of catching up.
@@ -197,7 +230,7 @@ int runHeadless(double seconds, hw::ControlLoop& loop, Backend& backend, Telemet
     constexpr double kAllowed = 10.0 * kPi / 180.0;
     const double period = static_cast<double>(kPeriod) * 1e-6;
     const long cycles = kStart + std::lround(seconds / period);
-    hw::CycleReport last;
+    hw::RobotState last;
     double largest = 0.0;
     for (long i = 0; i < cycles; ++i) {
         loop.keepAlive();
@@ -213,9 +246,8 @@ int runHeadless(double seconds, hw::ControlLoop& loop, Backend& backend, Telemet
         telemetry.publish(last);
         backend.afterCycle(kPeriod);
         if (last.mode == hw::Mode::Active) {
-            for (std::size_t k = 0; k < 2; ++k) {
-                largest = std::max(largest, std::abs(last.state.at(k) - last.reference.at(k)));
-            }
+            largest =
+                std::max(largest, (last.position - last.reference.angle).cwiseAbs().maxCoeff());
         }
         if (i % 1000 == 999) {
             std::this_thread::sleep_for(std::chrono::milliseconds(25));  // Lets the log catch up.
@@ -292,9 +324,20 @@ int run(const Arguments& a) {
     limits.period = kPeriod;
     const auto backend =
         makeBackend(a.backend, rig, config, static_cast<std::uint16_t>(a.link_port));
-    hw::ControlLoop loop(
-        DoublePendulum(rig.pendulum), backend->drive(), backend->estop(), limits, config.motion,
-        makeControllers(a, rig, real && !config.drive_loops_allowed), hw::driveTuning(rig, config));
+    const bool torque_only = real && !config.drive_loops_allowed;
+    std::vector<hw::NamedController> controllers = makeControllers(a, rig, torque_only);
+    hw::ExternalController* external = nullptr;
+    if (a.ros) {
+        if (torque_only && a.external_mode != ControlMode::Torque) {
+            throw std::invalid_argument("only torque commands are allowed on the real motors yet");
+        }
+        auto controller = std::make_unique<hw::ExternalController>(
+            a.external_mode, real ? kExternalReal : kExternalSimulated);
+        external = controller.get();
+        controllers.push_back({"external", std::move(controller)});
+    }
+    hw::ControlLoop loop(DoublePendulum(rig.pendulum), backend->drive(), backend->estop(), limits,
+                         config.motion, std::move(controllers), hw::driveTuning(rig, config));
     if (!loop.selectController(a.controller)) {
         throw std::invalid_argument("controller '" + a.controller + "' does not exist");
     }
@@ -306,6 +349,10 @@ int run(const Arguments& a) {
         return runHeadless(*a.headless, loop, *backend, telemetry);
     }
 
+    std::unique_ptr<RosBridge> ros;
+    if (external != nullptr) {
+        ros = std::make_unique<RosBridge>(loop, *external, real);
+    }
     const Server server(loop, *backend, telemetry,
                         {limits, config.motion, rig.pendulum.upper_length, rig.lower_length,
                          PENDULUM_UI_DIR, a.port});
@@ -314,7 +361,7 @@ int run(const Arguments& a) {
               << std::flush;
     const std::jthread control([&](const std::stop_token& stop) {
         try {
-            runLoop(stop, loop, *backend, telemetry);
+            runLoop(stop, loop, *backend, telemetry, ros.get());
         } catch (const std::exception& error) {
             hw::DriveCommand off;
             off.action = hw::DriveAction::Estop;
@@ -336,7 +383,9 @@ int run(const Arguments& a) {
 
 int main(int argc, char** argv) {
     try {
-        const Arguments arguments = parse({argv + 1, argv + argc});
+        const std::vector<std::string> all(argv + 1, argv + argc);
+        const bool ros = std::find(all.begin(), all.end(), "--ros") != all.end();
+        const Arguments arguments = parse(ros ? RosBridge::start(argc, argv) : all);
         if (arguments.help) {
             std::cout << kUsage;
             return EXIT_SUCCESS;

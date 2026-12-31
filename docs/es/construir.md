@@ -29,7 +29,7 @@ impresas dependen de ello:
 | Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Rodamientos | Dos de cada: 6707, 6705 y 6702. Gíralos a mano | 35 x 44 x 5, 25 x 32 x 4 y 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Que sean ZZ: los de goma (2RS) frenan más |
 | Tuerca M5 autoblocante | Ancho entre caras y altura | 8,0 y 5,0 mm | `NUT5` |
-| ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
+| ODrive (XDrive 3.6) | Que sea [la de dos motores](../xdrive.md). Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
 | Fuente | Tamaño; dónde está la toma de red en su extremo; el positivo está en el centro del conector | 167 x 67 x 35 mm, toma en el centro | `PSU`; la abertura es de 46 x 28 mm en `p10_base` |
 | Raspberry Pi | Que sea una Pi 3: LAN en la esquina y dos bloques USB al lado | Pi 3 modelo B. La 3 B+ es igual | La Pi 4 tiene LAN y USB en otro sitio: cambia `PI_LAN` y `PI_USB` en `hardware/cad/boards.py` |
 
@@ -46,7 +46,8 @@ Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
 - El hexágono de la punta entra en el agujero de seis lados con un empujón firme y no gira dentro.
 - Mete un inserto M3 y uno M4 con el soldador y tira fuerte de un tornillo: deben aguantar.
 - La placa del encóder entra en el hueco redondo con dos lados planos y no se mueve de lado más de 0,2 mm. Si no entra,
-  mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto.
+  mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto. Una broca de 2,2 mm debe pasar por cada agujero de la
+  placa hasta el agujero de detrás: ahí van los pasadores del puente P13.
 
 Si un ajuste no va bien, cambia `FIT` (asientos y hexágono), `JOURNAL` (ejes), `INSERT3` o `INSERT4` en `params.py` y repite la pieza.
 
@@ -118,15 +119,18 @@ Hazlo dos veces. Los módulos son iguales.
    Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
    Mira por el hueco vacío: el imán debe quedar en medio de sus dos lados planos. Mueve el motor dentro del juego de sus
    tornillos hasta medir con el calibre lo mismo a izquierda y derecha, con 0,2 mm de diferencia como máximo, y aprieta.
+![Los dos pasadores del puente cruzan los agujeros de la placa del encóder y entran en la cuna](../media/build/encoder_es.jpg)
+
 6. Deja caer la placa del encóder desde atrás en el hueco del brazo, con el chip hacia el imán y la fila de contactos hacia
-   abajo. El hueco tiene la forma de tu placa, redonda con dos lados planos, y la centra por el borde. Sus dos agujeros
-   quedan vacíos.
-7. Pon encima el puente P13 y fíjalo con 2 x M3x8 de cabeza redonda. Para cuando el puente toque el brazo.
-   Pasa el cable por la ranura y átalo con dos bridas: los tirones los aguantan las bridas, no la soldadura.
+   abajo. El hueco tiene la forma de tu placa, redonda con dos lados planos, y la centra por el borde. A través de
+   sus dos agujeros debes ver los del brazo. Deja planas las soldaduras: quedan en la ventana entre la placa y el brazo.
+7. Pon encima el puente P13, **con sus dos pasadores por los dos agujeros de la placa**, y fíjalo con 2 x M3x8 de cabeza redonda.
+   Antes de apretar, el puente queda a 0,2 mm del brazo: esa flexión aprieta la placa. Para cuando lo toque. Si un pasador no
+   entra, lima el pasador, nunca la placa. Pasa los cinco hilos y el cable por debajo de la placa y por la ranura y átalo con dos bridas: los tirones los aguantan las bridas, no la soldadura.
 8. Pega el termistor a la parte fija del motor, lejos de la campana.
 
 **Comprueba:** alrededor de 1,1 mm de aire entre el chip y la tapa (de 0,8 a 1,6 mm vale; una tarjeta de banco
-pasa, tres juntas no). La placa no se mueve al empujarla con un dedo. La campana gira libre. Ningún tornillo toca el
+pasa, tres juntas no). La placa no se mueve al empujarla con un dedo, ni de lado, ni hacia arriba, ni hacia el motor. La campana gira libre. Ningún tornillo toca el
 cobre: más de 1 megaohmio entre cualquier fase y los tornillos. **Imán:** con el epoxi curado, y antes de poner la placa,
 sujeta el motor y gira otro imán delante de la tapa. El imán de la tapa no debe moverse.
 
@@ -326,7 +330,7 @@ Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
 | 7 | 0 V analógicos | dos resistencias de 3,3 kohm, a los pines 12 y 13 |
 | 8 y 9 | reloj y MISO | los dos encóderes |
 | 12 y 13 | temperatura del motor 2 y del motor 1 | el otro hilo de cada termistor |
-| 14 y 16 | selección del encóder 1 y del encóder 2 | CSn de cada placa |
+| 14 y 15 | selección del encóder 1 y del encóder 2 | CSn de cada placa |
 
 - **Nunca conectes 5 V al encóder** con VDD5V y VDD3V unidos: lo destruye.
 - Diodo 1N4007 en el relé: la raya en el terminal 86.

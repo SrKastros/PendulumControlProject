@@ -8,7 +8,9 @@ En español: [es/simular.md](es/simular.md).
 | Built in | The operator screen and quick comparisons |
 | MuJoCo | Training on a computer without GPU |
 | Isaac Lab | Training with thousands of robots on an NVIDIA GPU |
-| Gazebo | A world with other models and sensors, and ROS |
+| Gazebo | A world with other models and sensors |
+
+[ROS 2](ros2.md) works with all of them.
 
 ## One command for everything
 
@@ -27,7 +29,7 @@ those of the real robot.
 ```mermaid
 flowchart LR
     controller["Controller"] -->|JointCommand| supervisor["SafetySupervisor"] --> can["CanDrive"]
-    can -->|CAN messages| odrive["ODrive 3.6<br>real motors"]
+    can -->|CAN messages| odrive["XDrive 3.6<br>real motors"]
     can -->|"the same CAN messages"| model["OdriveModel"]
     model -->|torque at the links| physics["built in, MuJoCo,<br>Gazebo or Isaac Lab"]
 ```
@@ -139,6 +141,7 @@ centre these ranges on them before a policy trained here moves a motor.
 | Learn how each of them works | The [course](../curso/README.md), in Spanish: eight lessons with a demo each |
 | Try an idea in a few lines of Python | `pendulum_lab.bench.Bench().run(law)`: one robot in MuJoCo with the drive and observer of the C++ library |
 | Write a controller in C++ | Derive from `Controller`, or from `FeedbackLaw` if it only corrects errors, and add its name to `src/controllers.cpp`. Every simulator and the operator screen then offer it |
+| Write it as a ROS 2 node, in any language | [ros2.md](ros2.md) |
 | Train with another library | `MujocoEnv` steps thousands of robots with tensors. `gym.make("PendulumTracking-v0")` after `import pendulum_lab.gym_env` is one robot for Gymnasium |
 | Use a C++ controller from Python | `pendulum_lab.link.Controller("mpc")` |
 | Load a network that you trained elsewhere | Write a `Policy` with `policy.save()`. It takes any number of dense layers with `elu`, `tanh` or `relu` |

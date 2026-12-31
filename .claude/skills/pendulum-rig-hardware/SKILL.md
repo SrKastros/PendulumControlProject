@@ -1,6 +1,6 @@
 ---
 name: pendulum-rig-hardware
-description: Wire, configure, calibrate, bring up or debug the real pendulum rig with its ODrive 3.6 clone, two motors, AS5048A encoders, belts and Raspberry Pi.
+description: Wire, configure, calibrate, bring up or debug the real pendulum rig with its XDrive 3.6 (ODrive 3.6 clone), two motors, AS5048A encoders, belts and Raspberry Pi.
 ---
 
 # Pendulum rig hardware
@@ -19,6 +19,11 @@ Ask the person beside the rig for a yes to each new motion. State the torque lim
 - Power is off before anything on the ODrive is plugged or unplugged.
 
 ## Facts that are easy to get wrong
+
+**The board** is a Makerbase XDrive 3.6, see `docs/xdrive.md`. ODrive does not support it. The XDrive-S and XDrive Mini drive one motor and do not fit.
+
+- Never run `odrivetool dfu` or accept its offer to update.
+- Chip selects go to GPIO 4 and 5. GPIO 1, 2 and 6 to 8 have noise filters.
 
 **Firmware 0.5.1**, as Makerbase ships it:
 

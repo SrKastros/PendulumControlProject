@@ -61,6 +61,14 @@ class SetupTest(unittest.TestCase):
         node.fw_version_revision = version[2]
         return node
 
+    def test_any_board_can_be_described(self):
+        node, _ = board()
+        node.axis0.current_state = 8
+        found = dict(line.split(": ", 1) for line in s.describe(node))
+        self.assertEqual(found["fw_version_minor"], "5")
+        self.assertEqual(found["axis0.current_state"], "8")
+        self.assertEqual(found["axis1.motor.error"], "not in this firmware")
+
     def test_moving_axis_is_refused(self):
         node, _ = board()
         node.axis0.current_state = 8
