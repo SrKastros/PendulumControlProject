@@ -38,7 +38,7 @@ E21,ENC2:3.3V,J3:1,3.3 V,0.14 mm2 shielded,red,W4
 E22,ENC2:GND,J3:2,0 V,0.14 mm2 shielded,black,W4
 E23,ENC2:CLK,J3:8,clock,0.14 mm2 shielded,yellow,W4
 E24,ENC2:MISO,J3:9,data out,0.14 mm2 shielded,blue,W4
-E25,ENC2:CS,J3:16,chip select 2,0.14 mm2 shielded,white,W4
+E25,ENC2:CS,J3:15,chip select 2,0.14 mm2 shielded,white,W4
 T21,THERM2:1,J3:6,3.3 V analog,0.14 mm2 shielded,brown,W4
 T22,THERM2:2,J3:12,temperature 2,0.14 mm2 shielded,green,W4
 T23,J3:12,J3:7,3.3 kohm to analog ground,resistor,,

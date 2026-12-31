@@ -7,6 +7,7 @@
 #include <array>
 #include <atomic>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -14,6 +15,7 @@
 #include "pendulum/drive_law.hpp"
 #include "pendulum/hw/interfaces.hpp"
 #include "pendulum/hw/ring_buffer.hpp"
+#include "pendulum/hw/robot_state.hpp"
 #include "pendulum/hw/safety_supervisor.hpp"
 #include "pendulum/reference_generator.hpp"
 #include "pendulum/state_observer.hpp"
@@ -33,34 +35,14 @@ struct MotionCommand {
     double value = 0.0;  ///< Angle from hanging [rad], or speed [rad/s].
 };
 
-/// What happened in one cycle.
-struct CycleReport {
-    Micros time = 0;  ///< Start of the cycle.
-    /// Estimated angles [rad] and speeds [rad/s] of both links, as the controllers see them.
-    std::array<double, 4> state{};
-    std::array<double, 2> reference{};  ///< Where both links should be [rad].
-    std::array<double, 2> requested{};  ///< Torques the controller asked for, at the links [N m].
-    /// Torques at the links [N m]: those the supervisor let through in torque mode, and those of
-    /// the measured motor currents in the other modes.
-    std::array<double, 2> torque{};
-    ControlMode control = ControlMode::Torque;  ///< What the drive regulates.
-    double bus_voltage = 0.0;                   ///< Supply at the drive [V].
-    double compute_time = 0.0;                  ///< Time the controller took [us].
-    Mode mode = Mode::Disarmed;                 ///< Supervisor mode after the cycle.
-    std::uint32_t faults = kNone;               ///< Fault bits.
-    std::size_t controller = 0;                 ///< Index of the selected controller.
-    bool homed = false;                         ///< The link angles are known.
-    bool lowering = false;                      ///< The motors are bringing both links down.
-};
-
 /**
  * @brief Runs the controllers behind the safety supervisor, on any MotorDrive.
  *
  * The simulated and the real rig use this same class. When the motors start they hold the links
  * where they are; motion begins with the first command(). The controllers see the estimate of a
  * StateObserver; the supervisor relies on the encoders alone. cycle() belongs to the control
- * thread, command() to one other thread; every other public function may be called from any thread
- * and only leaves a request for the next cycle.
+ * thread; every other public function may be called from any thread and only leaves a request for
+ * the next cycle.
  */
 class ControlLoop {
   public:
@@ -81,7 +63,7 @@ class ControlLoop {
                 Micros operator_timeout = 1'500'000);
 
     /// Runs one cycle. Call it once per control period with a time that never goes back.
-    CycleReport cycle(Micros now);
+    RobotState cycle(Micros now);
 
     /**
      * @brief Moves a link. Ignored unless the motors run.
@@ -108,7 +90,7 @@ class ControlLoop {
      */
     bool selectController(const std::string& name);
 
-    /// Names of the controllers, in the order of CycleReport::controller.
+    /// Names of the controllers, in the order of RobotState::controller.
     std::vector<std::string> names() const;
 
   private:
@@ -132,6 +114,7 @@ class ControlLoop {
     std::size_t active_ = 0;
     Vector<2> torque_ = Vector<2>::Zero();  ///< Torque sent in the last cycle [N m].
     RingBuffer<MotionCommand, 16> commands_;
+    std::mutex senders_;  ///< Held only by callers of command(), never by the control thread.
     std::atomic<std::size_t> wanted_{0};
     std::atomic<bool> arm_{false};
     std::atomic<bool> reset_{false};

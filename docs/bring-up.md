@@ -10,7 +10,7 @@ stands beside the robot with a hand near the stop button, and gives a yes before
 
 The motor cables stay off the ODrive. The thermistors are connected.
 
-1. Read the label. The program expects a 3.6 with two motor outputs.
+1. Check that the board is an XDrive 3.6 with two motor outputs, as [xdrive.md](xdrive.md) shows.
 2. Measure the supply voltage and the brake resistor, cable included, with a multimeter.
 3. Install the ODrive Python package that matches the firmware:
 
@@ -165,7 +165,7 @@ the drive, whose gains so far come from simulation. Do this only after stage 5, 
 
 | Symptom | Likely cause |
 | --- | --- |
-| "The motor drive is silent" | CAN not started, wrong crystal frequency, a missing 120 ohm, or CAN high and low swapped |
+| "The motor drive is silent" | CAN not started, wrong crystal frequency, a missing 120 ohm, or CAN high and low swapped. Firmware 0.5.1 may also have started at its old speed: try `bitrate 250000`, only to look |
 | "Both links hang straight" is refused | Zero or direction wrong, a link more than 6° off, or a belt has slipped |
 | Encoder fault now and then | Firmware 0.5.1 stops at 0.5 % bad readings. Move the cable away from the phases |
 | Calibration of one motor fails | Encoder gap or magnet, or the chip selects are swapped |

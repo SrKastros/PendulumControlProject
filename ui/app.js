@@ -13,6 +13,7 @@ const CONTROLLERS = {
   neural: "Neural network (imitation)",
   cascade: "Loops inside the ODrive",
   rl: "Neural network (reinforced)",
+  external: "Another program (ROS 2)",
 };
 
 const FAULTS = {
@@ -28,7 +29,7 @@ const FAULTS = {
     "its belt before you start again.",
   BusVoltage: "The supply voltage is out of range. Check the supply and the stop button.",
   LoopOverrun: "The control loop was late. Close other programs on this computer.",
-  BadCommand: "The controller returned an invalid command.",
+  BadCommand: "The controller returned an invalid command, or the other program sent none in time.",
   ArmTimeout: "The motor drive did not start in time.",
   OperatorStop: "You stopped the motors.",
   OperatorLost: "This screen was closed or hidden, so the motors stopped.",

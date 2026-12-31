@@ -16,12 +16,12 @@ BOXES = [
     (840, 230, 110, 90, ("Relay coil", "Bobina del relé"), [("86, 85", "86, 85"), ("with 1N4007", "con 1N4007")]),
     (300, 390, 130, 90, ("5 V converter", "Convertidor 5 V"), [("24 V to 5 V, 3 A", "24 V a 5 V, 3 A")]),
     (500, 390, 190, 150, ("Raspberry Pi", "Raspberry Pi"), [("4: 5 V   6: 0 V", "4: 5 V   6: 0 V"), ("37: stop   39: 0 V", "37: paro   39: 0 V"), ("CAN board on top", "placa CAN encima"), ("120 ohm on", "120 ohmios activos")]),
-    (1010, 60, 190, 420, ("ODrive 3.6", "ODrive 3.6"), []),
+    (1010, 60, 190, 420, ("XDrive 3.6", "XDrive 3.6"), []),
     (1010, 560, 190, 90, ("Brake resistor", "Resistencia de freno"), [("2 ohm 50 W", "2 ohmios 50 W")]),
     (1270, 60, 170, 80, ("Motor 1: link 1", "Motor 1: eslabón 1"), [("5010 360 KV", "5010 360 KV")]),
     (1270, 155, 170, 100, ("Encoder 1, NTC 1", "Encóder 1, NTC 1"), [("select: J3-14", "selección: J3-14"), ("temperature: J3-13", "temperatura: J3-13")]),
     (1270, 300, 170, 80, ("Motor 2: link 2", "Motor 2: eslabón 2"), [("5010 360 KV", "5010 360 KV")]),
-    (1270, 395, 170, 100, ("Encoder 2, NTC 2", "Encóder 2, NTC 2"), [("select: J3-16", "selección: J3-16"), ("temperature: J3-12", "temperatura: J3-12")]),
+    (1270, 395, 170, 100, ("Encoder 2, NTC 2", "Encóder 2, NTC 2"), [("select: J3-15", "selección: J3-15"), ("temperature: J3-12", "temperatura: J3-12")]),
 ]
 PORTS = [(1020, 118, "DC +", "start"), (1020, 178, "DC −", "start"), (1020, 445, "J3: CAN 3, 4", "start"), (1190, 104, "M0", "end"), (1190, 209, "J3", "end"),
          (1190, 344, "M1", "end"), (1190, 449, "J3", "end"), (1105, 468, "AUX", "middle")]

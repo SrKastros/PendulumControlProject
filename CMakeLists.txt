@@ -5,6 +5,7 @@ project(PendulumControl VERSION 4.0.0 LANGUAGES CXX
 option(PENDULUM_BUILD_TESTS "Build the tests" ${PROJECT_IS_TOP_LEVEL})
 option(PENDULUM_BUILD_RIG "Build pendulum_rig, the operator program (needs cpp-httplib)" ON)
 option(PENDULUM_BUILD_GAZEBO "Build the Gazebo plug-in (needs Gazebo Harmonic or later)" OFF)
+option(PENDULUM_BUILD_ROS "Add the ROS 2 interface to pendulum_rig; set by ros2/pendulum_ros" OFF)
 option(PENDULUM_BUILD_DOCS "Add the 'docs' target (needs Doxygen)" OFF)
 set(PENDULUM_MUJOCO_DIR "" CACHE PATH "MuJoCo folder, such as the one of its Python package")
 option(PENDULUM_WARNINGS_AS_ERRORS "Fail the build on a compiler warning" OFF)
@@ -45,7 +46,8 @@ target_link_libraries(pendulum PUBLIC Eigen3::Eigen
 add_library(
   pendulum_hw
   src/hw/safety_supervisor.cpp src/hw/control_loop.cpp src/hw/can_simple.cpp
-  src/hw/can_drive.cpp src/hw/linux_drivers.cpp src/hw/drive_config.cpp)
+  src/hw/can_drive.cpp src/hw/linux_drivers.cpp src/hw/drive_config.cpp
+  src/hw/external_controller.cpp)
 target_link_libraries(pendulum_hw PUBLIC pendulum
                       PRIVATE nlohmann_json::nlohmann_json pendulum_options)
 
@@ -99,12 +101,20 @@ if(PENDULUM_BUILD_RIG)
   find_package(PkgConfig REQUIRED)
   pkg_check_modules(HTTPLIB REQUIRED IMPORTED_TARGET cpp-httplib)
   add_executable(pendulum_rig apps/pendulum_rig.cpp apps/rig/backend.cpp apps/rig/server.cpp
-                              apps/rig/telemetry.cpp)
+                              apps/rig/telemetry.cpp apps/rig/ros_bridge.cpp)
   target_include_directories(pendulum_rig PRIVATE apps)
   target_link_libraries(
     pendulum_rig PRIVATE pendulum_sim_rig nlohmann_json::nlohmann_json PkgConfig::HTTPLIB
                          Threads::Threads pendulum_options pendulum_paths
                          $<TARGET_NAME_IF_EXISTS:pendulum_mujoco_plant>)
+  if(PENDULUM_BUILD_ROS)
+    find_package(rclcpp REQUIRED)
+    find_package(std_srvs REQUIRED)
+    find_package(pendulum_msgs REQUIRED)
+    target_compile_definitions(pendulum_rig PRIVATE PENDULUM_ROS)
+    target_link_libraries(pendulum_rig PRIVATE rclcpp::rclcpp ${std_srvs_TARGETS}
+                                               ${pendulum_msgs_TARGETS})
+  endif()
 endif()
 
 if(PENDULUM_MUJOCO_DIR)
