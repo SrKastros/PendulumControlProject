@@ -77,8 +77,11 @@ El resultado es `logs/.../policy.json`. Con `--install` pasa a ser `config/polic
 
 ## Probar tu propio algoritmo
 
+Para entender los que ya hay, empieza por el [curso](../../curso/README.md): ocho clases con una demo cada una.
+
 - **En C++:** crea una clase que derive de `Controller` y añade su nombre en `src/controllers.cpp`. Aparecerá en todos los
   simuladores y en la pantalla.
-- **En Python:** usa `MujocoEnv`, que simula miles de robots a la vez, o `gym.make("PendulumTracking-v0")` después de
+- **En pocas líneas de Python:** `pendulum_lab.bench.Bench().run(ley)` mueve un robot en MuJoCo con el driver y el observador de C++.
+- **Para entrenar en Python:** usa `MujocoEnv`, que simula miles de robots a la vez, o `gym.make("PendulumTracking-v0")` después de
   `import pendulum_lab.gym_env`.
 - **Una red ya entrenada:** guárdala con `Policy.save()` y cárgala con el controlador `rl`.

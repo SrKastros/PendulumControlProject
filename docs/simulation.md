@@ -116,7 +116,7 @@ end. An episode lasts 10 s, or ends when a link is 34° off or faster than 16 ra
 | --- | --- | --- |
 | Observation | 16 numbers, from the same state observer as in the C++ program: errors of angle and speed, sine and cosine of both angles, speed and acceleration of the goal, integral of the error, last action | `task.py`, `policy_controller.cpp` |
 | Action | Two numbers from -1 to 1. They become torque, speed or angle of a `JointCommand`, as `--mode` says | same |
-| Reward | Less angle and speed error, a bonus below 1°, a cost for changing the action | `Rewards` in `task.py` |
+| Reward | Less angle and speed error, a bonus below 1°, a cost for changing the action that grows during the training | `Rewards` in `task.py` |
 | Critic | Sees also the true state and everything random, only during training | `task.py` |
 | Algorithm | PPO of [RSL-RL](https://github.com/leggedrobotics/rsl_rl), network of 64 and 64 neurons | `train.py` |
 
@@ -138,6 +138,8 @@ centre these ranges on them before a policy trained here moves a motor.
 
 | You want to | Do this |
 | --- | --- |
+| Learn how each of them works | The [course](../curso/README.md), in Spanish: eight lessons with a demo each |
+| Try an idea in a few lines of Python | `pendulum_lab.bench.Bench().run(law)`: one robot in MuJoCo with the drive and observer of the C++ library |
 | Write a controller in C++ | Derive from `Controller`, or from `FeedbackLaw` if it only corrects errors, and add its name to `src/controllers.cpp`. Every simulator and the operator screen then offer it |
 | Write it as a ROS 2 node, in any language | [ros2.md](ros2.md) |
 | Train with another library | `MujocoEnv` steps thousands of robots with tensors. `gym.make("PendulumTracking-v0")` after `import pendulum_lab.gym_env` is one robot for Gymnasium |
@@ -159,17 +161,19 @@ safety layer and noisy encoders:
 | `mpc` | 0.34° | 0.25° | 0.26° |
 | `neural` | 0.35° | 0.28° | 0.27° |
 | `cascade` | 0.30° | 0.30° | 0.30° |
-| `rl` | 0.59° | 0.59° | 0.62° |
+| `rl` | 0.51° | 0.51° | 0.51° |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/controllers-dark.svg">
   <img width="100%" alt="Angles of both links and torques over time for every controller, simulated in MuJoCo" src="media/controllers-light.svg">
 </picture>
 
-`config/policy_rl.json` learned in MuJoCo in about 20 minutes on four processor cores. On random robots half of its errors stay below 0.2°
-and 99 % below 1.2°, also in Isaac Lab, which it had never seen. A short training in Isaac Lab gave a policy of similar quality.
+`config/policy_rl.json` learned in MuJoCo in about 11 minutes on four processor cores. On random robots half of its errors stay below 0.2°
+and 99 % below 0.9°.
 
-**What the policy does worse:** its torque changes about ten times as much from one period to the next as that of the MPC on
-link 2, which would make a real motor hum and warm up. Raise `Rewards.change` in `task.py` if you hear it.
+**Its torque is as quiet as that of the MPC:** from one period to the next it changes by 6.5 and 2.3 mN·m, against 13.2 and 2.2. The
+policy before it changed by 22.7 and 21.9. Two things made the difference: the cost `Rewards.quiet` grows during the training, and the
+random part of the actions keeps a minimum, or the policy stops learning. The price is a larger error on a heavier robot. Raise
+`Rewards.quiet` if a motor hums, and lower it if the links lag.
 
 Not tried: a GPU, PhysX, and Isaac Sim. Gazebo was run without its window.

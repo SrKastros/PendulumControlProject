@@ -138,7 +138,7 @@ jobs:
           pip install -e 'python[mujoco,test]'
       - name: Check style
         working-directory: python
-        run: ruff format --check . && ruff check .
+        run: ruff format --check . ../curso && ruff check . ../curso
       - name: Build
         run: >
           cmake -S . -B build -G Ninja -DPENDULUM_BUILD_TESTS=OFF &&

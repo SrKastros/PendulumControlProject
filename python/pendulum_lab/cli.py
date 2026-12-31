@@ -26,7 +26,7 @@ def main(arguments: list[str] | None = None) -> None:
 
     train = add("train", "Train a policy with PPO.")
     train.add_argument("--robots", type=int, default=2048, help="robots simulated at once")
-    train.add_argument("--iterations", type=int, default=400, help="updates of the network")
+    train.add_argument("--iterations", type=int, default=500, help="updates of the network")
     train.add_argument("--mode", choices=MODES, default="torque", help="mode of the commands")
     train.add_argument("--seed", type=int, default=1, help="seed of all random numbers")
     train.add_argument("--output", type=Path, help="folder of the run")

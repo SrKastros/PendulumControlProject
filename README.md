@@ -50,6 +50,7 @@ pendulum-lab train --install              # --sim isaac on an NVIDIA GPU
 
 | | |
 | --- | --- |
+| **Learn control with it:** PID, LQR, MPC, imitation, reinforcement | [curso](curso/README.md), in Spanish |
 | Simulate, train, add your algorithm | [simulation](docs/simulation.md) · [español](docs/es/simular.md) |
 | Use ROS 2 | [ros2](docs/ros2.md) |
 | Print and build | [build](docs/build.md) · [español](docs/es/construir.md) · [parts to buy](hardware/parts.csv) · [wiring](docs/wiring.md) |
