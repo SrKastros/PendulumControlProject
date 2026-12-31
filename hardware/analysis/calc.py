@@ -182,6 +182,22 @@ turn = moment * .010
 R(s, "Torque that could turn the magnet in its cap", turn * 1e3, "mN m", "remanence 1.2 T in a stray field of 10 mT from the motor: assumption")
 R(s, "Torque that holds it by friction alone, without glue", hold * 1e3, "mN m", "half of the force, friction 0.2 on both faces", "above 10 times that", hold > 10 * turn)
 
+s = "Encoder boards"
+e, k = p.AS5048, p.ENC_PIN
+FEET, SPAN = 5.6, 24.8                              # middle of a foot, distance of the two screws of the clip
+arm, inertia = SPAN / 2 - FEET, 10.4 * k["plate"] ** 3 / 12
+soft = arm**2 * (3 * SPAN - 4 * arm) / (6 * 1600 * inertia)      # mm per N on each foot, bridge on two supports
+press = k["squeeze"] / soft
+R(s, "Clip presses the board into its pocket, each foot", press, "N", f"bridge bent by {k['squeeze']} mm, PETG with 1600 MPa", "a board weighs 0.03 N", press > 1)
+R(s, "Stress in the clip, always there", press * arm / (10.4 * k["plate"] ** 2 / 6), "MPa", "the bend is given, so it falls as the plastic creeps", "below 15 MPa once, then it relaxes", press * arm / (10.4 * k["plate"] ** 2 / 6) < 15)
+spread = math.sqrt(.16**2 + .1**2 + .1**2) / 3      # one sigma: board thickness +-10 %, depth of the pocket and length of the foot +-0.1 mm
+loose = .5 * math.erfc(k["squeeze"] / spread / math.sqrt(2)) * 100
+R(s, "Clips that would leave play towards the magnet", loose, "%", "board +-0.16 mm, two prints +-0.1 mm, assumed as 3 sigma", "below 1 %", loose < 1)
+R(s, "Play of the board sideways in its pocket", .1, "mm", "drawn, each way; the print adds or takes about 0.1", "chip to magnet within 0.25 mm")
+R(s, "Turn of the board that this allows", math.degrees(2 * .1 / 9.6), "deg", "flat sides 9.6 mm long; a fixed turn is part of the zero that is set")
+R(s, "Play of a pin in a hole of the board", (e["hole_d"] - k["d"]) / 2, "mm", "a second stop: the pins pass through both holes into the cradle", "more than the pocket", e["hole_d"] - k["d"] > .2)
+R(s, "Room for the wires below the board", (11 - e["down"]) * 9, "mm2", "9 mm wide, from the bottom of the board to the cradle; five wires of 1.1 mm need 6 mm2", "above 12 mm2", (11 - e["down"]) * 9 > 12)
+
 s = "Standing"
 base = M["base"]
 Mb = base["mass_kg"] + m1 + m2 + q["mass_kg"] + .113

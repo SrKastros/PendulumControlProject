@@ -44,7 +44,8 @@ Print `P00_test_piece.stl` in the PETG and with the settings of the real parts.
 - The hexagon on the tip of the stub goes into the six-sided hole with a firm push and does not turn in it.
 - Melt in one M3 and one M4 insert. Hang 25 kg on neither, but pull hard by a screw: they must hold.
 - Your encoder board drops into the round pocket with two flat sides and does not move sideways by more than 0.2 mm. If it
-  does not fit, measure it and change `AS5048`: this is the part whose size comes from a photo.
+  does not fit, measure it and change `AS5048`: this is the part whose size comes from a photo. A 2.2 mm drill bit must pass through
+  each hole of the board into the hole behind it: the pins of the clip P13 go there.
 
 If a fit is wrong, change `FIT` (seats and hexagon), `JOURNAL` (shafts), `INSERT3` or `INSERT4` in `params.py` and print the piece again.
 
@@ -116,14 +117,19 @@ Do this twice. The modules are equal.
 5. Slide the motor sideways into the cradle, between plate and encoder arm, its wires in the notch. Fix it with 4 x M3x12 and **two washers each**. Turn the motor by hand. **If it scrapes or gets harder to turn, take the screws out at once.** Look
    through the empty pocket: the magnet must sit in the middle between its two flat sides. Move the motor within the play
    of its screws until the caliper shows the same distance left and right, within 0.2 mm, and tighten again.
+![Both pins of the clip pass through the holes of the encoder board into the cradle](media/build/encoder_en.jpg)
+
 6. Drop the encoder board from behind into the pocket of the arm, chip towards the magnet and its row of pads down. The
-   pocket has the shape of the board, round with two flat sides, and holds it by its edge. Its two holes stay empty.
-7. Lay the clip P13 over it and fix it with 2 x M3x8 button. Stop when the clip touches the arm. Lead the cable
-   through the groove and tie it with two cable ties: the ties take every pull, not the solder.
+   pocket has the shape of the board, round with two flat sides, and centres it by its edge. You must
+   see through both of its holes into the arm. Keep the solder of the wires flat: they lie in the window between board and arm.
+7. Lay the clip P13 over it, **its two pins through the two holes of the board**, and fix it with 2 x M3x8 button. Before you tighten,
+   the clip stands 0.2 mm off the arm: that bend presses the board. Stop when it touches. If a pin does not go in, file
+   the pin, never the board. Lead the five wires and the cable below the board and through
+   the groove, and tie the cable with two cable ties: the ties take every pull, not the solder.
 8. Glue the thermistor to the fixed part of the motor, away from the bell.
 
 **Check:** about 1.1 mm of air between chip and cap (0.8 to 1.6 mm is good; a strip of three bank cards is too
-thick, one fits). The board does not move when you push it with a finger. The bell turns freely. No screw end touches
+thick, one fits). The board does not move when you push it with a finger, sideways, up or towards the motor. The bell turns freely. No screw end touches
 copper: more than 1 megaohm between any phase and the screws. **Magnet:** when the epoxy has cured, and before the board goes
 in, hold the motor still and turn another magnet in front of the cap. The magnet in the cap must not move.
 

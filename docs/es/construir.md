@@ -46,7 +46,8 @@ Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
 - El hexágono de la punta entra en el agujero de seis lados con un empujón firme y no gira dentro.
 - Mete un inserto M3 y uno M4 con el soldador y tira fuerte de un tornillo: deben aguantar.
 - La placa del encóder entra en el hueco redondo con dos lados planos y no se mueve de lado más de 0,2 mm. Si no entra,
-  mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto.
+  mídela y cambia `AS5048`: es la pieza cuyo tamaño sale de una foto. Una broca de 2,2 mm debe pasar por cada agujero de la
+  placa hasta el agujero de detrás: ahí van los pasadores del puente P13.
 
 Si un ajuste no va bien, cambia `FIT` (asientos y hexágono), `JOURNAL` (ejes), `INSERT3` o `INSERT4` en `params.py` y repite la pieza.
 
@@ -118,15 +119,18 @@ Hazlo dos veces. Los módulos son iguales.
    Fíjalo con 4 x M3x12 y **dos arandelas en cada uno**. Gira el motor a mano. **Si roza o se endurece, saca los tornillos de inmediato.**
    Mira por el hueco vacío: el imán debe quedar en medio de sus dos lados planos. Mueve el motor dentro del juego de sus
    tornillos hasta medir con el calibre lo mismo a izquierda y derecha, con 0,2 mm de diferencia como máximo, y aprieta.
+![Los dos pasadores del puente cruzan los agujeros de la placa del encóder y entran en la cuna](../media/build/encoder_es.jpg)
+
 6. Deja caer la placa del encóder desde atrás en el hueco del brazo, con el chip hacia el imán y la fila de contactos hacia
-   abajo. El hueco tiene la forma de tu placa, redonda con dos lados planos, y la centra por el borde. Sus dos agujeros
-   quedan vacíos.
-7. Pon encima el puente P13 y fíjalo con 2 x M3x8 de cabeza redonda. Para cuando el puente toque el brazo.
-   Pasa el cable por la ranura y átalo con dos bridas: los tirones los aguantan las bridas, no la soldadura.
+   abajo. El hueco tiene la forma de tu placa, redonda con dos lados planos, y la centra por el borde. A través de
+   sus dos agujeros debes ver los del brazo. Deja planas las soldaduras: quedan en la ventana entre la placa y el brazo.
+7. Pon encima el puente P13, **con sus dos pasadores por los dos agujeros de la placa**, y fíjalo con 2 x M3x8 de cabeza redonda.
+   Antes de apretar, el puente queda a 0,2 mm del brazo: esa flexión aprieta la placa. Para cuando lo toque. Si un pasador no
+   entra, lima el pasador, nunca la placa. Pasa los cinco hilos y el cable por debajo de la placa y por la ranura y átalo con dos bridas: los tirones los aguantan las bridas, no la soldadura.
 8. Pega el termistor a la parte fija del motor, lejos de la campana.
 
 **Comprueba:** alrededor de 1,1 mm de aire entre el chip y la tapa (de 0,8 a 1,6 mm vale; una tarjeta de banco
-pasa, tres juntas no). La placa no se mueve al empujarla con un dedo. La campana gira libre. Ningún tornillo toca el
+pasa, tres juntas no). La placa no se mueve al empujarla con un dedo, ni de lado, ni hacia arriba, ni hacia el motor. La campana gira libre. Ningún tornillo toca el
 cobre: más de 1 megaohmio entre cualquier fase y los tornillos. **Imán:** con el epoxi curado, y antes de poner la placa,
 sujeta el motor y gira otro imán delante de la tapa. El imán de la tapa no debe moverse.
 
