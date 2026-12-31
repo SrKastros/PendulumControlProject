@@ -678,7 +678,7 @@
   {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 4.4890808689747725,
+   "value": 4.526994909095511,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -687,7 +687,7 @@
   {
    "section": "Standing",
    "quantity": "The same with the infill of the print list",
-   "value": 4.1552808689747724,
+   "value": 4.192294909095511,
    "unit": "kg",
    "basis": "estimate; used for the rest of this table",
    "limit": "",
@@ -696,7 +696,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it forwards",
-   "value": 9.263835849086508,
+   "value": 9.362940002554595,
    "unit": "N",
    "basis": "120 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -705,7 +705,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it backwards",
-   "value": 11.39923550896947,
+   "value": 11.484192018638574,
    "unit": "N",
    "basis": "148 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -714,7 +714,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it sideways",
-   "value": 17.935557065378685,
+   "value": 18.106546715108784,
    "unit": "N",
    "basis": "233 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -732,7 +732,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force and both motors, sideways",
-   "value": 3.4525336347619966,
+   "value": 3.490315589054026,
    "unit": "",
    "basis": "full force sideways and upwards at once, and both joints at 5 A",
    "limit": "above 2",
@@ -741,7 +741,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force upwards, tipping forwards",
-   "value": 6.277819090173646,
+   "value": 6.335341462592711,
    "unit": "",
    "basis": "the arm runs 17 to 40 mm in front of the shoulder",
    "limit": "above 2",
@@ -750,7 +750,7 @@
   {
    "section": "Standing",
    "quantity": "Friction coefficient that the feet need at that speed",
-   "value": 0.15815779830874632,
+   "value": 0.1565428188879241,
    "unit": "",
    "basis": "sideways and upwards at once",
    "limit": "below 0.5, rubber on a dry table (estimate)",

@@ -33,15 +33,18 @@ python3 hardware/odrive/setup_odrive.py --identify
 
 ## Measure before you print the floor
 
-The 3D model uses the maker's drawing of the ODrive 3.5. Shops give only 140 x 50 mm for the copy, so check yours:
+The model uses the size drawing and the photos in
+[Makerbase's shop](https://makerbase3d.com/product/makerbase-xdrive3-6-56v-high-precision-brushless-servo-motor-controllerbased-on-odrive3-6-upgrade/).
+Nobody has measured the board of this robot yet, so check yours:
 
 | Measure | The model uses | If it differs |
 | --- | --- | --- |
-| Board, length x width | 140.5 x 51.5 mm | `ODRIVE0` and `odrive()` |
-| Four holes, centre to centre | 135.5 x 43.5 mm | `ODRIVE_HOLES` in `hardware/cad/parts.py` |
-| First hole to the board's edges | 2.5 and 4.0 mm | the same |
-| Capacitors and heat sink, height from the board | capacitors on top, no heat sink, 16 mm free between floor and board | Raise `ODRIVE0` |
-| Order of M0, M1, AUX, DC and J3 along the edges | as in the [wiring pictures](wiring.md) | Cut the cables to suit |
+| Board, length x width | 140.5 x 49.9 mm, from the drawing | `XDRIVE` in `hardware/cad/boards.py` |
+| Four corner holes, centre to centre | 135.4 x 43.5 mm, 3.5 mm wide, from the drawing | `XDRIVE_HOLES` |
+| First hole to the board's edges | 2.6 and 3.7 mm, from the drawing | the same |
+| Capacitors under the board | 10.8 mm, an estimate; 26 mm are free | Raise `ODRIVE0` in `parts.py` |
+| Green terminals: height, and how far they stand out | 22 and 6.2 mm, estimates | `XDRIVE_TERMINAL`, `XDRIVE_OUT` |
+| Order along the edges | M1, AUX, M0 on one long side, M1 next to DC; DC alone on the short side; J3 and J4 on the other long side | [wiring.md](wiring.md) and the cables |
 
 Printing only the four posts of `P11_base_floor` in the slicer is a quick fit test.
 

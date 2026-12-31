@@ -28,7 +28,7 @@ depend on them:
 | Magnet | Diameter, thickness | 6.0 x 2.5 mm | `MAG` |
 | Bearings | Two each of 6707, 6705 and 6702. Spin each by hand | 35 x 44 x 5, 25 x 32 x 4 and 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Take ZZ: rubber seals (2RS) brake more |
 | M5 lock nut | Width across the sides, height | 8.0 and 5.0 mm | `NUT5` |
-| ODrive (XDrive 3.6) | That it is [the one for two motors](xdrive.md). Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
+| ODrive (XDrive 3.6) | That it is [the one for two motors](xdrive.md). Outline, four holes, side of the terminals | 140.5 x 49.9 mm; 135.4 x 43.5 mm apart | `XDRIVE_HOLES` in `boards.py` |
 | Supply | Size; where the mains socket sits on its end; plus is in the middle of the plug | 167 x 67 x 35 mm, socket in the middle | `PSU`; the opening is 46 x 28 mm in `p10_base` |
 | Raspberry Pi | It is a model 3: LAN in the corner, two USB blocks beside it | Model 3 B. A 3 B+ is the same | A model 4 has LAN and USB in other places: change `PI_LAN` and `PI_USB` in `hardware/cad/boards.py` |
 
@@ -271,15 +271,19 @@ belts hold it, and that is normal.
 
 **The mains plug stays out of the socket until step 14.**
 
-1. Fix the ODrive (4 x M3x8), the Raspberry Pi (4 x M2.5x8), the relay (M4x10 with washer) and the brake
-   resistor on its spacers (2 x M3x6). The LAN and USB sockets of the Pi look to the rear.
-2. Tie the thermal cut-out flat on the resistor with steel wire or clamp it under its spring. Glue would
+1. Fix the relay (M4x10 with washer), the brake resistor on its spacers (2 x M3x6) and the Raspberry Pi (4 x M2.5x8). Its LAN and USB
+   sockets look to the rear. Tie W13 to its bridge in the middle of the floor. **Do this before the ODrive goes in:** it covers the
+   screw of the relay and the bridge.
+2. Screw W1, W2 and W9 into the terminals M0, M1 and AUX of the ODrive while you can reach them. Pull at each wire. Stick the supplied
+   heat sinks on. They must touch no contact. Fix the ODrive (4 x M3x8) on its tall posts: **green terminals up and towards the
+   supply, capacitors down, the short side with DC + and DC − to the rear.**
+3. Tie the thermal cut-out flat on the resistor with steel wire or clamp it under its spring. Glue would
    let go when it is hot.
-3. Lay the fuse holder in its bed and tie it down. Put the current limiter on the head of its post, legs to the left and right of it, and
+4. Lay the fuse holder in its bed and tie it down. Put the current limiter on the head of its post, legs to the left and right of it, and
    tie the legs to the post. Its disc gets hot: it stands free, 17 mm above the plastic. Tie the red wire to the bridges of the floor.
-4. Put the converter in its frame. Lay the supply on its rails, mains socket to the rear. Close both
+5. Put the converter in its frame. Lay the supply on its rails, mains socket to the rear. Close both
    straps over it, with the coiled lead and the DC socket on top.
-5. Fit the stacking header on the Pi and solder the wires of W11 and W12 to its free pins 4, 6, 37 and 39.
+6. Fit the stacking header on the Pi and solder the wires of W11 and W12 to its free pins 4, 6, 37 and 39.
    Sleeve each. Then put the CAN board on.
 
 ## 13. Wire it
@@ -289,8 +293,8 @@ belts hold it, and that is normal.
 ![Boards on the floor](media/build/s13_boards_en.jpg)
 
 Follow the table and the order in [wiring.md](wiring.md). Lay the tower with its base on its back on a
-towel, and the floor beside it like an open book. Motors and encoders are plugged in last, before the
-floor is closed.
+towel, and the floor beside it like an open book. Motors are plugged in at their bullet plugs, and
+encoders at their boards, last.
 
 **Check before any power, with a multimeter:**
 
@@ -307,7 +311,7 @@ Close the floor with 4 x M4x12 countersunk. No cable may be pinched. Then lower 
 above, between tower and stop button, and fix it with 4 x M3x10 countersunk. It only covers: no shaft leans on it, so you can
 take it off at any time to look at the belts.
 
-## 14. First power, motors still unplugged at the ODrive
+## 14. First power, motors still unplugged
 
 1. Everybody away from the arm. Press the stop button, plug in the mains lead: the Pi starts, the ODrive
    stays off.
@@ -330,8 +334,8 @@ If something smells, smokes or gets hot, pull the plug first and think afterward
    no foot may lift or slide. Hold the robot with the other hand.
 7. Turn both links a full circle by hand. They must not come near anything on the table.
 
-**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 9.3 N (0.9 kg) to the front,
-11.4 N to the back and 17.9 N to the side. Its own fastest motion stays about 3 times below that. It withstands its own motion
+**What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 9.4 N (0.95 kg) to the front,
+11.5 N to the back and 18.1 N to the side. Its own fastest motion stays about 3 times below that. It withstands its own motion
 and a light bump, not a person who leans on it or pulls it. Where someone could catch on it, fix the rails to the table.
 To carry it, lift it by the rails, or take off the eight screws of the feet.
 

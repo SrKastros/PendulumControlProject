@@ -93,8 +93,8 @@ KEY_ORDER = {
     "foot to rail": RAILS | {f"P{k}.{m}" for k in (14, 15) for m in (1, 2)},
     "floor to rail": {"P11", "H01", "H02"} | RAILS,
     "crosspiece to rail": {"P11", "P23", "H01", "H02"} | RAILS, "floor to crosspiece": {"P11", "P23", "H01", "H02"} | RAILS,
-    "ODrive to floor": FLOOR, "Raspberry Pi to floor": FLOOR - {"E04", "E13"}, "relay to floor": FLOOR,
-    "brake resistor to spacer": FLOOR,
+    "ODrive to floor": FLOOR, "Raspberry Pi to floor": FLOOR - {"E04", "E13"}, "relay to floor": FLOOR - {"E02"},
+    "brake resistor to spacer": FLOOR - {"E02"},                       # both go in before the drive, which hangs over them
     "floor to housing": CLOSED,
     "rear cover to tower": CLOSED | {"P02"},
 }

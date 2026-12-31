@@ -45,10 +45,10 @@ speed, expect link 2 to break: it would push with about 190 N, ten times the han
 | P09 Link 2 | belt tension and 5 A, link blocked at the tip | 0.5 | 6 | 0.1 | 3 | 0.06 | very low stress |
 | P10 Base housing | hand, 20 N forward at the tip, arm up | 8.5 | 15 | 3.2 | 7.5 | 1.34 | -1 % / +8 % |
 | P10 Base housing | stop button pressed with 60 N | 4.9 | 15 | 2.0 | 7.5 | 0.64 | +12 % / +4 % |
-| P11 Base floor | hand, 20 N forward at the tip, arm up | 9.8 | 15 | 3.9 | 7.5 | 1.69 | -3 % / +97 % |
-| P11 Base floor | hand, 20 N backward at the tip, arm up | 7.9 | 15 | 4.9 | 7.5 | 1.51 | +2 % / +3 % |
-| P11 Base floor | hand, 20 N to the right at the tip, arm up | 8.0 | 15 | 4.5 | 7.5 | 1.11 | +7 % / +22 % |
-| P11 Base floor | hand, 20 N to the left at the tip, arm up | 9.0 | 15 | 3.6 | 7.5 | 1.60 | -1 % / +82 % |
+| P11 Base floor | hand, 20 N forward at the tip, arm up | 10.0 | 15 | 4.3 | 7.5 | 1.68 | +4 % / +123 % |
+| P11 Base floor | hand, 20 N backward at the tip, arm up | 8.3 | 15 | 5.9 | 7.5 | 1.52 | +9 % / +27 % |
+| P11 Base floor | hand, 20 N to the right at the tip, arm up | 8.1 | 15 | 4.6 | 7.5 | 1.13 | +1 % / +41 % |
+| P11 Base floor | hand, 20 N to the left at the tip, arm up | 9.2 | 15 | 3.9 | 7.5 | 1.59 | +2 % / +94 % |
 | P11 Base floor | standing | 4.9 | 6 | 1.1 | 3 | 0.28 | -4 % / -10 % |
 | P11 Base floor | tipping forwards, all weight on the front feet | 8.0 | 15 | 1.8 | 7.5 | 0.23 | -4 % / +26 % |
 | P11 Base floor | tipping backwards, all weight on the rear feet | 11.8 | 15 | 2.7 | 7.5 | 0.72 | +1 % / -13 % |

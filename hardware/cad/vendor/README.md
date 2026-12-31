@@ -5,7 +5,6 @@ and holes are unchanged.
 
 | File | Origin | Licence |
 | --- | --- | --- |
-| `odrive_v3.5.step.gz` | [madcowswe/ODriveHardware](https://github.com/madcowswe/odrivehardware), `v3/v3.5docs/PCB_v3.5.step`, commit 079f30a | MIT, see `odrive_v3.5_LICENSE.txt` |
 | `stop_button_lay37.step.gz` | [FreeCAD parts library](https://github.com/FreeCAD/FreeCAD-library), `Electrical Parts/Electrical Switches/EmergencyButton-Disk_LAY37.step`, commit 398e284 | CC BY 3.0 |
 | `raspberry_pi_sockets.step.gz` | the same library, `Computing/SingleBoardComputers/Raspberry/Raspberry Pi 4B`: only its LAN, USB, audio, camera, display and card sockets, moved to the places of a Pi 3 | CC BY 3.0 |
 | `crystal_hc49.step.gz` | [KiCad packages3D](https://gitlab.com/kicad/libraries/kicad-packages3D), `Crystal_HC49-4H_Vertical` | CC BY-SA 4.0 with the KiCad exception |
@@ -24,8 +23,9 @@ KiCad's exception allows the use of its models in a design without passing its l
 
 ## What is not a maker's model
 
-- **ODrive:** the rig uses a clone of the 3.6. The model is the official 3.5 board, the last one with a published 3D file. Compare the
-  outline and the holes with your board before you print the floor.
+- **Motor drive, Makerbase XDrive 3.6:** outline and twelve holes from the [size drawing](https://makerbase3d.com/product/makerbase-xdrive3-6-56v-high-precision-brushless-servo-motor-controllerbased-on-odrive3-6-upgrade/)
+  in the maker's shop. Terminals, sockets and capacitors are scaled from the photos on the same page, good to about 1 mm. The heights are
+  estimates. Measure your board before you print the floor: [xdrive.md](../../../docs/xdrive.md).
 - **Raspberry Pi 3 Model B:** outline, holes and heights of the sockets from the
   [maker's drawing](https://datasheets.raspberrypi.com/rpi3/raspberry-pi-3-b-mechanical-drawing.pdf); positions of the sockets along the edges
   compared with [NopSCADlib](https://github.com/nophead/NopSCADlib), `vitamins/pcbs.scad`.
