@@ -134,7 +134,7 @@ Written by `calc.py`. Calculated, never measured.
 | Push at the tip, arm up, that tips it sideways | 18.1 | N | 233 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Largest centrifugal force at the trip speed | 5.57 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
 | Weight against that force and both motors, sideways | 3.49 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
-| Weight against that force upwards, tipping forwards | 6.33 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
+| Weight against that force upwards, tipping forwards | 6.34 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
 | Friction coefficient that the feet need at that speed | 0.157 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
 
 ## Electricity
