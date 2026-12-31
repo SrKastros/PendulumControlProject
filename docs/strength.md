@@ -18,8 +18,8 @@ speed, expect link 2 to break: it would push with about 190 N, ten times the han
 | P01 Tower | belt tension and 5 A, both motors | 1.9 | 6 | 1.2 | 3 | 0.19 | -9 % / -12 % |
 | P01 Tower | hand, 20 N forward at the tip, arm up | 1.1 | 15 | 0.5 | 7.5 | 0.05 | very low stress |
 | P01 Tower | hand, 20 N to the side at the shoulder | 0.2 | 15 | 0.2 | 7.5 | 0.04 | very low stress |
-| P03 Motor cradle | belt tension | 3.2 | 6 | 1.3 | 3 | 0.12 | +17 % / +2 % |
-| P03 Motor cradle | belt tension and 5 A | 5.0 | 6 | 2.1 | 3 | 0.18 | +17 % / +2 % |
+| P03 Motor cradle | belt tension | 3.0 | 6 | 1.3 | 3 | 0.12 | +6 % / +7 % |
+| P03 Motor cradle | belt tension and 5 A | 4.7 | 6 | 2.1 | 3 | 0.18 | +6 % / +7 % |
 | P04 Motor pulley | belt tension and 5 A | 0.7 | 6 | 0.6 | 3 | 0.01 | +11 % / +17 % |
 | P05 Hollow shaft | belt tension and 5 A | 0.3 | 6 | 0.1 | 3 | 0.01 | very low stress |
 | P05 Hollow shaft | hand, 20 N sideways at the tip | 1.6 | 15 | 1.0 | 7.5 | 0.02 | very low stress |

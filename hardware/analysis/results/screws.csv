@@ -20,12 +20,12 @@ F018,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.1 8.
 F019,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.1 8.0 + B03.1s 3.0,,0.0,,P01@0 P07@8 P08@28
 F020,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.1 8.0 + B03.1s 3.0,,0.0,,P01@0 P07@8 P08@28
 F021,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.1 8.0 + B03.1s 3.0,,0.0,,P01@0
-F022,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 P03.1@1 B05.1@2 P13.1@4
-F023,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 P03.1@1 B05.1@2 P13.1@8
-F024,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 P03.1@1 B05.1@2 P13.1@4
+F022,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 P03.1@1 B05.1@2 P13.1@3
+F023,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 B05.1@1 P13.1@8
+F024,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 P03.1@1 B05.1@2 P13.1@3
 F025,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.1r 2.8 + P04.1 14.0 + P12.1 1.9,,1.3,,P02@34 B05.1@2
-F026,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.1 2.5,,5.5,,P02@20
-F027,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.1 2.5,,5.5,,P02@20
+F026,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.1 1.8,,6.2,,P02@21
+F027,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.1 1.8,,6.2,,P02@21
 F028,M4,16,cap,"cradle to tower, through the belt slot",M4 insert in P01,P03.2 4.0,,11.2,,P02@48
 F029,M4,16,cap,"cradle to tower, through the belt slot",M4 insert in P01,P03.2 4.0,,11.2,,P02@48
 F030,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.0 + B03.2s 3.0,,0.0,,P01@20 P07@28 P08@48 B14@40
@@ -33,11 +33,11 @@ F031,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.
 F032,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.0 + B03.2s 3.0,,0.0,,P01@20 P07@28 P08@48
 F033,M3,12,button,"motor to cradle, two washers",M3 thread of the motor,P03.2 8.0 + B03.2s 3.0,,0.0,,P01@20
 F034,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@3
-F035,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@8
+F035,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 B05.2@1 P13.2@8
 F036,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 P03.2@1 B05.2@2 P13.2@3
 F037,M3,20,csk,pulley and magnet cap to motor bell,M3 thread of the bell,B03.2r 2.8 + P04.2 14.0 + P12.2 1.9,,1.3,,P02@14 B05.2@2
-F038,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.2 2.5,,5.5,,P02@0
-F039,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.2 2.5,,5.5,,P02@0
+F038,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.2 1.8,,6.2,,P02@1
+F039,M3,8,button,encoder clip to cradle,M3 insert in P03,P13.2 1.8,,6.2,,P02@1
 F040,M3,8,button,stop ring to hollow shaft,M3 insert in P05,P21 2.1,,5.9,,P02@30 P19@8 P20@22 P06@1
 F041,M3,8,button,stop ring to hollow shaft,M3 insert in P05,P21 2.1,,5.9,,P02@30 P19@8 P20@22 P06@1
 F042,M3,8,button,stop ring to hollow shaft,M3 insert in P05,P21 2.1,,5.9,,P02@30 P19@8 P20@22 P06@1

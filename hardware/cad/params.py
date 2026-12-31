@@ -61,8 +61,10 @@ MAG = (6.0, 2.5)
 MAG_LIP = 0.8                    # plastic in front of the magnet that keeps it from coming out
 MAG_RIB = dict(w=.5, l=1.2, n=3, r=1.7, squeeze=.15)    # ribs on the end of the motor pulley that press the magnet on that lip
 # Encoder board: a disc with two flat sides and a flat bottom. The seller gives 14 and 17 mm; the rest is scaled from the owner's photo,
-# where a circle fits the edge within 0.04 mm and its centre lies between the two holes.
-AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=5.55, hole_z=0.13)
+# where a circle fits the edge within 0.04 mm and its centre lies between the two holes. A second photo shows the chip side: the chip
+# sits between the holes, and three solder pads for a PWM cable lie at the round end (`pwm`: half width, lower and upper edge, height).
+AS5048 = dict(d=17.0, w=14.0, down=7.65, t=1.6, chip_h=1.1, hole_d=2.45, hole_y=5.55, hole_z=0.13, pwm=(3.2, 5.3, 7.8, 0.6))
+ENC_PIN = dict(d=2.2, room=2.5, squeeze=.22, plate=1.8)   # clip: its pins, their holes in the cradle, its bend on the board, its thickness
 AIR_GAP = 1.1                    # magnet cap to chip; the magnet itself is MAG_LIP further away
 ORING = 1.0                      # thickness of the four O-rings (15, 25 and twice 35 mm inside); each sits in a gap of ORING_GAP
 ORING_GAP = 0.7                  # on the drawing; bearings run up to 0.12 mm narrow, so 0.6 to 0.9 mm in 997 of 1000 prints of +-0.1 mm: a light squeeze

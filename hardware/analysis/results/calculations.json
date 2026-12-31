@@ -613,9 +613,72 @@
    "verdict": "ok"
   },
   {
+   "section": "Encoder boards",
+   "quantity": "Clip presses the board into its pocket, each foot",
+   "value": 4.8910679725529285,
+   "unit": "N",
+   "basis": "bridge bent by 0.22 mm, PETG with 1600 MPa",
+   "limit": "a board weighs 0.03 N",
+   "verdict": "ok"
+  },
+  {
+   "section": "Encoder boards",
+   "quantity": "Stress in the clip, always there",
+   "value": 5.9222333000997,
+   "unit": "MPa",
+   "basis": "the bend is given, so it falls as the plastic creeps",
+   "limit": "below 15 MPa once, then it relaxes",
+   "verdict": "ok"
+  },
+  {
+   "section": "Encoder boards",
+   "quantity": "Clips that would leave play towards the magnet",
+   "value": 0.09983148232590518,
+   "unit": "%",
+   "basis": "board +-0.16 mm, two prints +-0.1 mm, assumed as 3 sigma",
+   "limit": "below 1 %",
+   "verdict": "ok"
+  },
+  {
+   "section": "Encoder boards",
+   "quantity": "Play of the board sideways in its pocket",
+   "value": 0.1,
+   "unit": "mm",
+   "basis": "drawn, each way; the print adds or takes about 0.1",
+   "limit": "chip to magnet within 0.25 mm",
+   "verdict": ""
+  },
+  {
+   "section": "Encoder boards",
+   "quantity": "Turn of the board that this allows",
+   "value": 1.1936620731892151,
+   "unit": "deg",
+   "basis": "flat sides 9.6 mm long; a fixed turn is part of the zero that is set",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Encoder boards",
+   "quantity": "Play of a pin in a hole of the board",
+   "value": 0.125,
+   "unit": "mm",
+   "basis": "a second stop: the pins pass through both holes into the cradle",
+   "limit": "more than the pocket",
+   "verdict": "ok"
+  },
+  {
+   "section": "Encoder boards",
+   "quantity": "Room for the wires below the board",
+   "value": 30.15,
+   "unit": "mm2",
+   "basis": "9 mm wide, from the bottom of the board to the cradle; five wires of 1.1 mm need 6 mm2",
+   "limit": "above 12 mm2",
+   "verdict": "ok"
+  },
+  {
    "section": "Standing",
    "quantity": "Mass of the whole robot",
-   "value": 4.489640746139754,
+   "value": 4.4890808689747725,
    "unit": "kg",
    "basis": "CAD, solid prints; the real prints are lighter",
    "limit": "",
@@ -624,7 +687,7 @@
   {
    "section": "Standing",
    "quantity": "The same with the infill of the print list",
-   "value": 4.155840746139754,
+   "value": 4.1552808689747724,
    "unit": "kg",
    "basis": "estimate; used for the rest of this table",
    "limit": "",
@@ -633,7 +696,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it forwards",
-   "value": 9.265069734579042,
+   "value": 9.263835849086508,
    "unit": "N",
    "basis": "120 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -642,7 +705,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it backwards",
-   "value": 11.400785738961918,
+   "value": 11.39923550896947,
    "unit": "N",
    "basis": "148 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -651,7 +714,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it sideways",
-   "value": 17.93804274723814,
+   "value": 17.935557065378685,
    "unit": "N",
    "basis": "233 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -669,7 +732,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force and both motors, sideways",
-   "value": 3.4530856937476977,
+   "value": 3.4525336347619966,
    "unit": "",
    "basis": "full force sideways and upwards at once, and both joints at 5 A",
    "limit": "above 2",
@@ -678,7 +741,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force upwards, tipping forwards",
-   "value": 6.278663571370752,
+   "value": 6.277819090173646,
    "unit": "",
    "basis": "the arm runs 17 to 40 mm in front of the shoulder",
    "limit": "above 2",
@@ -687,7 +750,7 @@
   {
    "section": "Standing",
    "quantity": "Friction coefficient that the feet need at that speed",
-   "value": 0.15813312184343453,
+   "value": 0.15815779830874632,
    "unit": "",
    "basis": "sideways and upwards at once",
    "limit": "below 0.5, rubber on a dry table (estimate)",
