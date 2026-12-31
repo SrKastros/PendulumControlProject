@@ -161,7 +161,7 @@ safety layer and noisy encoders:
 | `mpc` | 0.34° | 0.25° | 0.26° |
 | `neural` | 0.35° | 0.28° | 0.27° |
 | `cascade` | 0.30° | 0.30° | 0.30° |
-| `rl` | 0.51° | – | – |
+| `rl` | 0.51° | 0.51° | 0.51° |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="media/controllers-dark.svg">
