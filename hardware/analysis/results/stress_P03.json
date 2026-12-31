@@ -4,24 +4,24 @@
   "case": "belt tension",
   "kind": "constant",
   "size": 2.6,
-  "elements": 37273,
-  "displacement": 0.11777597205063617,
-  "tension": 3.191009894868422,
+  "elements": 37687,
+  "displacement": 0.1179374617375001,
+  "tension": 2.9940595753960246,
   "at": [
    -1.7,
-   -1.7,
+   0.8,
    -13.6
   ],
-  "across": 1.3141636030732184,
+  "across": 1.332585245996124,
   "across_at": [
    -1.7,
-   -0.0,
+   0.8,
    -13.6
   ],
   "change": {
-   "displacement": 0.5,
-   "tension": 16.7,
-   "across": 1.9
+   "displacement": 0.9,
+   "tension": 6.5,
+   "across": 6.8
   },
   "limit": {
    "along": 6.0,
@@ -34,24 +34,24 @@
   "case": "belt tension and 5 A",
   "kind": "constant",
   "size": 2.6,
-  "elements": 37273,
-  "displacement": 0.18415243004453627,
-  "tension": 4.9664057698632895,
+  "elements": 37687,
+  "displacement": 0.18440796279668614,
+  "tension": 4.690218053060263,
   "at": [
    -1.7,
-   -1.7,
+   0.8,
    -13.6
   ],
-  "across": 2.0537211577938725,
+  "across": 2.0827386729027957,
   "across_at": [
    -1.7,
-   -0.0,
+   0.8,
    -13.6
   ],
   "change": {
-   "displacement": 0.5,
-   "tension": 17.0,
-   "across": 1.9
+   "displacement": 0.9,
+   "tension": 6.1,
+   "across": 6.8
   },
   "limit": {
    "along": 6.0,

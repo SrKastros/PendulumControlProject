@@ -189,6 +189,13 @@ def magnet(name):
     draw(name, s, (-1, .75, .45), lab(*far), size=(1700, 1000), offset=lambda i: (far.get(i["id"], -52), 0, 0), samples=22)
 
 
+def encoder(name):
+    """How the board of motor 1 is held: the pins of the clip pass through both of its holes into the arm of the cradle."""
+    far = {"P03.1": 0, "B05.1": -22, "P13.1": -44}
+    s = [i for i in rx(*far, where="encoder clip") if i["kind"] != "fastener" or i["v"][:, 1].mean() < 0]
+    draw(name, s, (-.12, .55, .8), lab(*far), size=(1700, 1000), offset=lambda i: (far.get(i["id"], -66), 0, 0), samples=22, frame=rx("B05.1", "P13.1"), margin=1.5)
+
+
 def elbow(name):
     """Section of the elbow: link 2 turns like a wheel on the printed post of the case."""
     section(name, r"P0[789]|P17|B01\..|B06\.3|B12|N03|F\d+", ("P07", "P09", "P17", "B01.1", "B01.2", "B06.3", "N03", "B12"), ("P17", "B01.1", "B01.2", "P09"), z=-p.L1)
@@ -221,7 +228,7 @@ def section(name, ids=r"P0[1256789]|P1[6789]|P2[012]|B0[1678].*|B1[2-8].*|N0[13]
 
 
 ALL = {"hero": product((1, .55, .28), 38, 128, samples=48), "front": product((1, 0, .05), -40, 62), "rear": rear, "exploded": exploded,
-       "electronics": electronics, "cables": cables, "section": section, "shafts": shafts, "magnet": magnet, "elbow": elbow, "shoulder": shoulder, **{k: step for k in STEPS}}
+       "electronics": electronics, "cables": cables, "section": section, "shafts": shafts, "magnet": magnet, "encoder": encoder, "elbow": elbow, "shoulder": shoulder, **{k: step for k in STEPS}}
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

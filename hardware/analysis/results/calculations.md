@@ -111,13 +111,25 @@ Written by `calc.py`. Calculated, never measured.
 | Torque that could turn the magnet in its cap | 0.675 | mN m | remanence 1.2 T in a stray field of 10 mT from the motor: assumption |  |  |
 | Torque that holds it by friction alone, without glue | 36.4 | mN m | half of the force, friction 0.2 on both faces | above 10 times that | ok |
 
+## Encoder boards
+
+| Quantity | Value | Unit | Basis | Limit | Result |
+| --- | --- | --- | --- | --- | --- |
+| Clip presses the board into its pocket, each foot | 4.89 | N | bridge bent by 0.22 mm, PETG with 1600 MPa | a board weighs 0.03 N | ok |
+| Stress in the clip, always there | 5.92 | MPa | the bend is given, so it falls as the plastic creeps | below 15 MPa once, then it relaxes | ok |
+| Clips that would leave play towards the magnet | 0.0998 | % | board +-0.16 mm, two prints +-0.1 mm, assumed as 3 sigma | below 1 % | ok |
+| Play of the board sideways in its pocket | 0.1 | mm | drawn, each way; the print adds or takes about 0.1 | chip to magnet within 0.25 mm |  |
+| Turn of the board that this allows | 1.19 | deg | flat sides 9.6 mm long; a fixed turn is part of the zero that is set |  |  |
+| Play of a pin in a hole of the board | 0.125 | mm | a second stop: the pins pass through both holes into the cradle | more than the pocket | ok |
+| Room for the wires below the board | 30.1 | mm2 | 9 mm wide, from the bottom of the board to the cradle; five wires of 1.1 mm need 6 mm2 | above 12 mm2 | ok |
+
 ## Standing
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
 | Mass of the whole robot | 4.49 | kg | CAD, solid prints; the real prints are lighter |  |  |
 | The same with the infill of the print list | 4.16 | kg | estimate; used for the rest of this table |  |  |
-| Push at the tip, arm up, that tips it forwards | 9.27 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it forwards | 9.26 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Push at the tip, arm up, that tips it backwards | 11.4 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Push at the tip, arm up, that tips it sideways | 17.9 | N | 233 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Largest centrifugal force at the trip speed | 5.57 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
