@@ -11,6 +11,8 @@ and all electronics sit in the base. Start with `README.md` and
 - Nothing has been built and nothing has run on hardware. Do not write otherwise until it has.
 - Every algorithm sends a `JointCommand`, and every backend goes through `CanDrive` and the messages of the
   ODrive. What exists twice, in C++ and in `python/pendulum_lab`, has a test in `python/tests` that compares both.
+- `curso` teaches control in Spanish, one folder per lesson. `python/tests/test_course.py` checks what the lessons
+  say. After a change to a controller, the model or a policy, run its demos again and correct the numbers.
 - Use the project skills: `pendulum-cpp-repo` for code, `pendulum-model-and-control` for maths and
   tuning, `pendulum-rig-hardware` for the rig, `pendulum-printed-structure` for printed parts and
   their strength, `pendulum-parts-sourcing` for the parts list, `pendulum-build-guide` for the build

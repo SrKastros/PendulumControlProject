@@ -37,6 +37,8 @@ def ppo_config(seed: int = 1, save_interval: int = 100) -> dict:
                 "class_name": "GaussianDistribution",
                 "init_std": 0.5,
                 "std_type": "scalar",
+                # Below some 0.03 a policy hardly changes any more, however much it could improve.
+                "std_range": (0.03, 1.0),
             },
         },
         "critic": {
@@ -80,7 +82,7 @@ def make_env(simulator: str, robots: int, config: TaskConfig, device: str, seed:
 def train(
     simulator: str = "mujoco",
     robots: int = 2048,
-    iterations: int = 400,
+    iterations: int = 500,
     mode: str = "torque",
     seed: int = 1,
     device: str = "cpu",

@@ -68,8 +68,13 @@ class Rewards:
     """Gain for being within a fraction of a degree."""
     rate: float = 0.1
     """Cost of the squared error of the speed [1/(rad/s)^2]."""
-    change: float = 3.0
-    """Cost of the squared change of the action; keeps the motors quiet."""
+    change: tuple[float, float] = (3.0, 3.0)
+    """Cost of the squared change of the action of each link at the start, small so that the policy
+    dares to move while it learns to follow."""
+    quiet: tuple[float, float] = (80.0, 400.0)
+    """The same cost at the end; keeps the motors quiet. Link 2 is lighter and needs less torque."""
+    quiet_periods: tuple[int, int] = (3200, 6400)
+    """Control periods of training between which the cost grows from ``change`` to ``quiet``."""
     lost: float = 10.0
     """Cost of losing the motion, once."""
     coarse_width: float = 0.1
@@ -173,6 +178,7 @@ class TrackingTask:
         self._clock = torch.zeros(robots, 2, device=device)
         self.action = torch.zeros(robots, 2, device=device)
         self._change = torch.zeros(robots, 2, device=device)
+        self._periods = 0
         # The command of this period and the two before it, newest first.
         self._sent = [JointCommand.zeros(self.config.mode, robots, device) for _ in range(3)]
         self._started = torch.ones(robots, dtype=torch.bool, device=device)
@@ -274,11 +280,17 @@ class TrackingTask:
         self._error = angle - self.reference.angle
         self._rate_error = rate - self.reference.rate
         w = self.config.rewards
+        self._periods += 1
+        begin, end = w.quiet_periods
+        grown = min(max((self._periods - begin) / (end - begin), 0.0), 1.0)
+        change = torch.tensor(w.change, device=self.device).lerp(
+            torch.tensor(w.quiet, device=self.device), grown
+        )
         gain = w.fine * torch.exp(-self._error.square() / w.fine_width**2)
         cost = (
             w.coarse * self._error.abs() / w.coarse_width
             + w.rate * self._rate_error.square().clamp(max=25.0)
-            + w.change * self._change.square()
+            + change * self._change.square()
         )
         lost = (self._error.abs() > self.config.lost_angle).any(dim=1) | (
             rate.abs() > self.robot.velocity_limit

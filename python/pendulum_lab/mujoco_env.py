@@ -1,6 +1,5 @@
 """The task in MuJoCo, for many robots on the cores of the processor."""
 
-import copy as copying
 import os
 
 import mujoco
@@ -8,6 +7,7 @@ import numpy as np
 import torch
 from mujoco import rollout
 
+from .bench import vary
 from .robot import MJCF, PERIOD, SUBSTEPS, repository
 from .task import TaskConfig, TrackingTask
 
@@ -53,7 +53,7 @@ class MujocoEnv:
         base = spec.compile()
         base.opt.timestep = PERIOD / SUBSTEPS
         self._models = [
-            self._vary(base, mass, friction)
+            vary(base, mass, friction)
             for mass, friction in zip(
                 self.task.mass.tolist(), self.task.friction.tolist(), strict=True
             )
@@ -65,19 +65,6 @@ class MujocoEnv:
         self._state = np.zeros((robots, 1, mujoco.mj_stateSize(base, self._spec)))
         self._control = np.zeros((robots, 1, 2))
         self.reset()
-
-    @staticmethod
-    def _vary(base: mujoco.MjModel, mass: list[float], friction: list[float]) -> mujoco.MjModel:
-        copy = copying.copy(base)
-        for body, factor in zip(("upper", "lower"), mass, strict=True):
-            copy.body(body).mass *= factor
-            copy.body(body).inertia *= factor
-        copy.dof_frictionloss[0] *= friction[0]
-        copy.dof_damping[0] *= friction[0]
-        copy.tendon_frictionloss[0] *= friction[1]
-        copy.tendon_damping[0] *= friction[1]
-        mujoco.mj_setConst(copy, mujoco.MjData(copy))
-        return copy
 
     def close(self) -> None:
         """Stops the threads of the physics."""

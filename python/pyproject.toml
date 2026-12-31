@@ -18,7 +18,8 @@ mujoco = [
   "gymnasium>=1.0",
 ]
 isaac = ["isaaclab>=3.1,<4"]
-test = ["pytest>=8", "ruff>=0.9"]
+course = ["pendulum-lab[mujoco]", "matplotlib>=3.10", "scipy>=1.15"]
+test = ["pytest>=8", "ruff>=0.9", "matplotlib>=3.10", "scipy>=1.15"]
 
 [project.scripts]
 pendulum-lab = "pendulum_lab.cli:main"
