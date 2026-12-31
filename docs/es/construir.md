@@ -1,6 +1,6 @@
 # Construir el doble péndulo
 
-Paso a paso, desde la mesa vacía hasta el primer movimiento con cuidado. Versión inglesa:
+Paso a paso, desde comprar las piezas hasta mover el robot a una posición con PID. Versión inglesa:
 [../build.md](../build.md).
 
 > **Nadie lo ha construido todavía.** Cada ajuste, tornillo y recorrido se comprobó en el modelo 3D, y
@@ -17,8 +17,8 @@ piezas](../../hardware/parts.csv). En las imágenes, lo nuevo tiene color y lo y
 
 ## 1. Comprar y medir
 
-Pide lo de la [lista de piezas](../../hardware/parts.csv). Mide esto antes de imprimir, porque las piezas
-impresas dependen de ello:
+Pide **todo** lo de la [lista de piezas](../../hardware/parts.csv) antes de imprimir: el orden es comprar, medir lo que llega e imprimir. El
+PETG, los rodamientos, los insertos y las placas de encóder hacen falta primero, para la pieza de prueba del paso 2. Las piezas impresas dependen de estas medidas:
 
 | Pieza | Mide | El modelo usa | Si es distinto |
 | --- | --- | --- | --- |
@@ -52,6 +52,17 @@ Imprime `P00_test_piece.stl` con el PETG y los ajustes de las piezas reales.
 Si un ajuste no va bien, cambia `FIT` (asientos y hexágono), `JOURNAL` (ejes), `INSERT3` o `INSERT4` en `params.py` y repite la pieza.
 
 ## 3. Imprimir las piezas
+
+**No hace falta esperar a tenerlo todo.** Cada pieza espera solo a lo que toca:
+
+| Imprime | Cuando |
+| --- | --- |
+| P02, P07, P08, P09, P14 a P23 | La pieza de prueba encaja, y los rodamientos y la tuerca M5 miden lo que dice el paso 1 |
+| P01, P05, P06, P13 | Además, el largo del motor es correcto |
+| P03 | Además, los agujeros de su base y la placa del encóder |
+| P04, P12 | Además, los agujeros de la campana y el imán |
+| P10 | Has medido la fuente y sabes qué Raspberry Pi es |
+| P11, la última | Has medido el ODrive, la fuente y el convertidor de 5 V (63 x 32 x 18 mm; si no, `BUCK`) |
 
 Todo en PETG, capas de 0,2 mm, boquilla de 0,4 mm. Los archivos ya están apoyados en el lado correcto.
 
@@ -399,18 +410,218 @@ engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los ocho tornillo
 junto al botón de paro, y que nadie esté a menos de 2,5 m por delante ni por los lados. Un eslabón roto saldría
 hacia un lado o hacia arriba.
 
-## 16. Primer movimiento
+## 16. Preparar la Raspberry Pi
 
-Nada se mueve sin un sí de la persona que está al lado. Resumen de [bring-up.md](../bring-up.md), que hay
-que seguir completo:
+Desde aquí, la pantalla del programa está en inglés: los nombres de los botones van tal como los verás.
 
-1. Con los motores sin conectar, configura el ODrive con `hardware/odrive/setup_odrive.py`.
-2. Lee los encóderes con `./build/pendulum_rig --backend odrive --monitor`. Este modo no envía órdenes.
-3. Calibra los motores **sin las correas**.
-4. Con el brazo colgando recto, guarda los ceros en `config/drive.json`.
-5. Primer movimiento con 4 A y 2 rad/s, una mano junto al paro. Solo después, 5 A y 6 rad/s.
+1. Con Raspberry Pi Imager graba **Ubuntu Server 24.04 LTS de 64 bits** en la microSD, con tu wifi, tu usuario y SSH activado. Entra desde
+   tu ordenador con `ssh -L 8080:localhost:8080 USUARIO@IP-DE-LA-PI`. Esa orden también trae la pantalla del robot a tu navegador.
+2. Una Pi 3 tiene 1 GB de memoria y compilar pide otro tanto. Dale 2 GB de la tarjeta:
 
-**El paro no frena: quita la fuerza y el brazo cae.**
+   ```sh
+   sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+   ```
+
+3. Descarga y compila. En una Pi 3 puede tardar más de una hora:
+
+   ```sh
+   sudo apt update && sudo apt install -y git g++ cmake ninja-build pkg-config can-utils python3-venv \
+       libeigen3-dev nlohmann-json3-dev libcpp-httplib-dev
+   git clone https://github.com/SrKastros/PendulumControlProject.git && cd PendulumControlProject
+   cmake -S . -B build -G Ninja -DPENDULUM_BUILD_TESTS=OFF && cmake --build build --target pendulum_rig -j 1
+   ```
+
+4. Pon los límites del primer día en `config/drive.json`:
+
+   ```json
+   "current_a": 4.0, "motion_speed_rad_s": 2.0, "motion_acceleration_rad_s2": 5.0
+   ```
+
+5. **Ensaya en simulación.** No toca ningún motor:
+
+   ```sh
+   ./build/pendulum_rig --controller pid
+   ```
+
+   Abre <http://localhost:8080> en tu ordenador y haz ahí el paso 21 entero. La pantalla y las órdenes serán las mismas con el robot.
+
+**Comprueba:** la pantalla dice PID, y el eslabón va a 90° y vuelve.
+
+## 17. Configurar el ODrive, sin motores
+
+Los motores siguen desenchufados de sus conectores de bala. Los termistores, conectados.
+
+> **Antes de enchufar o quitar algo del ODrive, desenchufa la red y espera un minuto.**
+
+1. Mide con el multímetro la tensión en DC + y DC − y la resistencia de freno con su cable. Usa tus dos números en lugar de `24.1` y `2.0`.
+2. Une el USB del ODrive a la Pi e instala la herramienta de su versión:
+
+   ```sh
+   python3 -m venv ~/odrive && ~/odrive/bin/pip install odrive==0.5.1.post0
+   sudo ~/odrive/bin/odrivetool udev-setup
+   ```
+
+3. Pregunta a la placa qué es, comprueba, escribe y vuelve a comprobar:
+
+   ```sh
+   ~/odrive/bin/python hardware/odrive/setup_odrive.py --identify
+   ~/odrive/bin/python hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0
+   ~/odrive/bin/python hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0 --apply
+   ~/odrive/bin/python hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0
+   ```
+
+Este programa nunca mueve un motor y se detiene si no reconoce la placa. No instales otro firmware para saltártelo, y nunca uses
+`odrivetool dfu`.
+
+**Comprueba:**
+
+- La última orden termina en "All settings match" y los dos motores marcan la temperatura de la sala.
+- Sujeta un termistor entre dos dedos: solo sube la temperatura de ese motor.
+- El botón de paro apaga el ODrive, también con la Pi apagada.
+
+## 18. Leer los encóderes por CAN, sin motores
+
+1. Mira el cristal de la placa CAN: `12.000` u `8.000`. Añade esto al final de `/boot/firmware/config.txt`, con `oscillator=8000000` si es
+   de 8, y reinicia la Pi:
+
+   ```text
+   dtparam=spi=on
+   dtoverlay=mcp2515-can0,oscillator=12000000,interrupt=25,spimaxfrequency=2000000
+   ```
+
+2. Arranca CAN, cada vez que enciendas la Pi, y mira los encóderes. Este modo no envía órdenes:
+
+   ```sh
+   sudo ip link set can0 up type can bitrate 1000000 restart-ms 100
+   ./build/pendulum_rig --backend odrive --monitor
+   ```
+
+3. Mirando de frente, gira a mano el eslabón 1 contra las agujas del reloj, y después el 2. Si una cuenta baja, pon `"direction": -1` en ese
+   motor, en `config/drive.json`.
+
+**Comprueba:**
+
+- Cada cuenta cambia sin saltos en una vuelta entera del motor. En reposo tiembla unas pocas cuentas.
+- El eslabón 1 cambia la primera cuenta y el 2, la segunda. Si es al revés, están cruzados los pines 14 y 15 de J3.
+- CAN pasa diez minutos sin errores: `ip -details -statistics link show can0`.
+
+## 19. Calibrar los motores, sin correas
+
+Desde aquí **el robot se puede mover.** Hay siempre una segunda persona con la mano junto al paro, y dice que sí antes de cada movimiento.
+Lee antes la [seguridad](../safety.md).
+
+1. Desenchufa la red. Quita la tapa trasera, afloja las dos cunas, sube los motores y saca cada correa hacia atrás de su polea grande. Átala
+   donde no toque nada. Si una no sale, saca el módulo del motor.
+2. Enchufa los motores en sus conectores de bala y vuelve a dar tensión.
+3. Abre `~/odrive/bin/odrivetool` y calibra el motor 1. Pita y gira despacio:
+
+   ```python
+   odrv0.axis0.requested_state = AXIS_STATE_FULL_CALIBRATION_SEQUENCE
+   dump_errors(odrv0)                              # no debe salir ningún error
+   odrv0.axis0.motor.config.pre_calibrated = True
+   odrv0.axis0.encoder.config.pre_calibrated = True
+   odrv0.save_configuration()
+   ```
+
+   Haz lo mismo con el motor 2, con `axis1`.
+4. Mira `odrv0.axis0.motor.config.phase_resistance`, y el de `axis1`: cerca de 0,145 ohmios, y los dos iguales con un 10 % de margen.
+5. Mueve cada motor con muy poco par y apágalo. Debe girar hacia donde sube `odrv0.axis0.encoder.pos_estimate`:
+
+   ```python
+   odrv0.axis0.controller.input_torque = 0.01
+   odrv0.axis0.requested_state = AXIS_STATE_CLOSED_LOOP_CONTROL
+   odrv0.axis0.requested_state = AXIS_STATE_IDLE
+   ```
+
+6. Cierra `odrivetool`. Activa el vigilante, que apaga los motores si la Pi calla: repite la orden de escribir del paso 17 con
+   `--apply --watchdog`.
+
+**Comprueba:** el paro detiene un motor que gira, y tras diez minutos encendidos en reposo ninguno está caliente.
+
+Desenchufa la red, vuelve a poner las correas, ténsalas como en el paso 10 y cierra la tapa trasera.
+
+## 20. Buscar los ceros
+
+El robot solo sabe dónde están los eslabones si le dices dónde es cero.
+
+1. Con los motores apagados, abre otra vez `./build/pendulum_rig --backend odrive --monitor`.
+2. Deja colgar los dos eslabones. El 2 puede quedarse torcido por el rozamiento: alinéalo a mano con el borde del 1.
+3. Llega a esa posición desde la izquierda y anota las dos cuentas. Después, desde la derecha. Escribe el valor medio de cada una en
+   `"zero_count"`, en `config/drive.json`.
+4. Da prioridad al programa: añade `USUARIO - rtprio 90` y `USUARIO - memlock unlimited` a `/etc/security/limits.conf`, y vuelve a entrar.
+
+**Comprueba:** con el brazo colgando, `--monitor` da 0° en los dos, con un grado de margen.
+
+## 21. Probar la posición con PID
+
+El PID corre en la Pi: compara cada ángulo con el que pides, 250 veces por segundo, y manda al ODrive el par que lo corrige. El modo de
+posición del propio ODrive es otra cosa y sigue bloqueado.
+
+**Antes:** tornillos de las patas y rayas de los dos M5 en su sitio, `odrivetool` cerrado, gafas puestas, nadie a menos de 2,5 m por
+delante ni a los lados, tú detrás del robot. Pulsa el paro: la luz del ODrive se apaga. Suéltalo.
+
+1. Arranca con el PID. Sin `--controller pid` empezaría con otro controlador, el MPC:
+
+   ```sh
+   ./build/pendulum_rig --backend odrive --controller pid --log pid.csv
+   ```
+
+2. En <http://localhost:8080>, comprueba que el controlador es **PID**. La primera vez pide **Clear fault**: es normal.
+3. Cuelga los dos eslabones rectos, míralos de frente y pulsa **Both links hang straight**. Si uno cuelga torcido, los ángulos saldrán mal.
+4. Espera a **Ready** y pulsa **Start motors**. El brazo debe quedarse quieto.
+5. Pide estos ángulos, uno a uno, con **Go**. Pasa al siguiente solo si el anterior sale bien:
+
+   | | Upper link (eslabón 1) | Lower link (eslabón 2) |
+   | --- | --- | --- |
+   | 1 | 10° y 0° | quieto |
+   | 2 | quieto | 10° y 0° |
+   | 3 | 30° y 0° | quieto |
+   | 4 | quieto | 30° y 0° |
+   | 5 | 90° | quieto |
+   | 6 | en 90° | 90°, 0° y −90° |
+   | 7 | 0° | 0° |
+
+6. Termina siempre con **Lower and switch off**. Al acabar dice **Stopped**, y es normal.
+
+**Está bien si:**
+
+| Qué miras | En simulación | En el robot, acepta |
+| --- | --- | --- |
+| Diferencia entre la línea y la de puntos, en la gráfica del ángulo | 0,1° | 2° quieto, 5° en movimiento |
+| Cuánto tarda en llegar a 10°, 30° y 90° | 0,4, 0,7 y 1,2 s | casi lo mismo |
+| Par del eslabón 1 quieto a 90° | 0,20 N·m; sin rozamiento serían 0,24 | 0,18 a 0,30 N·m |
+| El nivel de un móvil sobre el eslabón a 90° | | horizontal, con 3° de margen |
+
+La columna del robot es un punto de partida elegido, no una medida: nadie lo ha construido. Esta orden dice el mayor error de cada eslabón, en grados:
+
+```sh
+awk -F, '$14=="active" {a=($2-$6)*57.3; b=($3-$7)*57.3; if (a<0) a=-a; if (b<0) b=-b; if (a>A) A=a; if (b>B) B=b} END {print A, B}' pid.csv
+```
+
+**Si no sale bien, pulsa el paro.** Quita la fuerza, no frena: el brazo cae.
+
+| Lo que ves | Qué haces |
+| --- | --- |
+| Un eslabón va al revés | Repite el punto 3 del paso 18 y los ceros |
+| Tiembla o zumba | Baja `kPidBandwidth` de 20 a 12 en `src/controllers.cpp` y compila otra vez. En simulación el error sube a 0,6° |
+| Llega tarde o no llega | Mira si roza algo o si la correa patina. Si el par pasa de 0,30 N·m a 90°, el brazo pesa más que el modelo |
+| Llega, pero el nivel no da horizontal | Los ceros están mal: repite el paso 20 |
+| Se para solo | La pantalla dice por qué. Las causas están en [bring-up.md](../bring-up.md#if-something-fails) |
+
+Qué significa cada término y cómo ajustarlo: [clase 2 del curso](../../curso/02-pid/README.md).
+
+## 22. Probar los paros y subir a los límites normales
+
+1. Con el brazo casi colgando, provoca una vez cada fallo. Los motores deben apagarse siempre: botón de paro, navegador cerrado, programa
+   terminado con `kill -9`, CAN cortado con `sudo ip link set can0 down`, y un eslabón frenado con un palo acolchado, **nunca con la mano**.
+2. Traza una raya a lápiz sobre cada correa y su polea. Tras diez movimientos deben seguir alineadas.
+3. Permite 5 A y 10 vueltas por segundo: repite la orden de escribir del paso 17 con `--stage final --watchdog --apply`.
+4. Sube en dos o tres veces los límites de `config/drive.json` hasta 5 A, 6 rad/s y 18 rad/s². Repite el paso 21 cada vez.
+5. Prueba **Both up** y después **Turn without end**, primero despacio.
+
+**Comprueba:** tras diez minutos los motores siguen por debajo de 50 °C. El PETG se ablanda cerca de 70 °C.
+
+Ya tienes el robot en marcha. Anota lo que mediste en [assumptions.md](../assumptions.md).
 
 ## Si algo no encaja
 

@@ -74,7 +74,7 @@ Los cinco controladores del robot, con el modelo exacto y con 20 % más de masa 
 
 Nada de este curso se ha probado en un robot real. Cuando lo tengas:
 
-1. Lee la [seguridad](../../docs/safety.md) y sigue la [primera puesta en marcha](../../docs/bring-up.md), en orden.
+1. Lee la [seguridad](../../docs/safety.md) y sigue los pasos 16 a 22 de la [guía para construirlo](../../docs/es/construir.md), en orden.
 2. Mide con el controlador `pid` y movimientos lentos. El registro del programa tiene los ángulos y el par que necesita `identify`.
 3. Pasa los números a [`plant.py`](../../hardware/analysis/plant.py) y vuelve a entrenar `neural` y `rl`.
 4. Compara el robot con la simulación **antes** de subir la velocidad.

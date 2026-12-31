@@ -54,7 +54,7 @@ pendulum-lab train --install              # --sim isaac on an NVIDIA GPU
 | Simulate, train, add your algorithm | [simulation](docs/simulation.md) · [español](docs/es/simular.md) |
 | Use ROS 2 | [ros2](docs/ros2.md) |
 | Print and build | [build](docs/build.md) · [español](docs/es/construir.md) · [parts to buy](hardware/parts.csv) · [wiring](docs/wiring.md) |
-| Start the real robot | **[safety](docs/safety.md)** · [XDrive](docs/xdrive.md) · [first start](docs/bring-up.md) · [what to measure](docs/assumptions.md) |
+| Start the real robot | **[safety](docs/safety.md)** · [XDrive](docs/xdrive.md) · [first start and PID position test](docs/bring-up.md) · [what to measure](docs/assumptions.md) |
 | Understand it | [code](docs/architecture.md) · [maths](docs/model.md) · [strength](docs/strength.md) |
 | Change the 3D model | [hardware](hardware/README.md) |
 

@@ -1,6 +1,6 @@
 # Build the double pendulum
 
-Step by step, from an empty table to the first cautious movement. Spanish version:
+Step by step, from buying the parts to moving the robot to a position with PID. Spanish version:
 [es/construir.md](es/construir.md).
 
 > **Nobody has built this yet.** Every fit, screw and path was checked in the 3D model, and every load
@@ -16,8 +16,8 @@ list](../hardware/parts.csv). In the pictures, new parts have colours and earlie
 
 ## 1. Buy and measure
 
-Order from the [parts list](../hardware/parts.csv). Measure these before you print, because prints
-depend on them:
+Order **everything** on the [parts list](../hardware/parts.csv) before you print: buy, measure what arrives, then print. The PETG, bearings,
+inserts and encoder boards are needed first, for the test piece of step 2. The prints depend on these sizes:
 
 | Part | Measure | The model uses | If it differs |
 | --- | --- | --- | --- |
@@ -50,6 +50,17 @@ Print `P00_test_piece.stl` in the PETG and with the settings of the real parts.
 If a fit is wrong, change `FIT` (seats and hexagon), `JOURNAL` (shafts), `INSERT3` or `INSERT4` in `params.py` and print the piece again.
 
 ## 3. Print the parts
+
+**You need not wait for everything.** Each part waits only for what it touches:
+
+| Print | When |
+| --- | --- |
+| P02, P07, P08, P09, P14 to P23 | The test piece fits, and the bearings and the M5 nut measure what step 1 says |
+| P01, P05, P06, P13 | Also, the length of the motor is right |
+| P03 | Also, the holes in its base and the encoder board |
+| P04, P12 | Also, the holes in its bell and the magnet |
+| P10 | You have measured the supply and know which Raspberry Pi it is |
+| P11, last | You have measured the ODrive, the supply and the 5 V converter (63 x 32 x 18 mm; if not, `BUCK`) |
 
 All parts in PETG, 0.2 mm layers, 0.4 mm nozzle. The files already lie on the right side.
 
@@ -343,10 +354,10 @@ To carry it, lift it by the rails, or take off the eight screws of the feet.
 robot beside the stop button, and keep everybody 2.5 m away in front and at the sides. A broken link would fly
 sideways or up.
 
-## 16. First movement
+## 16. First movement and position test
 
-Nothing moves without a yes from the person beside it. Go on with [bring-up.md](bring-up.md) and
-[safety.md](safety.md): they set the drive's limits, find the zeros and start slowly.
+Nothing moves without a yes from the person beside it. Read [safety.md](safety.md), then go on with [bring-up.md](bring-up.md): it prepares the
+Raspberry Pi and the ODrive, finds the zeros and ends with the position test with PID. The Spanish guide has these stages as its steps 16 to 22.
 
 ## If something does not fit
 
