@@ -29,7 +29,7 @@ impresas dependen de ello:
 | Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Rodamientos | Dos de cada: 6707, 6705 y 6702. Gíralos a mano | 35 x 44 x 5, 25 x 32 x 4 y 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Que sean ZZ: los de goma (2RS) frenan más |
 | Tuerca M5 autoblocante | Ancho entre caras y altura | 8,0 y 5,0 mm | `NUT5` |
-| ODrive (XDrive 3.6) | Que sea [la de dos motores](../xdrive.md). Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
+| ODrive (XDrive 3.6) | Que sea [la de dos motores](../xdrive.md). Contorno, cuatro agujeros y lado de los bornes | 140,5 x 49,9 mm; 135,4 x 43,5 mm entre agujeros | `XDRIVE_HOLES` en `boards.py` |
 | Fuente | Tamaño; dónde está la toma de red en su extremo; el positivo está en el centro del conector | 167 x 67 x 35 mm, toma en el centro | `PSU`; la abertura es de 46 x 28 mm en `p10_base` |
 | Raspberry Pi | Que sea una Pi 3: LAN en la esquina y dos bloques USB al lado | Pi 3 modelo B. La 3 B+ es igual | La Pi 4 tiene LAN y USB en otro sitio: cambia `PI_LAN` y `PI_USB` en `hardware/cad/boards.py` |
 
@@ -276,15 +276,18 @@ sujetan el motor y las correas, y es normal.
 
 ![Placas sobre el suelo](../media/build/s13_boards_es.jpg)
 
-1. Fija el ODrive (4 x M3x8), la Raspberry Pi (4 x M2.5x8), el relé (M4x10 con arandela) y la resistencia
+1. Atornilla W1, W2 y W9 en los bornes M0, M1 y AUX del ODrive mientras llegas bien a ellos. Tira de cada hilo. Pega los disipadores
+   que trae la placa. No deben tocar ningún contacto.
+2. Fija el ODrive (4 x M3x8) sobre sus postes altos: **bornes verdes hacia arriba y hacia la fuente, condensadores hacia abajo y el
+   lado corto con DC + y DC − hacia atrás.** Fija la Raspberry Pi (4 x M2.5x8), el relé (M4x10 con arandela) y la resistencia
    de freno sobre sus separadores (2 x M3x6). Las tomas LAN y USB de la Pi miran hacia atrás.
-2. Sujeta el corte térmico plano sobre la resistencia con alambre de acero. El pegamento se soltaría con el
+3. Sujeta el corte térmico plano sobre la resistencia con alambre de acero. El pegamento se soltaría con el
    calor.
-3. Pon el portafusibles en su cuna y átalo. Pon el limitador de arranque sobre la cabeza de su poste, con una pata a cada lado, y
+4. Pon el portafusibles en su cuna y átalo. Pon el limitador de arranque sobre la cabeza de su poste, con una pata a cada lado, y
    ata las patas al poste. Su disco se calienta: queda libre, a 17 mm del plástico. Ata el cable rojo a los puentes del suelo.
-4. Mete el convertidor en su marco. Pon la fuente en sus rieles, con la toma de red hacia atrás. Cierra las
+5. Mete el convertidor en su marco. Pon la fuente en sus rieles, con la toma de red hacia atrás. Cierra las
    dos cintas, con el cable enrollado y el conector DC encima.
-5. Pon el conector alto en la Pi y suelda los hilos de W11 y W12 a sus pines libres 4, 6, 37 y 39. Aísla
+6. Pon el conector alto en la Pi y suelda los hilos de W11 y W12 a sus pines libres 4, 6, 37 y 39. Aísla
    cada uno. Después pon la placa CAN.
 
 ## 13. Cablear
@@ -298,25 +301,33 @@ La lista completa, con los dos extremos de cada hilo, está en
 
 | Cable | De | A | Hilo | Cortar |
 | --- | --- | --- | --- | --- |
-| W1 | ODrive M0: A, B, C | motor 1 | 3 x 1,5 mm² silicona | 320 mm |
-| W2 | ODrive M1: A, B, C | motor 2 | 3 x 1,5 mm² silicona | 270 mm |
+| W1 | ODrive M0: A, B, C | motor 1 | 3 x 1,5 mm² silicona | 270 mm |
+| W2 | ODrive M1: A, B, C | motor 2 | 3 x 1,5 mm² silicona | 320 mm |
 | W3 | encóder y termistor 1 | ODrive J3 | 8 x 0,14 mm² apantallado | 320 mm |
-| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 310 mm |
+| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 300 mm |
 | W5 | conector DC + | fusible | 1,5 mm² rojo | 150 mm |
 | W6 | fusible | relé 30 y botón 11 | 1,5 mm² rojo, y 0,5 mm² al botón | 300 mm |
-| W7a | relé 87 | NTC 5D-20 | 1,5 mm² rojo | 170 mm |
-| W7b | NTC 5D-20 | ODrive DC + | 1,5 mm² rojo | 240 mm |
-| W8 | conector DC − | ODrive DC − | 1,5 mm² negro | 190 mm |
-| W9 | resistencia de freno | ODrive AUX | 2 x 1 mm² | 290 mm |
+| W7a | relé 87 | NTC 5D-20 | 1,5 mm² rojo | 140 mm |
+| W7b | NTC 5D-20 | ODrive DC + | 1,5 mm² rojo | 360 mm |
+| W8 | conector DC − | ODrive DC − | 1,5 mm² negro | 310 mm |
+| W9 | resistencia de freno | ODrive AUX | 2 x 1 mm² | 270 mm |
 | W10 | botón 12 | corte térmico, y de ahí a relé 86 | 0,5 mm² | 170 mm |
 | W11 | botón 13 y 14 | Pi, pines 37 y 39 | 2 x 0,25 mm² | 180 mm |
-| W12 | convertidor, salida + y − | Pi, pines 4 y 6 | 2 x 0,75 mm² | 210 mm |
+| W12 | convertidor, salida + y − | Pi, pines 4 y 6 | 2 x 0,75 mm² | 240 mm |
 | W13 | fusible y conector DC − | convertidor, entrada + y − | 2 x 0,75 mm² | 400 mm |
-| W14 | placa CAN, H y L | ODrive J3, pines 4 y 3 | par trenzado 0,25 mm² | 140 mm |
-| S4 | relé 85 | ODrive DC − | 0,5 mm² negro | 200 mm |
+| W14 | placa CAN, H y L | ODrive J3, pines 4 y 3 | par trenzado 0,25 mm² | 130 mm |
+| S4 | relé 85 | ODrive DC − | 0,5 mm² negro | 250 mm |
 
-Guíate por las letras impresas en tu ODrive y no por la imagen: M0, M1, AUX, DC + y DC −. La resistencia de freno va a los dos
-agujeros AUX del lado corto. Si en tu placa M0 queda delante, corta W1 y W2 a 340 mm y crúzalos.
+Guíate por las letras impresas en tu ODrive y no por la imagen: M0, M1, AUX, DC + y DC −. En la
+XDrive de Makerbase los bornes están así:
+
+| Borne | Dónde | Va a |
+| --- | --- | --- |
+| DC + y DC − | solos, en el **lado corto** | los 24 V |
+| AUX | el de dos tornillos en el **centro del lado largo** | la resistencia de freno |
+| M0 y M1 | los de tres tornillos a los dos lados de AUX; M1 es el más cercano a DC | motor 1 y motor 2 |
+
+**No conectes nunca la resistencia de freno a DC:** quedaría siempre encendida a 24 V, con casi 290 W.
 
 Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
 
@@ -337,8 +348,8 @@ Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
 - El interruptor de 120 ohmios del ODrive y el de la placa CAN, activados.
 - Punteras en todos los hilos que van a un tornillo. Etiqueta los dos extremos.
 
-Tumba la torre con su base sobre una toalla, con el suelo al lado como un libro abierto. Motores y
-encóderes se conectan al final, antes de cerrar.
+Tumba la torre con su base sobre una toalla, con el suelo al lado como un libro abierto. Los motores
+se enchufan por sus conectores de bala, y los encóderes en sus placas, al final.
 
 **Antes de dar tensión, mide:**
 
@@ -355,7 +366,7 @@ Cierra el suelo con 4 x M4x12 avellanados, sin pillar cables. Después baja la t
 desde arriba, entre la torre y el botón de paro, y fíjala con 4 x M3x10 avellanados. Solo tapa: ningún eje se apoya en ella, así que
 puedes quitarla cuando quieras para mirar las correas.
 
-## 14. Primera tensión, con los motores sin conectar al ODrive
+## 14. Primera tensión, con los motores sin conectar
 
 1. Todos lejos del brazo. Pulsa el paro y enchufa: la Pi arranca y el ODrive sigue apagado.
 2. Suelta el paro: suena el relé y se enciende la luz del ODrive. Púlsalo: se apaga.
@@ -378,8 +389,8 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
    ninguna pata debe levantarse ni deslizarse. Sujeta el robot con la otra mano.
 7. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a nada que esté en la mesa.
 
-**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 9,3 N (0,9 kg)
-hacia delante, 11,4 N hacia atrás y 17,9 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
+**Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 9,4 N (0,95 kg)
+hacia delante, 11,5 N hacia atrás y 18,1 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
 Aguanta sus movimientos y un golpe ligero, no a una persona que se apoya o tira de él. Si va a estar donde alguien puede
 engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los ocho tornillos de las tapas o cógelo por los rieles.
 

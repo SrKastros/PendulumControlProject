@@ -239,12 +239,11 @@ def build_electronics():
         ya, yb = y0 - 1.6, y0 + p.PSU[1] + 4.6
         st = bx(x + 9, x + 19, ya, yb, z1 + .3, zt + high + 1.5) - bx(x + 8, x + 20, ya + 1.5, yb - 1.5, z1 + 1.8, zt + high)
         add(f"H1{n}", "Hook-and-loop strap 10 mm", "base", st, "rubber", "grey", mass=3, basis="estimate")
-    # drive: maker's STEP, tall side up
+    # drive: terminals up, capacitors down
     x0, y0, z0 = P.ODRIVE0
-    turned = Location(Plane((x0 + 140.5, y0, z0), x_dir=(-1, 0, 0), z_dir=(0, 0, -1)))
-    add_bought("E02", "ODrive 3.6 clone (maker's model of the 3.5 board)", boards.odrive(), turned, 78, "ODrive forum, with connectors", "fr4")
+    add_bought("E02", "Motor drive, Makerbase XDrive 3.6", boards.xdrive(), Pos(x0, y0, z0), 110, "estimate", "fr4")
     for hx, hy in P.ODRIVE_HOLES:
-        screw(3, 8, (x0 + hx, y0 + hy, z0 + 1.72), (0, 0, -1), "base", "ODrive to floor", "M3 insert in P11", "button")
+        screw(3, 8, (x0 + hx, y0 + hy, z0 + 1.62), (0, 0, -1), "base", "ODrive to floor", "M3 insert in P11", "button")
     # computer with its CAN board on a stacking header; 3 mm of the pins stay free for four wires
     x0, y0, z0 = P.PI0
     turned = Pos(x0 + 85, y0 + 56, z0) * Rot(0, 0, 180)

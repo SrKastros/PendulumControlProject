@@ -127,15 +127,15 @@ Written by `calc.py`. Calculated, never measured.
 
 | Quantity | Value | Unit | Basis | Limit | Result |
 | --- | --- | --- | --- | --- | --- |
-| Mass of the whole robot | 4.49 | kg | CAD, solid prints; the real prints are lighter |  |  |
-| The same with the infill of the print list | 4.16 | kg | estimate; used for the rest of this table |  |  |
-| Push at the tip, arm up, that tips it forwards | 9.26 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Push at the tip, arm up, that tips it backwards | 11.4 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
-| Push at the tip, arm up, that tips it sideways | 17.9 | N | 233 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Mass of the whole robot | 4.53 | kg | CAD, solid prints; the real prints are lighter |  |  |
+| The same with the infill of the print list | 4.19 | kg | estimate; used for the rest of this table |  |  |
+| Push at the tip, arm up, that tips it forwards | 9.36 | N | 120 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it backwards | 11.5 | N | 148 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
+| Push at the tip, arm up, that tips it sideways | 18.1 | N | 233 mm from the centre of mass to the middle of the feet; nothing holds the robot | above 5 N: a bump, not a person who leans on it | ok |
 | Largest centrifugal force at the trip speed | 5.57 | N | both links in line at 16 rad/s; it acts only in the plane of the arm |  |  |
-| Weight against that force and both motors, sideways | 3.45 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
-| Weight against that force upwards, tipping forwards | 6.28 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
-| Friction coefficient that the feet need at that speed | 0.158 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
+| Weight against that force and both motors, sideways | 3.49 |  | full force sideways and upwards at once, and both joints at 5 A | above 2 | ok |
+| Weight against that force upwards, tipping forwards | 6.33 |  | the arm runs 17 to 40 mm in front of the shoulder | above 2 | ok |
+| Friction coefficient that the feet need at that speed | 0.157 |  | sideways and upwards at once | below 0.5, rubber on a dry table (estimate) | ok |
 
 ## Electricity
 

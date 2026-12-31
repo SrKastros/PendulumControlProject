@@ -8,7 +8,7 @@ before first use.
 - **Moving links.** They sweep a circle of 250 mm radius at up to 4 m/s and can trap fingers. Stay 0.5 m away with hands, hair and cables.
 - **A broken link** can land about 2.3 m away, to the sides or up. There is no screen: wear safety glasses, stand behind the robot beside
   the stop button, and keep everybody 2.5 m away in front and at the sides. Where children or visitors can come near, add an enclosure.
-- **Tipping over.** A pull at the tip of the raised arm of 9.3 N to the front, 11.4 N to the back or 17.9 N to the side tips it. Nobody
+- **Tipping over.** A pull at the tip of the raised arm of 9.4 N to the front, 11.5 N to the back or 18.1 N to the side tips it. Nobody
   may lean on it. Use a dry, level table, check the screws of feet and crosspiece before each session, and fix the rails where someone could catch on it.
 - **After a stop the arm falls.** Stopping means no torque, not a brake. To end a normal run, use **Lower and switch
   off**.

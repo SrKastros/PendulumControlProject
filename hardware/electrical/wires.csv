@@ -9,7 +9,7 @@ P7,ODRIVE:AUX2,RESISTOR:2,brake,1 mm2,orange,W9
 S1,RELAY:30,STOP:11,+24 V fused,0.5 mm2,red,W6
 S2,STOP:12,CUTOUT:1,relay coil,0.5 mm2,grey,W10
 S3,CUTOUT:2,RELAY:86,relay coil,0.5 mm2,grey,W10
-S4,RELAY:85,ODRIVE:DC-,0 V,"0.5 mm2, 200 mm",black,
+S4,RELAY:85,ODRIVE:DC-,0 V,"0.5 mm2, 250 mm",black,
 S5,RELAY:86,RELAY:85,flyback diode 1N4007: stripe at 86,diode,,
 S6,STOP:13,PI:37,stop to Pi,0.25 mm2,yellow,W11
 S7,STOP:14,PI:39,0 V,0.25 mm2,black,W11

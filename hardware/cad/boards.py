@@ -99,14 +99,45 @@ def stacking_header(low):
 
 
 # --- motor drive ----------------------------------------------------------------------------------------------------------------
-def odrive():
-    """Maker's STEP of the ODrive v3.5; the green clone 3.6 follows this outline."""
-    s = vendor("odrive_v3.5").solids()
-    caps = [i for i in s if i.bounding_box().min.Z < -12]
-    connectors = [i for i in s if i.bounding_box().min.Z < -4 and i not in caps]
-    chips = [i for i in s[1:] if i not in caps and i not in connectors]
-    tops = [Pos(*c.bounding_box().center()) * Pos(0, 0, -5.3) * Cylinder(4.6, .3) for c in caps]
-    return [(s[0], GREEN), (Compound(children=caps), "#33363b"), (Compound(children=tops), TIN), (Compound(children=connectors), WHITE), (Compound(children=chips), BLACK)]
+# Makerbase XDrive 3.6, from the size drawing in the maker's shop: outline 140.49 x 49.89 mm, twelve holes of 3.5 mm. Seen on the
+# side with the screw terminals: u to the right from the DC end, v from the edge of the motor terminals to the edge of J3.
+XDRIVE = (140.49, 49.89, 1.6)
+XDRIVE_HOLES = [(2.59, 3.66), (137.97, 3.66), (2.59, 47.14), (137.97, 47.14)]
+XDRIVE_INNER = [(u, v) for u in (12.57, 55.09, 93.55, 133.53) for v in (5.13, 28.83)]
+XDRIVE_OUT, XDRIVE_TERMINAL = 6.2, 22.0                                         # terminals: how far they stand out of the board, height
+XDRIVE_PORTS = dict(M1=35.0, AUX=72.6, M0=114.0, DC_plus=13.6, DC_minus=24.0)   # middle of each terminal along its edge
+XDRIVE_J3 = lambda pin: 12.6 + 2.54 * (pin - 1)                                 # noqa: E731
+
+
+def xdrive():
+    """Underside of the board at z = 0, terminals up, capacitors down.
+
+    Outline and holes are the maker's. The places of terminals, sockets and capacitors are scaled from the maker's photos,
+    good to about 1 mm. All heights are estimates: 22 mm for the terminals, 10.8 mm for the capacitors, 8.5 mm for the sockets."""
+    a, b, t = XDRIVE
+    plate = box(0, a, 0, b, 0, t)
+    for u, v in XDRIVE_HOLES + XDRIVE_INNER:
+        plate -= rod(3.5, -1, t + 1, u, v)
+    out, h = XDRIVE_OUT, XDRIVE_TERMINAL
+    green, screws = [], []
+    for name, n in (("M1", 3), ("AUX", 2), ("M0", 3)):
+        c, w = XDRIVE_PORTS[name], 26.0 if n == 3 else 17.0
+        green.append(box(c - w / 2, c + w / 2, -out, 7, t, t + 14) + box(c - w / 2, c + w / 2, -out + 3, 7, t + 14, t + h))
+        for k in range(n):
+            x = c + 9.3 * (k - (n - 1) / 2)
+            green[-1] -= box(x - 3, x + 3, -out - 1, -out + 6, t + 4, t + 11)
+            screws.append(rod(5, t + h - 1, t + h + .1, x, 1.5))
+    c = (XDRIVE_PORTS["DC_plus"] + XDRIVE_PORTS["DC_minus"]) / 2
+    green.append(box(-out, 7, c - 8.5, c + 8.5, t, t + 14) + box(-out + 3, 7, c - 8.5, c + 8.5, t + 14, t + h))
+    for v in (XDRIVE_PORTS["DC_plus"], XDRIVE_PORTS["DC_minus"]):
+        green[-1] -= box(-out - 1, -out + 6, v - 3, v + 3, t + 4, t + 11)
+        screws.append(rod(5, t + h - 1, t + h + .1, 1.5, v))
+    sockets = [box(u, u + 2.54 * n, 47.2, 49.8, t, t + 8.5) for u, n in ((XDRIVE_J3(1) - 1.27, 20), (91.5, 12))]
+    chips = [box(u, u + 14, 33, 41, t, t + 1.2) for u in (26, 108)] + [box(68, 78, 36, 46, t, t + 1.4)]
+    chips += [box(u, u + 6, v, v + 5, t, t + 1.1) for u in (13, 20, 30, 37, 47, 54, 73, 82, 92, 99, 109, 116, 126, 133) for v in (10.5, 15.8)]
+    caps = [rod(10, -10.8, -.2, u, 18.5) for u in (20.5, 38.2, 55.5, 71, 82, 101, 118, 134.5)]
+    usb = box(-1, 5, 33.4, 41.3, -2.8, 0)
+    return [(plate, "#20242a"), (Compound(children=green), "#3f9e4d"), (Compound(children=[*screws, usb]), TIN), (Compound(children=[*sockets, *chips]), BLACK), (Compound(children=caps), "#c9ccd0")]
 
 
 # --- supply: Mean Well GST120A24-P1M ---------------------------------------------------------------------------------------------------

@@ -19,26 +19,34 @@ floor lie open beside the robot: **add 100 mm to W1, W2, W3, W4, W10 and W11.**
 
 | Cable | Name | Ends | Wire | Cut |
 | --- | --- | --- | --- | --- |
-| W1 | Phases of motor 1 | motor 1, to ODrive M0 A, B, C | 3 x 1.5 mm² silicone | 320 mm |
-| W2 | Phases of motor 2 | motor 2, to ODrive M1 A, B, C | 3 x 1.5 mm² silicone | 270 mm |
+| W1 | Phases of motor 1 | motor 1, to ODrive M0 A, B, C | 3 x 1.5 mm² silicone | 270 mm |
+| W2 | Phases of motor 2 | motor 2, to ODrive M1 A, B, C | 3 x 1.5 mm² silicone | 320 mm |
 | W3 | Encoder and thermistor of motor 1 | AS5048A and NTC of motor 1, to ODrive J3 | 8 x 0.14 mm² shielded | 320 mm |
-| W4 | Encoder and thermistor of motor 2 | AS5048A and NTC of motor 2, to ODrive J3 | 8 x 0.14 mm² shielded | 310 mm |
+| W4 | Encoder and thermistor of motor 2 | AS5048A and NTC of motor 2, to ODrive J3 | 8 x 0.14 mm² shielded | 300 mm |
 | W5 | 24 V from the jack to the fuse | DC jack +, to fuse holder | 1.5 mm² | 150 mm |
 | W6 | Fused 24 V to the relay and the stop button | fuse holder, to relay 30, stop button 1 | 1.5 mm² | 300 mm |
-| W7a | Switched 24 V, relay to inrush limiter | relay 87, to NTC 5D-20 | 1.5 mm² | 170 mm |
-| W7b | Switched 24 V, inrush limiter to ODrive | NTC 5D-20, to ODrive DC + | 1.5 mm² | 240 mm |
-| W8 | 0 V from the jack to the ODrive | DC jack -, to ODrive DC - | 1.5 mm² | 190 mm |
-| W9 | Brake resistor | resistor, to ODrive AUX | 2 x 1 mm² | 290 mm |
+| W7a | Switched 24 V, relay to inrush limiter | relay 87, to NTC 5D-20 | 1.5 mm² | 140 mm |
+| W7b | Switched 24 V, inrush limiter to ODrive | NTC 5D-20, to ODrive DC + | 1.5 mm² | 360 mm |
+| W8 | 0 V from the jack to the ODrive | DC jack -, to ODrive DC - | 1.5 mm² | 310 mm |
+| W9 | Brake resistor | resistor, to ODrive AUX | 2 x 1 mm² | 270 mm |
 | W10 | Stop button and thermal cut-out to the relay coil | stop button 2, to cut-out, to relay 86 | 0.5 mm² | 170 mm |
 | W11 | Stop button to the Raspberry Pi | stop button 13-14, to Pi pins 37 and 39 | 2 x 0.25 mm² | 180 mm |
-| W12 | 5 V for the Raspberry Pi | converter, to Pi pins 4 and 6 | 0.75 mm² | 210 mm |
+| W12 | 5 V for the Raspberry Pi | converter, to Pi pins 4 and 6 | 0.75 mm² | 240 mm |
 | W13 | 24 V for the converter | fuse holder and 0 V, to converter | 0.75 mm² | 400 mm |
-| W14 | CAN | CAN HAT H, L, to ODrive J3 pins 4, 3 | twisted pair 0.25 mm² | 140 mm |
+| W14 | CAN | CAN HAT H, L, to ODrive J3 pins 4, 3 | twisted pair 0.25 mm² | 130 mm |
 
-Go by the letters printed on your ODrive, not by the picture: M0, M1, AUX, DC + and DC −. The brake resistor goes to the two
-holes marked AUX at the short side of the board. If M0 is at the front on your board, cut W1 and W2 to 340 mm each and cross them.
+Go by the letters printed on your ODrive, not by the picture: M0, M1, AUX, DC + and DC −. On the
+XDrive from Makerbase the terminals are placed like this:
 
-The short link from relay 85 to ODrive DC − is 0.5 mm², 200 mm.
+| Terminal | Where | Goes to |
+| --- | --- | --- |
+| DC + and DC − | alone, on the **short side** | the 24 V |
+| AUX | the one with two screws in the **middle of the long side** | the brake resistor |
+| M0 and M1 | the ones with three screws on either side of AUX; M1 is the one next to DC | motor 1 and motor 2 |
+
+**Never connect the brake resistor to DC:** it would stay on at 24 V, with almost 290 W.
+
+The short link from relay 85 to ODrive DC − is 0.5 mm², 250 mm.
 
 ## Why it is wired like this
 

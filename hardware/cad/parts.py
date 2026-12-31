@@ -9,6 +9,7 @@ from build123d import (Axis, Box, Circle, Cone, Cylinder, Face, GridLocations, L
                        PolarLocations, Polyline, Pos, Rectangle, RectangleRounded, RegularPolygon, Rot, SlotCenterToCenter, Solid,
                        Text, Vector, Wire, chamfer, extrude, fillet, make_face, revolve)
 
+import boards
 import params as p
 from boards import PI_HOLES as PI_BOARD_HOLES, PI_LAN, PI_T, PI_USB, RESISTOR_HOLES
 
@@ -564,8 +565,8 @@ FEET = [(p.BASE_X0 - 10, p.BASE_Y - 10), (p.BASE_X0 - 10, -p.BASE_Y + 10), (p.BA
         (p.BASE_X0 - p.BASE_D + 9.5, -26.5)]
 STOP = (-175.0, 70.0)                        # x, y of the stop button in the deck, behind the tower and far from the arm
 PSU0 = (-210.0, -102.0, p.FLOOR_Z + 6)       # lowest corner of the supply
-ODRIVE0 = (-152.0, -29.5, p.FLOOR_Z + 16)
-ODRIVE_HOLES = [(2.5, 4.0), (138.0, 4.0), (2.5, 47.5), (138.0, 47.5)]
+ODRIVE0 = (-152.0, -18.2, p.FLOOR_Z + 26)     # terminals up; 10 mm for the motor wires between them and the supply
+ODRIVE_HOLES = boards.XDRIVE_HOLES
 PI0 = (-208.6, 34.0, p.FLOOR_Z + 6)           # turned by 180 degrees: its sockets look to the rear, its header to the drive
 PI_HOLES = [(85 - x, 56 - y) for x, y in PI_BOARD_HOLES]
 COIL = (-162.0, -68.5)                       # middle of the coiled lead, on the supply
@@ -699,8 +700,8 @@ def slotz(d, z0, z1, xa, ya, xb, yb):
     return cz(d, z0, z1, xa, ya) + cz(d, z0, z1, xb, yb) + bx(xa - d / 2, xa + d / 2, ya, yb, z0, z1)
 
 
-NTC0 = (-39.0, 32.5, p.FLOOR_Z + 42)         # hot when the full current runs: in free air, 17 mm above its post
-PSU_RAILS = (PSU0[0] + 25, PSU0[0] + p.PSU[0] - 50)
+NTC0 = (-41.0, 62.0, p.FLOOR_Z + 42)         # hot when the full current runs: in free air, 17 mm above its post
+PSU_RAILS = (PSU0[0] + 25, PSU0[0] + p.PSU[0] - 76.5)     # the second strap passes beside the screw of the crosspiece
 
 
 def y0_wall():
@@ -713,37 +714,40 @@ def cable_routes():
     top = z1 + 42
     zj = JACK0[2]
     zf = FUSE0[2] + 6.2
-    ex, ey = ODRIVE0[0], ODRIVE0[1]
-    zb = ODRIVE0[2] + 1.7                                # upper face of the drive
+    ex, ey, port = ODRIVE0[0], ODRIVE0[1], boards.XDRIVE_PORTS
+    zb = ODRIVE0[2] + 1.6                                # upper face of the drive
+    zo, yt, xt = zb + 7.5, ey - boards.XDRIVE_OUT - 5.2, ex - boards.XDRIVE_OUT - 6      # wire holes of its terminals, room in front of them
+    xa = ex + port["AUX"] - 4.65                         # one of the two holes of AUX
+    yj, zs = ey + 48.5, zb + 9                           # sockets J3 and J4
     r = []
 
     def local(i, *pts):
         T = motor_loc(i)
         return [tuple((T * Pos(*q)).position) for q in pts]
-    for i in (1, 2):
+    for i in (1, 2):                                     # motor 1 to M0 at the front, motor 2 to M1 behind it
         s = -1 if i == 1 else 1
         side = -1 if (motor_loc(i) * Pos(0, 10, 0)).position.Y * s > (motor_loc(i)).position.Y * s else 1      # towards the middle
-        xd, xh, yh = (-125.5, -52, -6) if i == 1 else (-47, -34, 8)
+        xd, xh, yh = (ex + port["M0"], -52, -6) if i == 1 else (ex + port["M1"], -34, 8)
         m = local(i, (4.5, side * 12, -18), (4.5, side * 21.5, -22), (4.5, side * 21.5, -46))
-        r.append((f"W{i}", f"Phases of motor {i}", m + [(xh, yh, -140), (xh, yh, -198), (xd, -26, -198), (xd, -26, zb + 3)],
+        r.append((f"W{i}", f"Phases of motor {i}", m + [(xh, yh, -140), (xh, yh, z1 + 59), (xd, -26, z1 + 59), (xd, yt, z1 + 52), (xd, yt, zo), (xd, yt + 5.5, zo)],
                   6.0, "wire", f"motor {i} | ODrive M{i - 1} A, B, C", "3 x 1.5 mm2 silicone"))
-        xe = -110 if i == 1 else -102
+        xe = ex + boards.XDRIVE_J3(11 if i == 1 else 14)
         e = local(i, (45, 0, -6), (45, 0, -44))
-        r.append((f"W{i + 2}", f"Encoder and thermistor of motor {i}", e + [(-60, s * 14.5, -140), (-60, s * 14.5, -180), (xe, 30, -183), (xe, 17, -200), (xe, 17, zb + 9)],
+        r.append((f"W{i + 2}", f"Encoder and thermistor of motor {i}", e + [(-60, s * 14.5, -140), (-60, s * 14.5, z1 + 66), (xe, yj - 6, z1 + 65), (xe, yj, z1 + 56), (xe, yj, zs)],
                   4.0, "blue", f"AS5048A and NTC of motor {i} | ODrive J3", "8 x 0.14 mm2 shielded"))
     zt = -190.0                                           # free height above the boards
     r += [
         ("W5", "24 V from the jack to the fuse", [(-36, -76.3, zj - 3), (-28, -78, zj - 3), (-23, -97, zj - 10), (-23, -98, z1 + 16), (-20.5, -97, zf), (-19.5, -91.5, zf)], 3.0, "red", "DC jack + | fuse holder", "1.5 mm2"),
         ("W6", "Fused 24 V to the relay and the stop button", [(-19.5, -50, zf), (-19.5, -44, zf), (-24, -36, z1 + 6.5), (-24, 60, z1 + 6.5), (-28, 97, z1 + 7.8), (-72, 97, z1 + 7.8), (-72, 91, z1 + 14)], 3.0, "red", "fuse holder | relay 30, stop button 1", "1.5 mm2"),
-        ("W7a", "Switched 24 V, relay to inrush limiter", [(-64, 90, z1 + 20), (-64, 97, z1 + 20), (-47, 97, z1 + 18), (-40, 84, z1 + 9), (-39, 60, z1 + 5.5), (-39, 39.5, z1 + 5.5)], 3.0, "red", "relay 87 | NTC 5D-20", "1.5 mm2"),
-        ("W7b", "Switched 24 V, inrush limiter to ODrive", [(-36.8, 27, z1 + 5.5), (-31, 25.5, z1 + 6), (-26, 25, z1 + 14), (-26, 24, z1 + 32), (-30, 15, z1 + 43), (-64, 10, zt - 11), (-90, 0, zt - 14), (-90, -25, zt - 17), (-90, -25, zb + 3)], 3.0, "red", "NTC 5D-20 | ODrive DC +", "1.5 mm2"),
-        ("W8", "0 V from the jack to the ODrive", [(-36, -69.7, zj - 3), (-30, -69, zj - 3), (-30, -56, zj), (-66, -40, zt - 9), (-66, -23, zt - 13), (-78.5, -21, zt - 15), (-78.5, -25, zb + 3)], 3.0, "wire", "DC jack - | ODrive DC -", "1.5 mm2"),
-        ("W9", "Brake resistor", [(RES0[0], 98, z1 + 18), (RES0[0] + 2, 101, z1 + 20), (-90, 101, z1 + 27), (-42, 98, z1 + 27), (-20, 74, z1 + 27), (-16.5, 20, z1 + 27), (-16.5, -8, z1 + 32), (-16.5, -11, zb + 3)], 3.0, "orange", "resistor | ODrive AUX", "2 x 1 mm2"),
+        ("W7a", "Switched 24 V, relay to inrush limiter", [(-64, 90, z1 + 20), (-64, 97, z1 + 20), (-49, 97, z1 + 18), (-42, 88, z1 + 9), (-41, 76, z1 + 5.5), (-41, 69, z1 + 5.5)], 3.0, "red", "relay 87 | NTC 5D-20", "1.5 mm2"),
+        ("W7b", "Switched 24 V, inrush limiter to ODrive", [(-38.8, 56.5, z1 + 5.5), (-40, 50, z1 + 6), (-42, 42, z1 + 14), (-42, 38, z1 + 60), (-50, 37, z1 + 68), (-140, 37, z1 + 68), (xt, 24, z1 + 68), (xt, ey + port["DC_plus"], z1 + 66), (xt, ey + port["DC_plus"], zo), (xt + 6.5, ey + port["DC_plus"], zo)], 3.0, "red", "NTC 5D-20 | ODrive DC +", "1.5 mm2"),
+        ("W8", "0 V from the jack to the ODrive", [(-36, -69.7, zj - 3), (-30, -69, zj - 3), (-28, -56, zj), (-28, -44, z1 + 62), (-40, -36, z1 + 68), (-60, -30, z1 + 68), (-124, -9, z1 + 68), (-148, ey + port["DC_minus"], z1 + 60), (xt, ey + port["DC_minus"], z1 + 58), (xt, ey + port["DC_minus"], zo), (xt + 6.5, ey + port["DC_minus"], zo)], 3.0, "wire", "DC jack - | ODrive DC -", "1.5 mm2"),
+        ("W9", "Brake resistor", [(RES0[0], 98, z1 + 18), (RES0[0] + 2, 101, z1 + 20), (-90, 101, z1 + 34), (-87, 80, z1 + 39), (-87, 40, z1 + 45), (-84, 10, z1 + 52.5), (xa, -14, z1 + 53), (xa, yt + 1.5, z1 + 53), (xa, yt, z1 + 47), (xa, yt, zo), (xa, yt + 5.5, zo)], 3.0, "orange", "resistor | ODrive AUX", "2 x 1 mm2"),
         ("W10", "Stop button and thermal cut-out to the relay coil", [(-159, 74, -190), (-140, 74, -190), (-128, 60, zt - 2), (RES0[0], 60, zt - 2), (RES0[0], 60, z1 + 33)], 2.5, "grey", "stop button 2 | cut-out | relay 86", "0.5 mm2"),
         ("W11", "Stop button to the Raspberry Pi", [(-159, 64, -190), (-150, 62, -190), (-150, 28, -194), (-179, 26, z1 + 40), (-179, 30, z1 + 22), (-179, 35.5, z1 + 20.2)], 2.5, "yellow", "stop button 13-14 | Pi pins 37 and 39", "2 x 0.25 mm2"),
-        ("W12", "5 V for the Raspberry Pi", [(-197, 6, z1 + 64), (-197, 6, z1 + 74), (-188, 18, z1 + 73), (-135, 30, z1 + 62), (-135, 30, z1 + 22), (-135, 35.5, z1 + 20.0)], 2.5, "red", "converter | Pi pins 4 and 6", "0.75 mm2"),
+        ("W12", "5 V for the Raspberry Pi", [(-197, 6, z1 + 64), (-197, 6, z1 + 72), (-190, 14, z1 + 71), (-180, 24, z1 + 62), (-150, 32, z1 + 61), (-124, 37, z1 + 60), (-121, 36, z1 + 50), (-121, 36, z1 + 25), (-123.5, 33.2, z1 + 20.5), (-130, 32.8, z1 + 20), (-135, 34.8, z1 + 20)], 2.5, "red", "converter | Pi pins 4 and 6", "0.75 mm2"),
         ("W13", "24 V for the converter", [(-27, -46, z1 + 12), (-30, -36, z1 + 6.5), (-30, 4, z1 + 6.5), (-40, 13, z1 + 6.5), (-128, 13, z1 + 6.5), (-150, 2, z1 + 6.5), (-172, -2, z1 + 8), (-177, -3, z1 + 30), (-177, -3, z1 + 70), (-190, -4, z1 + 75), (-203, -6, z1 + 72), (-203, -6, z1 + 64)], 3.0, "grey", "fuse holder and 0 V | converter", "0.75 mm2"),
-        ("W14", "CAN", [(-130, 50, z1 + 44.5), (-130, 50, zt + 1), (-122, 28, zt - 14), (-122, 17, zt - 20), (-122, 17, zb + 9)], 3.0, "yellow", "CAN HAT H, L | ODrive J3 pins 4, 3", "twisted pair 0.25 mm2"),
+        ("W14", "CAN", [(-130, 50, z1 + 44.5), (-130, 50, z1 + 54), (ex + boards.XDRIVE_J3(3.5), 40, z1 + 56), (ex + boards.XDRIVE_J3(3.5), yj, z1 + 50), (ex + boards.XDRIVE_J3(3.5), yj, zs)], 3.0, "yellow", "CAN HAT H, L | ODrive J3 pins 4, 3", "twisted pair 0.25 mm2"),
     ]
     return r
 
