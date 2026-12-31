@@ -28,7 +28,7 @@ python3 hardware/odrive/setup_odrive.py --identify
 | Firmware | 0.5.1, [identical to the official one](https://github.com/makerbase-mks/ODrive-MKS/issues/5) according to one owner | `"firmware": "0.5.1"` in `config/drive.json`: the program asks for angles, current and voltage, because 0.5.1 does not send them |
 | Update | [`odrivetool` does not recognise the board](https://discourse.odriverobotics.com/t/unable-to-upgrade-odrive-3-6-56v-from-0-5-1-to-0-5-6-with-odrivetool/13756), and [owners report that newer firmware does not turn the motors](https://github.com/makerbase-mks/ODrive-MKS/issues/5) | Stays on 0.5.1. **Never run `odrivetool dfu`** |
 | Tool | Documentation online is for newer firmware | `odrive==0.5.1.post0` and `setup_odrive.py`, which refuses a version it does not know |
-| Voltage | Sold for 24 V and 56 V | The script compares the board's reading with your meter |
+| Voltage | 56 V version, assumed; the robot runs it at 24 V | The script compares the board's reading with your meter |
 | GPIO | [1, 2 and 6 to 8 have noise filters](https://docs.odriverobotics.com/v/0.5.5/pinout.html), as on the ODrive | Both chip selects use pins without one, GPIO 4 and 5 |
 
 ## Measure before you print the floor
@@ -47,5 +47,5 @@ Printing only the four posts of `P11_base_floor` in the slicer is a quick fit te
 
 ## Not known yet
 
-Nobody has read the settings of this board or run this program with it. The simulated drive copies firmware 0.5.1 from its published
+The design assumes the board that Makerbase sells on AliExpress: XDrive 3.6, 56 V, two motors, firmware 0.5.1. Nobody has read the settings of this board or run this program with it. The simulated drive copies firmware 0.5.1 from its published
 source; whether Makerbase changed anything will show in `--identify` and in stages 1 and 2 of [bring-up.md](bring-up.md), which turn no motor.
