@@ -3,7 +3,7 @@
 [![CI](https://github.com/SrKastros/PendulumControlProject/actions/workflows/ci.yml/badge.svg)](https://github.com/SrKastros/PendulumControlProject/actions/workflows/ci.yml)
 
 A double pendulum robot to print, build and test control algorithms on. Both joints are driven and turn without end. An algorithm
-sends the same command to MuJoCo, Isaac Lab, Gazebo and the ODrive of the real robot.
+sends the same command to MuJoCo, Isaac Lab, Gazebo and the motor drive of the real robot, also through ROS 2.
 
 <p align="center">
   <img width="62%" alt="The robot: printed tower on a square base, two links in front, two rails with four printed feet" src="docs/media/build/hero.jpg">
@@ -38,6 +38,7 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 | MuJoCo | `pendulum-lab serve --view` | `./build/pendulum_rig --backend link` |
 | Isaac Lab | `pendulum-lab serve --sim isaac` | the same |
 | Gazebo | `simulators/gazebo/run.sh` | the same |
+| ROS 2, with any of them | | `ros2 launch pendulum_ros pendulum.launch.py` |
 
 ```sh
 pip install -e 'python[mujoco]'
@@ -50,8 +51,9 @@ pendulum-lab train --install              # --sim isaac on an NVIDIA GPU
 | | |
 | --- | --- |
 | Simulate, train, add your algorithm | [simulation](docs/simulation.md) · [español](docs/es/simular.md) |
+| Use ROS 2 | [ros2](docs/ros2.md) |
 | Print and build | [build](docs/build.md) · [español](docs/es/construir.md) · [parts to buy](hardware/parts.csv) · [wiring](docs/wiring.md) |
-| Start the real robot | **[safety](docs/safety.md)** · [first start](docs/bring-up.md) · [what to measure](docs/assumptions.md) |
+| Start the real robot | **[safety](docs/safety.md)** · [XDrive](docs/xdrive.md) · [first start](docs/bring-up.md) · [what to measure](docs/assumptions.md) |
 | Understand it | [code](docs/architecture.md) · [maths](docs/model.md) · [strength](docs/strength.md) |
 | Change the 3D model | [hardware](hardware/README.md) |
 
@@ -61,6 +63,6 @@ pendulum-lab train --install              # --sim isaac on an NVIDIA GPU
 | --- | --- |
 | Motors | Two 5010, 360 KV, in the tower, each with a 3.75 to 1 belt drive: 0.40 N·m at each joint |
 | Links | 139.7 mm and 110 mm, printed in PETG |
-| Electronics | ODrive 3.6 clone, Raspberry Pi 3 with CAN board, two AS5048A encoders, closed 24 V supply |
+| Electronics | Makerbase XDrive 3.6 (copy of the ODrive 3.6), Raspberry Pi 3 with CAN board, two AS5048A encoders, closed 24 V supply |
 | Size | Base 214 x 214 mm, about 550 mm high with the arm up, about 4.2 kg |
 | Cost | About 324 EUR, without motors, ODrive, Raspberry Pi, belts, 6705 bearings and shipping |

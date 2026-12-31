@@ -40,7 +40,7 @@ struct CanDriveConfig {
 };
 
 /**
- * @brief Both axes of an ODrive 3.6 with firmware 0.5.1 or 0.5.6 on a CAN bus.
+ * @brief Both axes of an ODrive 3.6 or XDrive 3.6 with firmware 0.5.1 or 0.5.6 on a CAN bus.
  *
  * Firmware 0.5.1 must be asked for the angles and the voltage. Every request also feeds the drive's
  * watchdog, so requests follow the rules of FeedbackPoller. A command to these nodes from anyone
@@ -51,9 +51,10 @@ struct CanDriveConfig {
  * | DriveAction::Run, torque | `0x00E` Set Input Torque |
  * | DriveAction::Run, velocity | `0x00D` Set Input Vel |
  * | DriveAction::Run, position | `0x00C` Set Input Pos |
- * | DriveAction::EnterClosedLoop | `0x00B` Set Controller Mode, set points, `0x007` Set Axis State
- * | | DriveAction::ClearErrors | `0x018` Clear Errors, `0x00E` with zero | | DriveAction::Estop |
- * `0x002` Estop | | DriveAction::Silent | none |
+ * | DriveAction::EnterClosedLoop | `0x00B` Set Controller Mode, set points, `0x007` Set State |
+ * | DriveAction::ClearErrors | `0x018` Clear Errors, `0x00E` with zero |
+ * | DriveAction::Estop | `0x002` Estop |
+ * | DriveAction::Silent | none |
  *
  * A run in velocity or position mode also asks for the motor current, `0x014` Get Iq.
  */

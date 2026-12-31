@@ -32,8 +32,11 @@ ControlLoop::ControlLoop(const DoublePendulum& model, MotorDrive& drive, EstopCo
 }
 
 bool ControlLoop::command(const MotionCommand& motion) {
-    return (motion.link == 0 || motion.link == 1) && std::isfinite(motion.value) &&
-           commands_.push(motion);
+    if ((motion.link != 0 && motion.link != 1) || !std::isfinite(motion.value)) {
+        return false;
+    }
+    const std::scoped_lock lock(senders_);
+    return commands_.push(motion);
 }
 
 void ControlLoop::estimate(const DriveFeedback& drive, Micros now) {
@@ -96,7 +99,7 @@ DriveCommand ControlLoop::toMotors(const SupervisorOutput& decision,
             gear_ratio_ * decision.command.velocity, decision.command.torque / gear_ratio_};
 }
 
-CycleReport ControlLoop::cycle(Micros now) {
+RobotState ControlLoop::cycle(Micros now) {
     constexpr double kDown = 0.05;  // [rad] both links this close to hanging have arrived.
     const bool down =
         lowering_ && generator_.resting() &&
@@ -124,7 +127,7 @@ CycleReport ControlLoop::cycle(Micros now) {
     takeCommands();
 
     const Mode before = supervisor_.mode();
-    CycleReport report;
+    RobotState report;
     ControlRequest request;
     if (before == Mode::Active) {
         request.reference = generator_.step().angle;
@@ -147,12 +150,12 @@ CycleReport ControlLoop::cycle(Micros now) {
     }
 
     report.time = now;
-    const Vector<4>& state = observer_.state();
-    report.state = {state(0), state(1), state(2), state(3)};
-    report.reference = {generator_.reference().angle(0), generator_.reference().angle(1)};
-    report.requested = {request.command.torque(0), request.command.torque(1)};
-    report.torque = {torque_(0), torque_(1)};
-    report.control = out.command.mode;
+    report.position = observer_.state().head<2>();
+    report.velocity = observer_.state().tail<2>();
+    report.torque = torque_;
+    report.reference = generator_.reference();
+    report.requested = request.command;
+    report.command = out.command;
     report.bus_voltage = in.drive.bus_voltage;
     report.mode = supervisor_.mode();
     report.faults = supervisor_.faults();

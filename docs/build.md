@@ -28,7 +28,7 @@ depend on them:
 | Magnet | Diameter, thickness | 6.0 x 2.5 mm | `MAG` |
 | Bearings | Two each of 6707, 6705 and 6702. Spin each by hand | 35 x 44 x 5, 25 x 32 x 4 and 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Take ZZ: rubber seals (2RS) brake more |
 | M5 lock nut | Width across the sides, height | 8.0 and 5.0 mm | `NUT5` |
-| ODrive | Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
+| ODrive (XDrive 3.6) | That it is [the one for two motors](xdrive.md). Outline, four holes, height | 140.5 x 51.5 mm; 135.5 x 43.5 mm apart | `ODRIVE_HOLES` in `parts.py` |
 | Supply | Size; where the mains socket sits on its end; plus is in the middle of the plug | 167 x 67 x 35 mm, socket in the middle | `PSU`; the opening is 46 x 28 mm in `p10_base` |
 | Raspberry Pi | It is a model 3: LAN in the corner, two USB blocks beside it | Model 3 B. A 3 B+ is the same | A model 4 has LAN and USB in other places: change `PI_LAN` and `PI_USB` in `hardware/cad/boards.py` |
 

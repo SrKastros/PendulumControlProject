@@ -29,7 +29,7 @@ impresas dependen de ello:
 | Imán | Diámetro y grosor | 6,0 x 2,5 mm | `MAG` |
 | Rodamientos | Dos de cada: 6707, 6705 y 6702. Gíralos a mano | 35 x 44 x 5, 25 x 32 x 4 y 15 x 21 x 4 mm | `B6707`, `B6705`, `B6702`. Que sean ZZ: los de goma (2RS) frenan más |
 | Tuerca M5 autoblocante | Ancho entre caras y altura | 8,0 y 5,0 mm | `NUT5` |
-| ODrive | Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
+| ODrive (XDrive 3.6) | Que sea [la de dos motores](../xdrive.md). Contorno, cuatro agujeros y altura | 140,5 x 51,5 mm; 135,5 x 43,5 mm entre agujeros | `ODRIVE_HOLES` en `parts.py` |
 | Fuente | Tamaño; dónde está la toma de red en su extremo; el positivo está en el centro del conector | 167 x 67 x 35 mm, toma en el centro | `PSU`; la abertura es de 46 x 28 mm en `p10_base` |
 | Raspberry Pi | Que sea una Pi 3: LAN en la esquina y dos bloques USB al lado | Pi 3 modelo B. La 3 B+ es igual | La Pi 4 tiene LAN y USB en otro sitio: cambia `PI_LAN` y `PI_USB` en `hardware/cad/boards.py` |
 

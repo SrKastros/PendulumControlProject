@@ -4,12 +4,12 @@ C++20 model, controllers, safety layer and operator screen for a double pendulum
 that trains policies in MuJoCo and Isaac Lab. Two motors in the
 tower drive both joints through belts, so both links turn without end. The structure is 3D printed
 and all electronics sit in the base. Start with `README.md` and
-`docs/architecture.md`; open work is in `docs/assumptions.md`. `docs/simulation.md` explains the simulators and the training.
+`docs/architecture.md`; open work is in `docs/assumptions.md`. `docs/simulation.md` explains the simulators and the training, `docs/ros2.md` ROS 2, `docs/xdrive.md` the motor drive.
 
 - **Never move a real motor** without a yes from the person beside it: no `--backend odrive`, and no
   `odrivetool` command that turns the motor on.
 - Nothing has been built and nothing has run on hardware. Do not write otherwise until it has.
-- Every algorithm sends a `JointCommand`, and every backend goes through `CanDrive` and the messages of the
+- Every algorithm sends a `JointCommand`, reports one `RobotState`, and every backend goes through `CanDrive` and the messages of the
   ODrive. What exists twice, in C++ and in `python/pendulum_lab`, has a test in `python/tests` that compares both.
 - Use the project skills: `pendulum-cpp-repo` for code, `pendulum-model-and-control` for maths and
   tuning, `pendulum-rig-hardware` for the rig, `pendulum-printed-structure` for printed parts and

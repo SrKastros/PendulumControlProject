@@ -52,6 +52,18 @@ En otra terminal, arranca el programa que moverá el robot real y abre <http://l
 ./build/pendulum_rig --backend link
 ```
 
+## Con ROS 2
+
+Es el mismo programa, con los mismos dos mensajes: `JointCommand` para la orden y `RobotState` para el estado. Necesita ROS 2 Jazzy.
+
+```sh
+cd ros2 && colcon build && . install/setup.sh
+ros2 launch pendulum_ros pendulum.launch.py backend:=sim controller:=external
+ros2 run pendulum_ros external_pid.py     # tu algoritmo: lee el estado y responde con la orden
+```
+
+Con `backend:=link` mueve MuJoCo, Isaac Lab o Gazebo. Los temas y servicios están en [../ros2.md](../ros2.md).
+
 ## Entrenar
 
 ```sh

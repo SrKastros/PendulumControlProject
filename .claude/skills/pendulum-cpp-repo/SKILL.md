@@ -12,6 +12,8 @@ Read `docs/architecture.md` first. It has the folders, the control cycle and whe
 - The same `ControlLoop`, controllers and supervisor run on the simulated and the real rig. Never add a branch on "real" above the `Backend`.
 - Every algorithm returns a `JointCommand`, whose modes are those of the ODrive. Every backend, simulated or real, receives it through `CanDrive` as the same CAN messages. A new simulator gets a `LinkServer`, not a driver of its own.
 - Speed and position modes stay locked on real motors until `allowed_on_real_motors` in `config/drive.json` says otherwise. Never set it yourself.
+- There is one command, `JointCommand`, and one state, `hw::RobotState`. Screen, log and ROS 2 are written from them. A new field also goes into `ros2/pendulum_msgs` and `apps/rig/ros_bridge.cpp`.
+- ROS 2 is a part of `pendulum_rig`, never a second program. On real motors it cannot start them.
 - `SafetySupervisor` decides every command. `MotorDrive::send()` is called with its decision, or with a stop. Nothing else may transmit on CAN: on firmware 0.5.1 even a request feeds the drive's watchdog.
 - No allocation, lock, file or network access in the control loop. Pass data out through `RingBuffer`.
 - SI units, zero hanging down, counter-clockwise positive. Convert only in the driver.
@@ -38,6 +40,7 @@ When the design moves to other motors, links or sensors, change in this order an
 | `python/pendulum_lab` | `ruff format`, `ruff check`, `pytest python/tests` and `tools/check_link.sh pendulum-lab serve` |
 | Mechanism or friction, for the policy of `rl` | `pendulum-lab train --install`, then `pendulum-lab evaluate` and `./build/pendulum_sim --controller all` |
 | Gazebo plug-in | `tools/check_link.sh simulators/gazebo/run.sh -s` |
+| `ros2/`, `ros_bridge.cpp` | `cd ros2 && colcon build && . install/setup.sh && ../tools/check_ros.sh` |
 | Operator screen | Look at it in a browser, light and dark, wide and narrow |
 
 ## Checks
@@ -49,7 +52,7 @@ cmake --build build --target docs
 git ls-files '*.cpp' '*.hpp' ':!.claude' | xargs clang-format-18 --dry-run --Werror
 ```
 
-`.github/workflows/ci.yml` also runs sanitizers, `clang-tidy`, 64-bit Arm, the 3D model, the Python package and the control program on MuJoCo, Isaac Lab and Gazebo.
+`.github/workflows/ci.yml` also runs sanitizers, `clang-tidy`, 64-bit Arm, the 3D model, the Python package and the control program on MuJoCo, Isaac Lab, Gazebo and ROS 2.
 
 ## Audit order
 

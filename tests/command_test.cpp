@@ -142,8 +142,8 @@ class ModesOnTheRig : public testing::TestWithParam<ControlMode> {
         loop_->confirmHanging();
     }
 
-    hw::CycleReport run(int cycles) {
-        hw::CycleReport report;
+    hw::RobotState run(int cycles) {
+        hw::RobotState report;
         for (int i = 0; i < cycles; ++i) {
             loop_->keepAlive();
             report = loop_->cycle(rig_->now());
@@ -165,19 +165,19 @@ TEST_P(ModesOnTheRig, MovesHoldsAndTurnsWithoutEnd) {
     EXPECT_EQ(rig_->drive().setpoint(0).mode, GetParam());
     loop_->command({0, false, 2.0});
     loop_->command({1, false, -1.0});
-    hw::CycleReport report = run(500);
-    EXPECT_EQ(report.control, GetParam());
+    hw::RobotState report = run(500);
+    EXPECT_EQ(report.command.mode, GetParam());
     EXPECT_NEAR(rig_->state()(0), 2.0, 0.03);
     EXPECT_NEAR(rig_->state()(1), -1.0, 0.03);
     // The loop knows the torque of the drive, also when the drive decides it.
-    EXPECT_NEAR(report.torque[0], values_.gear_ratio * rig_->drive().motorTorque(0), 0.04);
+    EXPECT_NEAR(report.torque(0), values_.gear_ratio * rig_->drive().motorTorque(0), 0.04);
     loop_->command({0, true, -5.0});
     loop_->command({1, true, 5.0});
     report = run(2500);
     ASSERT_EQ(report.mode, Mode::Active) << hw::faultNames(report.faults);
     EXPECT_LT(rig_->state()(0), -7.0 * 2.0 * kPi);
     EXPECT_GT(rig_->state()(1), 7.0 * 2.0 * kPi);
-    EXPECT_NEAR(report.reference[0], rig_->state()(0), 0.1);
+    EXPECT_NEAR(report.reference.angle(0), rig_->state()(0), 0.1);
 }
 
 INSTANTIATE_TEST_SUITE_P(Command, ModesOnTheRig,
@@ -213,8 +213,8 @@ class PositionLimits : public testing::Test {
         loop_->requestArm();
         run(30);
     }
-    hw::CycleReport run(int cycles) {
-        hw::CycleReport report;
+    hw::RobotState run(int cycles) {
+        hw::RobotState report;
         for (int i = 0; i < cycles; ++i) {
             loop_->keepAlive();
             report = loop_->cycle(rig_.now());
@@ -239,7 +239,7 @@ TEST_F(PositionLimits, AFarTargetIsBroughtCloseToTheLink) {
 TEST_F(PositionLimits, ANumberThatIsNoneStopsBothMotors) {
     ASSERT_EQ(run(1).mode, Mode::Active);
     command_.velocity(1) = std::numeric_limits<double>::quiet_NaN();
-    const hw::CycleReport report = run(1);
+    const hw::RobotState report = run(1);
     EXPECT_EQ(report.mode, Mode::Fault);
     EXPECT_EQ(report.faults, hw::kBadCommand | hw::kAxisLower);
 }

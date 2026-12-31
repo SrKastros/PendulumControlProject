@@ -53,7 +53,9 @@ The short link from relay 85 to ODrive DC − is 0.5 mm², 200 mm.
 | 5 V converter before the relay | The Pi stays on when the button cuts the motors |
 | Both encoders on the ODrive | It needs them to turn the motors, and sends the angles over CAN |
 
-## ODrive connector J3
+## XDrive connector J3
+
+"ODrive" in these guides is the board that sits here: a Makerbase **XDrive 3.6**, see [xdrive.md](xdrive.md).
 
 Pin 1 is 3.3 V. **Measure it before you connect anything**, and compare the numbers with the print on your board.
 
@@ -69,7 +71,9 @@ Pin 1 is 3.3 V. **Measure it before you connect anything**, and compare the numb
 | 12 | GPIO2 | thermistor of motor 2 |
 | 13 | GPIO3 | thermistor of motor 1 |
 | 14 | GPIO4 | chip select of encoder 1 |
-| 16 | GPIO6 | chip select of encoder 2 |
+| 15 | GPIO5 | chip select of encoder 2 |
+
+The chip selects use GPIO 4 and 5 because [GPIO 1, 2 and 6 to 8 have noise filters](https://docs.odriverobotics.com/v/0.5.5/pinout.html).
 
 ## The encoder boards
 

@@ -29,14 +29,14 @@ class Telemetry {
     explicit Telemetry(const std::string& log_path);
 
     /// Hands over one report. Never waits. Control thread only.
-    void publish(const hw::CycleReport& report) { queue_.push(report); }
+    void publish(const hw::RobotState& report) { queue_.push(report); }
 
     /**
      * @brief Waits for reports newer than a position in the stream.
      * @param next    Position to continue from; moved past the returned reports.
      * @param timeout Longest wait.
      */
-    std::vector<hw::CycleReport> waitFor(std::uint64_t& next, std::chrono::milliseconds timeout);
+    std::vector<hw::RobotState> waitFor(std::uint64_t& next, std::chrono::milliseconds timeout);
 
     /// Reports lost because the disk or the computer was too slow.
     std::size_t dropped() const { return queue_.dropped(); }
@@ -44,11 +44,11 @@ class Telemetry {
   private:
     void collect(const std::stop_token& stop);
 
-    hw::RingBuffer<hw::CycleReport, 2048> queue_;
+    hw::RingBuffer<hw::RobotState, 2048> queue_;
     std::ofstream log_;
     std::mutex mutex_;
     std::condition_variable arrived_;
-    std::deque<hw::CycleReport> history_;
+    std::deque<hw::RobotState> history_;
     std::uint64_t end_ = 0;  // Stream position after the newest report in the history.
     std::jthread thread_;    // Last, so that it stops before the rest is destroyed.
 };

@@ -9,7 +9,7 @@ before you print. `confidence` in the [parts list](../hardware/parts.csv) says h
 | --- | --- | --- |
 | Order of the encoder's small pads is **unknown** | Meter, from the legs of the chip: [wiring.md](wiring.md#the-encoder-boards) | |
 | Motor is 360 KV | Label | `KV` in the model, torque constant in `setup_odrive.py` |
-| Makerbase ODrive 3.6 with two motor outputs, firmware 0.5.1 | Label; `setup_odrive.py` prints the firmware | `firmware` in `config/drive.json`: only 0.5.1 and 0.5.6 work. **Do not flash a clone,** it can hang |
+| Makerbase XDrive 3.6 with two motor outputs, firmware 0.5.1 | [xdrive.md](xdrive.md); `setup_odrive.py --identify` | `firmware` in `config/drive.json`: only 0.5.1 and 0.5.6 work. **Do not flash a clone,** it can hang |
 | Plus of the supply is in the middle of its plug | Meter | Swap the wires at the DC socket |
 | Brake resistor is 2 ohm | Meter | Pass the value to `setup_odrive.py` |
 | CAN board has a 12 MHz crystal | Print on it: 12.000 or 8.000 | `oscillator=` in [bring-up.md](bring-up.md) |

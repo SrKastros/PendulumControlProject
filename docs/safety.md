@@ -49,6 +49,8 @@ start of the program, or a loss of the drive, a person hangs both links straight
 is taken, and more than 6° is refused. **A wrong confirmation, such as a link hanging 24° off, gives wrong angles.** Look
 from the front before you press.
 
+[ROS 2](ros2.md) cannot start the real motors, clear a fault or replace the open operator screen. It can move links that already run, and stop.
+
 A fault stays until the operator clears it. Clearing never starts the motors. It cannot be cleared while the stop button
 is pressed.
 

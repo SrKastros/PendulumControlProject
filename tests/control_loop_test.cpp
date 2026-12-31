@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <memory>
 #include <stdexcept>
@@ -11,6 +12,7 @@
 #include <vector>
 
 #include "pendulum/controllers.hpp"
+#include "pendulum/hw/external_controller.hpp"
 #include "pendulum/hw/ring_buffer.hpp"
 #include "pendulum/sim/sim_rig.hpp"
 
@@ -53,8 +55,8 @@ class Loop : public testing::Test {
         loop_->confirmHanging();
     }
 
-    CycleReport run(int cycles, bool operator_present = true) {
-        CycleReport report;
+    RobotState run(int cycles, bool operator_present = true) {
+        RobotState report;
         for (int i = 0; i < cycles; ++i) {
             if (operator_present) {
                 loop_->keepAlive();
@@ -65,7 +67,7 @@ class Loop : public testing::Test {
         return report;
     }
 
-    CycleReport start() {
+    RobotState start() {
         run(30);
         loop_->requestArm();
         return run(30);
@@ -89,10 +91,10 @@ TEST_F(Loop, HoldsStillUntilACommandArrives) {
     EXPECT_LT(rig_.state().norm(), 0.02);
     ASSERT_TRUE(loop_->command({0, false, 2.0}));
     ASSERT_TRUE(loop_->command({1, false, -1.0}));
-    const CycleReport report = run(300);
+    const RobotState report = run(300);
     EXPECT_NEAR(rig_.state()(0), 2.0, 0.02);
     EXPECT_NEAR(rig_.state()(1), -1.0, 0.02);
-    EXPECT_NEAR(report.reference[0], 2.0, 1e-9);
+    EXPECT_NEAR(report.reference.angle(0), 2.0, 1e-9);
 }
 
 TEST_F(Loop, TurnsBothLinksWithoutEnd) {
@@ -116,10 +118,10 @@ TEST_F(Loop, DropsCommandsWhileTheMotorsAreOffAndRejectsBadOnes) {
 TEST_F(Loop, StopsOnRequestAndStaysStopped) {
     ASSERT_EQ(start().mode, Mode::Active);
     loop_->requestStop();
-    const CycleReport report = run(1);
+    const RobotState report = run(1);
     EXPECT_EQ(report.mode, Mode::Fault);
     EXPECT_EQ(report.faults, kOperatorStop);
-    EXPECT_EQ(report.torque, (std::array<double, 2>{0.0, 0.0}));
+    EXPECT_EQ(report.torque, Vector<2>::Zero().eval());
     loop_->requestArm();
     EXPECT_EQ(run(30).mode, Mode::Fault);
     EXPECT_FALSE(rig_.armed());
@@ -135,7 +137,7 @@ TEST_F(Loop, StopWinsOverArmInTheSameCycle) {
 TEST_F(Loop, StopsWhenTheOperatorScreenGoesSilent) {
     ASSERT_EQ(start().mode, Mode::Active);
     EXPECT_EQ(run(350, false).mode, Mode::Active);  // 1.4 s of silence is still allowed.
-    const CycleReport report = run(50, false);
+    const RobotState report = run(50, false);
     EXPECT_EQ(report.mode, Mode::Fault);
     EXPECT_TRUE((report.faults & kOperatorLost) != 0);
 }
@@ -161,12 +163,12 @@ TEST_F(Loop, ChangesTheControllerOnlyWhileTheMotorsAreOff) {
 
 TEST_F(Loop, ResetClearsADriveThatFailedBeforeTheProgramStarted) {
     rig_.run(100000);  // The watchdog runs out because nobody sends frames.
-    const CycleReport before = run(20);
+    const RobotState before = run(20);
     ASSERT_EQ(before.mode, Mode::Disarmed);
     ASSERT_TRUE((before.faults & kDriveError) != 0);
     loop_->requestReset();
     loop_->confirmHanging();
-    const CycleReport after = run(30);
+    const RobotState after = run(30);
     EXPECT_EQ(after.mode, Mode::Disarmed);
     EXPECT_EQ(after.faults, kNone);
     EXPECT_EQ(start().mode, Mode::Active);
@@ -179,9 +181,10 @@ TEST_F(Loop, EstimatesTheStateOfBothLinksInMotion) {
     run(150);
     for (int i = 0; i < 100; ++i) {
         const Vector<4> truth = rig_.state();
-        const CycleReport report = run(1);
+        const RobotState report = run(1);
         for (int k = 0; k < 4; ++k) {
-            ASSERT_NEAR(report.state[static_cast<std::size_t>(k)], truth(k), k < 2 ? 0.02 : 0.4);
+            ASSERT_NEAR(k < 2 ? report.position(k) : report.velocity(k - 2), truth(k),
+                        k < 2 ? 0.02 : 0.4);
         }
     }
 }
@@ -194,7 +197,7 @@ TEST_F(Loop, LowersBothLinksAndThenStops) {
     loop_->requestLower();
     EXPECT_TRUE(run(10).lowering);
     loop_->command({0, true, 5.0});  // Ignored from now on.
-    CycleReport report;
+    RobotState report;
     for (int i = 0; i < 1000 && report.mode != Mode::Fault; ++i) {
         report = run(1);
     }
@@ -362,6 +365,73 @@ TEST(RingBuffer, PassesEveryItemBetweenThreads) {
         }
     }
     writer.join();
+}
+
+/// Arms a robot whose commands come from outside and sends one command per cycle for a while.
+RobotState runExternal(ControlMode allowed, const JointCommand& command, int commands, int cycles) {
+    sim::SimRig rig(model(), {}, Vector<4>::Zero(), 1);
+    auto owned = std::make_unique<ExternalController>(allowed, std::chrono::milliseconds(20));
+    ExternalController& external = *owned;
+    std::vector<NamedController> controllers;
+    controllers.push_back({"external", std::move(owned)});
+    ControlLoop loop(model(), rig, rig, SafetyConfig{}, MotionLimits{}, std::move(controllers));
+    loop.confirmHanging();
+    RobotState state;
+    for (int i = 0; i < cycles; ++i) {
+        loop.keepAlive();
+        if (i == 30) {
+            loop.requestArm();
+        }
+        if (i < commands) {
+            external.receive(command);
+        } else if (i == commands) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(25));
+        }
+        state = loop.cycle(rig.now());
+        rig.run(4000);
+    }
+    return state;
+}
+
+TEST(External, CommandFromOutsideReachesTheMotors) {
+    const auto wanted = JointCommand::ofTorque(Vector<2>(0.03, -0.01));
+    const RobotState state = runExternal(ControlMode::Torque, wanted, 100, 60);
+    EXPECT_EQ(state.mode, Mode::Active) << faultNames(state.faults);
+    EXPECT_EQ(state.requested.torque, wanted.torque);
+    EXPECT_TRUE(state.command.torque.isApprox(wanted.torque));
+}
+
+TEST(External, SilenceStopsTheMotors) {
+    const JointCommand zero;
+    const RobotState silent = runExternal(ControlMode::Torque, zero, 60, 62);
+    EXPECT_EQ(silent.mode, Mode::Fault);
+    EXPECT_NE(silent.faults & kBadCommand, 0U);
+    // Without any command they do not even start to turn.
+    EXPECT_NE(runExternal(ControlMode::Torque, zero, 0, 60).faults & kBadCommand, 0U);
+}
+
+TEST(External, AnotherModeStopsTheMotors) {
+    const auto wanted = JointCommand::ofPosition(Vector<2>::Zero());
+    EXPECT_NE(runExternal(ControlMode::Torque, wanted, 100, 60).faults & kBadCommand, 0U);
+    EXPECT_EQ(runExternal(ControlMode::Position, wanted, 100, 60).mode, Mode::Active);
+}
+
+TEST(Newest, ReaderSeesOnlyWholeAndNeverOlderValues) {
+    Newest<Vector<2>> newest;
+    newest.write(Vector<2>::Zero());
+    constexpr int kValues = 200'000;
+    std::jthread writer([&] {
+        for (int i = 1; i <= kValues; ++i) {
+            newest.write(Vector<2>::Constant(i));
+        }
+    });
+    double last = 0.0;
+    while (last < kValues) {
+        const Vector<2>& value = newest.read();
+        ASSERT_EQ(value(0), value(1));
+        ASSERT_GE(value(0), last);
+        last = value(0);
+    }
 }
 
 }  // namespace

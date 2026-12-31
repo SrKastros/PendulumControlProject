@@ -19,10 +19,10 @@ PI = {4: "5V", 6: "GND", 37: "GPIO26", 39: "GND"}
 CAN_HAT_PINS = {19, 21, 23, 24, 22, 8, 10, 7}
 # ODrive J3, from the Makerbase 3.6 schematic.
 J3 = {1: "3V3", 2: "GND", 3: "CAN_L", 4: "CAN_H", 5: "GND", 6: "AVCC", 7: "AGND", 8: "SCK",
-      9: "MISO", 12: "GPIO2", 13: "GPIO3", 14: "GPIO4", 16: "GPIO6"}
+      9: "MISO", 12: "GPIO2", 13: "GPIO3", 14: "GPIO4", 15: "GPIO5"}
 SIGNALS = {  # What the signal column must meet at a Pi or J3 pin.
     "5 V": {"5V"}, "3.3 V": {"3V3"}, "0 V": {"GND"}, "shield": {"GND"}, "clock": {"SCK"},
-    "data out": {"MISO"}, "chip select 1": {"GPIO4"}, "chip select 2": {"GPIO6"},
+    "data out": {"MISO"}, "chip select 1": {"GPIO4"}, "chip select 2": {"GPIO5"},
     "stop to Pi": {"GPIO26"}, "temperature 1": {"GPIO3"}, "temperature 2": {"GPIO2"},
     "3.3 V analog": {"AVCC"}, "CAN high": {"CAN_H"}, "CAN low": {"CAN_L"},
     "3.3 kohm to analog ground": {"GPIO3", "GPIO2", "AGND"}}

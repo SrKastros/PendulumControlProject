@@ -3,7 +3,6 @@
 #include <httplib.h>
 
 #include <atomic>
-#include <mutex>
 #include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <thread>
@@ -23,24 +22,24 @@ bool localHost(const httplib::Request& request) {
     return name == "127.0.0.1" || name == "localhost";
 }
 
-json toJson(const std::vector<hw::CycleReport>& reports) {
+json toJson(const std::vector<hw::RobotState>& reports) {
     json message;
     const auto column = [&](const char* key, auto value) {
         json& values = message[key] = json::array();
-        for (const hw::CycleReport& r : reports) {
+        for (const hw::RobotState& r : reports) {
             values.push_back(value(r));
         }
     };
     column("t", [](const auto& r) { return static_cast<double>(r.time) * 1e-6; });
-    column("upper", [](const auto& r) { return r.state[0]; });
-    column("lower", [](const auto& r) { return r.state[1]; });
-    column("upper_speed", [](const auto& r) { return r.state[2]; });
-    column("lower_speed", [](const auto& r) { return r.state[3]; });
-    column("upper_target", [](const auto& r) { return r.reference[0]; });
-    column("lower_target", [](const auto& r) { return r.reference[1]; });
-    column("upper_torque", [](const auto& r) { return r.torque[0]; });
-    column("lower_torque", [](const auto& r) { return r.torque[1]; });
-    const hw::CycleReport& last = reports.back();
+    column("upper", [](const auto& r) { return r.position(0); });
+    column("lower", [](const auto& r) { return r.position(1); });
+    column("upper_speed", [](const auto& r) { return r.velocity(0); });
+    column("lower_speed", [](const auto& r) { return r.velocity(1); });
+    column("upper_target", [](const auto& r) { return r.reference.angle(0); });
+    column("lower_target", [](const auto& r) { return r.reference.angle(1); });
+    column("upper_torque", [](const auto& r) { return r.torque(0); });
+    column("lower_torque", [](const auto& r) { return r.torque(1); });
+    const hw::RobotState& last = reports.back();
     message["mode"] = hw::modeName(last.mode);
     message["faults"] = json::array();
     for (unsigned bit = 0; bit < 32; ++bit) {
@@ -64,7 +63,6 @@ struct Server::Impl {
     Telemetry& telemetry;
     ScreenInfo info;
     httplib::Server http;
-    std::mutex commands;
     std::atomic<int> screens{0};
     std::atomic<bool> closing{false};
     std::jthread thread;
@@ -143,8 +141,6 @@ struct Server::Impl {
                 !body["link"].is_number_integer() || !body["value"].is_number()) {
                 return false;
             }
-            // Requests arrive on several threads, but the loop takes commands from only one.
-            const std::scoped_lock lock(commands);
             return loop.command(
                 {body["link"].get<int>(), body.value("spin", false), body["value"].get<double>()});
         });

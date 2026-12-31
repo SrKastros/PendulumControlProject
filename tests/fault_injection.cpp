@@ -95,7 +95,7 @@ struct Bench {
     SimRig rig;
     std::function<Vector<2>()> replacement;  ///< Replaces the output of the controller.
     ControlLoop loop;
-    CycleReport last;
+    RobotState last;
     bool process_running = true;  ///< False models a crashed program.
 
     explicit Bench(unsigned seed = 1, const SafetyConfig& config = limits())
@@ -234,7 +234,7 @@ void sensorFaults() {
             b.cycle();
         }
         b.runFor(2000);
-        const double wrong = std::abs(b.last.state[0] - b.rig.state()(0)) / kDeg;
+        const double wrong = std::abs(b.last.position(0) - b.rig.state()(0)) / kDeg;
         ok = ok && b.last.mode == Mode::Active && wrong > 10.0;
         report(
             "S6", "Belt slips by four teeth while running", ok,
@@ -332,7 +332,7 @@ void programFaults() {
         double top = 0.0;
         for (int i = 0; i < 100; ++i) {
             b.cycle();
-            top = std::max({top, std::abs(b.last.torque[0]), std::abs(b.last.torque[1])});
+            top = std::max({top, std::abs(b.last.torque(0)), std::abs(b.last.torque(1))});
         }
         // In position mode the current limit of the drive is the only one: 5 A, belts without loss.
         const AxisTuning tuning;
