@@ -21,6 +21,7 @@
 
 #include "pendulum/hw/drive_config.hpp"
 #include "pendulum/rig.hpp"
+#include "pendulum/sim/coordinates.hpp"
 #include "pendulum/sim/link.hpp"
 
 namespace pendulum::gazebo {
@@ -98,8 +99,8 @@ std::optional<Vector<4>> DriveSystem::state(const gz::sim::EntityComponentManage
         result(k + 2) = rate->front();
     }
     // Gazebo measures the elbow from the upper link; the motors and this project do not.
-    result(1) += result(0);
-    result(3) += result(2);
+    result.head<2>() = sim::absoluteLinks(result.head<2>());
+    result.tail<2>() = sim::absoluteLinks(result.tail<2>());
     return result;
 }
 
@@ -138,8 +139,9 @@ void DriveSystem::PreUpdate(const gz::sim::UpdateInfo& info, gz::sim::EntityComp
     }
     // Both motors sit in the base, but the elbow of the model pushes back on the upper link.
     // Sending the torque of motor 2 through the shoulder as well takes that reaction away.
-    joints_[0].SetForce(ecm, {torque(0) + torque(1)});
-    joints_[1].SetForce(ecm, {torque(1)});
+    const auto effort = sim::serialTorques(torque);
+    joints_[0].SetForce(ecm, {effort(0)});
+    joints_[1].SetForce(ecm, {effort(1)});
 }
 
 void DriveSystem::PostUpdate(const gz::sim::UpdateInfo& /*info*/,

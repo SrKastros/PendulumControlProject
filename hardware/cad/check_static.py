@@ -13,8 +13,9 @@ items = A.build_all()
 S = [(i.id, i.shape, C.bb(i.shape)) for i in items]
 name = {i.id: i.name for i in items}
 where = {f"F{k + 1:03d}": f["where"] for k, f in enumerate(A.FASTENERS)}
+invalid = [i.id for i in items if not i.shape.is_valid] if share == 0 else []
 if share == 0:
-    print(len(items), "bodies, invalid:", [i.id for i in items if not i.shape.is_valid])
+    print(len(items), "bodies, invalid:", invalid)
 hits, n, m = [], 0, 0
 for a in range(len(S)):
     for b in range(a + 1, len(S)):
@@ -30,4 +31,4 @@ for a in range(len(S)):
 print("share", share, "pairs measured", n)
 for a, b, v in hits:
     print("HIT", a, b, v, "|", name[a], where.get(a, ""), "|", name[b], where.get(b, ""))
-sys.exit(bool(hits))
+sys.exit(bool(hits or invalid))

@@ -1,16 +1,16 @@
-id,name,ends,spec,od,route_mm,cut_mm,bend_mm
-W1,Phases of motor 1,"motor 1 | ODrive M0 A, B, C",3 x 1.5 mm2 silicone,6.0,165,270,5.2
-W2,Phases of motor 2,"motor 2 | ODrive M1 A, B, C",3 x 1.5 mm2 silicone,6.0,217,320,4.5
-W3,Encoder and thermistor of motor 1,AS5048A and NTC of motor 1 | ODrive J3,8 x 0.14 mm2 shielded,4.0,211,320,7.4
-W4,Encoder and thermistor of motor 2,AS5048A and NTC of motor 2 | ODrive J3,8 x 0.14 mm2 shielded,4.0,196,300,5.9
-W5,24 V from the jack to the fuse,DC jack + | fuse holder,1.5 mm2,3.0,59,150,4.9
-W6,Fused 24 V to the relay and the stop button,"fuse holder | relay 30, stop button 1",1.5 mm2,3.0,192,300,8.2
-W7a,"Switched 24 V, relay to inrush limiter",relay 87 | NTC 5D-20,1.5 mm2,3.0,52,140,6.7
-W7b,"Switched 24 V, inrush limiter to ODrive",NTC 5D-20 | ODrive DC +,1.5 mm2,3.0,247,360,6.2
-W8,0 V from the jack to the ODrive,DC jack - | ODrive DC -,1.5 mm2,3.0,208,310,6.2
-W9,Brake resistor,resistor | ODrive AUX,2 x 1 mm2,3.0,171,270,3.8
-W10,Stop button and thermal cut-out to the relay coil,stop button 2 | cut-out | relay 86,0.5 mm2,2.5,75,170,11.5
-W11,Stop button to the Raspberry Pi,stop button 13-14 | Pi pins 37 and 39,2 x 0.25 mm2,2.5,89,180,9.6
-W12,5 V for the Raspberry Pi,converter | Pi pins 4 and 6,0.75 mm2,2.5,141,240,4.7
-W13,24 V for the converter,fuse holder and 0 V | converter,0.75 mm2,3.0,290,400,8.1
-W14,CAN,"CAN HAT H, L | ODrive J3 pins 4, 3",twisted pair 0.25 mm2,3.0,42,130,6.2
+id,name,ends,spec,od,route_mm,cut_mm,bend_mm,service_mm,total_mm
+W1,Phases of motor 1,"motor 1 | ODrive M0 A, B, C",3 x 1.5 mm2 silicone,6.0,165,270,5.2,100,370
+W2,Phases of motor 2,"motor 2 | ODrive M1 A, B, C",3 x 1.5 mm2 silicone,6.0,217,320,4.5,100,420
+W3,Encoder and thermistor of motor 1,AS5048A and NTC of motor 1 | ODrive J3,8 x 0.14 mm2 shielded,4.0,211,320,7.4,100,420
+W4,Encoder and thermistor of motor 2,AS5048A and NTC of motor 2 | ODrive J3,8 x 0.14 mm2 shielded,4.0,196,300,5.9,100,400
+W5,24 V from the jack to the fuse,DC jack + | fuse holder,1.5 mm2,3.0,59,150,4.9,0,150
+W6,Fused 24 V to the relay and the stop button,fuse holder | relay 30 (S1 to stop button 11 not modelled),1.5 mm2,3.0,192,300,8.2,0,300
+W7a,"Switched 24 V, relay to inrush limiter",relay 87 | NTC 5D-20,1.5 mm2,3.0,52,140,6.7,0,140
+W7b,"Switched 24 V, inrush limiter to ODrive",NTC 5D-20 | ODrive DC +,1.5 mm2,3.0,247,360,6.2,0,360
+W8,0 V from the jack to the ODrive,DC jack - | ODrive DC -,1.5 mm2,3.0,208,310,6.2,0,310
+W9,Brake resistor,resistor | ODrive AUX,2 x 1 mm2,3.0,171,270,3.8,0,270
+W10,Stop button and thermal cut-out to the relay coil,stop button 12 | cut-out (S3 to relay 86 not modelled),0.5 mm2,2.5,75,170,11.5,100,270
+W11,Stop button to the Raspberry Pi,stop button 13-14 | Pi pins 37 and 39,2 x 0.25 mm2,2.5,89,180,9.6,100,280
+W12,5 V for the Raspberry Pi,converter | Pi pins 4 and 6,0.75 mm2,2.5,141,240,4.7,0,240
+W13,24 V for the converter,fuse holder and 0 V | converter,0.75 mm2,3.0,290,400,8.1,0,400
+W14,CAN,"CAN HAT H, L | ODrive J3 pins 4, 3",twisted pair 0.25 mm2,3.0,42,130,6.2,0,130

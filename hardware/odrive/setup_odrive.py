@@ -78,15 +78,18 @@ def identify(odrv, meter_volts):
     """Returns the firmware version, or raises Refused."""
     firmware = (odrv.fw_version_major, odrv.fw_version_minor, odrv.fw_version_revision)
     board = (odrv.hw_version_major, odrv.hw_version_minor, odrv.hw_version_variant)
+    bus = odrv.vbus_voltage
     print(f"Firmware {'.'.join(map(str, firmware))}, reports board "
-          f"v{board[0]}.{board[1]}-{board[2]}V, bus {odrv.vbus_voltage:.2f} V")
+          f"v{board[0]}.{board[1]}-{board[2]}V, bus {bus:.2f} V")
     if firmware not in ((0, 5, 1), (0, 5, 6)):
         raise Refused("only firmware 0.5.1 and 0.5.6 have been studied for this rig")
     if board[:2] not in ((3, 5), (3, 6)) or board[2] not in (24, 48, 56):
         raise Refused("this is not an ODrive 3.5 or 3.6")
     # A clone may report only what its firmware was built for, so the meter decides.
-    if abs(odrv.vbus_voltage - meter_volts) > 0.5:
-        raise Refused(f"the board reads {odrv.vbus_voltage:.2f} V and the meter {meter_volts:.2f} V. "
+    if not math.isfinite(bus) or not math.isfinite(meter_volts):
+        raise Refused("the supply readings must be finite")
+    if abs(bus - meter_volts) > 0.5:
+        raise Refused(f"the board reads {bus:.2f} V and the meter {meter_volts:.2f} V. "
                       "The firmware is probably for the other board voltage")
     if not 22.0 <= meter_volts <= 24.6:
         raise Refused("the supply must be between 22.0 and 24.6 V for these limits")
@@ -234,11 +237,16 @@ def write(odrv, firmware, wanted):
     if left:
         raise Refused("the board did not accept: " + "; ".join(left))
     try:
-        odrv.save_configuration()  # 0.5.6 restarts here
+        if odrv.save_configuration() is False:  # 0.5.6 may restart here
+            raise Refused("the drive rejected the save")
         if firmware == (0, 5, 1):
             odrv.reboot()
-    except Exception as error:  # The USB link drops at a restart, with a different error per version.
-        print(f"Connection closed by the restart ({type(error).__name__}).")
+    except Refused:
+        raise
+    except Exception as error:
+        # A link drop on restart and a failed write are indistinguishable here.
+        raise Refused(f"save/restart unconfirmed ({type(error).__name__}). "
+                      "Only a readback after restart can confirm persistence.") from error
 
 
 def main():
@@ -275,7 +283,7 @@ def main():
         wanted = settings(firmware, args.brake_ohms, args.stage, args.watchdog)
         if args.apply:
             write(odrv, firmware, wanted)
-            print("Saved. Run the same command without --apply to check it after the restart.")
+            print("Save requested. Persistence still requires readback after restart without --apply.")
             return 0
         left = differences(odrv, wanted)
         if not left:

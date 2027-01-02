@@ -11,15 +11,21 @@ from pathlib import Path
 import assembly as A
 
 HARDWARE = Path(__file__).resolve().parent.parent
+# Extra length from the wiring guide for the opening between the tower and the floor.
+# These loops and the branches of W6 and W10 are not swept in the CAD model.
+SERVICE_LOOPS = {"W1", "W2", "W3", "W4", "W10", "W11"}
 
 
 def write_cables():
     keys = ("id", "name", "ends", "spec", "od", "route_mm", "cut_mm", "bend_mm")
     order = lambda row: (int(re.search(r"\d+", row["id"])[0]), row["id"])       # noqa: E731
     with open(HARDWARE / "electrical/cables.csv", "w", newline="", encoding="utf-8") as file:
-        out = csv.DictWriter(file, keys, lineterminator="\n")
+        out = csv.DictWriter(file, (*keys, "service_mm", "total_mm"), lineterminator="\n")
         out.writeheader()
-        out.writerows({key: row[key] for key in keys} for row in sorted(A.HARNESS, key=order))
+        for row in sorted(A.HARNESS, key=order):
+            service = 100 if row["id"] in SERVICE_LOOPS else 0
+            out.writerow({**{key: row[key] for key in keys}, "service_mm": service,
+                          "total_mm": row["cut_mm"] + service})
 
 
 def differences(items):

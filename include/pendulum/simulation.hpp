@@ -16,9 +16,9 @@ namespace pendulum {
 
 /// Settings of a closed-loop simulation.
 struct SimulationOptions {
-    double duration = 5.0;   ///< Simulated time [s].
-    double period = 0.004;   ///< Control period [s].
-    int substeps = 8;        ///< Integration steps per control period.
+    double duration = 5.0;                  ///< Simulated time [s].
+    double period = kControlPeriodSeconds;  ///< Control period [s].
+    int substeps = 8;                       ///< Integration steps per control period.
     int delay_periods = 0;   ///< Whole periods between computing a command and applying it.
     TorqueLimits<2> limits;  ///< Limits of the simulated drives, at the links.
     MotionLimits motion;     ///< Limits of the planned motion.

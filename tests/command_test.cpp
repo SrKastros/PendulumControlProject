@@ -13,6 +13,7 @@
 #include "pendulum/drive_law.hpp"
 #include "pendulum/hw/control_loop.hpp"
 #include "pendulum/policy_controller.hpp"
+#include "pendulum/sim/coordinates.hpp"
 #include "pendulum/sim/sim_rig.hpp"
 
 namespace pendulum {
@@ -24,6 +25,35 @@ using hw::Mode;
 namespace can = hw::can;
 
 using Bytes = std::array<std::uint8_t, 8>;
+
+TEST(Contract, BindingValuesAreUpperThenLowerInSI) {
+    EXPECT_EQ(kControlPeriod.count(), 4000);
+    EXPECT_DOUBLE_EQ(ControllerOptions{}.period, 0.004);
+    EXPECT_EQ(hw::SafetyConfig{}.period, kControlPeriod.count());
+    EXPECT_FALSE(validControlMode(257));
+    EXPECT_FALSE(validControlMode(-255));
+    EXPECT_FALSE(validControlMode(0));
+    const Vector<6> sample{8.2, -12.7, -0.4, 2.3, 0.1, -0.3};
+    for (auto mode : {ControlMode::Torque, ControlMode::Velocity, ControlMode::Position}) {
+        const auto command = JointCommand::fromValues(mode, sample);
+        EXPECT_EQ(command.mode, mode);
+        EXPECT_EQ(command.position, Vector<2>(8.2, -12.7));
+        EXPECT_EQ(command.velocity, Vector<2>(-0.4, 2.3));
+        EXPECT_EQ(command.torque, Vector<2>(0.1, -0.3));
+        EXPECT_EQ(command.values(), sample);
+    }
+}
+
+TEST(Contract, SerialHingesPreserveFullTurnsAndPower) {
+    EXPECT_EQ(sim::absoluteLinks({7.5, 0.0}), Vector<2>(7.5, 7.5));
+    EXPECT_EQ(sim::absoluteLinks({0.0, -9.5}), Vector<2>(0.0, -9.5));
+    EXPECT_EQ(sim::serialJoints({7.5, -9.5}), Vector<2>(7.5, -17.0));
+    EXPECT_EQ(sim::serialTorques({0.25, 0.0}), Vector<2>(0.25, 0.0));
+    EXPECT_EQ(sim::serialTorques({0.0, -0.125}), Vector<2>(-0.125, -0.125));
+    const Vector<2> rate{3.75, -4.0};
+    const Vector<2> torque{-0.21, 0.37};
+    EXPECT_NEAR(torque.dot(rate), sim::serialTorques(torque).dot(sim::serialJoints(rate)), 1e-14);
+}
 
 // ---- Messages, byte by byte as in the CAN database of firmware 0.5.6
 

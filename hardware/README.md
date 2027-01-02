@@ -26,7 +26,9 @@ Published models of bought parts, with their sources, are in [`cad/vendor`](cad/
 | Mass with its shafts, pulleys and bearings | 248 g | 64 g |
 | Centre of mass from its joint | 47.4 mm | 15.7 mm |
 
-Holding link 1 level takes 0.203 N·m of the 0.40 N·m that a motor gives.
+Holding link 1 level takes 0.203 N·m in the model, against a configured limit of 0.40 N·m.
+See the [digital audit in Spanish](../docs/es/auditoria-fisica.md) for margins, unresolved
+protection, CAD exclusions and the tests that need physical evidence.
 
 ## Change something
 
@@ -54,6 +56,10 @@ Holding link 1 level takes 0.203 N·m of the 0.40 N·m that a motor gives.
    | Stresses, one part or all | `python analysis/stress.py P07` | 1 to 5 min a part |
    | Summary of the stresses | `python analysis/report.py` | 1 s |
    | Printable files | `python cad/export.py OUT` | 1 min |
+   | Reopen the committed STEP and STL files against the print manifest | `python cad/check_exports.py` | |
+   | Check E12 against nearby bodies, fails on the current design | `python cad/check_limiter.py` | |
+   | Evaluate the unadopted E12 and W7b layout variant | `python cad/check_limiter.py --study` | |
+   | Cross-check calculated dynamics against the control model | `python -m unittest discover -s analysis` | |
 
    A check prints every problem it finds. `check_static.py K N`, `check_motion.py K N` and `check_gaps.py K N` do only part K of N, so several can
    run side by side.

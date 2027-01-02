@@ -39,7 +39,7 @@ namespace {
 using namespace pendulum;
 using namespace pendulum::rig;
 
-constexpr hw::Micros kPeriod = 4000;
+constexpr hw::Micros kPeriod = kControlPeriod.count();
 /// Longest age of a command from another program. The real drive waits 20 ms for its commands too;
 /// a simulation may run on a busy computer.
 constexpr std::chrono::milliseconds kExternalReal(20);

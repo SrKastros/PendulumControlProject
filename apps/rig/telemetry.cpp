@@ -1,16 +1,42 @@
 #include "telemetry.hpp"
 
+#include <iomanip>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
 namespace pendulum::rig {
+namespace {
+
+const char* actionName(hw::DriveAction action) {
+    switch (action) {
+        case hw::DriveAction::Run:
+            return "run";
+        case hw::DriveAction::EnterClosedLoop:
+            return "enter_closed_loop";
+        case hw::DriveAction::ClearErrors:
+            return "clear_errors";
+        case hw::DriveAction::Estop:
+            return "estop";
+        case hw::DriveAction::Silent:
+            return "silent";
+    }
+    return "unknown";
+}
+
+}  // namespace
 
 Telemetry::Telemetry(const std::string& log_path) {
     if (!log_path.empty()) {
         log_.open(log_path);
         log_ << "time_us,upper_rad,lower_rad,upper_rad_s,lower_rad_s,upper_reference_rad,"
                 "lower_reference_rad,upper_requested_nm,lower_requested_nm,upper_torque_nm,"
-                "lower_torque_nm,bus_v,compute_us,mode,faults,controller\n";
+                "lower_torque_nm,bus_v,compute_us,mode,faults,controller,"
+                "requested_mode,upper_requested_rad,lower_requested_rad,"
+                "upper_requested_rad_s,lower_requested_rad_s,command_mode,"
+                "upper_command_rad,lower_command_rad,upper_command_rad_s,lower_command_rad_s,"
+                "upper_command_nm,lower_command_nm,drive_action\n";
+        log_ << std::setprecision(std::numeric_limits<double>::max_digits10);
         if (!log_) {
             throw std::runtime_error("cannot write log file " + log_path);
         }
@@ -34,7 +60,15 @@ void Telemetry::collect(const std::stop_token& stop) {
                 }
                 log_ << ',' << report->bus_voltage << ',' << report->compute_time << ','
                      << hw::modeName(report->mode) << ',' << hw::faultNames(report->faults) << ','
-                     << report->controller << '\n';
+                     << report->controller << ',' << controlModeName(report->requested.mode);
+                for (const auto& pair : {report->requested.position, report->requested.velocity}) {
+                    log_ << ',' << pair(0) << ',' << pair(1);
+                }
+                log_ << ',' << controlModeName(report->command.mode);
+                for (const double field : report->command.values()) {
+                    log_ << ',' << field;
+                }
+                log_ << ',' << actionName(report->action) << '\n';
             }
             if (++skipped >= kKeepEvery) {
                 skipped = 0;

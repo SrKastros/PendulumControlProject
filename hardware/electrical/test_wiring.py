@@ -5,6 +5,7 @@
 import csv
 import json
 import pathlib
+import re
 import sys
 import unittest
 
@@ -91,6 +92,38 @@ class WiringTest(unittest.TestCase):
 
     def test_the_pi_keeps_its_supply_when_the_relay_opens(self):
         self.assertIn("CONVERTER:in+", self.reach("JACK:+", without=[("RELAY:30", "RELAY:87")]))
+
+    def test_welded_contact_survives_both_coil_trips(self):
+        # A closed 30-87 is forced in this counterexample even after de-energising the coil.
+        for opened in (("STOP:11", "STOP:12"), ("CUTOUT:1", "CUTOUT:2")):
+            powered = self.reach("JACK:+", without=[opened])
+            self.assertNotIn("RELAY:86", powered)
+            self.assertIn("ODRIVE:DC+", powered)
+
+    def test_each_motor_uses_its_own_drive_output_and_encoder(self):
+        paths = {(wire["from"], wire["to"], wire["cable"]) for wire in self.wires}
+        for number in (1, 2):
+            for pin, phase in enumerate("ABC", 1):
+                self.assertIn((f"MOTOR{number}:{pin}", f"ODRIVE:M{number - 1}{phase}",
+                               f"W{number}"), paths)
+            self.assertIn((f"ENC{number}:CS", f"J3:{13 + number}", f"W{number + 2}"), paths)
+
+    def test_service_loops_and_both_guides(self):
+        totals = {}
+        for row in rows("cables.csv"):
+            key = row["id"]
+            extra = 100 if key in ("W1", "W2", "W3", "W4", "W10", "W11") else 0
+            totals[key] = int(row["total_mm"])
+            self.assertEqual(int(row["service_mm"]), extra, key)
+            self.assertEqual(totals[key], int(row["cut_mm"]) + extra, key)
+        for guide in ("wiring.md", "es/construir.md"):
+            text = (HERE / "../../docs" / guide).read_text(encoding="utf-8")
+            table = re.findall(r"^\| (W\w+) \|.*\| (\d+) mm \|$", text, re.MULTILINE)
+            self.assertEqual({name: int(length) for name, length in table}, totals, guide)
+        item = next(part for part in rows("../parts.csv") if part["model"] == "W1/W2")
+        stock = re.search(r"(\d+(?:\.\d+)?) m,", item["exact type"])
+        self.assertIsNotNone(stock)
+        self.assertGreaterEqual(1000 * float(stock[1]), 3 * (totals["W1"] + totals["W2"]))
 
     def test_software_uses_the_same_pins(self):
         config = json.loads((HERE / "../../config/drive.json").read_text(encoding="utf-8"))

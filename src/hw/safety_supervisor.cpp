@@ -10,6 +10,11 @@ namespace {
 
 bool stale(Micros now, Micros stamp, Micros limit) { return stamp < 0 || now - stamp > limit; }
 
+bool validAngle(const AxisFeedback& axis, Micros previous) {
+    return axis.angle_time >= 0 && axis.angle_time >= previous && std::isfinite(axis.motor_angle) &&
+           std::isfinite(axis.motor_position);
+}
+
 constexpr std::array<std::uint32_t, kMotors> kWhere = {kAxisUpper, kAxisLower};
 
 /// Adds a fault of one axis together with the bit that names the axis.
@@ -47,7 +52,7 @@ SafetySupervisor::SafetySupervisor(const SafetyConfig& config) : cfg_(config) {
     for (const double limit :
          {cfg_.gear_ratio, cfg_.home_step, cfg_.home_tolerance, cfg_.link_speed, cfg_.motor_jump,
           cfg_.off_reference, cfg_.torque_limit, cfg_.torque_rate, cfg_.speed_filter}) {
-        if (!(limit > 0.0)) {
+        if (!std::isfinite(limit) || !(limit > 0.0)) {
             throw std::invalid_argument("SafetyConfig: limits must be positive");
         }
     }
@@ -99,9 +104,10 @@ void SafetySupervisor::updateAngles(const SupervisorInput& in) {
     for (std::size_t i = 0; i < kMotors; ++i) {
         const AxisFeedback& axis = in.drive.axes.at(i);
         Motor& motor = motors_.at(i);
-        heard = heard && !stale(in.now, axis.angle_time, cfg_.home_timeout) &&
+        const bool valid = validAngle(axis, motor.stamp);
+        heard = heard && valid && !stale(in.now, axis.angle_time, cfg_.home_timeout) &&
                 (motor.stamp < 0 || axis.angle_time - motor.stamp <= cfg_.home_timeout);
-        if (axis.angle_time >= 0 && std::isfinite(axis.motor_angle)) {
+        if (valid) {
             motor.add(axis.motor_angle, axis.angle_time, cfg_.speed_filter);
         }
     }
@@ -125,6 +131,9 @@ std::uint32_t SafetySupervisor::check(const SupervisorInput& in) const {
     if (!in.operator_present) {
         f |= kOperatorLost;
     }
+    if (!validControlMode(static_cast<int>(in.mode))) {
+        f |= kBadCommand;
+    }
     if (in.drive.foreign_sender) {
         f |= kForeignSender;
     }
@@ -137,8 +146,11 @@ std::uint32_t SafetySupervisor::check(const SupervisorInput& in) const {
         const AxisFeedback& axis = in.drive.axes.at(i);
         const Motor& motor = motors_.at(i);
         raise(f, stale(in.now, axis.heartbeat_time, cfg_.heartbeat_timeout), kHeartbeatLost, i);
-        raise(f, stale(in.now, axis.angle_time, cfg_.angle_timeout), kMotorAngleLost, i);
-        raise(f, axis.axis_error != 0 || axis.subsystem_error, kDriveError, i);
+        raise(f,
+              !validAngle(axis, motor.stamp) || stale(in.now, axis.angle_time, cfg_.angle_timeout),
+              kMotorAngleLost, i);
+        raise(f, axis.axis_error != 0 || axis.subsystem_error || !std::isfinite(axis.motor_current),
+              kDriveError, i);
         raise(f, std::abs(motor.jump) > cfg_.motor_jump, kEncoderJump, i);
         raise(f, motor.repeats >= cfg_.frozen_samples, kEncoderFrozen, i);
         raise(f, std::abs(speed(static_cast<Eigen::Index>(i))) > cfg_.link_speed, kSpeedLimit, i);

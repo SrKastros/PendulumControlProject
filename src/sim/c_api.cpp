@@ -7,6 +7,7 @@
  */
 #include <exception>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "pendulum/controllers.hpp"
@@ -22,6 +23,16 @@ namespace {
 using namespace pendulum;
 
 thread_local std::string error;
+
+/// Read a single fixed-width SI vector, before mutating any controller memory.
+template <int N>
+Vector<N> input(const double* data) {
+    const Eigen::Map<const Vector<N>> value(data);
+    if (!value.allFinite()) {
+        throw std::invalid_argument("all input values must be finite");
+    }
+    return value;
+}
 
 template <typename Function>
 int guarded(Function function) noexcept {
@@ -49,10 +60,21 @@ auto opened(Function function) noexcept -> decltype(function().release()) {
 /// Reason of the last failure.
 PENDULUM_API const char* pendulum_error() { return error.c_str(); }
 
+/// Default hold time for one command, in microseconds.
+PENDULUM_API long pendulum_period_us() { return kControlPeriod.count(); }
+
+/// Detect incompatible bindings before computing a command.
+PENDULUM_API const char* pendulum_mode_name(int mode) {
+    return validControlMode(mode) ? controlModeName(static_cast<ControlMode>(mode)) : "unknown";
+}
+
 /// Opens the server with the rig and drive files; null on failure.
 PENDULUM_API sim::LinkServer* pendulum_server_open(const char* rig_file, const char* drive_file,
                                                    int port) {
     return opened([&] {
+        if (port < 0 || port > 65535) {
+            throw std::invalid_argument("invalid UDP port");
+        }
         const hw::RigConfig config = hw::loadRigConfig(drive_file);
         sim::OdriveConfig drive;
         drive.can = config.drive;
@@ -130,14 +152,16 @@ PENDULUM_API int pendulum_controller_reset(Controller* controller) {
 PENDULUM_API int pendulum_controller_compute(Controller* controller, const double* state,
                                              const double* reference, double* command) {
     return guarded([&] {
+        const auto target = input<6>(reference);
         Reference wanted;
-        wanted.angle = Eigen::Map<const Vector<2>>(reference);
-        wanted.rate = Eigen::Map<const Vector<2>>(reference + 2);
-        wanted.acceleration = Eigen::Map<const Vector<2>>(reference + 4);
-        const JointCommand result = controller->compute(Eigen::Map<const Vector<4>>(state), wanted);
-        Eigen::Map<Vector<2>>(command, 2) = result.position;
-        Eigen::Map<Vector<2>>(command + 2, 2) = result.velocity;
-        Eigen::Map<Vector<2>>(command + 4, 2) = result.torque;
+        wanted.angle = target.head<2>();
+        wanted.rate = target.segment<2>(2);
+        wanted.acceleration = target.tail<2>();
+        const JointCommand result = controller->compute(input<4>(state), wanted);
+        if (!result.allFinite() || result.mode != controller->mode()) {
+            throw std::runtime_error("controller returned an invalid command");
+        }
+        Eigen::Map<Vector<6>>(command, 6) = result.values();
         return static_cast<int>(result.mode);
     });
 }
@@ -158,7 +182,7 @@ PENDULUM_API void pendulum_observer_close(StateObserver* observer) {
 /// Starts an observer again at two measured angles [rad].
 PENDULUM_API int pendulum_observer_reset(StateObserver* observer, const double* angles) {
     return guarded([&] {
-        observer->reset(Eigen::Map<const Vector<2>>(angles));
+        observer->reset(input<2>(angles));
         return 0;
     });
 }
@@ -167,8 +191,7 @@ PENDULUM_API int pendulum_observer_reset(StateObserver* observer, const double* 
 PENDULUM_API int pendulum_observer_update(StateObserver* observer, const double* angles,
                                           const double* torque, double* state) {
     return guarded([&] {
-        Eigen::Map<Vector<4>>(state, 4) = observer->update(Eigen::Map<const Vector<2>>(angles),
-                                                           Eigen::Map<const Vector<2>>(torque));
+        Eigen::Map<Vector<4>>(state, 4) = observer->update(input<2>(angles), input<2>(torque));
         return 0;
     });
 }
@@ -198,11 +221,11 @@ PENDULUM_API void pendulum_drive_close(DriveStage* drive) {
 PENDULUM_API int pendulum_drive_torque(DriveStage* drive, int mode, const double* command,
                                        const double* state, double step, double* torque) {
     return guarded([&] {
-        JointCommand held;
-        held.mode = static_cast<ControlMode>(mode);
-        held.position = Eigen::Map<const Vector<2>>(command);
-        held.velocity = Eigen::Map<const Vector<2>>(command + 2);
-        held.torque = Eigen::Map<const Vector<2>>(command + 4);
+        if (!validControlMode(mode)) {
+            throw std::invalid_argument("unknown control mode");
+        }
+        const auto held = JointCommand::fromValues(static_cast<ControlMode>(mode),
+                                                   Eigen::Map<const Vector<6>>(command));
         Eigen::Map<Vector<2>>(torque, 2) =
             drive->torque(held, Eigen::Map<const Vector<4>>(state), step);
         return 0;

@@ -11,18 +11,17 @@ python curso/01-modelo/demo.py
 Para un solo brazo es la ley de Newton para giros:
 
 ```math
-J\,\ddot\theta = \underbrace{\tau}_{\text{motor}} - \underbrace{G\sin\theta}_{\text{peso}} - \underbrace{b\dot\theta + c\,\text{signo}(\dot\theta)}_{\text{rozamiento}}
+J\,\ddot\theta = \underbrace{\tau}_{\text{motor}} - \underbrace{G\sin\theta}_{\text{peso}} - \underbrace{b\dot\theta + c\,\tanh(\dot\theta/\omega_s)}_{\text{rozamiento}}
 ```
 
-El peso no tira nada colgando (0°) ni arriba (180°), y tira al máximo en horizontal (90°).
+Aquí $`\omega_s=0{,}05`$ rad/s. El peso sigue ahí en vertical, pero su par es cero colgando (0°) y arriba (180°). Su magnitud es máxima en horizontal (±90°).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figuras/peso-dark.svg">
   <img width="100%" alt="Par para sostener cada brazo según su ángulo: el brazo 1 necesita hasta 0,20 N m, el brazo 2 casi nada, y el límite es 0,40" src="figuras/peso-light.svg">
 </picture>
 
-El brazo 1 necesita 0,20 N·m en horizontal y el motor da 0,40. **Sobra la mitad**, así que puede subir directamente, sin
-balancearse. El brazo 2 está casi equilibrado.
+Mantener el brazo 1 en horizontal requiere unos 0,203 N·m en el modelo ideal frente al límite de 0,40 N·m. Al moverse también hay que vencer el rozamiento y acelerar ambos brazos. El brazo 2 está casi equilibrado.
 
 ## Dos brazos a la vez
 
@@ -45,31 +44,32 @@ Con dos brazos, mover uno empuja al otro:
 
 Salen del modelo 3D. La deducción completa está en [model.md](../../docs/model.md).
 
-**Una ventaja de este robot:** los dos motores están en la torre, uno por brazo. El péndulo doble clásico tiene un solo motor y es
-caótico; este se puede llevar a cualquier postura.
+El péndulo doble pasivo no tiene motor. Con un único actuador sería subactuado. Aquí hay **dos entradas activas** en la torre. La correa 1∶1 hace que el segundo motor gobierne el ángulo absoluto del brazo 2. Eso no elimina el acoplamiento inercial ni garantiza cualquier trayectoria bajo saturación.
+
+La [deducción y el experimento C++](../taller.md) conectan la energía, las fuerzas y la linealización con el código.
 
 ## ¿Es correcto?
 
-La demo suelta los brazos desde la horizontal. Las ecuaciones, escritas en 10 líneas, y MuJoCo, que no las conoce, dan lo mismo:
+La demo suelta los brazos desde la horizontal. Compara la integración de las ecuaciones con la de MuJoCo usando las mismas condiciones iniciales.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figuras/caida-dark.svg">
   <img width="100%" alt="Ángulos en caída libre: los puntos de las ecuaciones caen sobre las líneas de MuJoCo; la energía baja sin parar" src="figuras/caida-light.svg">
 </picture>
 
-- La diferencia máxima en 2 s es de 2,4°. Viene del rozamiento seco: las ecuaciones lo suavizan y MuJoCo no.
-- **El brazo 2 casi no cae.** Su rozamiento (0,019) es mayor que su peso (0,0099).
-- La energía nunca sube. Si subiera, habría un signo mal: es la prueba más barata de un modelo.
+- La diferencia máxima en 2 s es de 2,4°. El tratamiento del rozamiento seco difiere y también pueden influir los métodos numéricos.
+- **El brazo 2 casi no cae.** El umbral de par seco estimado (0,019 N·m) supera el par gravitatorio máximo (0,0099 N·m). La aproximación con tanh permite deriva a baja velocidad.
+- Sin motor ni fuerza externa, la energía continua solo puede mantenerse o bajar. Si aumenta en los datos, revisa signos, integrador y paso de tiempo.
 
 ## Prueba tú
 
 1. Pon `C1 = C2 = 0` en la demo. ¿Qué hace el brazo 2? ¿Siguen coincidiendo las ecuaciones y MuJoCo?
-2. ¿Con qué límite de par ya no podría subir el brazo 1 directamente?
+2. ¿Qué par pide el brazo 1 al cruzar la horizontal a velocidad positiva casi constante, con el brazo 2 quieto?
 
 <details><summary>Respuestas</summary>
 
 1. En las ecuaciones cae y se balancea. MuJoCo conserva su rozamiento, así que dejan de coincidir.
-2. Por debajo de unos 0,22 N·m: el peso, 0,203, más el rozamiento, 0,019. Entonces tendría que balancearse para ganar energía.
+2. Unos 0,222 N·m si el giro ya supera varias veces 0,05 rad/s y el término viscoso aún es pequeño. Es una estimación local de carga. La inercia puede ayudar a atravesar la horizontal.
 
 </details>
 

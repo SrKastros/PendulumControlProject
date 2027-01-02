@@ -701,7 +701,7 @@ def slotz(d, z0, z1, xa, ya, xb, yb):
     return cz(d, z0, z1, xa, ya) + cz(d, z0, z1, xb, yb) + bx(xa - d / 2, xa + d / 2, ya, yb, z0, z1)
 
 
-NTC0 = (-41.0, 62.0, p.FLOOR_Z + 42)         # hot when the full current runs: in free air, 17 mm above its post
+NTC0 = (-41.0, 62.0, p.FLOOR_Z + 42)         # check_limiter.py finds less than 15 mm to W7b and P11
 PSU_RAILS = (PSU0[0] + 25, PSU0[0] + p.PSU[0] - 76.5)     # the second strap passes beside the screw of the crosspiece
 
 
@@ -739,12 +739,12 @@ def cable_routes():
     zt = -190.0                                           # free height above the boards
     r += [
         ("W5", "24 V from the jack to the fuse", [(-36, -76.3, zj - 3), (-28, -78, zj - 3), (-23, -97, zj - 10), (-23, -98, z1 + 16), (-20.5, -97, zf), (-19.5, -91.5, zf)], 3.0, "red", "DC jack + | fuse holder", "1.5 mm2"),
-        ("W6", "Fused 24 V to the relay and the stop button", [(-19.5, -50, zf), (-19.5, -44, zf), (-24, -36, z1 + 6.5), (-24, 60, z1 + 6.5), (-28, 97, z1 + 7.8), (-72, 97, z1 + 7.8), (-72, 91, z1 + 14)], 3.0, "red", "fuse holder | relay 30, stop button 1", "1.5 mm2"),
+        ("W6", "Fused 24 V to the relay and the stop button", [(-19.5, -50, zf), (-19.5, -44, zf), (-24, -36, z1 + 6.5), (-24, 60, z1 + 6.5), (-28, 97, z1 + 7.8), (-72, 97, z1 + 7.8), (-72, 91, z1 + 14)], 3.0, "red", "fuse holder | relay 30 (S1 to stop button 11 not modelled)", "1.5 mm2"),
         ("W7a", "Switched 24 V, relay to inrush limiter", [(-64, 90, z1 + 20), (-64, 97, z1 + 20), (-49, 97, z1 + 18), (-42, 88, z1 + 9), (-41, 76, z1 + 5.5), (-41, 69, z1 + 5.5)], 3.0, "red", "relay 87 | NTC 5D-20", "1.5 mm2"),
         ("W7b", "Switched 24 V, inrush limiter to ODrive", [(-38.8, 56.5, z1 + 5.5), (-40, 50, z1 + 6), (-42, 42, z1 + 14), (-42, 38, z1 + 60), (-50, 37, z1 + 68), (-140, 37, z1 + 68), (xt, 24, z1 + 68), (xt, ey + port["DC_plus"], z1 + 66), (xt, ey + port["DC_plus"], zo), (xt + 6.5, ey + port["DC_plus"], zo)], 3.0, "red", "NTC 5D-20 | ODrive DC +", "1.5 mm2"),
         ("W8", "0 V from the jack to the ODrive", [(-36, -69.7, zj - 3), (-30, -69, zj - 3), (-28, -56, zj), (-28, -44, z1 + 62), (-40, -36, z1 + 68), (-60, -30, z1 + 68), (-124, -9, z1 + 68), (-148, ey + port["DC_minus"], z1 + 60), (xt, ey + port["DC_minus"], z1 + 58), (xt, ey + port["DC_minus"], zo), (xt + 6.5, ey + port["DC_minus"], zo)], 3.0, "wire", "DC jack - | ODrive DC -", "1.5 mm2"),
         ("W9", "Brake resistor", [(RES0[0], 98, z1 + 18), (RES0[0] + 2, 101, z1 + 20), (-90, 101, z1 + 34), (-87, 80, z1 + 39), (-87, 40, z1 + 45), (-84, 10, z1 + 52.5), (xa, -14, z1 + 53), (xa, yt + 1.5, z1 + 53), (xa, yt, z1 + 47), (xa, yt, zo), (xa, yt + 5.5, zo)], 3.0, "orange", "resistor | ODrive AUX", "2 x 1 mm2"),
-        ("W10", "Stop button and thermal cut-out to the relay coil", [(-159, 74, -190), (-140, 74, -190), (-128, 60, zt - 2), (RES0[0], 60, zt - 2), (RES0[0], 60, z1 + 33)], 2.5, "grey", "stop button 2 | cut-out | relay 86", "0.5 mm2"),
+        ("W10", "Stop button and thermal cut-out to the relay coil", [(-159, 74, -190), (-140, 74, -190), (-128, 60, zt - 2), (RES0[0], 60, zt - 2), (RES0[0], 60, z1 + 33)], 2.5, "grey", "stop button 12 | cut-out (S3 to relay 86 not modelled)", "0.5 mm2"),
         ("W11", "Stop button to the Raspberry Pi", [(-159, 64, -190), (-150, 62, -190), (-150, 28, -194), (-179, 26, z1 + 40), (-179, 30, z1 + 22), (-179, 35.5, z1 + 20.2)], 2.5, "yellow", "stop button 13-14 | Pi pins 37 and 39", "2 x 0.25 mm2"),
         ("W12", "5 V for the Raspberry Pi", [(-197, 6, z1 + 64), (-197, 6, z1 + 72), (-190, 14, z1 + 71), (-180, 24, z1 + 62), (-150, 32, z1 + 61), (-124, 37, z1 + 60), (-121, 36, z1 + 50), (-121, 36, z1 + 25), (-123.5, 33.2, z1 + 20.5), (-130, 32.8, z1 + 20), (-135, 34.8, z1 + 20)], 2.5, "red", "converter | Pi pins 4 and 6", "0.75 mm2"),
         ("W13", "24 V for the converter", [(-27, -46, z1 + 12), (-30, -36, z1 + 6.5), (-30, 4, z1 + 6.5), (-40, 13, z1 + 6.5), (-128, 13, z1 + 6.5), (-150, 2, z1 + 6.5), (-172, -2, z1 + 8), (-177, -3, z1 + 30), (-177, -3, z1 + 70), (-190, -4, z1 + 75), (-203, -6, z1 + 72), (-203, -6, z1 + 64)], 3.0, "grey", "fuse holder and 0 V | converter", "0.75 mm2"),

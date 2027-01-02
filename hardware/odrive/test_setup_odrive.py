@@ -45,6 +45,30 @@ def board(firmware=(0, 5, 1), variant=24, volts=24.0, minor=6):
 
 
 class SetupTest(unittest.TestCase):
+    def test_nonfinite_voltage_never_passes_identification(self):
+        for value in (math.nan, math.inf, -math.inf):
+            for bus, meter in ((value, 24.0), (24.0, value)):
+                with self.subTest(bus=bus, meter=meter), self.assertRaises(s.Refused):
+                    s.identify(board(volts=bus)[0], meter)
+
+    def test_save_rejection_and_link_failure_are_not_success(self):
+        def lost_link():
+            raise ConnectionError("injected disconnection")
+
+        for firmware in ((0, 5, 1), (0, 5, 6)):
+            for save in (lambda: False, lost_link):
+                node, calls = board(firmware)
+                node.save_configuration = save
+                with self.assertRaises(s.Refused):
+                    s.write(node, firmware, s.settings(firmware, 2.0, "first", False))
+                self.assertNotIn("reboot", calls)
+
+        node, calls = board()
+        node.reboot = lost_link
+        with self.assertRaisesRegex(s.Refused, "unconfirmed"):
+            s.write(node, (0, 5, 1), s.settings((0, 5, 1), 2.0, "first", False))
+        self.assertEqual(calls, ["save"])
+
     def test_wrong_board_voltage_build_is_refused(self):
         for reading in (24.0 * 19 / 11, 24.0 * 11 / 19):
             with self.assertRaises(s.Refused):

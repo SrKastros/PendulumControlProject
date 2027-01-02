@@ -71,7 +71,7 @@ From `hardware/generated/plant_parameters.json`, computed from the 3D model:
 | --- | --- |
 | $`J_1, J_2, h`$ | 2.95, 0.353 and 0.141 g·m² |
 | $`G_1, G_2`$ | 0.203 and 0.0099 N·m |
-| Torque limit at each link | 0.40 N·m, which is 5 A |
+| Torque limit at each link | 0.40 N·m (about 4.64 A with the ideal ratio and configured torque constant, below the 5 A limit) |
 | Dry friction, estimated | 0.019 N·m at each link |
 
 Link 2 is nearly balanced, and its dry friction is larger than its weight. So it can stay where it is when the motors are
@@ -129,7 +129,7 @@ and with the torque limits, less what the motion itself needs.
 - **P** solves the discrete Riccati equation, so away from the limits the result equals LQR.
 - **Q and R** are chosen so that one joint alone would return like a critically damped one at 25 rad/s.
 - **States are eliminated**, which leaves a problem in 20 torques with simple bounds. A projected Newton method solves it,
-  starting from the previous plan. It takes well under 1 ms on a desktop computer; it was never timed on a Raspberry Pi.
+  starting from the previous plan. Execution time depends on the host and scheduler. The simulated period does not establish a real-time guarantee on a Raspberry Pi.
 
 ### Neural network
 
@@ -155,7 +155,7 @@ of the motor,
 ```
 
 with limits on speed and torque. `AxisLaw` repeats it in the simulations, and `pendulum_lab/drive.py` for training. The gains are
-in `config/drive.json`. The second motor turns a link that is eight times lighter, so its $`k_v`$ and $`k_i`$ are four times lower.
+in `config/drive.json`. The second axis has about one eighth of the first axis’s effective diagonal inertia, so its $`k_v`$ and $`k_i`$ are four times lower.
 
 ### Reinforcement learning
 

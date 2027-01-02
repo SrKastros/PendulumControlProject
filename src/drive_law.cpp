@@ -50,6 +50,11 @@ DriveStage::DriveStage(const DriveTuning& tuning) : tuning_(tuning) {
 }
 
 Vector<2> DriveStage::torque(const JointCommand& command, const Vector<4>& state, double step) {
+    detail::requirePositive(step, "drive step");
+    if (!validControlMode(static_cast<int>(command.mode)) || !command.allFinite() ||
+        !state.allFinite()) {
+        throw std::invalid_argument("drive requires a valid mode and finite command and state");
+    }
     const double turns = tuning_.gear_ratio / (2.0 * kPi);  // Motor turns per radian of the link.
     Vector<2> result;
     for (std::size_t i = 0; i < axes_.size(); ++i) {

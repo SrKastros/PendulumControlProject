@@ -156,6 +156,7 @@ RobotState ControlLoop::cycle(Micros now) {
     report.reference = generator_.reference();
     report.requested = request.command;
     report.command = out.command;
+    report.action = out.action;
     report.bus_voltage = in.drive.bus_voltage;
     report.mode = supervisor_.mode();
     report.faults = supervisor_.faults();

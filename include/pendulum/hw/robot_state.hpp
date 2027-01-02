@@ -37,6 +37,8 @@ struct RobotState {
     std::size_t controller = 0;    ///< Index of the selected controller.
     bool homed = false;            ///< The link angles are known.
     bool lowering = false;         ///< The motors are bringing both links down.
+    DriveAction action =
+        DriveAction::Silent;  ///< Decision sent to the drive, not an acknowledgement.
 };
 
 }  // namespace pendulum::hw

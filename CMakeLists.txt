@@ -96,6 +96,11 @@ foreach(program IN ITEMS pendulum_sim train_policy)
   target_link_libraries(${program} PRIVATE pendulum pendulum_options pendulum_paths)
 endforeach()
 
+# Optional worked example for the Spanish course.
+add_executable(pendulum_course EXCLUDE_FROM_ALL curso/taller.cpp)
+target_link_libraries(pendulum_course PRIVATE pendulum pendulum_options pendulum_paths
+                                              nlohmann_json::nlohmann_json)
+
 if(PENDULUM_BUILD_RIG)
   find_package(Threads REQUIRED)
   find_package(PkgConfig REQUIRED)

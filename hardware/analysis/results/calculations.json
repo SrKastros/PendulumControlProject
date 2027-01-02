@@ -21,7 +21,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 1, horizontal",
-   "value": 0.203398596540663,
+   "value": 0.20332913830433155,
    "unit": "N m",
    "basis": "(m1 lc1 + m2 L1) g",
    "limit": "",
@@ -30,7 +30,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "Gravity torque of link 2, horizontal",
-   "value": 0.00991636086112494,
+   "value": 0.009912974540137705,
    "unit": "N m",
    "basis": "m2 lc2 g",
    "limit": "",
@@ -48,7 +48,7 @@
   {
    "section": "Mass and gravity",
    "quantity": "J2, link 2 with shaft, pulleys and rotor",
-   "value": 0.00035290911340114746,
+   "value": 0.0003529091134011473,
    "unit": "kg m2",
    "basis": "same",
    "limit": "",
@@ -84,7 +84,7 @@
   {
    "section": "Motors and belts",
    "quantity": "Current that holds link 1 horizontal",
-   "value": 2.485364382091727,
+   "value": 2.484515659290502,
    "unit": "A",
    "basis": "",
    "limit": "",
@@ -102,7 +102,7 @@
   {
    "section": "Motors and belts",
    "quantity": "Copper loss holding link 1 horizontal",
-   "value": 1.3435053543100166,
+   "value": 1.3425879283239888,
    "unit": "W",
    "basis": "same",
    "limit": "",
@@ -185,8 +185,26 @@
    "quantity": "Slack that the belt has without the idler",
    "value": 0.6000000000000227,
    "unit": "mm",
-   "basis": "arm 0.3 mm shorter than the belt asks for",
+   "basis": "nominal pitch length",
    "limit": "between 0.44 and 1.10 mm, the travel of the idler",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Remaining belt length adjustment, outward",
+   "value": 0.1637775404478532,
+   "unit": "mm",
+   "basis": "geometric only, excludes belt tolerances, preload and elastic stretch",
+   "limit": "positive",
+   "verdict": "ok"
+  },
+  {
+   "section": "Motors and belts",
+   "quantity": "Remaining belt length adjustment, inward",
+   "value": 0.4951316445995815,
+   "unit": "mm",
+   "basis": "geometric only, excludes belt tolerances, preload and elastic stretch",
+   "limit": "positive",
    "verdict": "ok"
   },
   {
@@ -210,7 +228,7 @@
   {
    "section": "Speed and energy",
    "quantity": "Energy of a fall from upright",
-   "value": 0.42662991480357587,
+   "value": 0.4264842256889385,
    "unit": "J",
    "basis": "no friction",
    "limit": "",
@@ -218,17 +236,17 @@
   },
   {
    "section": "Speed and energy",
-   "quantity": "Fastest free swing after that fall",
-   "value": 15.436790052844673,
+   "quantity": "Equivalent speed at the bottom",
+   "value": 15.434154086366696,
    "unit": "rad/s",
-   "basis": "both links in line",
+   "basis": "links constrained in line at equal speed, not a bound for independent links",
    "limit": "",
    "verdict": ""
   },
   {
    "section": "Speed and energy",
    "quantity": "Energy at the speed trip",
-   "value": 0.4583289336759355,
+   "value": 0.45832893367593547,
    "unit": "J",
    "basis": "16 rad/s, both links in line",
    "limit": "",
@@ -354,7 +372,7 @@
   {
    "section": "Printed shafts",
    "quantity": "The same while link 2 is held horizontal",
-   "value": 0.009500555282108802,
+   "value": 0.009497310953852424,
    "unit": "deg",
    "basis": "its weight only",
    "limit": "",
@@ -696,7 +714,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it forwards",
-   "value": 9.362940002554595,
+   "value": 9.359742668302957,
    "unit": "N",
    "basis": "120 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -705,7 +723,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it backwards",
-   "value": 11.484192018638574,
+   "value": 11.480270301690313,
    "unit": "N",
    "basis": "148 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -714,7 +732,7 @@
   {
    "section": "Standing",
    "quantity": "Push at the tip, arm up, that tips it sideways",
-   "value": 18.106546715108784,
+   "value": 18.100363541663768,
    "unit": "N",
    "basis": "233 mm from the centre of mass to the middle of the feet; nothing holds the robot",
    "limit": "above 5 N: a bump, not a person who leans on it",
@@ -732,7 +750,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force and both motors, sideways",
-   "value": 3.490315589054026,
+   "value": 3.4889371035197665,
    "unit": "",
    "basis": "full force sideways and upwards at once, and both joints at 5 A",
    "limit": "above 2",
@@ -741,7 +759,7 @@
   {
    "section": "Standing",
    "quantity": "Weight against that force upwards, tipping forwards",
-   "value": 6.335341462592711,
+   "value": 6.333178017750745,
    "unit": "",
    "basis": "the arm runs 17 to 40 mm in front of the shoulder",
    "limit": "above 2",
@@ -750,7 +768,7 @@
   {
    "section": "Standing",
    "quantity": "Friction coefficient that the feet need at that speed",
-   "value": 0.1565428188879241,
+   "value": 0.15660466924662259,
    "unit": "",
    "basis": "sideways and upwards at once",
    "limit": "below 0.5, rubber on a dry table (estimate)",
@@ -788,9 +806,9 @@
    "quantity": "Current through the inrush limiter when cold",
    "value": 4.8,
    "unit": "A",
-   "basis": "5 ohm",
-   "limit": "below the 40 A of the relay",
-   "verdict": "ok"
+   "basis": "5 ohm, initially discharged bus",
+   "limit": "relay make rating for capacitive load unknown",
+   "verdict": ""
   },
   {
    "section": "Electricity",
@@ -815,16 +833,52 @@
    "quantity": "Brake current at 27 V",
    "value": 13.5,
    "unit": "A",
-   "basis": "2 ohm",
-   "limit": "above the 0.9 A the motors can return",
-   "verdict": "ok"
+   "basis": "2 ohm, fully on",
+   "limit": "",
+   "verdict": ""
   },
   {
    "section": "Electricity",
-   "quantity": "Voltage lost in 1.5 mm2 wire, 2 x 0.6 m, 5 A",
-   "value": 71.2,
+   "quantity": "Brake pulse power at 27 V",
+   "value": 364.5,
+   "unit": "W",
+   "basis": "2 ohm, fully on",
+   "limit": "50 W nominal, pulse duration and cooling unknown",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Voltage lost in W5 + W6 + W7a + W7b + W8",
+   "value": 74.75999999999999,
    "unit": "mV",
-   "basis": "",
+   "basis": "1.26 m, 5 A, 1.5 mm2, copper only at 0.0178 ohm mm2/m, excludes contacts",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Wire heating in W5 + W6 + W7a + W7b + W8",
+   "value": 0.3738,
+   "unit": "W",
+   "basis": "same current assumption",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Voltage lost in W12 supply and return",
+   "value": 17.087999999999997,
+   "unit": "mV",
+   "basis": "0.48 m, 1.5 A, 0.75 mm2, copper only at 0.0178 ohm mm2/m, excludes contacts",
+   "limit": "",
+   "verdict": ""
+  },
+  {
+   "section": "Electricity",
+   "quantity": "Wire heating in W12 supply and return",
+   "value": 0.025632,
+   "unit": "W",
+   "basis": "same current assumption",
    "limit": "",
    "verdict": ""
   },
@@ -833,7 +887,7 @@
    "quantity": "Joint angle for one motor turn",
    "value": 96.0,
    "unit": "deg",
-   "basis": "the start position must be known within half of this",
+   "basis": "for one known motor revolution, zero is ambiguous after multiple turns",
    "limit": "",
    "verdict": ""
   },
@@ -864,10 +918,10 @@
   "I1": 0.0009009476736434768,
   "I2": 7.484318453250625e-05,
   "J1": 0.0029453564021859,
-  "J2": 0.00035290911340114746,
-  "h": 0.279,
-  "G1": 0.203398596540663,
-  "G2": 0.00991636086112494,
+  "J2": 0.0003529091134011473,
+  "h": 0.00014121463937809926,
+  "G1": 0.20332913830433155,
+  "G2": 0.009912974540137705,
   "KT": 0.02297222222222222,
   "ratio": 3.75,
   "T5": 0.4091927083333333,

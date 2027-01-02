@@ -29,7 +29,7 @@ struct PolicyNetwork {
     Eigen::VectorXd mean;                     ///< Subtracted from the observation.
     Eigen::VectorXd deviation;                ///< Divides the observation; positive.
     std::vector<Layer> layers;                ///< From the observation to the action.
-    double period = 0.004;                    ///< Control period of the training [s].
+    double period = kControlPeriodSeconds;    ///< Control period of the training [s].
 
     /**
      * @brief Reads a policy file.

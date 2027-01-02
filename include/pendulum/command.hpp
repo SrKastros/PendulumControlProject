@@ -4,11 +4,18 @@
  */
 #pragma once
 
+#include <chrono>
 #include <cstdint>
 
 #include "pendulum/types.hpp"
 
 namespace pendulum {
+
+/// Default hold time of one command on the rig and in the learning environments.
+inline constexpr std::chrono::microseconds kControlPeriod{4000};
+/// Same interval in seconds for integration.
+inline constexpr double kControlPeriodSeconds =
+    std::chrono::duration<double>(kControlPeriod).count();
 
 /**
  * @brief What the drive regulates. The numbers are those of the ODrive firmware 0.5.
@@ -20,6 +27,13 @@ namespace pendulum {
  * | Position | JointCommand::position | velocity and torque |
  */
 enum class ControlMode : std::uint8_t { Torque = 1, Velocity = 2, Position = 3 };
+
+/// Check before converting a wider integer to the byte-sized mode.
+constexpr bool validControlMode(int mode) {
+    return mode == static_cast<int>(ControlMode::Torque) ||
+           mode == static_cast<int>(ControlMode::Velocity) ||
+           mode == static_cast<int>(ControlMode::Position);
+}
 
 /// Short name of a mode: "torque", "velocity" or "position".
 constexpr const char* controlModeName(ControlMode mode) {
@@ -65,6 +79,16 @@ struct JointCommand {
                                    const Vector<2>& velocity = Vector<2>::Zero(),
                                    const Vector<2>& torque = Vector<2>::Zero()) {
         return {ControlMode::Position, position, velocity, torque};
+    }
+
+    /// Flattened SI fields shared by bindings and logs. Each pair is upper, then lower.
+    Vector<6> values() const {
+        return {position(0), position(1), velocity(0), velocity(1), torque(0), torque(1)};
+    }
+
+    /// Unpack without changing invalid fields: the supervisor needs to identify the bad axis.
+    static JointCommand fromValues(ControlMode mode, const Vector<6>& values) {
+        return {mode, values.head<2>(), values.segment<2>(2), values.tail<2>()};
     }
 
     /// False if any value is NaN or infinite.

@@ -2,6 +2,9 @@
 
 Spanish version: steps 16 to 22 of [es/construir.md](es/construir.md). Change both.
 
+> **Draft on hold.** [Unresolved protection and mechanical checks](es/auditoria-fisica.md) require qualified review.
+> A link drop during save or restart leaves persistence unconfirmed. Only an independent readback after restart can verify it.
+
 Finish each stage before the next, and stop at the first surprise. From stage 3 on, a second person
 stands beside the robot with a hand near the stop button, and gives a yes before each new movement. Read
 [safety.md](safety.md) first. Build the robot as [build.md](build.md) shows.
@@ -124,8 +127,8 @@ Pull the plug, put the belts back and tension them.
    "current_a": 4.0, "motion_speed_rad_s": 2.0, "motion_acceleration_rad_s2": 5.0
    ```
 
-   The drive already has the first stage: 4 A and 4 turn/s. Less current would not lift link 1: 2.9 A
-   hold it level.
+   The drive already has the first stage: 4 A and 4 turn/s. The static model predicts 2.48 A to hold link 1 level
+   with 95% transmission efficiency. Acceleration, friction and losses affect the required current.
 2. Find the zeros with `--monitor` and the motors off. Hang both links straight down; friction can hold link 2, so
    straighten it by hand along the edge of link 1. Come from the left and note both counts, then from the right. Write the
    middle values as `"zero_count"` in `config/drive.json`. A second look from the front should show the links in line with
@@ -150,7 +153,7 @@ Pull the plug, put the belts back and tension them.
 | --- | --- | --- |
 | Angle against the dashed target | 0.1° | 2° at rest, 5° in motion |
 | Time to 10°, 30° and 90° | 0.4, 0.7 and 1.2 s | about the same |
-| Torque of link 1 at rest at 90° | 0.20 N·m; 0.24 without friction | 0.18 to 0.30 N·m |
+| Torque of link 1 at rest at 90° | 0.20 N·m (gravity term 0.203 N·m) | 0.18 to 0.30 N·m |
 | A phone's level on the link at 90° | | level within 3° |
 
 The last column is a chosen start, not a measurement: nobody has built the robot. If the arm hums or shakes, press stop, lower `kPidBandwidth` in

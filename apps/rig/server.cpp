@@ -138,7 +138,9 @@ struct Server::Impl {
         post("/api/move", [this](const httplib::Request& request) {
             const json body = json::parse(request.body, nullptr, false);
             if (!body.is_object() || !body.contains("link") || !body.contains("value") ||
-                !body["link"].is_number_integer() || !body["value"].is_number()) {
+                !body["link"].is_number_integer() || (body["link"] != 0 && body["link"] != 1) ||
+                !body["value"].is_number() ||
+                (body.contains("spin") && !body["spin"].is_boolean())) {
                 return false;
             }
             return loop.command(

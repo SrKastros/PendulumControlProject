@@ -33,8 +33,7 @@ Así los datos salen de donde el alumno se mete de verdad.
 
 ## Experimento
 
-El experto demuestra 20 s en un robot perfecto, sin ruido ni retraso. Después cada método recibe la misma cantidad de datos nuevos, y
-se prueba en el robot con ruido y retraso:
+El experto demuestra 20 s en un robot perfecto, sin ruido ni retraso. Después cada método dispone del mismo tiempo nominal para generar datos, y se prueba con ruido y retraso. Si el error angular supera 1 rad, `collect` corta ese bloque de muestras. Por eso los segundos del eje no garantizan la misma cantidad de etiquetas útiles.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figuras/dagger-dark.svg">
@@ -50,7 +49,7 @@ se prueba en el robot con ruido y retraso:
 
 El controlador `neural` va por un tercer camino. Como se le puede preguntar al MPC lo que sea, [`train_policy`](../../apps/train_policy.cpp)
 le pregunta por **120 000 errores al azar** en posturas al azar. Además la red solo aprende la corrección, y el modelo pone el resto. Mayor
-error: 0,34° / 0,45°, igual que su maestro.
+error de ejemplo en MuJoCo, 0,34° / 0,45°. Un error de seguimiento parecido al del maestro no significa que cada decisión sea idéntica.
 
 Funciona porque el experto es un programa. Con una persona como experta (mover el brazo a mano, teleoperar), solo quedan clonar y DAgger.
 

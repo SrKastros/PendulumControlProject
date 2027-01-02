@@ -53,7 +53,7 @@ Este filtro sale *peor* que no filtrar: su retraso pesa más que el ruido. Y lo 
   <img width="100%" alt="Par del motor 1 en reposo: con la resta salta hasta 50 mN m, con el observador la mitad" src="figuras/par-light.svg">
 </picture>
 
-Con la resta, el par cambia el doble de un periodo al siguiente. En un motor real eso es zumbido y calor.
+Con la resta, el par cambia el doble de un periodo al siguiente. En hardware habría que medir ruido y temperatura para evaluar su efecto.
 
 ## En el robot
 

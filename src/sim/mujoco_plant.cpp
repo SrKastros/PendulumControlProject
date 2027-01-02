@@ -5,6 +5,8 @@
 #include <array>
 #include <stdexcept>
 
+#include "pendulum/sim/coordinates.hpp"
+
 namespace pendulum::sim {
 
 void MujocoPlant::Deleter::operator()(mjModel_* model) const { mj_deleteModel(model); }
@@ -16,7 +18,11 @@ MujocoPlant::MujocoPlant(const std::string& path, const Vector<4>& start) {
     if (!model_) {
         throw std::runtime_error("MuJoCo: " + std::string(error.data()));
     }
-    if (model_->nq != 2 || model_->nv != 2 || model_->nu != 2 || model_->ntendon != 1) {
+    if (model_->nq != 2 || model_->nv != 2 || model_->nu != 2 || model_->ntendon != 1 ||
+        mj_name2id(model_.get(), mjOBJ_JOINT, "shoulder") != 0 ||
+        mj_name2id(model_.get(), mjOBJ_JOINT, "elbow") != 1 ||
+        mj_name2id(model_.get(), mjOBJ_ACTUATOR, "motor_1") != 0 ||
+        mj_name2id(model_.get(), mjOBJ_ACTUATOR, "motor_2") != 1) {
         throw std::runtime_error("MuJoCo: " + path + " is not the double pendulum");
     }
     data_.reset(mj_makeData(model_.get()));
@@ -27,15 +33,19 @@ MujocoPlant::~MujocoPlant() = default;
 
 // MuJoCo measures the elbow from the upper link; this library uses absolute angles.
 Vector<4> MujocoPlant::state() const {
-    return {data_->qpos[0], data_->qpos[0] + data_->qpos[1], data_->qvel[0],
-            data_->qvel[0] + data_->qvel[1]};
+    Vector<4> result;
+    result.head<2>() = absoluteLinks({data_->qpos[0], data_->qpos[1]});
+    result.tail<2>() = absoluteLinks({data_->qvel[0], data_->qvel[1]});
+    return result;
 }
 
 void MujocoPlant::setState(const Vector<4>& state) {
-    data_->qpos[0] = state(0);
-    data_->qpos[1] = state(1) - state(0);
-    data_->qvel[0] = state(2);
-    data_->qvel[1] = state(3) - state(2);
+    const auto angles = serialJoints(state.head<2>());
+    const auto speeds = serialJoints(state.tail<2>());
+    data_->qpos[0] = angles(0);
+    data_->qpos[1] = angles(1);
+    data_->qvel[0] = speeds(0);
+    data_->qvel[1] = speeds(1);
 }
 
 void MujocoPlant::step(const Vector<2>& torque, double step) {
@@ -57,7 +67,7 @@ Vector<2> MujocoPlant::acceleration(const Vector<4>& state, const Vector<2>& tor
     data_->ctrl[0] = torque(0);
     data_->ctrl[1] = torque(1);
     mj_forward(model_.get(), data_.get());
-    const Vector<2> result(data_->qacc[0], data_->qacc[0] + data_->qacc[1]);
+    const Vector<2> result = absoluteLinks({data_->qacc[0], data_->qacc[1]});
     model_->dof_frictionloss[0] = joint;
     model_->tendon_frictionloss[0] = tendon;
     setState(before);

@@ -3,8 +3,8 @@
 Step by step, from buying the parts to moving the robot to a position with PID. Spanish version:
 [es/construir.md](es/construir.md).
 
-> **Nobody has built this yet.** Every fit, screw and path was checked in the 3D model, and every load
-> was calculated. Have someone qualified check the design, the wiring and the mount before you use it.
+> **Unbuilt prototype.** The checks cover selected CAD poses and assumed loads. The [digital audit](es/auditoria-fisica.md)
+> lists unresolved clearances, service loops and electrical protection. The physical steps below are a draft pending qualified review.
 
 ![All parts in their order](media/build/exploded_en.jpg)
 
@@ -290,8 +290,8 @@ belts hold it, and that is normal.
    supply, capacitors down, the short side with DC + and DC − to the rear.**
 3. Tie the thermal cut-out flat on the resistor with steel wire or clamp it under its spring. Glue would
    let go when it is hot.
-4. Lay the fuse holder in its bed and tie it down. Put the current limiter on the head of its post, legs to the left and right of it, and
-   tie the legs to the post. Its disc gets hot: it stands free, 17 mm above the plastic. Tie the red wire to the bridges of the floor.
+4. **Hold point at E12.** The current CAD falls short of its 15 mm clearance rule at W7b and P11.
+   [The layout study](es/auditoria-fisica.md) is provisional. The cable picture shows the original layout.
 5. Put the converter in its frame. Lay the supply on its rails, mains socket to the rear. Close both
    straps over it, with the coiled lead and the DC socket on top.
 6. Fit the stacking header on the Pi and solder the wires of W11 and W12 to its free pins 4, 6, 37 and 39.
@@ -304,8 +304,7 @@ belts hold it, and that is normal.
 ![Boards on the floor](media/build/s13_boards_en.jpg)
 
 Follow the table and the order in [wiring.md](wiring.md). Lay the tower with its base on its back on a
-towel, and the floor beside it like an open book. Motors are plugged in at their bullet plugs, and
-encoders at their boards, last.
+towel, and the floor beside it like an open book. The drawing shows the full harness. Motor bullet connectors stay disconnected throughout these checks.
 
 **Check before any power, with a multimeter:**
 
@@ -346,8 +345,7 @@ If something smells, smokes or gets hot, pull the plug first and think afterward
 7. Turn both links a full circle by hand. They must not come near anything on the table.
 
 **What it withstands.** With the arm up, the calculated pull at the tip that tips it over is 9.4 N (0.95 kg) to the front,
-11.5 N to the back and 18.1 N to the side. Its own fastest motion stays about 3 times below that. It withstands its own motion
-and a light bump, not a person who leans on it or pulls it. Where someone could catch on it, fix the rails to the table.
+11.5 N to the back and 18.1 N to the side. Sliding, impact and acceleration during a fault remain unverified.
 To carry it, lift it by the rails, or take off the eight screws of the feet.
 
 **Nothing stands between the arm and you.** This version has no screen. Wear safety glasses, stand behind the

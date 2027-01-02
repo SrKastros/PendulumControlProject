@@ -23,7 +23,9 @@ cmake -S . -B build -G Ninja && cmake --build build
 ./build/pendulum_rig
 ```
 
-Open <http://localhost:8080>, press **Both links hang straight and still**, wait for **Ready** and press **Start motors**.
+Open <http://localhost:8080>. Check **Simulation** and wait for **Ready**. The built-in model starts hanging and confirms its reference automatically. Press **Start motors** and then **Both up**. Use **Stop motors** to end the simulation's motion.
+
+See the [command contract](docs/es/contrato.md), [digital mechanical and electrical audit](docs/es/auditoria-fisica.md) and [validation results](docs/es/validacion.md) in Spanish.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/media/operator-screen-dark.png">
@@ -42,7 +44,7 @@ Open <http://localhost:8080>, press **Both links hang straight and still**, wait
 
 ```sh
 pip install -e 'python[mujoco]'
-pendulum-lab train --install              # --sim isaac on an NVIDIA GPU
+pendulum-lab train                        # --install replaces config/policy_rl.json
 ./build/pendulum_sim --controller all     # compare: pid, mpc, neural, cascade, rl
 ```
 

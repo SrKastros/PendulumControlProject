@@ -72,15 +72,29 @@ can::Frame getFrame(std::span<const std::uint8_t> bytes, std::size_t offset) {
     const auto id = get<std::uint32_t>(bytes, offset);
     frame.id = id & ~kRemote;
     frame.remote = (id & kRemote) != 0;
-    frame.size = std::min<std::uint8_t>(bytes[offset + 4], 8);
+    frame.size = bytes[offset + 4];  // Checked by complete().
     std::copy_n(bytes.begin() + static_cast<std::ptrdiff_t>(offset) + 8, 8, frame.data.begin());
     return frame;
 }
 
 /// True if a datagram has a header and as many frames as it says.
 bool complete(std::span<const std::uint8_t> bytes, std::size_t fixed, std::size_t per_frame) {
-    return bytes.size() >= fixed && std::equal(kMagic.begin(), kMagic.end(), bytes.begin()) &&
-           bytes[4] <= kMostFrames && bytes.size() == fixed + bytes[4] * per_frame;
+    if (bytes.size() < fixed || !std::equal(kMagic.begin(), kMagic.end(), bytes.begin()) ||
+        bytes[4] > kMostFrames || bytes.size() != fixed + bytes[4] * per_frame || bytes[5] > 1 ||
+        bytes[6] != 0 || bytes[7] != 0) {
+        return false;
+    }
+    for (std::size_t offset = fixed; offset < bytes.size(); offset += per_frame) {
+        // One length byte and three reserved zero bytes.
+        if (get<std::uint32_t>(bytes, offset + 4) > 8) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool validDuration(Micros duration) {
+    return duration > 0 && duration <= kLongestRequest && duration % OdriveModel::kStep == 0;
 }
 
 sockaddr_in localAddress(std::uint16_t port) {
@@ -116,7 +130,7 @@ LinkClient::LinkClient(std::uint16_t port) : socket_(openSocket()) {
 }
 
 bool LinkClient::write(const can::Frame& frame) {
-    if (outgoing_.size() >= kMostFrames) {
+    if (outgoing_.size() >= kMostFrames || frame.size > frame.data.size()) {
         return false;
     }
     outgoing_.push_back(frame);
@@ -133,6 +147,10 @@ std::optional<can::Received> LinkClient::read() {
 }
 
 void LinkClient::exchange(Micros duration, bool restart) {
+    if (!validDuration(duration)) {
+        throw std::invalid_argument(
+            "link duration must be a positive multiple of 125 us up to 100 ms");
+    }
     constexpr int kTries = 40;
     constexpr Micros kWait = 50'000;  // [us]
     std::vector<std::uint8_t> request;
@@ -160,11 +178,20 @@ void LinkClient::exchange(Micros duration, bool restart) {
                 get<std::uint32_t>(answer, 8) != sequence_) {
                 continue;
             }
-            released_ = (answer[5] & 1U) != 0;
-            now_ = get<std::int64_t>(answer, kHeader);
+            Vector<4> state;
             for (Eigen::Index k = 0; k < 4; ++k) {
-                truth_(k) = get<double>(answer, kHeader + 8 + 8 * static_cast<std::size_t>(k));
+                state(k) = get<double>(answer, kHeader + 8 + 8 * static_cast<std::size_t>(k));
             }
+            const Micros time = get<Micros>(answer, kHeader);
+            if (!state.allFinite() || time < duration || time - duration != (restart ? 0 : now_)) {
+                throw std::runtime_error("simulator returned invalid state or elapsed time");
+            }
+            if (restart) {
+                incoming_.clear();
+            }
+            released_ = (answer[5] & 1U) != 0;
+            now_ = time;
+            truth_ = state;
             for (std::size_t k = 0; k < answer[4]; ++k) {
                 const std::size_t offset = kHeader + kTruth + k * (kFrame + 8);
                 incoming_.push_back(
@@ -199,7 +226,7 @@ std::uint16_t LinkServer::port() const {
 }
 
 bool LinkServer::poll(Micros timeout) {
-    if (!readable(socket_.get(), timeout)) {
+    if (asked_ || !readable(socket_.get(), timeout)) {
         return false;
     }
     std::array<std::uint8_t, kMostBytes> buffer{};
@@ -222,15 +249,24 @@ bool LinkServer::poll(Micros timeout) {
                        reinterpret_cast<const sockaddr*>(&from), from_size);
         return false;
     }
+    // Half-range comparison keeps a wrap from UINT32_MAX to 0 in order. In particular an
+    // earlier restart arriving after a later step must not reset the simulated drive.
+    if (peer == peer_ && sequence - sequence_ >= (1U << 31U)) {
+        return false;
+    }
+    const bool restart = (request[5] & 1U) != 0;
+    if (!peer_.empty() && peer != peer_ && !restart) {
+        return false;
+    }
     const Micros duration = get<std::uint32_t>(request, 12);
-    if (duration <= 0 || duration > kLongestRequest || duration % OdriveModel::kStep != 0) {
+    if (!validDuration(duration)) {
         return false;
     }
     peer_ = std::move(peer);
     sequence_ = sequence;
     owed_ = duration;
     asked_ = true;
-    if ((request[5] & 1U) != 0) {
+    if (restart) {
         restart_ = true;
         drive_ = std::make_unique<OdriveModel>(config_, Vector<2>::Zero(), 1);
         bus_ = std::make_unique<SimulatedBus>(*drive_, faults, 2);
@@ -244,7 +280,10 @@ bool LinkServer::poll(Micros timeout) {
 bool LinkServer::takeRestart() { return std::exchange(restart_, false); }
 
 Vector<2> LinkServer::tick(const Vector<4>& state, Micros step) {
-    const auto ticks = std::max<Micros>(step / OdriveModel::kStep, 1);
+    if (step <= 0 || step > owed_ || step % OdriveModel::kStep != 0 || !state.allFinite()) {
+        throw std::invalid_argument("invalid physics step or non-finite simulator state");
+    }
+    const auto ticks = step / OdriveModel::kStep;
     Vector<2> sum = Vector<2>::Zero();
     for (Micros i = 0; i < ticks; ++i) {
         bus_->advance(OdriveModel::kStep);
@@ -258,6 +297,9 @@ Vector<2> LinkServer::tick(const Vector<4>& state, Micros step) {
 }
 
 void LinkServer::finish(const Vector<4>& state) {
+    if (!state.allFinite()) {
+        throw std::invalid_argument("non-finite simulator state after step");
+    }
     if (asked_ && waiting()) {
         asked_ = false;
         answer(state);

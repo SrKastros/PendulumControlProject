@@ -11,8 +11,9 @@ NAMES = {
     "P11_on_its_feet": "Base floor", "P14": "Foot on the rail", "P23": "Crosspiece of the rails"}
 HEAD = """# Does it hold?
 
-Calculated, never measured. **Every loaded printed part stays below its limit in the cases below.** If something stops the arm at full
-speed, expect link 2 to break: it would push with about 190 N, ten times the hand load. A piece can fly 2 m to the side.
+These tabulated stresses are below the assumed limits. Large changes between meshes, including P11,
+leave some margins unresolved. No impact simulation or physical test establishes a breaking force,
+fragment trajectory or safe distance. See the [digital audit](es/auditoria-fisica.md).
 
 - **Method:** finite elements on two meshes for the printed parts, hand calculations for
   [shafts, bearings, screws, belts and tipping](../hardware/analysis/results/calculations.md).

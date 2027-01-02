@@ -44,9 +44,26 @@ def add(id, name, group, shape, mat, color, mass=None, kind="part", basis="CAD v
     ITEMS.append(Item(id, name, group, shape, mat, COL.get(color, color), mass, kind, basis if mass is None else basis))
 
 
+def placed_button_solid(solid):
+    """OCCT can report an invalid LAY37 cap only after translation into the base."""
+    if solid.is_valid:
+        return solid
+    old = solid.bounding_box()
+    volume, faces = solid.volume, len(solid.faces())
+    fixed = solid.fix()
+    new = fixed.bounding_box()
+    if not (fixed.is_valid and len(fixed.solids()) == 1 and len(fixed.faces()) == faces
+            and abs(volume - fixed.volume) < 1e-6
+            and (new.min - old.min).length < 1e-6 and (new.max - old.max).length < 1e-6):
+        raise ValueError("Invalid LAY37 solid or unexpected change to the placed button")
+    return fixed
+
+
 def add_bought(id, name, looks, loc, mass, basis, mat="petg"):
     """A bought electronic part from boards.py, moved to its place."""
     looks = [(loc * shape, colour) for shape, colour in looks]
+    if id == "E09":
+        looks = [(placed_button_solid(shape), colour) for shape, colour in looks]
     solids = [q for shape, _ in looks for q in shape.solids()]
     ITEMS.append(Item(id, name, "base", Compound(children=solids), mat, looks[0][1], mass, "elec", basis, looks))
 

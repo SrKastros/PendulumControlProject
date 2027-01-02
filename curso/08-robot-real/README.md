@@ -19,7 +19,7 @@ Las ecuaciones de la clase 1 son complicadas en los ángulos, pero **lineales en
 
 Miles de filas y nueve incógnitas: mínimos cuadrados. La demo mueve los brazos 24 s y ajusta:
 
-| | Modelo 3D | Medido | Real |
+| | Modelo 3D | Ajustado | Simulado |
 | --- | --- | --- | --- |
 | $`J_1`$, g·m² | 2,95 | 3,53 | 3,49 |
 | $`J_2`$, g·m² | 0,353 | 0,375 | 0,371 |
@@ -65,19 +65,14 @@ Los cinco controladores del robot, con el modelo exacto y con 20 % más de masa 
 
 | Situación | Empieza por |
 | --- | --- |
-| Primer día con el robot | `pid`: se entiende, y se nota enseguida qué va mal |
+| Primer ensayo en el simulador | `pid`: se entiende, y se nota enseguida qué va mal |
 | Importan los límites | MPC |
 | El MPC no cabe en el procesador | Imitación |
 | No hay un buen modelo, pero sí simulador | Refuerzo |
 
-## Antes de mover un motor
+## Alcance del resultado
 
-Nada de este curso se ha probado en un robot real. Cuando lo tengas:
-
-1. Lee la [seguridad](../../docs/safety.md) y sigue los pasos 16 a 22 de la [guía para construirlo](../../docs/es/construir.md), en orden.
-2. Mide con el controlador `pid` y movimientos lentos. El registro del programa tiene los ángulos y el par que necesita `identify`.
-3. Pasa los números a [`plant.py`](../../hardware/analysis/plant.py) y vuelve a entrenar `neural` y `rl`.
-4. Compara el robot con la simulación **antes** de subir la velocidad.
+El ajuste se hace con datos sintéticos. El par de la consigna, el estimado a partir de la corriente y el aplicado al brazo pueden diferir. En una futura identificación faltarían medidas de masas, inercias, rozamiento, retardo, escala y cero de los encóderes. También faltaría validar con otras trayectorias y revisar las [incertidumbres de montaje y alimentación](../../docs/es/auditoria-fisica.md).
 
 ## Prueba tú
 

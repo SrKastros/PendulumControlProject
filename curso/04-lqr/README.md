@@ -1,7 +1,7 @@
 # 4. LQR
 
 En el PID elegimos la rapidez y salieron las ganancias. LQR pregunta otra cosa: **¿cuánto te molesta el error y cuánto te molesta gastar
-par?** De ahí salen las mejores ganancias posibles, para los dos brazos a la vez.
+par?** De ahí salen ganancias óptimas para el modelo lineal y el coste elegido, sin imponer límites de par.
 
 ```sh
 python curso/04-lqr/demo.py
@@ -15,8 +15,7 @@ LQR necesita un modelo lineal. Cerca de una postura, cualquier curva se parece a
 \dot e = A\,e + B\,v,\qquad A = \frac{\partial f}{\partial x},\quad B = \frac{\partial f}{\partial \tau}
 ```
 
-Los valores propios de $`A`$ (los *polos*) dicen qué hace el robot solo. Arriba son **+8,4 y +5,3 rad/s**: positivos, se cae. Cada 0,12 s la
-caída del brazo 1 se multiplica por 2,7.
+De los cuatro polos continuos de la demo arriba, dos son positivos (aproximadamente +8,4 y +5,3 s⁻¹). La componente del modo inestable más rápido crece unas 2,7 veces en 0,12 s cerca del equilibrio. La demo de Python omite toda fricción en el jacobiano. [C++ conserva la viscosa](../taller.md).
 
 ## Paso 2: decir qué te importa
 
@@ -28,7 +27,7 @@ Regla de Bryson para empezar: $`Q_{ii} = 1/e_{max}^2`$ y $`R_{ii} = 1/\tau_{max}
 
 ## Paso 3: resolver Riccati
 
-La ecuación de Riccati da $`P`$, el coste que queda por pagar desde cada error. Con ella, el mejor control es una multiplicación:
+Primero se discretizan A y B con retención constante del par durante 4 ms. En las fórmulas siguientes A y B ya son las matrices discretas. La ecuación de Riccati da $`P`$, el coste que queda por pagar desde cada error. Con ella, el mejor control es una multiplicación:
 
 ```math
 v = -K e,\qquad K = (R + B^\top P B)^{-1} B^\top P A
@@ -39,7 +38,7 @@ p = solve_discrete_are(a, b, q, r)
 gain = np.linalg.solve(r + b.T @ p @ b, b.T @ p @ a)
 ```
 
-Con $`K`$ todos los polos son negativos, de -19 a -42 rad/s: el robot vuelve solo.
+Para este ajuste, los polos de $`A-BK`$ quedan dentro del círculo unidad. La demo muestra sus equivalentes continuos $`\log(z)/T`$, con parte real negativa. Este cálculo local no incluye el retraso del banco ni la saturación.
 
 ## Experimento 1: sostenerse arriba
 
@@ -64,7 +63,7 @@ El MPC del robot usa 25.
 
 ## En el robot
 
-LQR no aparece con su nombre, pero está dentro: $`P`$ es el coste final del MPC, y lejos de los límites los dos dan lo mismo. Mira
+En el MPC de C++, $`P`$ es el coste terminal. Con idéntico modelo discreto y pesos, sin restricciones activas y con el optimizador convergido, su primera corrección coincide con LQR. La demo y el [LQR del taller](../taller.md) usan 4 ms frente a 10 ms de predicción del MPC. Mira
 `solveDare` en [`linear_model.hpp`](../../include/pendulum/linear_model.hpp).
 
 ## Prueba tú

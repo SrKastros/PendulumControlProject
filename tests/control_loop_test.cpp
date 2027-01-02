@@ -5,6 +5,7 @@
 #include <array>
 #include <chrono>
 #include <cmath>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <thread>
@@ -121,6 +122,7 @@ TEST_F(Loop, StopsOnRequestAndStaysStopped) {
     const RobotState report = run(1);
     EXPECT_EQ(report.mode, Mode::Fault);
     EXPECT_EQ(report.faults, kOperatorStop);
+    EXPECT_EQ(report.action, DriveAction::Estop);
     EXPECT_EQ(report.torque, Vector<2>::Zero().eval());
     loop_->requestArm();
     EXPECT_EQ(run(30).mode, Mode::Fault);
@@ -315,6 +317,52 @@ TEST_F(Supervisor, IgnoresAConfirmationWhileALinkMoves) {
         step(0.004 * i);  // 1 rad/s.
     }
     EXPECT_FALSE(supervisor_.homed());
+}
+
+TEST_F(Supervisor, BadFeedbackCannotArmOrChangeHome) {
+    ASSERT_EQ(home(), kNone);
+    const auto start = supervisor_.angles();
+    input_.now += 4000;
+    input_.arm_request = true;
+    auto& bad = input_.drive.axes[1];
+    bad.angle_time = input_.now;
+    bad.motor_angle = std::numeric_limits<double>::quiet_NaN();
+    supervisor_.observe(input_);
+    EXPECT_NE(supervisor_.decide({}).action, DriveAction::EnterClosedLoop);
+    EXPECT_EQ(supervisor_.mode(), Mode::Disarmed);
+    EXPECT_EQ(supervisor_.faults(), kMotorAngleLost | kAxisLower | kHomeUnknown);
+    EXPECT_EQ(supervisor_.angles(), start);
+
+    input_.arm_request = false;
+    ASSERT_EQ(home(), kNone);
+    input_.mode = static_cast<ControlMode>(99);
+    input_.arm_request = true;
+    EXPECT_EQ(step(0.0), kBadCommand);
+    EXPECT_EQ(supervisor_.mode(), Mode::Disarmed);
+}
+
+TEST_F(Supervisor, AnOlderEncoderFrameCannotMoveTheLinkBack) {
+    ASSERT_EQ(home(), kNone);
+    const auto start = supervisor_.angles();
+    auto& bad = input_.drive.axes[0];
+    bad.angle_time -= 4000;
+    bad.motor_angle += 0.25;
+    supervisor_.observe(input_);
+    supervisor_.decide({});
+    EXPECT_EQ(supervisor_.angles(), start);
+    EXPECT_EQ(supervisor_.faults(), kMotorAngleLost | kAxisUpper | kHomeUnknown);
+}
+
+TEST_F(Supervisor, AngleAgeBoundaryIsInclusive) {
+    ASSERT_EQ(home(), kNone);
+    const auto stamp = input_.now;
+    for (const int offset : {-1, 0, 1}) {
+        input_.now = stamp + SafetyConfig{}.angle_timeout + offset;
+        supervisor_.observe(input_);
+        supervisor_.decide({});
+        EXPECT_EQ(supervisor_.faults(),
+                  offset > 0 ? kMotorAngleLost | kAxisLower | kAxisUpper : kNone);
+    }
 }
 
 TEST_F(Supervisor, ForeignSenderBlocksARun) {

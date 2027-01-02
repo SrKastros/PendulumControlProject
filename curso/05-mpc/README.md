@@ -1,7 +1,6 @@
 # 5. MPC
 
-LQR no sabe que el motor tiene límites, ni que quieres respetar una velocidad máxima. MPC sí: **imagina el futuro, elige el mejor plan que
-cumple los límites, aplica el primer paso y vuelve a empezar** 4 ms después.
+El control predictivo de modelo (MPC) incorpora límites en el plan. La demo impone un límite duro al par y penaliza el exceso de velocidad. **Predice, ajusta el plan, aplica el primer paso y vuelve a empezar** 4 ms después.
 
 ```sh
 python curso/05-mpc/demo.py
@@ -17,11 +16,11 @@ Es como conducir: planeas la curva entera, mueves el volante un poco y miras otr
 \begin{cases}
 e_{k+1} = A_k e_k + B_k v_k + c_k & \text{el modelo}\\
 |\tau_k| \le 0{,}40 & \text{el motor}\\
-|\dot\theta_k| \le \dot\theta_{max} & \text{lo que tú pidas}
+|\dot\theta_k| \le \dot\theta_{max} + s_k,\quad s_k\ge 0 & \text{velocidad con holgura}
 \end{cases}
 ```
 
-El coste es el de LQR. Lo nuevo son los límites. Ya no hay fórmula: hay que resolver un problema de optimización (un *QP*) en cada periodo.
+En la demo se añade al coste de LQR una penalización cuadrática por las holguras, con peso 100. En el código se elimina esa variable al calcular el exceso positivo de velocidad en cada paso predicho. El modelo linealizado y el número limitado de iteraciones tampoco garantizan una cota de velocidad en la planta.
 
 Los cuatro pasos de `Mpc.compute` en [`demo.py`](demo.py):
 
@@ -49,7 +48,7 @@ Nadie programó «acelera, mantén y frena». **Sale solo** de decir el límite.
 - **Sin** $`P`$, el MPC es miope: con 10 ms de vista el error es de 16°. Necesita unos 100 ms.
 - **Con** $`P`$, de Riccati, un paso ya funciona: $`P`$ resume todo lo que viene después.
 
-Menos pasos es menos cálculo. Este truco es lo que hace posible el MPC en una Raspberry Pi.
+Menos pasos suelen implicar menos cálculo. Confirmar que cabe en un periodo en una Raspberry Pi requiere medirlo en esa plataforma.
 
 ## Resultado
 
@@ -63,7 +62,7 @@ Aquí MPC **casi no gana** a LQR, y es normal: el recorrido nunca llega a los l�
 
 ## En el robot
 
-[`src/mpc.cpp`](../../src/mpc.cpp) resuelve lo mismo en unos 30 µs en un ordenador, con el límite de par. Linealiza en el movimiento
+[`src/mpc.cpp`](../../src/mpc.cpp) usa una variante con límite de par y diez pasos de predicción de 10 ms. Linealiza en el movimiento
 deseado, no en el plan anterior, y no tiene límite de velocidad: de eso se ocupan el generador de movimiento y el supervisor.
 
 ## Prueba tú

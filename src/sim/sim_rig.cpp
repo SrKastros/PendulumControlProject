@@ -1,6 +1,7 @@
 #include "pendulum/sim/sim_rig.hpp"
 
 #include <algorithm>
+#include <limits>
 #include <stdexcept>
 #include <utility>
 
@@ -68,6 +69,10 @@ SimRig::SimRig(std::unique_ptr<Plant> plant, const OdriveConfig& config, unsigne
       driver_(bus_, config.can) {}
 
 void SimRig::run(Micros duration) {
+    if (duration < 0 || duration % OdriveModel::kStep != 0 ||
+        duration > std::numeric_limits<Micros>::max() - now()) {
+        throw std::invalid_argument("simulated duration must fit the clock and the drive step");
+    }
     for (const Micros end = now() + duration; now() < end;) {
         tick();
     }

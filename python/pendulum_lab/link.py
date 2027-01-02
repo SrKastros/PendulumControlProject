@@ -8,32 +8,37 @@ from pathlib import Path
 
 import numpy as np
 
-from .robot import MODES, SUBSTEPS, repository
+from .robot import MODES, PERIOD, SUBSTEPS, repository
 
 _POINTER = ctypes.c_void_p
 _TEXT = ctypes.c_char_p
-_NUMBERS = np.ctypeslib.ndpointer(np.float64, flags="C_CONTIGUOUS")
+_PAIR, _STATE, _SIX = (
+    np.ctypeslib.ndpointer(np.float64, shape=(size,), flags=("C_CONTIGUOUS", "ALIGNED"))
+    for size in (2, 4, 6)
+)
 _SIGNATURES = {
     "pendulum_error": (_TEXT, []),
+    "pendulum_period_us": (ctypes.c_long, []),
+    "pendulum_mode_name": (_TEXT, [ctypes.c_int]),
     "pendulum_server_open": (_POINTER, [_TEXT, _TEXT, ctypes.c_int]),
     "pendulum_server_close": (None, [_POINTER]),
     "pendulum_server_waiting": (ctypes.c_int, [_POINTER]),
     "pendulum_server_poll": (ctypes.c_int, [_POINTER, ctypes.c_long]),
-    "pendulum_server_tick": (ctypes.c_int, [_POINTER, _NUMBERS, ctypes.c_long, _NUMBERS]),
-    "pendulum_server_finish": (ctypes.c_int, [_POINTER, _NUMBERS]),
+    "pendulum_server_tick": (ctypes.c_int, [_POINTER, _STATE, ctypes.c_long, _PAIR]),
+    "pendulum_server_finish": (ctypes.c_int, [_POINTER, _STATE]),
     "pendulum_controller_open": (_POINTER, [_TEXT, _TEXT, _TEXT, _TEXT]),
     "pendulum_controller_close": (None, [_POINTER]),
     "pendulum_controller_reset": (ctypes.c_int, [_POINTER]),
-    "pendulum_controller_compute": (ctypes.c_int, [_POINTER, _NUMBERS, _NUMBERS, _NUMBERS]),
+    "pendulum_controller_compute": (ctypes.c_int, [_POINTER, _STATE, _SIX, _SIX]),
     "pendulum_observer_open": (_POINTER, [_TEXT]),
     "pendulum_observer_close": (None, [_POINTER]),
-    "pendulum_observer_reset": (ctypes.c_int, [_POINTER, _NUMBERS]),
-    "pendulum_observer_update": (ctypes.c_int, [_POINTER, _NUMBERS, _NUMBERS, _NUMBERS]),
+    "pendulum_observer_reset": (ctypes.c_int, [_POINTER, _PAIR]),
+    "pendulum_observer_update": (ctypes.c_int, [_POINTER, _PAIR, _PAIR, _STATE]),
     "pendulum_drive_open": (_POINTER, [_TEXT, _TEXT]),
     "pendulum_drive_close": (None, [_POINTER]),
     "pendulum_drive_torque": (
         ctypes.c_int,
-        [_POINTER, ctypes.c_int, _NUMBERS, _NUMBERS, ctypes.c_double, _NUMBERS],
+        [_POINTER, ctypes.c_int, _SIX, _STATE, ctypes.c_double, _PAIR],
     ),
 }
 
@@ -47,6 +52,9 @@ def load_library(path: Path | None = None) -> ctypes.CDLL:
     for name, (result, arguments) in _SIGNATURES.items():
         function = getattr(library, name)
         function.restype, function.argtypes = result, arguments
+    names = tuple(library.pendulum_mode_name(i).decode() for i in range(1, 4))
+    if names != MODES or library.pendulum_period_us() != PERIOD * 1e6:
+        raise RuntimeError("control modes or period differ from the C++ library")
     return library
 
 
@@ -66,6 +74,8 @@ class _Handle:
             raise RuntimeError(self._library.pendulum_error().decode())
 
     def _call(self, function: str, *arguments) -> int:
+        if not self._pointer:
+            raise RuntimeError(f"{self._kind} has been closed")
         result = getattr(self._library, f"pendulum_{self._kind}_{function}")(
             self._pointer, *arguments
         )
@@ -95,6 +105,8 @@ class Server(_Handle):
 
     def __init__(self, port: int = 47360, library: Path | None = None) -> None:
         """Listens on a UDP port of this computer."""
+        if not 0 <= port <= 65535:
+            raise ValueError("port must be between 0 and 65535")
         super().__init__(
             library,
             _file("hardware/generated/plant_parameters.json"),
@@ -116,7 +128,10 @@ class Server(_Handle):
     def tick(self, state: np.ndarray, step: float) -> np.ndarray:
         """Runs the drive during one physics step [s] and returns the torque at both links [N m]."""
         torque = np.zeros(2)
-        self._call("tick", np.ascontiguousarray(state, np.float64), round(step * 1e6), torque)
+        micros = round(step * 1e6)
+        if step != micros / 1e6:
+            raise ValueError("the physics step must be a whole number of microseconds")
+        self._call("tick", np.ascontiguousarray(state, np.float64), micros, torque)
         return torque
 
     def finish(self, state: np.ndarray) -> None:
@@ -202,7 +217,7 @@ class Drive(_Handle):
         )
 
     def torque(
-        self, mode: str, command: np.ndarray, state: np.ndarray, step: float = 0.004 / SUBSTEPS
+        self, mode: str, command: np.ndarray, state: np.ndarray, step: float = PERIOD / SUBSTEPS
     ) -> np.ndarray:
         """Computes the torque at both links for one step [N m]."""
         torque = np.zeros(2)

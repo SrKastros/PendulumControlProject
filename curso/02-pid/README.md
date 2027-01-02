@@ -1,6 +1,6 @@
 # 2. PID
 
-El controlador más usado del mundo. Mira el error y lo corrige con tres términos.
+El PID mira el error y lo corrige con tres términos.
 
 ```sh
 python curso/02-pid/demo.py
@@ -33,13 +33,13 @@ El brazo 1 salta de 0° a 60°:
 
 ## ¿Qué ganancias pongo?
 
-No hace falta adivinar. Como el par se multiplica por la inercia, el error cumple $`(s + w)^3 = 0`$ si
+Para una inercia aislada con compensación perfecta, sin retardo ni saturación y en tiempo continuo, el polinomio característico del error es $`(s + w)^3 = 0`$ si
 
 ```math
 k_p = 3w^2,\qquad k_i = w^3,\qquad k_d = 3w
 ```
 
-Queda **un solo mando**, $`w`$: la rapidez con la que corrige, en rad/s. El robot usa $`w = 20`$, es decir, unos 0,2 s para volver.
+Queda **un solo mando**, $`w`$: la rapidez con la que corrige, en rad/s. El robot usa $`w = 20`$, un valor de diseño. El tiempo de establecimiento depende de la tolerancia y del movimiento.
 
 ## Experimento 2: el motor tiene un límite
 
@@ -57,7 +57,7 @@ free = torque == limited
 self.integral += PERIOD * error * free
 ```
 
-Pasa en todo sistema real con integral. Se llama *windup*.
+Esa acumulación durante la saturación se llama *windup*.
 
 ## Experimento 3: usar el modelo
 

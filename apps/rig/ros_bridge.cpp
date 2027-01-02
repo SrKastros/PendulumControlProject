@@ -35,7 +35,6 @@ static_assert(StateMessage::DISARMED == static_cast<int>(hw::Mode::Disarmed) &&
               StateMessage::RECOVERING == static_cast<int>(hw::Mode::Recovering));
 
 std::array<double, 2> pair(const Vector<2>& value) { return {value(0), value(1)}; }
-Vector<2> pair(const std::array<double, 2>& value) { return {value[0], value[1]}; }
 
 CommandMessage toMessage(const JointCommand& command) {
     CommandMessage message;
@@ -48,8 +47,9 @@ CommandMessage toMessage(const JointCommand& command) {
 
 JointCommand fromMessage(const CommandMessage& message) {
     // The supervisor stops the motors if the mode is not the one of this run, valid or not.
-    return {static_cast<ControlMode>(message.mode), pair(message.position), pair(message.velocity),
-            pair(message.torque)};
+    return JointCommand::fromValues(static_cast<ControlMode>(message.mode),
+                                    {message.position[0], message.position[1], message.velocity[0],
+                                     message.velocity[1], message.torque[0], message.torque[1]});
 }
 
 }  // namespace

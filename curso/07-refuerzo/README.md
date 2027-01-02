@@ -1,6 +1,6 @@
 # 7. Aprender por refuerzo
 
-Sin experto y sin ecuaciones. La red prueba, recibe puntos y repite lo que dio más. Esta aprendió a mover el doble péndulo desde cero:
+La política no necesita consultar un experto ni resolver las ecuaciones en cada decisión. El entorno sí necesita una dinámica. La red prueba, recibe puntos y repite lo que dio más. Esta aprendió a mover el doble péndulo desde cero:
 
 <p align="center"><img width="840" alt="Tres robots hacen el recorrido: la red al azar gira sin control, con 20 iteraciones llega cerca y la entrenada lo sigue" src="figuras/aprender.gif"></p>
 
@@ -46,9 +46,9 @@ $`\gamma`$ dice cuánto importa el futuro. Con 0,995 y pasos de 4 ms, mira unos 
 \rho = \frac{\pi_\phi(a\,|\,s)}{\pi_{anterior}(a\,|\,s)}
 ```
 
-Ese recorte es todo el secreto de PPO: un paso demasiado grande con datos ruidosos estropea lo aprendido.
+El recorte limita el incentivo de una mejora aparente. No acota estrictamente el cambio de la política. El código también vigila la divergencia KL y ajusta la tasa de aprendizaje.
 
-El algoritmo completo está en [`ppo.py`](ppo.py), en un archivo para leerlo. Entrénalo tú, en unos 3 minutos con 4 núcleos:
+El algoritmo completo está en [`ppo.py`](ppo.py), en un archivo para leerlo. La duración del entrenamiento depende del equipo. La demo carga pesos guardados y solo se entrena al ejecutar el script de PPO.
 
 ```sh
 python curso/07-refuerzo/ppo.py
@@ -67,7 +67,7 @@ python curso/07-refuerzo/demo.py --red mi_red.json
   <img width="100%" alt="El error medio baja de 10 grados a unos 0,3 en unas 100 iteraciones y después se mantiene" src="figuras/curva-light.svg">
 </picture>
 
-La red del robot necesitó 500 iteraciones, unos 11 minutos. Los bultos regulares son los robots que empiezan otra vez, todos a la vez y
+La curva archivada corresponde a un entrenamiento previo. La receta de `pendulum-lab train` propone 500 iteraciones y la de `ppo.py` usa 120 por defecto. Los bultos regulares son los robots que empiezan otra vez, todos a la vez y
 mal colocados.
 
 ## Experimento 2: la red encuentra lo que olvidaste pedir
@@ -96,8 +96,7 @@ castigo **crece durante el entrenamiento**: primero aprende a seguir y después 
 
 ## Robots distintos
 
-Cada uno de los 2048 robots tiene otras masas, rozamiento, retraso y errores de encoder. Así la red no se aprende *un* robot, sino a
-adaptarse. Se llama *domain randomization*, y es lo que permite pasar del simulador al robot. Lo verás en la clase 8. Los rangos están en
+Cada uno de los 2048 robots tiene otras masas, rozamiento, retraso y errores de encoder. La intención es reducir la dependencia de un único conjunto de parámetros. Se llama *domain randomization*. No garantiza transferencia al hardware. Lo verás en la clase 8. Los rangos están en
 [simulation.md](../../docs/simulation.md#the-task).
 
 ## En el robot
@@ -105,11 +104,11 @@ adaptarse. Se llama *domain randomization*, y es lo que permite pasar del simula
 `rl` carga [`config/policy_rl.json`](../../config/policy_rl.json). Para entrenar en serio, con RSL-RL, y en una GPU con Isaac Lab:
 
 ```sh
-pendulum-lab train --install                                   # MuJoCo
+pendulum-lab train --sim mujoco --seed 1 --output build-curso/ensayo
 pendulum-lab train --sim isaac --device cuda:0 --robots 4096   # Isaac Lab
 ```
 
-> **No la uses en un motor real** hasta medir el robot y volver a entrenar con esos números.
+> Usa entornos separados para MuJoCo e Isaac Lab. La opción `--install` sustituye los pesos de `config/policy_rl.json`. Estos experimentos solo cubren simulación.
 
 ## Prueba tú
 

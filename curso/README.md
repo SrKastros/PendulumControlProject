@@ -1,7 +1,6 @@
 # Curso: aprender control con el doble péndulo
 
-Ocho clases cortas. En cada una lees la idea, ejecutas una demo y cambias algo para ver qué pasa. Todas usan los números del robot que
-vas a construir, la revisión L, en MuJoCo. No hace falta ningún motor.
+Ocho clases cortas. En cada una lees la idea, ejecutas una demo y cambias algo para ver qué pasa. Las demos de Python usan MuJoCo con parámetros de diseño, todavía sin medición física. El [ejemplo C++](taller.md) compara también LQR, sin Python ni motores.
 
 | | Clase | La pregunta |
 | --- | --- | --- |
@@ -14,19 +13,20 @@ vas a construir, la revisión L, en MuJoCo. No hace falta ningún motor.
 | 7 | [Refuerzo](07-refuerzo/README.md) | ¿Puede aprender sola, sin experto? |
 | 8 | [Del simulador al robot](08-robot-real/README.md) | ¿Y si el robot no es como el modelo? |
 
-Van en orden: cada una arregla algo que la anterior dejó mal. Con las clases 1 y 2 ya entiendes el controlador más preciso del
-recorrido.
+Las dos primeras clases bastan para entender el PID con par anticipado. Para comparar cifras conserva el simulador, la referencia y el criterio de error.
 
 ## Preparar
 
 Compila el C++ como dice el [README principal](../README.md#try-it). Después, desde la raíz del repositorio:
 
 ```sh
-pip install -e 'python[course]'
+python3 -m venv build-curso
+. build-curso/bin/activate
+python -m pip install -e 'python[course]'
 python curso/01-modelo/demo.py
 ```
 
-Cada demo escribe sus números en la terminal y vuelve a dibujar los gráficos de su clase. Tardan entre 5 segundos y algo más de un minuto.
+Cada demo escribe sus números en la terminal y vuelve a dibujar los gráficos de su clase. Las gráficas y cifras incluidas son ejemplos previos. Los tiempos dependen del equipo y las semillas no garantizan identidad entre plataformas.
 
 ## Una sola orden para todo
 
@@ -36,7 +36,7 @@ Todos los controladores del curso tienen la misma forma, la de `Controller` en C
 def compute(self, state, reference):
     # state: ángulos y velocidades de los dos brazos.
     # reference: ángulos, velocidades y aceleraciones deseados.
-    return torque_command(torque)  # Una JointCommand: la orden que entiende el ODrive
+    return torque_command(torque)  # Modo y seis valores en SI, antes del adaptador
 ```
 
 El banco de pruebas, [`bench.py`](../python/pendulum_lab/bench.py), es siempre el mismo:
@@ -47,7 +47,7 @@ flowchart LR
     robot -->|ángulos con ruido| observer["Observador<br>C++"] -->|estado| ley
 ```
 
-Cada orden llega 4 ms tarde y los encoders tienen ruido, como se espera del robot. Los controladores en C++ entran en el mismo sitio:
+Por defecto cada orden llega 4 ms tarde y los encoders tienen ruido sintético (semilla 1). Algunas demos desactivan el retraso o usan el estado exacto. Los controladores en C++ entran en el mismo sitio:
 
 ```python
 from pendulum_lab.bench import Bench

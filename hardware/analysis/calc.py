@@ -11,9 +11,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "cad"))
 import params as p  # noqa: E402
+from plant import BELTS, plant  # noqa: E402
 
 M = json.loads((HERE / "mass_properties.json").read_text())
-g = 9.81
+model = plant()
+g = model["gravity"]
 rows = []
 
 
@@ -23,9 +25,11 @@ def R(section, quantity, value, unit, basis, limit="", ok=None):
     return value
 
 
-KV, KT, R_PH = 360, 8.27 / 360, 0.145
+motor = model["motor"]
+KV, KT, R_PH = motor["kv"], motor["torque_constant"], motor["phase_resistance"]
 N, L1, L2 = p.RATIO, p.L1 / 1e3, p.L2 / 1e3
-I_LIM, V_J, V_TRIP, ETA, T_SET, T_ELBOW, HAND = 5.0, 16.0, 16.0, 0.95, 10.0, 15.0, 20.0
+I_LIM, V_J, V_TRIP = motor["current_limit"], model["velocity_limit"], model["velocity_limit"]
+ETA, T_SET, T_ELBOW, HAND = BELTS, 10.0, 15.0, 20.0
 r32, r60, r120 = (p.pitch_d(n) / 2e3 for n in (32, 60, 120))
 F_BELT = 25 * 4.44822 * 6 / 25.4
 a, q, b = M["link1"], M["inner"], M["link2"]
@@ -33,7 +37,7 @@ m1, m2 = a["mass_kg"], b["mass_kg"]
 lc1, lc2 = -a["com_mm"][2] / 1e3, -(b["com_mm"][2] + p.L1) / 1e3
 Jr = M["rotor1"]["inertia_com_kgm2"] * N ** 2
 J1 = a["inertia_axis_kgm2"] + m2 * L1 ** 2 + Jr
-J2 = b["inertia_axis_kgm2"] + q["inertia_axis_kgm2"] + Jr
+J2 = b["inertia_axis_kgm2"] + model["lower"]["drive_inertia"]
 h = m2 * L1 * lc2
 G1, G2 = (m1 * lc1 + m2 * L1) * g, m2 * lc2 * g
 
@@ -54,7 +58,8 @@ R(s, "Current that holds link 1 horizontal", G1 / (KT * N * ETA), "A", "")
 R(s, "Copper loss of one motor at 5 A", 1.5 * I_LIM ** 2 * R_PH, "W", "0.145 ohm per phase is an estimate")
 R(s, "Copper loss holding link 1 horizontal", 1.5 * (G1 / (KT * N * ETA)) ** 2 * R_PH, "W", "same")
 R(s, "Motor speed at the joint speed limit", V_J * N * 60 / (2 * math.pi), "rpm", "16 rad/s at the joint, the speed trip")
-R(s, "Back EMF at that speed", V_J * N * 60 / (2 * math.pi) / KV, "V", "", "below 21 V", True)
+emf = V_J * N * 60 / (2 * math.pi) / KV
+R(s, "Back EMF at that speed", emf, "V", "", "below 21 V", emf < 21)
 Fe = KT * I_LIM / r32
 R(s, "Working pull of a motor belt at 5 A", Fe, "N", "motor torque / 10.19 mm", f"below {F_BELT:.1f} N", Fe < F_BELT)
 Fe2 = KT * I_LIM * N / r60
@@ -62,12 +67,17 @@ R(s, "Working pull of the elbow belt at 5 A", Fe2, "N", "joint torque / 19.10 mm
 R(s, "Tension to set in each span, motor belts", T_SET, "N", "more than half of the working pull", f"at least {Fe / 2:.1f} N", T_SET >= Fe / 2)
 R(s, "Tension to set in each span, elbow belt", T_ELBOW, "N", "same", f"at least {Fe2 / 2:.1f} N", T_ELBOW >= Fe2 / 2)
 ang = 2 * math.asin((r120 - r32) / (p.C_MOTOR / 1e3))
-R(s, "Teeth in mesh on the 32-tooth pulley", 32 * (math.pi - ang) / (2 * math.pi), "-", "geometry", "at least 6", True)
+teeth = p.N_MOTOR * (math.pi - ang) / (2 * math.pi)
+R(s, "Teeth in mesh on the 32-tooth pulley", teeth, "-", "geometry", "at least 6", teeth >= 6)
 span = math.sqrt((p.C_MOTOR / 1e3) ** 2 - (r120 - r32) ** 2)
 R(s, "Tap frequency of the free span, motor belts", math.sqrt(T_SET / .008) / (2 * span), "Hz", "8 g/m of belt is an estimate: weigh it")
 turn = math.asin((p.pitch_d(60) / 2 + p.IDLER["d"] / 2 + p.IDLER["back"]) / math.hypot(p.idler_place(), p.L1 / 2)) - math.atan2(p.idler_place(), p.L1 / 2)
 take = [2 * (p.belt_bend(y, p.pitch_d(60) / 2, p.IDLER["d"] / 2 + p.IDLER["back"], p.L1 / 2) - p.L1 / 2) for y in (p.IDLER["y1"], p.IDLER["y0"])]
-R(s, "Slack that the belt has without the idler", p.BELT_ELBOW - 2 * p.L1 - math.pi * p.pitch_d(60), "mm", "arm 0.3 mm shorter than the belt asks for", f"between {take[0]:.2f} and {take[1]:.2f} mm, the travel of the idler", take[0] < p.BELT_ELBOW - 2 * p.L1 - math.pi * p.pitch_d(60) < take[1])
+slack = p.BELT_ELBOW - 2 * p.L1 - math.pi * p.pitch_d(60)
+R(s, "Slack that the belt has without the idler", slack, "mm", "nominal pitch length", f"between {take[0]:.2f} and {take[1]:.2f} mm, the travel of the idler", take[0] < slack < take[1])
+for stop, margin in zip(("outward", "inward"), (slack - take[0], take[1] - slack), strict=True):
+    R(s, f"Remaining belt length adjustment, {stop}", margin, "mm",
+      "geometric only, excludes belt tolerances, preload and elastic stretch", "positive", margin > 0)
 R(s, "Force of the idler on the belt at that tension", 2 * T_ELBOW * math.sin(turn), "N", f"belt bent by {2 * math.degrees(turn):.0f} deg; pull the idler with a luggage scale")
 R(s, "Tap frequency of the free span, elbow belt", math.sqrt(T_ELBOW / .008) / (2 * L1), "Hz", "same")
 
@@ -75,7 +85,7 @@ s = "Speed and energy"
 E_fall = 2 * (G1 + G2)
 w_fall = math.sqrt(2 * E_fall / (J1 + J2 + 2 * h))
 R(s, "Energy of a fall from upright", E_fall, "J", "no friction")
-R(s, "Fastest free swing after that fall", w_fall, "rad/s", "both links in line")
+R(s, "Equivalent speed at the bottom", w_fall, "rad/s", "links constrained in line at equal speed, not a bound for independent links")
 E_trip = (J1 + J2 + 2 * h) * V_TRIP ** 2 / 2
 R(s, "Energy at the speed trip", E_trip, "J", "16 rad/s, both links in line")
 R(s, "Speed of the tip at the trip", V_TRIP * (L1 + L2), "m/s", "arm straight")
@@ -105,7 +115,8 @@ over1, over2 = p.BELT_X[1] - (p.B_MID + 2.5), p.BELT_X[2] - rear
 R(s, "Belt of motor 1 from the middle of the central bearing", over1, "mm", "position in the 3D model", "below 4 mm", abs(over1) < 4)
 R(s, "Belt of motor 2 from the middle of the rear bearing", over2, "mm", "position in the 3D model", "below 4 mm", abs(over2) < 4)
 R(s, "Elbow belt from the middle of the bearing in the lid", front - p.X_ELBOW, "mm", "position in the 3D model", "below 4 mm", abs(front - p.X_ELBOW) < 4)
-R(s, "Hollow shaft at its central bearing, belt of motor 1", 2 * T_SET * abs(over1) / tube(35, p.QUILL_BORE), "MPa", "20 N, constant", "below 3 MPa, constant", True)
+shaft_stress = 2 * T_SET * abs(over1) / tube(35, p.QUILL_BORE)
+R(s, "Hollow shaft at its central bearing, belt of motor 1", shaft_stress, "MPa", "20 N, constant", "below 3 MPa, constant", shaft_stress < 3)
 tau = T5 * 1e3 / 2 / tube(Q["body"], 5.4)
 R(s, "Shear in the inner shaft at 5 A", tau, "MPa", f"0.41 N m, body of {Q['body']:.1f} mm", "below 1.7 MPa, constant (3 MPa / 1.73)", tau < 1.73)
 kt = G_P * tube(Q["body"], 5.4) * Q["body"] / (Q["step"] - p.BELT_X[2]) / 1e3   # N m/rad: G Ip / L, Ip = W d
@@ -158,9 +169,11 @@ R(s, "Pressure of the M5 on the end of the hexagon", clamp / end, "MPa", "300 N,
 seat = math.pi / 4 * (p.WASHER5S[0] ** 2 - 5.5 ** 2)
 R(s, "Pressure of the washer under its head", clamp / seat, "MPa", "washer of 10 mm on the front pulley", "below 6 MPa, constant", clamp / seat < 6)
 R(s, "Torque that this screw holds by friction, before the hexagon works", .2 * clamp * 4.2e-3, "N m", "friction 0.2 at 4.2 mm: assumption", f"above the {G2:.3f} N m that link 2 needs", .2 * clamp * 4.2e-3 > G2)
-R(s, "Preload in the elbow post", clamp / (math.pi / 4 * (24.6 ** 2 - 9.4 ** 2)), "MPa", "same 300 N", "below 6 MPa, constant", True)
+preload = clamp / (math.pi / 4 * (24.6 ** 2 - 9.4 ** 2))
+R(s, "Preload in the elbow post", preload, "MPa", "same 300 N", "below 6 MPa, constant", preload < 6)
 def steel(m, d): return 32 * m / (math.pi * d ** 3) / 1e6
-R(s, "Motor shaft, belt pull", steel(2 * T_SET * (21.3 + 10.7 - 16) / 1e3, .004), "MPa", "20 N, 16 mm in front of the assumed bearing", "below 200 MPa", steel(.02 * 16, .004) < 200)
+motor_stress = steel(2 * T_SET * (p.MOTOR["face"] + 10.7 - 16) / 1e3, p.MOTOR["shaft"] / 1e3)
+R(s, "Motor shaft, belt pull", motor_stress, "MPa", "20 N, 16 mm in front of the assumed bearing", "below 200 MPa", motor_stress < 200)
 
 s = "Screws and inserts"
 pull = HAND * (L1 + L2) / 0.024 / 2
@@ -218,8 +231,8 @@ for way, push in tip.items():
     R(s, f"Push at the tip, arm up, that tips it {way}", push, "N", f"{edges[way]:.0f} mm from the centre of mass to the middle of the feet; nothing holds the robot", "above 5 N: a bump, not a person who leans on it", push > 5)
 Fc = ((m1 * lc1 + m2 * L1) + m2 * lc2) * V_TRIP ** 2
 R(s, "Largest centrifugal force at the trip speed", Fc, "N", "both links in line at 16 rad/s; it acts only in the plane of the arm")
-h = -p.TABLE / 1e3
-hold = (W - Fc) * edges["sideways"] / 1e3 / (Fc * h + 2 * T5)
+shoulder_height = -p.TABLE / 1e3
+hold = (W - Fc) * edges["sideways"] / 1e3 / (Fc * shoulder_height + 2 * T5)
 R(s, "Weight against that force and both motors, sideways", hold, "", "full force sideways and upwards at once, and both joints at 5 A", "above 2", hold > 2)
 ahead = W * edges["forwards"] / 1e3 / (Fc * (edges["forwards"] / 1e3 + .02))
 R(s, "Weight against that force upwards, tipping forwards", ahead, "", "the arm runs 17 to 40 mm in front of the shoulder", "above 2", ahead > 2)
@@ -231,16 +244,25 @@ R(s, "Largest power into both motors", Pm, "W", "5 A and 16 rad/s together")
 Pl = 5 * 1.5 / .85 + 1.6
 R(s, "Raspberry Pi, HAT and relay", Pl, "W", "1.5 A at 5 V, converter 85 %, relay 1.6 W: estimates")
 R(s, "Current from the 24 V supply", (Pm + Pl) / 24, "A", "", "below 5 A", (Pm + Pl) / 24 < 5)
-R(s, "Current through the inrush limiter when cold", 24 / 5, "A", "5 ohm", "below the 40 A of the relay", True)
+R(s, "Current through the inrush limiter when cold", 24 / 5, "A", "5 ohm, initially discharged bus", "relay make rating for capacitive load unknown")
 R(s, "Heat in the hot inrush limiter at 2 A", 2 ** 2 * .3, "W", "0.3 ohm hot is an estimate: keep 15 mm from plastic")
 lost = .12 * (Pm + Pl) + 1.2 + 3 + .15 * 5 * 1.5 / .85
 skin = 2 * .214 ** 2 + 4 * .214 * p.BASE_H / 1e3
 R(s, "Air in the base above the room, both motors always at full power", lost / (4 * skin), "K", f"{lost:.0f} W lost in supply, drive, limiter and converter through {skin:.2f} m2 of plastic at 4 W/m2K: estimates; the vents help and are not counted", "below 25 K: the supply may run up to 70 C, with less power", lost / (4 * skin) < 25)
-R(s, "Brake current at 27 V", 27 / 2, "A", "2 ohm", f"above the {Pm / 27:.1f} A the motors can return", 27 / 2 > Pm / 27)
-R(s, "Voltage lost in 1.5 mm2 wire, 2 x 0.6 m, 5 A", 1.2 * .0178 / 1.5 * 5 * 1e3, "mV", "")
+R(s, "Brake current at 27 V", 27 / 2, "A", "2 ohm, fully on")
+R(s, "Brake pulse power at 27 V", 27 ** 2 / 2, "W", "2 ohm, fully on", "50 W nominal, pulse duration and cooling unknown")
+with open(HERE.parent / "electrical/cables.csv") as file:
+    lengths = {r["id"]: int(r["cut_mm"]) / 1000 for r in csv.DictReader(file)}
+for branch, length, area, current in (
+        ("W5 + W6 + W7a + W7b + W8", sum(lengths[k] for k in ("W5", "W6", "W7a", "W7b", "W8")), 1.5, 5.0),
+        ("W12 supply and return", 2 * lengths["W12"], 0.75, 1.5)):
+    resistance = length * .0178 / area
+    R(s, f"Voltage lost in {branch}", resistance * current * 1e3, "mV",
+      f"{length:.2f} m, {current:g} A, {area:g} mm2, copper only at 0.0178 ohm mm2/m, excludes contacts")
+    R(s, f"Wire heating in {branch}", resistance * current ** 2, "W", "same current assumption")
 
 s = "Angles"
-R(s, "Joint angle for one motor turn", 360 / N, "deg", "the start position must be known within half of this")
+R(s, "Joint angle for one motor turn", 360 / N, "deg", "for one known motor revolution, zero is ambiguous after multiple turns")
 R(s, "Joint angle of one encoder step", 360 / 16384 / N, "deg", "14 bits")
 R(s, "Joint error from 0.8 deg at the motor encoder", .8 / N, "deg", "belt stretch not included")
 
@@ -252,7 +274,7 @@ d = dict(m1=m1, m2=m2, lc1=lc1, lc2=lc2, I1=a["inertia_com_kgm2"], I2=b["inertia
 
 
 def f(v):
-    return f"{v:.3g}" if abs(v) < 100 else f"{v:.0f}"
+    return f"{v:.3g}" if abs(v) < 100 else f"{v:.1f}".removesuffix(".0")
 
 
 md = ["# Hand calculations", "", "Written by `calc.py`. Calculated, never measured.", ""]
@@ -267,3 +289,5 @@ if __name__ == "__main__":
     for r in rows:
         print(f"{r['quantity'][:62]:62s} {f(r['value']):>9s} {r['unit']:7s} {r['limit'][:60]:60s} {r['verdict']}")
     print(d)
+    if any(r["verdict"] == "NOT OK" for r in rows):
+        raise SystemExit("One or more calculated design limits exceeded")

@@ -15,7 +15,7 @@ namespace pendulum {
 
 /// Settings shared by every controller that makeController() builds.
 struct ControllerOptions {
-    double period = 0.004;       ///< Control period [s].
+    double period = kControlPeriodSeconds;  ///< Control period [s].
     std::string policy_file;     ///< Weights of the imitation network; only "neural" needs it.
     std::string rl_policy_file;  ///< Policy trained by reinforcement learning; only "rl" needs it.
 };

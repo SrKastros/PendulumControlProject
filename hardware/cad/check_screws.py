@@ -110,6 +110,9 @@ def main():
     for k, n in sorted(seen.items(), key=str):
         print(n, *k, sep=" | ")
     print(len(rows), "screws")
+    blocked = [r["id"] for r in rows if r["runs_into"]]
+    if blocked:
+        raise SystemExit(f"Screw axes obstructed: {', '.join(blocked)}")
 
 
 if __name__ == "__main__":

@@ -11,18 +11,18 @@ namespace pendulum::hw {
 
 /// @brief Limits. The defaults suit two 5010 360 KV motors on 24 V behind belts of 3.75 to 1.
 struct SafetyConfig {
-    Micros period = 4000;              ///< Control period.
-    Micros max_period = 12000;         ///< Longest accepted gap between cycles.
-    Micros heartbeat_timeout = 35000;  ///< Three missed 10 ms heartbeats.
-    Micros angle_timeout = 18000;      ///< Four missed 4 ms angle frames.
-    Micros bus_timeout = 90000;        ///< Four missed 20 ms bus frames.
-    Micros home_timeout = 45000;       ///< Silence in which a motor could turn half a turn unseen.
-    Micros arm_timeout = 200000;       ///< Longest wait for closed loop.
-    Micros recover_timeout = 100000;   ///< Longest wait for errors to clear.
-    int frozen_samples = 10;           ///< Identical readings that mean a frozen encoder.
-    int estop_repeats = 3;             ///< Emergency stop frames sent before going silent.
-    int zero_torque_cycles = 5;        ///< Zero torque cycles sent before arming.
-    double gear_ratio = 3.75;          ///< Motor turns per turn of the link.
+    Micros period = kControlPeriod.count();  ///< Control period.
+    Micros max_period = 12000;               ///< Longest accepted gap between cycles.
+    Micros heartbeat_timeout = 35000;        ///< Three missed 10 ms heartbeats.
+    Micros angle_timeout = 18000;            ///< Four missed 4 ms angle frames.
+    Micros bus_timeout = 90000;              ///< Four missed 20 ms bus frames.
+    Micros home_timeout = 45000;      ///< Silence in which a motor could turn half a turn unseen.
+    Micros arm_timeout = 200000;      ///< Longest wait for closed loop.
+    Micros recover_timeout = 100000;  ///< Longest wait for errors to clear.
+    int frozen_samples = 10;          ///< Identical readings that mean a frozen encoder.
+    int estop_repeats = 3;            ///< Emergency stop frames sent before going silent.
+    int zero_torque_cycles = 5;       ///< Zero torque cycles sent before arming.
+    double gear_ratio = 3.75;         ///< Motor turns per turn of the link.
     double home_step = kPi / 2.0;   ///< [rad] motor angles between which a hanging link can stand.
     double home_tolerance = 0.105;  ///< [rad] accepted angle of a hanging link (6 degrees).
     double link_speed = 16.0;       ///< [rad/s] highest speed of either link.

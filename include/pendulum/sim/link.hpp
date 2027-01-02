@@ -66,7 +66,8 @@ class LinkClient final : public hw::can::Bus, public hw::EstopContact {
      * @brief Sends the waiting frames, lets the simulator run and takes its answer.
      * @param duration Time to simulate [us]; a multiple of the simulator's step.
      * @param restart  Place the links hanging and restart the drive first.
-     * @throws std::runtime_error if the simulator does not answer for two seconds.
+     * @throws std::invalid_argument for a duration outside 125 to 100000 us or off the 125 us grid.
+     * @throws std::runtime_error if the simulator times out or its state or time is invalid.
      */
     void exchange(hw::Micros duration, bool restart = false);
 
@@ -125,6 +126,8 @@ class LinkServer {
      * @param state True state at the start of the step.
      * @param step  Length of the step [us]; a multiple of OdriveModel::kStep.
      * @return Mean torque at the links during the step [N m].
+     * @throws std::invalid_argument for a non-finite state or a step off the drive clock,
+     *         nonpositive or beyond the requested duration.
      */
     Vector<2> tick(const Vector<4>& state, hw::Micros step);
 

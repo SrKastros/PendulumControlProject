@@ -3,9 +3,9 @@
 Paso a paso, desde comprar las piezas hasta mover el robot a una posición con PID. Versión inglesa:
 [../build.md](../build.md).
 
-> **Nadie lo ha construido todavía.** Cada ajuste, tornillo y recorrido se comprobó en el modelo 3D, y
-> cada carga se calculó. Haz que alguien cualificado revise el diseño, el cableado y el apoyo en la mesa
-> antes de usarlo.
+> **Prototipo sin construir.** Los cálculos y el CAD cubren cargas y posiciones seleccionadas.
+> La [auditoría digital](auditoria-fisica.md) identifica holguras, mazos y protecciones pendientes.
+> Los pasos físicos son un borrador sujeto a revisión cualificada. No hay autorización para energizar.
 
 ![Todas las piezas en su orden](../media/build/exploded_es.jpg)
 
@@ -295,8 +295,8 @@ sujetan el motor y las correas, y es normal.
    hacia la fuente, condensadores hacia abajo y el lado corto con DC + y DC − hacia atrás.**
 3. Sujeta el corte térmico plano sobre la resistencia con alambre de acero. El pegamento se soltaría con el
    calor.
-4. Pon el portafusibles en su cuna y átalo. Pon el limitador de arranque sobre la cabeza de su poste, con una pata a cada lado, y
-   ata las patas al poste. Su disco se calienta: queda libre, a 17 mm del plástico. Ata el cable rojo a los puentes del suelo.
+4. **Punto pendiente en E12.** El CAD incumple la separación de 15 mm respecto a W7b y P11.
+   La [variante de estudio](auditoria-fisica.md) es provisional. La imagen de cableado muestra la distribución original.
 5. Mete el convertidor en su marco. Pon la fuente en sus rieles, con la toma de red hacia atrás. Cierra las
    dos cintas, con el cable enrollado y el conector DC encima.
 6. Pon el conector alto en la Pi y suelda los hilos de W11 y W12 a sus pines libres 4, 6, 37 y 39. Aísla
@@ -309,22 +309,25 @@ sujetan el motor y las correas, y es normal.
 ![Cables](../media/build/cables_es.jpg)
 
 La lista completa, con los dos extremos de cada hilo, está en
-[wires.csv](../../hardware/electrical/wires.csv). Las longitudes incluyen margen para doblar y pelar.
+[wires.csv](../../hardware/electrical/wires.csv). Las longitudes de [cables.csv](../../hardware/electrical/cables.csv)
+incluyen margen para doblar y pelar y, en W1, W2, W3, W4, W10 y W11, 100 mm por conductor para abrir
+el suelo. Falta verificar que los bucles caben. En W6 y W10 solo se suma el tramo dibujado. Quedan por
+medir S1 (relé a botón) y S3 (corte térmico a relé).
 
-| Cable | De | A | Hilo | Cortar |
+| Cable | De | A | Hilo | Estimación |
 | --- | --- | --- | --- | --- |
-| W1 | ODrive M0: A, B, C | motor 1 | 3 x 1,5 mm² silicona | 270 mm |
-| W2 | ODrive M1: A, B, C | motor 2 | 3 x 1,5 mm² silicona | 320 mm |
-| W3 | encóder y termistor 1 | ODrive J3 | 8 x 0,14 mm² apantallado | 320 mm |
-| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 300 mm |
+| W1 | ODrive M0: A, B, C | motor 1 | 3 x 1,5 mm² silicona | 370 mm |
+| W2 | ODrive M1: A, B, C | motor 2 | 3 x 1,5 mm² silicona | 420 mm |
+| W3 | encóder y termistor 1 | ODrive J3 | 8 x 0,14 mm² apantallado | 420 mm |
+| W4 | encóder y termistor 2 | ODrive J3 | 8 x 0,14 mm² apantallado | 400 mm |
 | W5 | conector DC + | fusible | 1,5 mm² rojo | 150 mm |
 | W6 | fusible | relé 30 y botón 11 | 1,5 mm² rojo, y 0,5 mm² al botón | 300 mm |
 | W7a | relé 87 | NTC 5D-20 | 1,5 mm² rojo | 140 mm |
 | W7b | NTC 5D-20 | ODrive DC + | 1,5 mm² rojo | 360 mm |
 | W8 | conector DC − | ODrive DC − | 1,5 mm² negro | 310 mm |
 | W9 | resistencia de freno | ODrive AUX | 2 x 1 mm² | 270 mm |
-| W10 | botón 12 | corte térmico, y de ahí a relé 86 | 0,5 mm² | 170 mm |
-| W11 | botón 13 y 14 | Pi, pines 37 y 39 | 2 x 0,25 mm² | 180 mm |
+| W10 | botón 12 | corte térmico, y de ahí a relé 86 | 0,5 mm² | 270 mm |
+| W11 | botón 13 y 14 | Pi, pines 37 y 39 | 2 x 0,25 mm² | 280 mm |
 | W12 | convertidor, salida + y − | Pi, pines 4 y 6 | 2 x 0,75 mm² | 240 mm |
 | W13 | fusible y conector DC − | convertidor, entrada + y − | 2 x 0,75 mm² | 400 mm |
 | W14 | placa CAN, H y L | ODrive J3, pines 4 y 3 | par trenzado 0,25 mm² | 130 mm |
@@ -360,8 +363,8 @@ Conector J3 del ODrive. El pin 1 es 3,3 V: **mídelo antes de conectar nada.**
 - El interruptor de 120 ohmios del ODrive y el de la placa CAN, activados.
 - Punteras en todos los hilos que van a un tornillo. Etiqueta los dos extremos.
 
-Tumba la torre con su base sobre una toalla, con el suelo al lado como un libro abierto. Los motores
-se enchufan por sus conectores de bala, y los encóderes en sus placas, al final.
+Tumba la torre con su base sobre una toalla, con el suelo al lado como un libro abierto. La figura muestra el mazo completo.
+Los motores permanecen desconectados por sus conectores de bala durante estas comprobaciones.
 
 **Antes de dar tensión, mide:**
 
@@ -402,9 +405,8 @@ Si algo huele, echa humo o se calienta, desenchufa primero y piensa después.
 7. Da una vuelta completa a mano a los dos eslabones. No deben acercarse a nada que esté en la mesa.
 
 **Hasta dónde aguanta.** Con el brazo levantado, los valores calculados para volcarlo desde la punta son 9,4 N (0,95 kg)
-hacia delante, 11,5 N hacia atrás y 18,1 N hacia los lados. Su propio movimiento más rápido queda unas 3 veces por debajo.
-Aguanta sus movimientos y un golpe ligero, no a una persona que se apoya o tira de él. Si va a estar donde alguien puede
-engancharse, sujeta los rieles a la mesa. Para llevarlo, quita los ocho tornillos de las tapas o cógelo por los rieles.
+hacia delante, 11,5 N hacia atrás y 18,1 N hacia los lados. Quedan por verificar el deslizamiento,
+los golpes y la aceleración durante un fallo.
 
 **No hay nada entre el brazo y tú.** Esta versión no lleva pantalla. Usa gafas de seguridad, ponte detrás del robot,
 junto al botón de paro, y que nadie esté a menos de 2,5 m por delante ni por los lados. Un eslabón roto saldría
@@ -469,6 +471,8 @@ Los motores siguen desenchufados de sus conectores de bala. Los termistores, con
    ~/odrive/bin/python hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0 --apply
    ~/odrive/bin/python hardware/odrive/setup_odrive.py --meter-volts 24.1 --brake-ohms 2.0
    ```
+
+Si se pierde la conexión al guardar o reiniciar, la persistencia queda sin confirmar hasta una lectura independiente tras el reinicio.
 
 Este programa nunca mueve un motor y se detiene si no reconoce la placa. No instales otro firmware para saltártelo, y nunca uses
 `odrivetool dfu`.
@@ -589,7 +593,7 @@ delante ni a los lados, tú detrás del robot. Pulsa el paro: la luz del ODrive 
 | --- | --- | --- |
 | Diferencia entre la línea y la de puntos, en la gráfica del ángulo | 0,1° | 2° quieto, 5° en movimiento |
 | Cuánto tarda en llegar a 10°, 30° y 90° | 0,4, 0,7 y 1,2 s | casi lo mismo |
-| Par del eslabón 1 quieto a 90° | 0,20 N·m; sin rozamiento serían 0,24 | 0,18 a 0,30 N·m |
+| Par del eslabón 1 quieto a 90° | 0,20 N·m (término gravitatorio de 0,203 N·m) | 0,18 a 0,30 N·m |
 | El nivel de un móvil sobre el eslabón a 90° | | horizontal, con 3° de margen |
 
 La columna del robot es un punto de partida elegido, no una medida: nadie lo ha construido. Esta orden dice el mayor error de cada eslabón, en grados:
